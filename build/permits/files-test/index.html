@@ -87,6 +87,19 @@
    the next section's category line stays the settled 44px. With one font
    and one line-height in every cell of a row, the sheet's
    vertical-align top sets every first line on one baseline.
+   Nothing else changes.
+   Adopted enhancements (user pick a, Nov 28, 2026, all three taken):
+   the row hover stands (its own note below); the gap from each
+   section head's description down to the hairline under it, which
+   is the listing's margin-top, comes from 12px to 7px, the measure
+   on /dir's record entries, so the head matches the Directory
+   record in every particular; and the listing toggles are made
+   fully proper for keyboard and screen readers with no visual
+   change: the toggles already stand as real buttons carrying
+   aria-expanded and aria-controls with the page's standing
+   focus-visible rule (2px solid var(--accent), 2px offset, the
+   sheet's own 2px focus outline weight), and each region a toggle
+   folds now carries role region and a label naming its record.
    Nothing else changes. */
 :where(html.pg-dir) .recsec{ padding:9px 0 7px; border-top:1px solid var(--line-soft); }
 :where(html.pg-dir) .recsec:first-child{ border-top:none; padding-top:0; }
@@ -94,7 +107,7 @@
 :where(html.pg-dir) .recsec .cat{ font-size:10px; font-weight:400; letter-spacing:.3em; text-transform:uppercase; color:var(--accent); }
 :where(html.pg-dir) .recsec .rid{ display:block; font-family:var(--serif); font-weight:600; font-size:21px; overflow-wrap:anywhere; margin-top:8px; }
 :where(html.pg-dir) .recsec .rdesc{ color:var(--dim); font-size:13.5px; line-height:1.6; margin-top:6px; }
-:where(html.pg-dir) .listing{ margin-top:12px; border-top:1px solid var(--line-soft); padding-top:8px; }
+:where(html.pg-dir) .listing{ margin-top:7px; border-top:1px solid var(--line-soft); padding-top:8px; }
 :where(html.pg-dir) .ltoggle{ display:flex; justify-content:flex-end; align-items:center; gap:14px; width:100%; min-height:44px; margin:0; padding:0; background:none; border:none; cursor:pointer; font-family:inherit; color:inherit; text-align:left; }
 :where(html.pg-dir) .ltoggle .lt{ font-size:11px; font-weight:600; letter-spacing:.34em; text-transform:uppercase; }
 :where(html.pg-dir) .ltoggle .lright{ display:flex; align-items:center; }
@@ -180,7 +193,7 @@
     <div class="rdesc">The record for The Isle itself: documents, inspections and reviews.</div>
     <div class="listing" data-record="RESNEW-2026-005776">
      <button type="button" class="ltoggle" aria-expanded="true" aria-controls="lrows-RESNEW-2026-005776"><span class="lright"><span class="lcount"></span><span class="chev" aria-hidden="true"></span></span></button>
-     <div class="lrows" id="lrows-RESNEW-2026-005776"></div>
+     <div class="lrows" id="lrows-RESNEW-2026-005776" role="region" aria-label="Documents for RESNEW-2026-005776"></div>
     </div>
    </section>
    <section class="recsec">
@@ -189,7 +202,7 @@
     <div class="rdesc">The irrigation record: the system across the grounds.</div>
     <div class="listing" data-record="RESPLM-2026-006023">
      <button type="button" class="ltoggle" aria-expanded="true" aria-controls="lrows-RESPLM-2026-006023"><span class="lright"><span class="lcount"></span><span class="chev" aria-hidden="true"></span></span></button>
-     <div class="lrows" id="lrows-RESPLM-2026-006023"></div>
+     <div class="lrows" id="lrows-RESPLM-2026-006023" role="region" aria-label="Documents for RESPLM-2026-006023"></div>
     </div>
    </section>
    <section class="recsec">
@@ -198,7 +211,7 @@
     <div class="rdesc">The storm water record for The Isle and its grounds.</div>
     <div class="listing" data-record="STMWTR-2026-004185">
      <button type="button" class="ltoggle" aria-expanded="true" aria-controls="lrows-STMWTR-2026-004185"><span class="lright"><span class="lcount"></span><span class="chev" aria-hidden="true"></span></span></button>
-     <div class="lrows" id="lrows-STMWTR-2026-004185"></div>
+     <div class="lrows" id="lrows-STMWTR-2026-004185" role="region" aria-label="Documents for STMWTR-2026-004185"></div>
     </div>
    </section>
   </div>
