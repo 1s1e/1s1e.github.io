@@ -113,6 +113,19 @@
 :where(html.pg-dir) .lfail{ color:var(--dim); font-size:15px; padding:7px 0 5px; }
 :where(html.pg-dir) .zone{ color:var(--dim); font-size:13.5px; line-height:1.6; margin-top:22px; }
 :where(html.pg-dir) .zone a{ color:var(--accent); }
+/* Test page shared columns (user pick, Nov 28, 2026): at desktop and tablet
+   the three tables take one column layout, the widths driven by the widest
+   content in each column across all three tables (name 394px, type 317px,
+   size 73px, date 63px of 847px natural, measured on this page), so the
+   TYPE, SIZE and DATE edges coincide in every section. The sheet sets no
+   column widths; this is the page's own exception, as the phone form is. */
+@media (min-width:641px){
+  :where(html.pg-dir) table.docs{ table-layout:fixed; }
+  :where(html.pg-dir) table.docs th:nth-child(1){ width:46.52%; }
+  :where(html.pg-dir) table.docs th:nth-child(2){ width:37.43%; }
+  :where(html.pg-dir) table.docs th:nth-child(3){ width:8.62%; }
+  :where(html.pg-dir) table.docs th:nth-child(4){ width:7.43%; }
+}
 /* Test page phone form (user pick, Nov 28, 2026): at phone width the type
    stands on the page, under the name. Each row is two lines: the name, then
    the type at the left with the size and date at the right on the same line,
