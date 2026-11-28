@@ -2113,6 +2113,11 @@ html:where(.pg-3d), :where(html.pg-3d) body { height: 100%; overflow: hidden; }
 :where(html.pg-dir){
   --ground:#f0e8d5; --ink:#1d2a3b; --dim:#3c4763;
   --accent:#686868; --line:rgba(104,104,104,.38); --line-soft:rgba(104,104,104,.20);
+  /* The shared tokens at their light-ground values, keyed by ground as
+     this block keys its own: the frame pages carry no data-theme, so
+     without these the sheet's table rule, table dim colour and entry
+     hover fell back to the :root dark-ground assignments. */
+  --gold-line:rgba(104,104,104,.38); --dim-sm:#3c4763; --entry-hover:rgba(29,42,59,.045);
 }
 :where(html.pg-dir) *{ margin:0; padding:0; }
 :where(html.pg-dir) body{

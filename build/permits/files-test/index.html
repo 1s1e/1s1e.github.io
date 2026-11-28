@@ -81,7 +81,12 @@
    to their dark-ground values; they are taken here at the values
    the sheet itself assigns them on a light ground, which this
    page's own tokens carry value for value: --line for the rules
-   and --dim for the head. The following sections' padding-top
+   and --dim for the head. (Correction, Nov 28, 2026: the master
+   sheet now assigns --gold-line, --dim-sm and --entry-hover at
+   their light-ground values in its pg-dir block, so the copied
+   table rules below name the sheet's own tokens again and the
+   substitutions stand removed; the values are unchanged.) The
+   following sections' padding-top
    is 35px (E4: 36px): the table's closing rule takes one pixel
    of the composition, and the measured gap from the last row to
    the next section's category line stays the settled 44px. With one font
@@ -117,8 +122,8 @@
 :where(html.pg-dir) .ltoggle:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
 :where(html.pg-dir) .lrows[hidden]{ display:none; }
 :where(html.pg-dir) table.docs{ width:100%; border-collapse:collapse; font-size:13.5px; }
-:where(html.pg-dir) table.docs th{ text-align:left; font-size:10px; letter-spacing:0.2em; text-transform:uppercase; color:var(--dim); font-weight:600; padding:8px 10px 8px 0; border-bottom:1px solid var(--line); }
-:where(html.pg-dir) table.docs td{ padding:8px 10px 8px 0; border-bottom:1px solid var(--line); vertical-align:top; line-height:1.45; }
+:where(html.pg-dir) table.docs th{ text-align:left; font-size:10px; letter-spacing:0.2em; text-transform:uppercase; color:var(--dim-sm); font-weight:600; padding:8px 10px 8px 0; border-bottom:1px solid var(--gold-line); }
+:where(html.pg-dir) table.docs td{ padding:8px 10px 8px 0; border-bottom:1px solid var(--gold-line); vertical-align:top; line-height:1.45; }
 :where(html.pg-dir) table.docs .num{ text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; padding-right:0; }
 :where(html.pg-dir) table.docs th.num{ text-align:right; padding-right:0; }
 :where(html.pg-dir) table.docs td.num:not(:last-child), :where(html.pg-dir) table.docs th.num:not(:last-child){ padding-right:18px; }
@@ -133,8 +138,11 @@
    invisible on the ivory panel; it is taken at the light value here as
    the sheet's table tokens were taken in E5. The tint sits on the cells
    so it runs the row's full width. The rows are not links, so the
-   sheet's focus form does not arise. Nothing else changes. */
-:where(html.pg-dir) table.docs tbody tr:hover td{ background:rgba(29,42,59,.045); }
+   sheet's focus form does not arise. Nothing else changes.
+   (Correction, Nov 28, 2026: the sheet's pg-dir block now carries
+   the token's light-ground value, so the rule below uses
+   var(--entry-hover) itself; the painted value is unchanged.) */
+:where(html.pg-dir) table.docs tbody tr:hover td{ background:var(--entry-hover); }
 :where(html.pg-dir) .lfail{ color:var(--dim); font-size:15px; padding:7px 0 5px; }
 :where(html.pg-dir) .zone{ color:var(--dim); font-size:13.5px; line-height:1.6; margin-top:22px; }
 :where(html.pg-dir) .zone a{ color:var(--accent); }
