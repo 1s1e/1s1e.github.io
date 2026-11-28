@@ -699,7 +699,7 @@ html:where(.pg-build)[data-theme="light"] .lockup img.mark-silver { display:none
 :where(html.pg-permits) h4 { font-size: 13px; letter-spacing: 0.18em; text-transform: uppercase; margin: 18px 0 4px 0; font-weight: 600; }
 :where(html.pg-permits) h4 .st { letter-spacing: normal; text-transform: none; }
 :where(html.pg-permits) .note { font-size: 13px; line-height: 1.55; color: var(--ivory-soft); margin: 0 0 10px 0; max-width: 62ch; }
-:where(html.pg-permits) table.docs, :where(html.pg-permits) table.conds { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+:where(html.pg-permits) table.docs, :where(html.pg-permits) table.conds, :where(html.pg-dir) table.docs { width: 100%; border-collapse: collapse; font-size: 14.5px; }
 :where(html.pg-permits) table.docs th, :where(html.pg-permits) table.conds th, :where(html.pg-dir) table.docs th { text-align: left; font-size: 10.5px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--dim-sm); font-weight: 600; padding: 8px 10px 8px 0; border-bottom: 1px solid var(--gold-line); }
 :where(html.pg-permits) table.docs td, :where(html.pg-permits) table.conds td { padding: 8px 10px 8px 0; border-bottom: 1px solid var(--gold-line); vertical-align: top; line-height: 1.45; }
 :where(html.pg-permits) table.docs .num, :where(html.pg-permits) table.conds .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; padding-right: 0; }
@@ -2158,7 +2158,7 @@ html.pg-dir{
 :where(html.pg-dir) .record .top{ display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin-top:8px; }
 :where(html.pg-dir) .record .rid{ font-family:var(--serif); font-weight:600; font-size:21px; overflow-wrap:anywhere; transition:color .25s ease; }
 :where(html.pg-dir) .record .cat, :where(html.pg-dir) .recsec .cat{ font-size:10.5px; letter-spacing:.3em; text-transform:uppercase; color:var(--accent); }
-:where(html.pg-dir) .record .desc{ color:var(--dim); font-size:13.5px; line-height:1.6; margin-top:6px; }
+:where(html.pg-dir) .record .desc, :where(html.pg-dir) .recsec .rdesc{ color:var(--dim); font-size:14.5px; line-height:1.6; margin-top:6px; }
 :where(html.pg-dir) .record:hover .rid{ color:var(--accent); }
 @media (max-width:820px){
   :where(html.pg-dir) .wrap{ padding:0 26px; }
