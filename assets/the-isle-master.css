@@ -2182,6 +2182,19 @@ html:where(.pg-3d), :where(html.pg-3d) body { height: 100%; overflow: hidden; }
   :where(html.pg-dir) .hh-lockup{ width:272.27px; transform:translateX(0.1410%); }
 }
 
+/* The header wordmark as live text (settled November 28, 2026):
+   Playfair Display in The Isle Silver, fitted to the image
+   wordmark's rendered lettering and inset to the body's measure,
+   so its ink stands on the trail's line. The image lockup rules
+   above stay for the pages that still carry the image. */
+:where(html.pg-dir) .hh-word{ display:block; font-family:var(--serif); font-weight:500; font-size:62.5px; letter-spacing:21px; line-height:99.95px; color:#C0C0C0; white-space:nowrap; transform:translateX(38px); }
+@media (max-width:820px){
+  :where(html.pg-dir) .hh-word{ font-size:61.31px; letter-spacing:21.17px; line-height:98.06px; transform:translateX(14px); }
+}
+@media (max-width:560px){
+  :where(html.pg-dir) .hh-word{ font-size:38.55px; letter-spacing:12.95px; line-height:61.66px; transform:translateX(6.5px); }
+}
+
 /* The panel */
 :where(html.pg-dir) .panel{
   position:relative; background:var(--ground); max-width:1020px;
