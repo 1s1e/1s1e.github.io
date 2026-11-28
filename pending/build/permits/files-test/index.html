@@ -419,7 +419,7 @@
     });
   });
 
-  fetch("https://api.github.com/repos/1s1e/1s1e.github.io/contents/secure/permits/manifest.json", {
+  fetch("https://api.github.com/repos/1s1e/1s1e.github.io/contents/pending/secure/permits/manifest.json", {
     headers: { "Accept": "application/vnd.github+json" }
   }).then(function (res) {
     if (!res.ok) throw new Error("contents " + res.status);
