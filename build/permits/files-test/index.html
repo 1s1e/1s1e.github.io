@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en" class="pg-dir dir-1col">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Isle · Permits &amp; Documents</title>
+<link rel="icon" href="https://1s1e.com/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="512x512" href="https://1s1e.com/assets/favicon.png">
+<link rel="icon" type="image/png" sizes="48x48" href="https://1s1e.com/assets/favicon-48.png">
+<link rel="icon" type="image/png" sizes="32x32" href="https://1s1e.com/assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="https://1s1e.com/assets/favicon-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="https://1s1e.com/assets/apple-touch-icon.png">
+<link rel="mask-icon" href="https://1s1e.com/assets/safari-pinned-tab.svg" color="#1d2a3b">
+<meta name="theme-color" content="#1d2a3b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://1s1e.com/assets/the-isle-master.css">
+<style>
+/* Sample only: the files page of the permits split, design round 2, variant E (the register table). The frame, the trail
+   and the one column form are the master sheet's own (pg-dir, dir-1col).
+   The record internals take the sheet's settled record steps: the
+   identifier serif at 21px/600, the category line at 10px with .3em
+   letterspacing, the description at 13.5px/1.6. The section head carries
+   the permit's identity only; the status facts stand on the status page.
+   Each listing's head is a toggle button, 44px high, carrying
+   aria-expanded; the rows fold under it, open by default.
+   Variant E2 (the user's pick, refined at his direction): each section's
+   heading is tightened by one even step, every vertical margin in the
+   heading block down 4px (identifier margin-top 8px to 4px, description
+   margin-top 6px to 2px, listing margin-top 16px to 12px and its
+   padding-top 12px to 8px), each landing value one the sheet itself
+   uses; and the space between sections is increased, the following
+   sections' padding-top 15px to 30px, the sheet's own section opening
+   value, applied between sections only. Nothing else changes.
+   Variant E3 (refined further at his direction): the word Documents
+   comes off the left of each listing head, the head carrying the count
+   alone at the right (the toggle's flex justification follows it to
+   the right edge), the toggle and its 44px height unchanged; and
+   the foot line under the last section is removed entire, so the page
+   ends with the last listing and the frame's foot. Nothing else
+   changes.
+   Variant E4 (at his direction): each section head is styled exactly
+   as a Directory entry, taking the form of the record entries the
+   three permits themselves carry on /dir, measured on the served
+   page: the block padding 9px over 7px with the hairline over each
+   section and none over the first; the category line at the entry's
+   own weight (400, where the tightened head carried 600); the gap
+   from the category line to the identifier at the entry's 8px (the
+   tightened head had 4px) and from the identifier to the description
+   at the entry's 6px (the tightened head had 2px); the identifier
+   and description steps were already the entry's and stand. The
+   first section's opening from the trail is unchanged (its padding
+   stays 0, as the first record on /dir also stands by what is above
+   it), and the extra space between sections is kept: with the
+   entry's 7px under each section, the following sections' padding
+   is 36px, so the gap from the last row to the next category line
+   still measures 44px. The table's cells are aligned to the top
+   (align-items:start, where they stood on the baseline), so a name
+   that wraps no longer leaves its row's type, size and date floating
+   at the middle height.
+   Variant E5 (a restart under a written spec, at the user's
+   direction, after the alignment was corrected twice and still
+   wrong): the listing is rebuilt as a real table in the master
+   sheet's own standing table construction, the pg-permits
+   table.docs rules taken into this block under this page's scope
+   with their declarations unchanged: real table cells, vertical-
+   align top, one font size (13.5px) and one line-height (1.45)
+   in every cell, the .num practice for the figures, the sheet's
+   head step, a gold-line rule under the head and under every
+   row, td.dn for the name's wrap, and the sheet's phone rule
+   (the type column hidden at 640px and under, as the record
+   pages' own tables do). The sheet governs where the earlier
+   samples' values differed: the name 15px to 13.5px, the
+   figures' line-height 1 to 1.45, the type and figures' dim
+   colour to the sheet's inherited ink, the head's letterspacing
+   .3em to .2em, the row padding 7px over 5px to 8px over 8px,
+   and the row rules from line-soft to the sheet's table rule
+   colour. Two tokens in the sheet's table rules, --gold-line and
+   --dim-sm, resolve on this page (which carries no data-theme)
+   to their dark-ground values; they are taken here at the values
+   the sheet itself assigns them on a light ground, which this
+   page's own tokens carry value for value: --line for the rules
+   and --dim for the head. The following sections' padding-top
+   is 35px (E4: 36px): the table's closing rule takes one pixel
+   of the composition, and the measured gap from the last row to
+   the next section's category line stays the settled 44px. With one font
+   and one line-height in every cell of a row, the sheet's
+   vertical-align top sets every first line on one baseline.
+   Nothing else changes. */
+:where(html.pg-dir) .recsec{ padding:9px 0 7px; border-top:1px solid var(--line-soft); }
+:where(html.pg-dir) .recsec:first-child{ border-top:none; padding-top:0; }
+:where(html.pg-dir) .recsec + .recsec{ padding-top:35px; }
+:where(html.pg-dir) .recsec .cat{ font-size:10px; font-weight:400; letter-spacing:.3em; text-transform:uppercase; color:var(--accent); }
+:where(html.pg-dir) .recsec .rid{ display:block; font-family:var(--serif); font-weight:600; font-size:21px; overflow-wrap:anywhere; margin-top:8px; }
+:where(html.pg-dir) .recsec .rdesc{ color:var(--dim); font-size:13.5px; line-height:1.6; margin-top:6px; }
+:where(html.pg-dir) .listing{ margin-top:12px; border-top:1px solid var(--line-soft); padding-top:8px; }
+:where(html.pg-dir) .ltoggle{ display:flex; justify-content:flex-end; align-items:center; gap:14px; width:100%; min-height:44px; margin:0; padding:0; background:none; border:none; cursor:pointer; font-family:inherit; color:inherit; text-align:left; }
+:where(html.pg-dir) .ltoggle .lt{ font-size:11px; font-weight:600; letter-spacing:.34em; text-transform:uppercase; }
+:where(html.pg-dir) .ltoggle .lright{ display:flex; align-items:center; }
+:where(html.pg-dir) .ltoggle .lcount{ font-size:11px; font-weight:600; letter-spacing:.34em; text-transform:uppercase; color:var(--dim); }
+:where(html.pg-dir) .ltoggle .chev{ flex:none; width:8px; height:8px; margin-left:12px; border-right:1.5px solid var(--dim); border-bottom:1.5px solid var(--dim); transform:rotate(45deg); }
+:where(html.pg-dir) .ltoggle[aria-expanded="false"] .chev{ transform:rotate(-45deg); }
+:where(html.pg-dir) .ltoggle:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+:where(html.pg-dir) .lrows[hidden]{ display:none; }
+:where(html.pg-dir) table.docs{ width:100%; border-collapse:collapse; font-size:13.5px; }
+:where(html.pg-dir) table.docs th{ text-align:left; font-size:10px; letter-spacing:0.2em; text-transform:uppercase; color:var(--dim); font-weight:600; padding:8px 10px 8px 0; border-bottom:1px solid var(--line); }
+:where(html.pg-dir) table.docs td{ padding:8px 10px 8px 0; border-bottom:1px solid var(--line); vertical-align:top; line-height:1.45; }
+:where(html.pg-dir) table.docs .num{ text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; padding-right:0; }
+:where(html.pg-dir) table.docs th.num{ text-align:right; padding-right:0; }
+:where(html.pg-dir) table.docs td.num:not(:last-child), :where(html.pg-dir) table.docs th.num:not(:last-child){ padding-right:18px; }
+:where(html.pg-dir) table.docs td.dn{ overflow-wrap:anywhere; }
+:where(html.pg-dir) .lfail{ color:var(--dim); font-size:15px; padding:7px 0 5px; }
+:where(html.pg-dir) .zone{ color:var(--dim); font-size:13.5px; line-height:1.6; margin-top:22px; }
+:where(html.pg-dir) .zone a{ color:var(--accent); }
+@media (max-width:640px){
+  :where(html.pg-dir) table.docs th:nth-child(2), :where(html.pg-dir) table.docs td:nth-child(2){ display:none; }
+}
+</style>
+</head>
+<body>
+
+<header class="band-navy band-top hh">
+ <div class="wrap">
+  <div class="hh-r1">
+   <a class="hh-home" href="https://1s1e.com/" aria-label="The Isle, home"><img class="hh-lockup" src="https://1s1e.com/assets/the-isle-text-silver.svg" alt="The Isle"></a>
+  </div>
+ </div>
+</header>
+
+<div class="wrap panel">
+ <nav class="hh-trail" aria-label="Depth"><span class="hh-sep" aria-hidden="true">/</span><a class="hh-crumb" href="https://1s1e.com/build/">Build</a><span class="hh-sep" aria-hidden="true">/</span><span class="hh-crumb cur" aria-current="page">Permits</span><span class="hh-sep" aria-hidden="true">/</span></nav>
+ <!-- Sample: the files page of the permits split, design round 2, variant E5 (the register table rebuilt in the master sheet's own standing table construction, each section head styled exactly as a Directory entry, sections given more air, the Documents word off the listing heads, the foot line removed). One page
+      for the three records' files, a section per record, each section's
+      documents listed live at view time from the repository. The page
+      opens from the trail straight into the first record's section; the
+      statuses stand on the status page. Not published. -->
+ <div class="cols">
+  <div class="col-l">
+   <section class="recsec">
+    <div class="cat">Residential New</div>
+    <span class="rid">RESNEW-2026-005776</span>
+    <div class="rdesc">The record for The Isle itself: documents, inspections and reviews.</div>
+    <div class="listing" data-record="RESNEW-2026-005776">
+     <button type="button" class="ltoggle" aria-expanded="true" aria-controls="lrows-RESNEW-2026-005776"><span class="lright"><span class="lcount"></span><span class="chev" aria-hidden="true"></span></span></button>
+     <div class="lrows" id="lrows-RESNEW-2026-005776"></div>
+    </div>
+   </section>
+   <section class="recsec">
+    <div class="cat">Residential Plumbing</div>
+    <span class="rid">RESPLM-2026-006023</span>
+    <div class="rdesc">The irrigation record: the system across the grounds.</div>
+    <div class="listing" data-record="RESPLM-2026-006023">
+     <button type="button" class="ltoggle" aria-expanded="true" aria-controls="lrows-RESPLM-2026-006023"><span class="lright"><span class="lcount"></span><span class="chev" aria-hidden="true"></span></span></button>
+     <div class="lrows" id="lrows-RESPLM-2026-006023"></div>
+    </div>
+   </section>
+   <section class="recsec">
+    <div class="cat">Storm Water</div>
+    <span class="rid">STMWTR-2026-004185</span>
+    <div class="rdesc">The storm water record for The Isle and its grounds.</div>
+    <div class="listing" data-record="STMWTR-2026-004185">
+     <button type="button" class="ltoggle" aria-expanded="true" aria-controls="lrows-STMWTR-2026-004185"><span class="lright"><span class="lcount"></span><span class="chev" aria-hidden="true"></span></span></button>
+     <div class="lrows" id="lrows-STMWTR-2026-004185"></div>
+    </div>
+   </section>
+  </div>
+ </div>
+</div>
+
+<div class="band-deep band-bot">
+ <div class="wrap fh3r-in">
+  <div class="fh3r-row">
+   <span class="fh3r-l">THE ISLE</span>
+   <img class="fh3r-palm" src="https://1s1e.com/assets/the-isle-tree.png" alt="">
+   <span class="fh3r-r">1S1E.COM</span>
+  </div>
+ </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  /* The record data each section carries: the type and the latest update
+     of every document, exactly as the record's own page states them.
+     The list itself, the names and the sizes, are read live below. */
+  var ROWS = {
+ "RESNEW-2026-005776": [
+  {
+   "name": "250447 LOT 12 BLOCK 47 TWO RIVERS PARCEL D6 PP.pdf",
+   "type": "Site Plans",
+   "size": "447.54 KB",
+   "date": "11/17/2026"
+  },
+  {
+   "name": "Flexible Flashing-EagleRoof-product Information.pdf",
+   "type": "Product Approval Document & Installation Instructions",
+   "size": "264.93 KB",
+   "date": "11/17/2026"
+  },
+  {
+   "name": "Letter-Pasco Co-No caulk at window sill.pdf",
+   "type": "Correspondence",
+   "size": "122.53 KB",
+   "date": "11/17/2026"
+  },
+  {
+   "name": "Termite Letter of Intent TR 01247.pdf",
+   "type": "Other",
+   "size": "143.61 KB",
+   "date": "11/17/2026"
+  },
+  {
+   "name": "Product Approval TR 70's 01247.pdf",
+   "type": "Product Approval Document & Installation Instructions",
+   "size": "63.80 KB",
+   "date": "11/17/2026"
+  },
+  {
+   "name": "Driveway Permit TR 01247.pdf",
+   "type": "Driveway Connection",
+   "size": "1.31 MB",
+   "date": "11/17/2026"
+  },
+  {
+   "name": "TR 01247 Calcs (Rev).pdf",
+   "type": "AC Energy and/or Load Calculations",
+   "size": "457.09 KB",
+   "date": "11/17/2026"
+  },
+  {
+   "name": "Grading TR 01247.pdf",
+   "type": "Drainage Plan",
+   "size": "429.10 KB",
+   "date": "11/17/2026"
+  },
+  {
+   "name": "PCS_Details_FL ZONE-WFL-2020-11-27.pdf",
+   "type": "Construction Plans (Contractor Signed/ NOT Sealed)",
+   "size": "3.57 MB",
+   "date": "11/17/2026"
+  },
+  {
+   "name": "TUG TR 01247.pdf",
+   "type": "Other",
+   "size": "204.50 KB",
+   "date": "11/17/2026"
+  },
+  {
+   "name": "Certified Recorded Copy -Community Declaration.pdf",
+   "type": "Other",
+   "size": "16.73 MB",
+   "date": "11/17/2026"
+  },
+  {
+   "name": "TR Lot-8898-01247-Regalia-RFM-LED Lights.pdf",
+   "type": "Construction Plans (Signed & sealed)",
+   "size": "9.73 MB",
+   "date": "11/17/2026"
+  },
+  {
+   "name": "typar-buildingwrap-installation-guide.pdf",
+   "type": "Manufacturers Installation Instructions",
+   "size": "1.67 MB",
+   "date": "11/17/2026"
+  },
+  {
+   "name": "WFL-Wall Sections and Details.pdf",
+   "type": "Construction Plans (Signed & sealed)",
+   "size": "6.62 MB",
+   "date": "11/17/2026"
+  },
+  {
+   "name": "TR70_8898_01247_NOC.pdf",
+   "type": "Notice of Commencement",
+   "size": "98.70 KB",
+   "date": "11/18/2026"
+  },
+  {
+   "name": "UNSIGNED FEES-2026-005776.pdf",
+   "type": "Mobility Fees",
+   "size": "109.54 KB",
+   "date": "11/24/2026"
+  },
+  {
+   "name": "DCR-2026-005776.pdf",
+   "type": "Approved Supporting Documents",
+   "size": "2.32 MB",
+   "date": "11/24/2026"
+  }
+ ],
+ "RESPLM-2026-006023": [
+  {
+   "name": "250447 LOT 12 BLOCK 47 TWO RIVERS PARCEL D6 PP.pdf",
+   "type": "Site Plans",
+   "size": "447.54 KB",
+   "date": "11/18/2026"
+  },
+  {
+   "name": "PASCO SPRINKLER PERMIT AFFIDAVIT SIGNED (1).pdf",
+   "type": "Sprinkler Affidavit",
+   "size": "198.47 KB",
+   "date": "11/18/2026"
+  },
+  {
+   "name": "PASCO LANDSCAPE CHECKLIST SIGNED.pdf",
+   "type": "Landscape and Irrigation Compliance and Checklist",
+   "size": "107.36 KB",
+   "date": "11/18/2026"
+  },
+  {
+   "name": "Building_Permit_SSRS_V1_20261118_094321.pdf",
+   "type": "Permit",
+   "size": "224.01 KB",
+   "date": "11/18/2026"
+  },
+  {
+   "name": "InspectionPlacardCommercialResidential_V3_20261118_094332.pdf",
+   "type": "Document",
+   "size": "68.07 KB",
+   "date": "11/18/2026"
+  }
+ ],
+ "STMWTR-2026-004185": [
+  {
+   "name": "PCStormwaterPermit_V2_Converted_20261124_105747.pdf",
+   "type": "Permit",
+   "size": "61.23 KB",
+   "date": "11/24/2026"
+  },
+  {
+   "name": "InspectionPlacardCommercialResidential_V3_20261124_105755.pdf",
+   "type": "Document",
+   "size": "69.10 KB",
+   "date": "11/24/2026"
+  }
+ ]
+};
+
+  function fmtSize(b) {
+    if (b < 1024 * 1024) return (b / 1024).toFixed(2) + " KB";
+    return (b / 1048576).toFixed(2) + " MB";
+  }
+  function dateKey(s) {
+    var p = s.split("/");
+    return (+p[2]) * 10000 + (+p[0]) * 100 + (+p[1]);
+  }
+  function fail(listing) {
+    var box = listing.querySelector(".lrows");
+    if (box) box.innerHTML = '<div class="lfail">The document list could not be read.</div>';
+    var c = listing.querySelector(".lcount");
+    if (c) c.textContent = "";
+  }
+
+  document.querySelectorAll(".ltoggle").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var region = document.getElementById(btn.getAttribute("aria-controls"));
+      var open = btn.getAttribute("aria-expanded") === "true";
+      btn.setAttribute("aria-expanded", open ? "false" : "true");
+      if (region) region.hidden = open;
+    });
+  });
+
+  fetch("https://api.github.com/repos/1s1e/1s1e.github.io/contents/secure/permits/manifest.json", {
+    headers: { "Accept": "application/vnd.github+json" }
+  }).then(function (res) {
+    if (!res.ok) throw new Error("contents " + res.status);
+    return res.json();
+  }).then(function (file) {
+    var manifest = JSON.parse(decodeURIComponent(escape(atob(file.content.replace(/\s/g, "")))));
+    var byId = {};
+    Object.keys(manifest.records).forEach(function (rid) {
+      manifest.records[rid].forEach(function (d) { if (d.id) byId[d.id] = d; });
+    });
+    document.querySelectorAll(".listing").forEach(function (listing) {
+      var rid = listing.getAttribute("data-record");
+      try {
+        var docs = manifest.records[rid];
+        var rows = ROWS[rid];
+        if (!docs || !rows) throw new Error("record missing");
+        var live = {};
+        docs.forEach(function (d) {
+          var src = d.aliasOf ? byId[d.aliasOf] : d;
+          if (!src) throw new Error("alias unresolved");
+          live[d.name] = src.bytes;
+        });
+        if (Object.keys(live).length !== rows.length) throw new Error("count mismatch");
+        rows.forEach(function (r) {
+          if (!(r.name in live)) throw new Error("name mismatch");
+          if (fmtSize(live[r.name]) !== r.size) throw new Error("size mismatch");
+        });
+        var sorted = rows.slice().sort(function (a, b) {
+          var d = dateKey(a.date) - dateKey(b.date);
+          if (d) return d;
+          if (a.type !== b.type) return a.type < b.type ? -1 : 1;
+          return a.name < b.name ? -1 : (a.name > b.name ? 1 : 0);
+        });
+        var head = listing.querySelector(".lcount");
+        head.textContent = sorted.length + (sorted.length === 1 ? " Document" : " Documents");
+        var box = listing.querySelector(".lrows");
+        var table = document.createElement("table");
+        table.className = "docs";
+        var thead = document.createElement("thead");
+        var htr = document.createElement("tr");
+        [["Name", ""], ["Type", ""], ["Size", "num"], ["Date", "num"]].forEach(function (h) {
+          var th = document.createElement("th");
+          if (h[1]) th.className = h[1];
+          th.textContent = h[0];
+          htr.appendChild(th);
+        });
+        thead.appendChild(htr);
+        table.appendChild(thead);
+        var tbody = document.createElement("tbody");
+        sorted.forEach(function (r) {
+          var row = document.createElement("tr");
+          var nm = document.createElement("td");
+          nm.className = "dn";
+          nm.textContent = r.name;
+          var tc = document.createElement("td");
+          tc.textContent = r.type;
+          var sz = document.createElement("td");
+          sz.className = "num";
+          sz.textContent = r.size;
+          var dt = document.createElement("td");
+          dt.className = "num";
+          dt.textContent = r.date;
+          row.appendChild(nm);
+          row.appendChild(tc);
+          row.appendChild(sz);
+          row.appendChild(dt);
+          tbody.appendChild(row);
+        });
+        table.appendChild(tbody);
+        box.appendChild(table);
+      } catch (e) {
+        fail(listing);
+      }
+    });
+  }).catch(function () {
+    document.querySelectorAll(".listing").forEach(fail);
+  });
+})();
+</script>
+</body>
+</html>
