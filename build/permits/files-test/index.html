@@ -113,8 +113,20 @@
 :where(html.pg-dir) .lfail{ color:var(--dim); font-size:15px; padding:7px 0 5px; }
 :where(html.pg-dir) .zone{ color:var(--dim); font-size:13.5px; line-height:1.6; margin-top:22px; }
 :where(html.pg-dir) .zone a{ color:var(--accent); }
+/* Test page phone form (user pick, Nov 28, 2026): at phone width the type
+   stands on the page, under the name. Each row is two lines: the name, then
+   the type at the left with the size and date at the right on the same line,
+   the three on one baseline (flex with align-items:baseline). The column
+   heads come off at this width, as in this page's earlier phone form. The
+   sheet's table metrics stand; this is the page's own phone exception. */
 @media (max-width:640px){
-  :where(html.pg-dir) table.docs th:nth-child(2), :where(html.pg-dir) table.docs td:nth-child(2){ display:none; }
+  :where(html.pg-dir) table.docs{ border-collapse:separate; border-spacing:0; }
+  :where(html.pg-dir) table.docs thead{ display:none; }
+  :where(html.pg-dir) table.docs tbody tr{ display:flex; flex-wrap:wrap; align-items:baseline; border-bottom:1px solid var(--line); }
+  :where(html.pg-dir) table.docs td{ border-bottom:none; }
+  :where(html.pg-dir) table.docs td.dn{ flex:0 0 100%; padding-bottom:0; }
+  :where(html.pg-dir) table.docs td:nth-child(2){ flex:1 1 0; min-width:0; padding-top:0; }
+  :where(html.pg-dir) table.docs td.num{ flex:0 0 auto; padding-top:0; }
 }
 </style>
 </head>
