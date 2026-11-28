@@ -174,6 +174,23 @@
   :where(html.pg-dir) table.docs td:nth-child(2){ flex:1 1 0; min-width:0; padding-top:0; }
   :where(html.pg-dir) table.docs td.num{ flex:0 0 auto; padding-top:0; }
 }
+/* Section join rule (user pick a, Nov 28, 2026; applied to this test page
+   at his direction so he can see it): at each join between sections ONE
+   shared rule stands, the settled Directory form. Each following section
+   keeps its own top rule as that shared rule, and the table above the
+   join gives up its closing rule: the last row's bottom border comes off
+   the first and second sections' tables, the ones a section follows.
+   The third section's table keeps its closing rule, since no section
+   follows it. At phone width the closing rule is the row's own border
+   (the phone form above carries it on the tr, the cells' borders off),
+   so it is the row's border that comes off there. No spacing value
+   changes: the 44px join, the category's place under the section rule,
+   every row height and the frame stand as they stood. This is the
+   page's own exception, in its own block; the sheet is untouched. */
+:where(html.pg-dir) .recsec:has(+ .recsec) table.docs tbody tr:last-child td{ border-bottom:none; }
+@media (max-width:640px){
+  :where(html.pg-dir) .recsec:has(+ .recsec) table.docs tbody tr:last-child{ border-bottom:none; }
+}
 </style>
 </head>
 <body>
