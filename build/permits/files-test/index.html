@@ -110,6 +110,18 @@
 :where(html.pg-dir) table.docs th.num{ text-align:right; padding-right:0; }
 :where(html.pg-dir) table.docs td.num:not(:last-child), :where(html.pg-dir) table.docs th.num:not(:last-child){ padding-right:18px; }
 :where(html.pg-dir) table.docs td.dn{ overflow-wrap:anywhere; }
+/* Test page row hover (shown at the user's direction, Nov 28, 2026, for his
+   decision): the sheet's own entry hover, the --entry-hover token the sheet
+   paints under its entries (:where(html.pg-build) .entry:hover,
+   background:var(--entry-hover)), taken at the value the sheet itself
+   assigns that token on a light ground, rgba(29,42,59,.045). The token
+   itself resolves on this page, which carries no data-theme, to its
+   dark-ground value, rgba(240,232,213,.035), the ivory itself and so
+   invisible on the ivory panel; it is taken at the light value here as
+   the sheet's table tokens were taken in E5. The tint sits on the cells
+   so it runs the row's full width. The rows are not links, so the
+   sheet's focus form does not arise. Nothing else changes. */
+:where(html.pg-dir) table.docs tbody tr:hover td{ background:rgba(29,42,59,.045); }
 :where(html.pg-dir) .lfail{ color:var(--dim); font-size:15px; padding:7px 0 5px; }
 :where(html.pg-dir) .zone{ color:var(--dim); font-size:13.5px; line-height:1.6; margin-top:22px; }
 :where(html.pg-dir) .zone a{ color:var(--accent); }
