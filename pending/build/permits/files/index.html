@@ -89,7 +89,15 @@
    following sections' padding-top
    is 35px (E4: 36px): the table's closing rule takes one pixel
    of the composition, and the measured gap from the last row to
-   the next section's category line stays the settled 44px. With one font
+   the next section's category line stays the settled 44px.
+   (Join correction, Nov 28, 2026: the closing rule has since
+   come off the first and second sections' tables at the joins,
+   under the section join rule at the end of this block, taking
+   its pixel out of the composition; the pixel is returned to
+   the following sections' padding-top at 641px and up, 36px
+   there, restoring the settled 44px at those widths. At phone
+   width the padding-top stands at 35px and the gap at 43px,
+   as recorded, under its build check.) With one font
    and one line-height in every cell of a row, the sheet's
    vertical-align top sets every first line on one baseline.
    Nothing else changes.
@@ -186,10 +194,24 @@
    so it is the row's border that comes off there. No spacing value
    changes: the 44px join, the category's place under the section rule,
    every row height and the frame stand as they stood. This is the
-   page's own exception, in its own block; the sheet is untouched. */
+   page's own exception, in its own block; the sheet is untouched.
+   The returned pixel (user pick a, Nov 28, 2026): the closing rule
+   removed above was itself one pixel of the join composition (the
+   E5 note at the head of this block records the following sections'
+   padding-top reduced 36px to 35px for exactly that pixel), and
+   with it gone the gap from the last row to the next category
+   measured 43px at desktop and tablet against the settled 44px.
+   The pixel is returned to the composition at 641px and up, in
+   the following sections' padding-top, 35px to 36px there, so
+   the gap measures the settled 44px at those widths again. At
+   phone width nothing changes: the padding-top stands at 35px
+   and the gap at 43px, as recorded, under its build check. */
 :where(html.pg-dir) .recsec:has(+ .recsec) table.docs tbody tr:last-child td{ border-bottom:none; }
 @media (max-width:640px){
   :where(html.pg-dir) .recsec:has(+ .recsec) table.docs tbody tr:last-child{ border-bottom:none; }
+}
+@media (min-width:641px){
+  :where(html.pg-dir) .recsec + .recsec{ padding-top:36px; }
 }
 </style>
 </head>
