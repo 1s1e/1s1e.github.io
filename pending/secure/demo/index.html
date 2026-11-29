@@ -35,7 +35,7 @@
  <main>
 <form class="box" id="f">
     <div class="logo">
-      <img src="/assets/the-isle-vertical-colour.png" alt="The Isle" />
+      <img src="/assets/the-isle-vertical-silver-colourtree.png" alt="The Isle" />
     </div>
     <label for="u" class="t-label">Username</label>
     <input id="u" class="field" type="text" autocomplete="username" />
@@ -47,25 +47,28 @@
   </form>
  </main>
 <style>
-/* The Secure form in the settled page, in the style rules'
-   palette for The Isle Ivory: the sheet's own light values.
-   Labels and Show in dim navy, the fields on the tint with navy
-   text and the Page Silver line, the error line in dim navy,
-   the button as the sheet's button stands on ivory. At this
-   page's finalization these rules move into the master sheet
-   as the form's frame standing. */
-main .box{ width:100%; max-width:340px; text-align:center; color:#1d2a3b; }
+/* The settled page with its panel filled in The Isle Navy, and
+   the Secure form standing on the navy in its own form: the
+   silver island colour logo, the labels in the sheet's dim text
+   colour for dark grounds, the dark fields, Show, and Open in
+   the secondary style. Every value is the master sheet's own.
+   At this page's finalization these rules move into the master
+   sheet as the form's frame standing. */
+.wrap.panel{ background:#1d2a3b; }
+.hh-trail .hh-crumb{ color:#C0C0C0; }
+.hh-trail .hh-crumb.cur{ color:#f0e8d5; }
+.hh-trail .hh-sep{ color:#a89f88; }
+main .box{ width:100%; max-width:340px; text-align:center; color:#C0C0C0; }
 main .box .logo{ width:min(530px, 86vw); margin-left:50%; transform:translateX(-50%); }
 main .box .logo img{ width:100%; height:auto; display:block; }
-main .box label{ display:block; text-align:left; color:#3c4763; margin-top:26px; margin-bottom:12px; }
+main .box label{ display:block; text-align:left; color:#a89f88; margin-top:26px; margin-bottom:12px; }
 main .box label:first-of-type{ margin-top:34px; }
-main .box input{ width:100%; text-align:center; background:#f3eee0; color:#1d2a3b; border-color:rgba(104,104,104,.38); }
+main .box input{ width:100%; text-align:center; }
 main .box .pwrow{ text-align:right; margin-top:8px; }
-main .box .showpw{ font-family:var(--sans); font-size:12.5px; font-weight:600; letter-spacing:.06em; color:#3c4763; background:none; border:0; padding:2px 0; cursor:pointer; }
-main .box .showpw:hover{ color:#3c4763; text-decoration:underline; }
-main .box .btn{ width:100%; margin-top:26px; background:#1d2a3b; color:#f0e8d5; border-color:#1d2a3b; }
-main .box .btn:hover, main .box .btn:focus-visible{ background:#22344a; color:#f0e8d5; }
-main .box .err{ margin-top:14px; font-size:13px; color:#3c4763; min-height:18px; }
+main .box .showpw{ font-family:var(--sans); font-size:12.5px; font-weight:600; letter-spacing:.06em; color:#a89f88; background:none; border:0; padding:2px 0; cursor:pointer; }
+main .box .showpw:hover{ color:#d9d0ba; text-decoration:underline; }
+main .box .btn{ width:100%; margin-top:26px; }
+main .box .err{ margin-top:14px; font-size:13px; color:#d9d0ba; min-height:18px; }
 </style>
 </div>
 
