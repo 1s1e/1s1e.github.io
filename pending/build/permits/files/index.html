@@ -126,11 +126,26 @@
    stands at The Isle Ivory throughout, no section tinted; the
    sheet's pg-dir entry-hover token takes the tint #f3eee0, so
    the row hover below paints the tint as the highlight, the
-   tint's settled role, never a ground. */
+   tint's settled role, never a ground.
+   Directory group head adoption (user pick a, Nov 28, 2026):
+   each section head is rebuilt as a Directory group with one
+   entry, in the master sheet's own constructions: the head
+   line is the sheet's group head, the category in its .g span
+   and the count in its .n span, the count span keeping the
+   lcount class the script sets; the identifier and the
+   description stand in the sheet's .entry block, the
+   identifier as the entry name and the description as the
+   entry description, the entry's own rule standing under
+   the head line. The listing's margin-top stands at 0, so
+   its rule stands at the entry's 13px bottom padding under
+   the description, the entry's rhythm, with no override
+   anywhere. The sechead, rid and rdesc markup stands
+   removed; the toggle, the tables and the section joins
+   are unchanged. */
 :where(html.pg-dir) .recsec{ padding:9px 0 7px; border-top:1px solid var(--line-soft); }
 :where(html.pg-dir) .recsec:first-child{ border-top:none; padding-top:0; }
 :where(html.pg-dir) .recsec + .recsec{ padding-top:35px; }
-:where(html.pg-dir) .listing{ margin-top:7px; border-top:1px solid var(--line-soft); padding-top:8px; }
+:where(html.pg-dir) .listing{ margin-top:0; border-top:1px solid var(--line-soft); padding-top:8px; }
 :where(html.pg-dir) .ltoggle{ display:flex; justify-content:flex-end; align-items:center; gap:14px; width:100%; min-height:44px; margin:0; padding:0; background:none; border:none; cursor:pointer; font-family:inherit; color:inherit; text-align:left; }
 :where(html.pg-dir) .ltoggle .lt{ font-weight:600; letter-spacing:.34em; text-transform:uppercase; }
 :where(html.pg-dir) .ltoggle .lright{ display:flex; align-items:center; }
@@ -252,27 +267,33 @@
  <div class="cols">
   <div class="col-l">
    <section class="recsec">
-    <div class="sechead"><span class="cat">Residential New</span><span class="lcount"></span></div>
-    <span class="rid">RESNEW-2026-005776</span>
-    <div class="rdesc">The record for The Isle itself: documents, inspections and reviews.</div>
+    <div class="group-head"><span class="g">Residential New</span><span class="n lcount"></span></div>
+    <div class="entry">
+     <div class="top"><span class="name">RESNEW-2026-005776</span></div>
+     <div class="desc">The record for The Isle itself: documents, inspections and reviews.</div>
+    </div>
     <div class="listing" data-record="RESNEW-2026-005776">
      <button type="button" class="ltoggle" aria-expanded="true" aria-controls="lrows-RESNEW-2026-005776"><span class="lright"><span class="chev" aria-hidden="true"></span></span></button>
      <div class="lrows" id="lrows-RESNEW-2026-005776" role="region" aria-label="Documents for RESNEW-2026-005776"></div>
     </div>
    </section>
    <section class="recsec">
-    <div class="sechead"><span class="cat">Residential Plumbing</span><span class="lcount"></span></div>
-    <span class="rid">RESPLM-2026-006023</span>
-    <div class="rdesc">The irrigation record: the system across the grounds.</div>
+    <div class="group-head"><span class="g">Residential Plumbing</span><span class="n lcount"></span></div>
+    <div class="entry">
+     <div class="top"><span class="name">RESPLM-2026-006023</span></div>
+     <div class="desc">The irrigation record: the system across the grounds.</div>
+    </div>
     <div class="listing" data-record="RESPLM-2026-006023">
      <button type="button" class="ltoggle" aria-expanded="true" aria-controls="lrows-RESPLM-2026-006023"><span class="lright"><span class="chev" aria-hidden="true"></span></span></button>
      <div class="lrows" id="lrows-RESPLM-2026-006023" role="region" aria-label="Documents for RESPLM-2026-006023"></div>
     </div>
    </section>
    <section class="recsec">
-    <div class="sechead"><span class="cat">Storm Water</span><span class="lcount"></span></div>
-    <span class="rid">STMWTR-2026-004185</span>
-    <div class="rdesc">The storm water record for The Isle and its grounds.</div>
+    <div class="group-head"><span class="g">Storm Water</span><span class="n lcount"></span></div>
+    <div class="entry">
+     <div class="top"><span class="name">STMWTR-2026-004185</span></div>
+     <div class="desc">The storm water record for The Isle and its grounds.</div>
+    </div>
     <div class="listing" data-record="STMWTR-2026-004185">
      <button type="button" class="ltoggle" aria-expanded="true" aria-controls="lrows-STMWTR-2026-004185"><span class="lright"><span class="chev" aria-hidden="true"></span></span></button>
      <div class="lrows" id="lrows-STMWTR-2026-004185" role="region" aria-label="Documents for STMWTR-2026-004185"></div>
