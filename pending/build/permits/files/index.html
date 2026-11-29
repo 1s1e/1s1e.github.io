@@ -169,7 +169,25 @@
    space-between, so the label stands at the left end and
    the chevron's span at the right end. The counts stand
    in the head lines only; the label carries no count.
-   Nothing else changes. */
+   Nothing else changes.
+   File links (user pick a, Nov 28, 2026): each document name
+   in the tables is a link to that document's own place in
+   the secure viewer, the viewer's address with the fragment
+   doc-<record>-<id>, the record the row stands in and the
+   resolved manifest id of the very entry the row renders,
+   taken from the same manifest entry in the same generation
+   that builds the row, so name, link and document cannot
+   disagree. The name's text is unchanged by a character.
+   The link is internal, so it opens in the same tab under
+   the standing links standard, and its styling is the
+   sheet's own standing link treatment for listing names:
+   the sheet's a{ color:inherit } and its pg-dir
+   text-decoration:none, so no rule is added here, and the
+   row hover's tint paints the whole row, the linked name
+   included, as it did. The viewer gives each of its rows
+   the id the fragment names and lands a reader who arrives
+   with one on that row after unlocking. Nothing else
+   changes. */
 :where(html.pg-dir) .recsec{ padding:9px 0 7px; border-top:1px solid var(--line-soft); }
 :where(html.pg-dir) .recsec:first-child{ border-top:none; padding-top:0; }
 :where(html.pg-dir) .recsec + .recsec{ padding-top:35px; }
@@ -553,10 +571,12 @@
         var rows = ROWS[rid];
         if (!docs || !rows) throw new Error("record missing");
         var live = {};
+        var ids = {};
         docs.forEach(function (d) {
           var src = d.aliasOf ? byId[d.aliasOf] : d;
           if (!src) throw new Error("alias unresolved");
           live[d.name] = src.bytes;
+          ids[d.name] = src.id;
         });
         if (Object.keys(live).length !== rows.length) throw new Error("count mismatch");
         rows.forEach(function (r) {
@@ -589,7 +609,10 @@
           var row = document.createElement("tr");
           var nm = document.createElement("td");
           nm.className = "dn";
-          nm.textContent = r.name;
+          var lk = document.createElement("a");
+          lk.href = "https://1s1e.com/pending/secure/permits/#doc-" + rid + "-" + ids[r.name];
+          lk.textContent = r.name;
+          nm.appendChild(lk);
           var tc = document.createElement("td");
           tc.textContent = r.type;
           var sz = document.createElement("td");
