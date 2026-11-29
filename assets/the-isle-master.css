@@ -382,28 +382,29 @@ html:where(.pg-splash) {
 }
 
 /* ---------- Page not found, the 404 ---------- */
-html:where(.pg-404) {
-  --ink: #C0C0C0;
-  --mat: #dfe2e6;
-  --accent: #93a7c9;
-}
-:where(html.pg-404) * { margin: 0; padding: 0; }
-html:where(.pg-404), :where(html.pg-404) body { height: 100%; }
-:where(html.pg-404) body { color: var(--mat); }
+/* The page in the master frame (settled November 28, 2026): the
+   page carries pg-dir beside pg-404, so the frame at the foot of
+   this sheet is the sheet's own for it, and what stands here is
+   only the page's content inside the panel: the lockup, the
+   heading, the line and the home link, in the page's settled
+   steps, their colours the panel ground's own (the accent and
+   the ink of the pg-dir block). The rule div in the
+   page's markup draws no line, as it drew none standing alone.
+   The page is no longer one of the named style exceptions, and
+   its old exception sheet, /assets/404.css, whose only content
+   was the standing-alone page's system font stack, is no longer
+   linked: in the frame the sheet's own stack governs, the
+   frame's trail and footer included. */
 :where(html.pg-404) main {
-  min-height: 100vh;
-  min-height: 100dvh;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
   text-align: center;
-  padding: 24px;
+  padding-top: 40px;
 }
 :where(html.pg-404) .logo img {
   width: min(720px, 86vw);
   height: auto;
-  display: block;
 }
 :where(html.pg-404) h2 {
   margin-top: 46px;
@@ -418,7 +419,7 @@ html:where(.pg-404), :where(html.pg-404) body { height: 100%; }
   margin-top: 16px;
   font-size: 15px;
   line-height: 1.7;
-  color: var(--mat);
+  color: var(--ink);
 }
 :where(html.pg-404) a.home {
   margin-top: 28px;
@@ -432,7 +433,7 @@ html:where(.pg-404), :where(html.pg-404) body { height: 100%; }
   border-bottom: 1px solid var(--accent);
   padding-bottom: 5px;
 }
-:where(html.pg-404) a.home:hover { color: var(--ivory); }
+:where(html.pg-404) a.home:hover { color: var(--accent); }
 
 /* ---------- The Build, /build/ ---------- */
 :where(html.pg-build) button, :where(html.pg-build) [role="button"], :where(html.pg-build) select, :where(html.pg-build) summary, :where(html.pg-build) input:not([type="checkbox"],[type="radio"]) { min-height:2rem; }
