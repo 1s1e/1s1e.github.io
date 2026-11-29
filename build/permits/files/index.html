@@ -283,6 +283,13 @@
     });
   });
 
+  function landOnFragment() {
+    var h = location.hash.replace(/^#/, "");
+    if (!h) return;
+    var el = document.getElementById(h);
+    if (el) el.scrollIntoView({ block: "start" });
+  }
+
   fetch("https://api.github.com/repos/1s1e/1s1e.github.io/contents/pending/secure/permits/manifest.json", {
     headers: { "Accept": "application/vnd.github+json" }
   }).then(function (res) {
@@ -363,6 +370,7 @@
         fail(listing);
       }
     });
+    landOnFragment();
   }).catch(function () {
     document.querySelectorAll(".listing").forEach(fail);
   });
