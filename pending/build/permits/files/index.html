@@ -158,12 +158,23 @@
    /pending address with its standing path
    /build/permits/files/ preserved). A future rebuild of
    this page declares its trail the same way, its place
-   taken from that source. */
+   taken from that source.
+   Toggle label (user pick a, Nov 28, 2026): each listing's
+   collapsing bar carries the word Documents as a visible
+   label at its left, in the bar's standing label form (the
+   .lt span, at the sheet's label steps), the chevron
+   standing at the right as it stands; label and chevron
+   both centre in the bar's height on the bar's standing
+   align-items:center. The bar's justify-content takes
+   space-between, so the label stands at the left end and
+   the chevron's span at the right end. The counts stand
+   in the head lines only; the label carries no count.
+   Nothing else changes. */
 :where(html.pg-dir) .recsec{ padding:9px 0 7px; border-top:1px solid var(--line-soft); }
 :where(html.pg-dir) .recsec:first-child{ border-top:none; padding-top:0; }
 :where(html.pg-dir) .recsec + .recsec{ padding-top:35px; }
 :where(html.pg-dir) .listing{ margin-top:0; border-top:1px solid var(--line-soft); padding-top:8px; }
-:where(html.pg-dir) .ltoggle{ display:flex; justify-content:flex-end; align-items:center; gap:14px; width:100%; min-height:44px; margin:0; padding:0; background:none; border:none; cursor:pointer; font-family:inherit; color:inherit; text-align:left; }
+:where(html.pg-dir) .ltoggle{ display:flex; justify-content:space-between; align-items:center; gap:14px; width:100%; min-height:44px; margin:0; padding:0; background:none; border:none; cursor:pointer; font-family:inherit; color:inherit; text-align:left; }
 :where(html.pg-dir) .ltoggle .lt{ font-weight:600; letter-spacing:.34em; text-transform:uppercase; }
 :where(html.pg-dir) .ltoggle .lright{ display:flex; align-items:center; }
 :where(html.pg-dir) .ltoggle .chev{ flex:none; width:8px; height:8px; margin-left:12px; border-right:1.5px solid var(--dim); border-bottom:1.5px solid var(--dim); transform:rotate(45deg); }
@@ -301,7 +312,7 @@
      <div class="desc">The record for The Isle itself: documents, inspections and reviews.</div>
     </div>
     <div class="listing" data-record="RESNEW-2026-005776">
-     <button type="button" class="ltoggle" aria-expanded="true" aria-controls="lrows-RESNEW-2026-005776"><span class="lright"><span class="chev" aria-hidden="true"></span></span></button>
+     <button type="button" class="ltoggle" aria-expanded="true" aria-controls="lrows-RESNEW-2026-005776"><span class="lt">Documents</span><span class="lright"><span class="chev" aria-hidden="true"></span></span></button>
      <div class="lrows" id="lrows-RESNEW-2026-005776" role="region" aria-label="Documents for RESNEW-2026-005776"></div>
     </div>
    </section>
@@ -312,7 +323,7 @@
      <div class="desc">The irrigation record: the system across the grounds.</div>
     </div>
     <div class="listing" data-record="RESPLM-2026-006023">
-     <button type="button" class="ltoggle" aria-expanded="true" aria-controls="lrows-RESPLM-2026-006023"><span class="lright"><span class="chev" aria-hidden="true"></span></span></button>
+     <button type="button" class="ltoggle" aria-expanded="true" aria-controls="lrows-RESPLM-2026-006023"><span class="lt">Documents</span><span class="lright"><span class="chev" aria-hidden="true"></span></span></button>
      <div class="lrows" id="lrows-RESPLM-2026-006023" role="region" aria-label="Documents for RESPLM-2026-006023"></div>
     </div>
    </section>
@@ -323,7 +334,7 @@
      <div class="desc">The storm water record for The Isle and its grounds.</div>
     </div>
     <div class="listing" data-record="STMWTR-2026-004185">
-     <button type="button" class="ltoggle" aria-expanded="true" aria-controls="lrows-STMWTR-2026-004185"><span class="lright"><span class="chev" aria-hidden="true"></span></span></button>
+     <button type="button" class="ltoggle" aria-expanded="true" aria-controls="lrows-STMWTR-2026-004185"><span class="lt">Documents</span><span class="lright"><span class="chev" aria-hidden="true"></span></span></button>
      <div class="lrows" id="lrows-STMWTR-2026-004185" role="region" aria-label="Documents for STMWTR-2026-004185"></div>
     </div>
    </section>
