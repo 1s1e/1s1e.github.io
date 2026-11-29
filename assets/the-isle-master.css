@@ -385,14 +385,25 @@ html:where(.pg-splash) {
 /* The page in the master frame (settled November 28, 2026): the
    page carries pg-dir beside pg-404, so the frame at the foot of
    this sheet is the sheet's own for it, and what stands here is
-   only the page's content inside the panel: the lockup, the
-   heading, the line and the home link, in the page's settled
-   steps, their colours the panel ground's own (the accent and
-   the ink of the pg-dir block). The rule div in the
-   page's markup draws no line, as it drew none standing alone.
-   The page is no longer one of the named style exceptions, and
-   its old exception sheet, /assets/404.css, whose only content
-   was the standing-alone page's system font stack, is no longer
+   only the page's content inside the panel. Its colours and text
+   stand at the master standard, not at the standing-alone page's
+   own values: the lockup is the master set's full colour lockup
+   (/assets/the-isle-vertical-colour.png, its island and lettering
+   in The Isle Navy, its crown in The Isle Green and its trunk in
+   The Isle Gold), centred in the panel as the page's logo has
+   always stood, at its standing width; the heading takes the
+   sheet's label role (12px, 600, .34em) in the panel ground's
+   accent; the line takes the description role the /ref alignment
+   settled (16.5px at 1.7) in the dim navy; and the home link
+   takes /ref's standalone small caps link form (12.5px, 700,
+   .12em, the underline in the accent, the hover to the accent).
+   The stack's vertical rhythm (the main's top padding and the
+   three margins) keeps the page's standing values: no standard
+   construction corresponds to it. The rule div in the page's
+   markup draws no line, as it drew none standing alone. The
+   page is no longer one of the named style exceptions, and its
+   old exception sheet, /assets/404.css, whose only content was
+   the standing-alone page's system font stack, is no longer
    linked: in the frame the sheet's own stack governs, the
    frame's trail and footer included. */
 :where(html.pg-404) main {
@@ -410,28 +421,28 @@ html:where(.pg-splash) {
   margin-top: 46px;
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.42em;
-  padding-left: 0.42em;
+  letter-spacing: 0.34em;
+  padding-left: 0.34em;
   text-transform: uppercase;
   color: var(--accent);
 }
 :where(html.pg-404) p {
   margin-top: 16px;
-  font-size: 15px;
+  font-size: 16.5px;
   line-height: 1.7;
-  color: var(--ink);
+  color: var(--dim);
 }
 :where(html.pg-404) a.home {
   margin-top: 28px;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.32em;
-  padding-left: 0.32em;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  padding-left: 0.12em;
   text-transform: uppercase;
   color: var(--ink);
   text-decoration: none;
   border-bottom: 1px solid var(--accent);
-  padding-bottom: 5px;
+  padding-bottom: 2px;
 }
 :where(html.pg-404) a.home:hover { color: var(--accent); }
 
