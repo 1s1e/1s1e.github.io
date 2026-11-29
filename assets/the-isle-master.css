@@ -741,6 +741,9 @@ html:where(.pg-build)[data-theme="light"] .lockup img.mark-silver { display:none
   :where(html.pg-dir) table.docs thead { display: none; }
   :where(html.pg-dir) table.docs tbody tr { display: flex; flex-wrap: wrap; align-items: baseline; border-bottom: 1px solid var(--line); }
   :where(html.pg-dir) table.docs td { border-bottom: none; }
+  :where(html.pg-dir) table.docs tbody th { border-bottom: none; }
+  :where(html.pg-dir) table.steps td.sname { flex: 1 1 0; min-width: 0; }
+  :where(html.pg-dir) table.steps td.detail { flex: 0 0 100%; padding-top: 0; }
   :where(html.pg-dir) table.docs td.dn { flex: 0 0 100%; padding-bottom: 0; }
   :where(html.pg-dir) table.docs td:nth-child(2) { flex: 1 1 0; min-width: 0; padding-top: 0; }
   :where(html.pg-dir) table.docs td.num { flex: 0 0 auto; padding-top: 0; }
@@ -2194,6 +2197,8 @@ html.pg-dir{
 :where(html.pg-dir) .group-head{ display:flex; justify-content:space-between; align-items:baseline; padding-bottom:8px; }
 :where(html.pg-dir) .group-head .g{ font-size:12px; font-weight:600; letter-spacing:.34em; text-transform:uppercase; }
 :where(html.pg-dir) .group-head .n{ font-size:12px; font-weight:600; letter-spacing:.34em; text-transform:uppercase; color:var(--dim); }
+:where(html.pg-dir) .group-head a.n{ text-decoration:none; }
+:where(html.pg-dir) .group-head a.n:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
 :where(html.pg-dir) .entry{ display:block; padding:15px 0 13px; border-top:1px solid var(--line-soft); }
 :where(html.pg-dir) .entry .top{ display:flex; justify-content:space-between; align-items:baseline; gap:14px; }
 :where(html.pg-dir) .entry .name{ font-family:var(--serif); font-weight:500; font-size:clamp(36px, 5vw, 50px); line-height:1.08; }
@@ -2232,10 +2237,30 @@ html.pg-dir{
 :where(html.pg-dir) .ltoggle:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
 :where(html.pg-dir) .lrows[hidden]{ display:none; }
 :where(html.pg-dir) .lfail{ color:var(--dim); font-size:15px; padding:7px 0 5px; }
-:where(html.pg-dir) .recsec:has(+ .recsec) table.docs tbody tr:last-child td{ border-bottom:none; }
+:where(html.pg-dir) :is(.recsec:has(+ .recsec), .listing:has(+ .listing)) table.docs tbody tr:last-child :is(td, th){ border-bottom:none; }
 @media (max-width:640px){
-  :where(html.pg-dir) .recsec:has(+ .recsec) table.docs tbody tr:last-child{ border-bottom:none; }
+  :where(html.pg-dir) :is(.recsec:has(+ .recsec), .listing:has(+ .listing)) table.docs tbody tr:last-child{ border-bottom:none; }
 }
+/* The Permits page's constructions (finalized November 29, 2026):
+   a record section carrying more than one listing stands as a
+   stack: the section's own bottom padding gives way, and each
+   listing in the stack carries the 7 under its bar as its own
+   bottom padding, the sheet's .recsec bottom value, so a listing
+   in the stack carries the complete cell a single listing
+   carries. The note rows inside the record tables take the dim
+   colour. The steps and conditions tables take their column
+   shares here: the steps at 30, 16 and 54, the conditions at
+   62, 20 and 18, so the conditions standing stands with the
+   date at the right. */
+:where(html.pg-dir) .recsec:has(> .listing + .listing){ padding-bottom:0; }
+:where(html.pg-dir) .recsec:has(> .listing + .listing) .listing{ padding-bottom:7px; }
+:where(html.pg-dir) table.docs td.note{ color:var(--dim); }
+:where(html.pg-dir) table.steps col:nth-child(1){ width:30%; }
+:where(html.pg-dir) table.steps col:nth-child(2){ width:16%; }
+:where(html.pg-dir) table.steps col:nth-child(3){ width:54%; }
+:where(html.pg-dir) table.conds col:nth-child(1){ width:62%; }
+:where(html.pg-dir) table.conds col:nth-child(2){ width:20%; }
+:where(html.pg-dir) table.conds col:nth-child(3){ width:18%; }
 @media (min-width:641px){
   :where(html.pg-dir) .recsec + .recsec{ padding-top:36px; }
 }

@@ -17,55 +17,17 @@
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://1s1e.com/assets/the-isle-master.css">
 <style>
-/* Permits page, built November 29, 2026 from the approved sample, at the user's
-   direction: three sections that match Files, one for each permit,
-   containing the three sections only. The frame, the section
-   shells and joins, the section heads, the fold shells and every
-   fold body stand in the master sheet's own constructions (its
-   pg-dir group-head, entry, listing and table families, as Files
-   renders them) and stand in the sheet, not here. What stands in
-   this block is the page's own, each piece named: the
-   stacked-listing construction (a listing in the stack carries the
-   complete cell the sheet gives Files' single listing: its rule and
-   8 over the bar from the sheet's .listing form, and the 7 under the
-   bar as its own bottom padding, the sheet's .recsec bottom value;
-   the section's own bottom padding stands at 0 here because the
-   last listing already carries its 7); the Documents
-   link in the group head (its underline removed, and a
-   focus-visible outline in the sheet's form, as the Directory
-   entry takes); the dim
-   colour of the note rows inside the table bodies (their spacing
-   is the sheet's table spacing, not this block's); and the sheet's
-   section-join rule, which lifts the last body row's rule where
-   a section follows, extended to the standing cell and to the
-   listing joins inside a section (the sheet's form of that rule
-   names td only, because Files' body rows carry no th), so one
-   rule stands at each join and never two; and the phone form's
-   label-cell border (the sheet's phone form takes the border off
-   the plain cells only, so a label cell in a body row keeps its
-   own short line under the label; here the label cells in body
-   rows lose theirs too, and the row's rule stands alone; and in
-   that same phone form the join lift stands on the row itself,
-   as the sheet's own phone rule stands for section joins, since
-   at phone width the row carries the border, not the cells),
-   with
-   the steps table's phone lines (the step's name and standing on
-   one line, its detail on the next). The steps and conditions
-   tables carry their column shares as colgroups in their markup:
-   the steps at 30, 16 and 54, the conditions at 62, 20 and 18,
-   so the conditions standing stands with the date at the right. */
-:where(html.pg-dir) .recsec{ padding-bottom:0; }
-:where(html.pg-dir) .listing{ padding-bottom:7px; }
-:where(html.pg-dir) .group-head a.n{ text-decoration:none; }
-:where(html.pg-dir) .group-head a.n:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
-:where(html.pg-dir) table.docs td.note{ color:var(--dim); }
-:where(html.pg-dir) :is(.recsec:has(+ .recsec), .listing:has(+ .listing)) table.docs tbody tr:last-child :is(td, th){ border-bottom:none; }
-@media (max-width:640px){
-:where(html.pg-dir) table.docs tbody th{ border-bottom:none; }
-:where(html.pg-dir) .listing:has(+ .listing) table.docs tbody tr:last-child{ border-bottom:none; }
-:where(html.pg-dir) table.steps td.sname{ flex:1 1 0; min-width:0; }
-:where(html.pg-dir) table.steps td.detail{ flex:0 0 100%; padding-top:0; }
-}
+/* Finalized November 29, 2026: the page's settled constructions stand
+   in the master sheet as its own, placed with their families: the
+   stacked-listing construction, the note rows' colour and the steps
+   and conditions tables' column shares in the sheet's pg-dir record
+   family, the Documents link's rules with the sheet's group-head
+   rules, the join lift as the sheet's own section-join rule extended
+   to the listing joins inside a section and to the standing cells,
+   and the phone form's label-cell border and the steps table's
+   phone lines in the sheet's phone table form. Nothing stands
+   below: the page carries no rule of its own. The page's earlier
+   notes stand in the repository's log. */
 </style>
 </head>
 <body>
@@ -93,7 +55,7 @@
      <button type="button" class="ltoggle" aria-expanded="false" aria-controls="sub-resnew-processing"><span class="lt">Progress</span><span class="lright"><span class="chev" aria-hidden="true"></span></span></button>
      <div class="lrows" id="sub-resnew-processing" role="region" aria-label="Progress for RESNEW-2026-005776" hidden>
     <table class="docs steps">
-     <colgroup><col style="width:30%"><col style="width:16%"><col style="width:54%"></colgroup>
+     <colgroup><col><col><col></colgroup>
      <tbody>
      <tr><td class="note" colspan="3">5 of 12 steps are complete. Building Review is active, due 12/01/2026.</td></tr>
      <tr><th scope="row">Applied</th><td colspan="2">11/17/2026</td></tr>
@@ -165,7 +127,7 @@
      <button type="button" class="ltoggle" aria-expanded="false" aria-controls="sub-resnew-conditions"><span class="lt">Conditions</span><span class="lright"><span class="chev" aria-hidden="true"></span></span></button>
      <div class="lrows" id="sub-resnew-conditions" role="region" aria-label="Conditions for RESNEW-2026-005776" hidden>
     <table class="docs conds">
-     <colgroup><col style="width:62%"><col style="width:20%"><col style="width:18%"></colgroup>
+     <colgroup><col><col><col></colgroup>
      <tbody>
      <tr><td class="note" colspan="3">5 conditions are still open, 2 are met, 7 in total.</td></tr>
      <tr><td class="dn">Air Filtration-Blower Door Test Report</td><th>Applied</th><td class="num">11/17/2026</td></tr>
@@ -190,7 +152,7 @@
      <button type="button" class="ltoggle" aria-expanded="false" aria-controls="sub-resplm-processing"><span class="lt">Progress</span><span class="lright"><span class="chev" aria-hidden="true"></span></span></button>
      <div class="lrows" id="sub-resplm-processing" role="region" aria-label="Progress for RESPLM-2026-006023" hidden>
     <table class="docs steps">
-     <colgroup><col style="width:30%"><col style="width:16%"><col style="width:54%"></colgroup>
+     <colgroup><col><col><col></colgroup>
      <tbody>
      <tr><td class="note" colspan="3">Permit issued 11/18/2026. Inspection is active.</td></tr>
      <tr><th scope="row">Applied</th><td colspan="2">11/18/2026</td></tr>
@@ -242,7 +204,7 @@
      <button type="button" class="ltoggle" aria-expanded="false" aria-controls="sub-stmwtr-processing"><span class="lt">Progress</span><span class="lright"><span class="chev" aria-hidden="true"></span></span></button>
      <div class="lrows" id="sub-stmwtr-processing" role="region" aria-label="Progress for STMWTR-2026-004185" hidden>
     <table class="docs steps">
-     <colgroup><col style="width:30%"><col style="width:16%"><col style="width:54%"></colgroup>
+     <colgroup><col><col><col></colgroup>
      <tbody>
      <tr><td class="note" colspan="3">1 of 2 steps is complete. Inspection is active, due 11/24/2026.</td></tr>
      <tr><th scope="row">Applied</th><td colspan="2">11/24/2026</td></tr>
