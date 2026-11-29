@@ -713,11 +713,38 @@ html:where(.pg-build)[data-theme="light"] .lockup img.mark-silver { display:none
 :where(html.pg-permits) .note { font-size: 13px; line-height: 1.55; color: var(--ivory-soft); margin: 0 0 10px 0; max-width: 62ch; }
 :where(html.pg-permits) table.docs, :where(html.pg-permits) table.conds, :where(html.pg-dir) table.docs { width: 100%; border-collapse: collapse; font-size: 14.5px; }
 :where(html.pg-permits) table.docs th, :where(html.pg-permits) table.conds th, :where(html.pg-dir) table.docs th { text-align: left; font-size: 10.5px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--dim-sm); font-weight: 600; padding: 8px 10px 8px 0; border-bottom: 1px solid var(--gold-line); }
-:where(html.pg-permits) table.docs td, :where(html.pg-permits) table.conds td { padding: 8px 10px 8px 0; border-bottom: 1px solid var(--gold-line); vertical-align: top; line-height: 1.45; }
-:where(html.pg-permits) table.docs .num, :where(html.pg-permits) table.conds .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; padding-right: 0; }
-:where(html.pg-permits) table.docs th.num, :where(html.pg-permits) table.conds th.num { text-align: right; padding-right: 0; }
-:where(html.pg-permits) table.docs td.num:not(:last-child), :where(html.pg-permits) table.docs th.num:not(:last-child) { padding-right: 18px; }
-:where(html.pg-permits) td.dn { overflow-wrap: anywhere; }
+:where(html.pg-permits) table.docs td, :where(html.pg-permits) table.conds td, :where(html.pg-dir) table.docs td { padding: 8px 10px 8px 0; border-bottom: 1px solid var(--gold-line); vertical-align: top; line-height: 1.45; }
+:where(html.pg-permits) table.docs .num, :where(html.pg-permits) table.conds .num, :where(html.pg-dir) table.docs .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; padding-right: 0; }
+:where(html.pg-permits) table.docs th.num, :where(html.pg-permits) table.conds th.num, :where(html.pg-dir) table.docs th.num { text-align: right; padding-right: 0; }
+:where(html.pg-permits) table.docs td.num:not(:last-child), :where(html.pg-permits) table.docs th.num:not(:last-child), :where(html.pg-dir) table.docs td.num:not(:last-child), :where(html.pg-dir) table.docs th.num:not(:last-child) { padding-right: 18px; }
+:where(html.pg-permits) td.dn, :where(html.pg-dir) table.docs td.dn { overflow-wrap: anywhere; }
+/* The Directory register table (the Files page, finalized
+   November 28, 2026): the row hover paints the tint on the row
+   itself, so it runs the row's full width at every width; at
+   641px and up the three tables take one shared column layout,
+   the shares computed from the measured need at the narrowest
+   fixed-layout table, so the TYPE, SIZE and DATE edges coincide
+   in every section and each cell holds its text inside its own
+   padding; at phone width the type stands under the name, the
+   size and date at the right on the same line, the three on one
+   baseline, and the column heads come off. */
+:where(html.pg-dir) table.docs tbody tr:hover { background: var(--entry-hover); }
+@media (min-width: 641px) {
+  :where(html.pg-dir) table.docs { table-layout: fixed; }
+  :where(html.pg-dir) table.docs th:nth-child(1) { width: 37.55%; }
+  :where(html.pg-dir) table.docs th:nth-child(2) { width: 37.43%; }
+  :where(html.pg-dir) table.docs th:nth-child(3) { width: 13.33%; }
+  :where(html.pg-dir) table.docs th:nth-child(4) { width: 11.69%; }
+}
+@media (max-width: 640px) {
+  :where(html.pg-dir) table.docs { border-collapse: separate; border-spacing: 0; }
+  :where(html.pg-dir) table.docs thead { display: none; }
+  :where(html.pg-dir) table.docs tbody tr { display: flex; flex-wrap: wrap; align-items: baseline; border-bottom: 1px solid var(--line); }
+  :where(html.pg-dir) table.docs td { border-bottom: none; }
+  :where(html.pg-dir) table.docs td.dn { flex: 0 0 100%; padding-bottom: 0; }
+  :where(html.pg-dir) table.docs td:nth-child(2) { flex: 1 1 0; min-width: 0; padding-top: 0; }
+  :where(html.pg-dir) table.docs td.num { flex: 0 0 auto; padding-top: 0; }
+}
 :where(html.pg-permits) ul.steps { list-style: none; margin: 0; padding: 0; font-size: 13.5px; line-height: 1.5; }
 :where(html.pg-permits) ul.steps li { padding: 7px 0; border-bottom: 1px solid var(--gold-line); }
 :where(html.pg-permits) ul.steps li:last-child { border-bottom: none; }
@@ -2182,6 +2209,35 @@ html.pg-dir{
 :where(html.pg-dir) .record .cat{ font-weight:700; font-size:10.5px; letter-spacing:.26em; text-transform:uppercase; color:var(--accent); }
 :where(html.pg-dir) .record .desc{ color:var(--dim); font-size:14.5px; line-height:1.6; margin-top:6px; }
 :where(html.pg-dir) .record:hover .rid{ color:var(--accent); }
+/* The Files page's record sections (finalized November 28, 2026):
+   the section's own padding and rule, the listing under it, and
+   the listing's toggle bar, the Documents label at its left and
+   the chevron at its right, both centred in the bar's height.
+   At each join between sections one shared rule stands, the
+   following section's own top rule: the table above the join
+   gives up its closing rule, and the pixel it stood in is
+   returned to the following section's padding at 641px and up,
+   so the join measures 44px there; at phone width the padding
+   stands as it stands and the join measures 43px, as recorded
+   for the build round. */
+:where(html.pg-dir) .recsec{ padding:9px 0 7px; border-top:1px solid var(--line-soft); }
+:where(html.pg-dir) .recsec:first-child{ border-top:none; padding-top:0; }
+:where(html.pg-dir) .recsec + .recsec{ padding-top:35px; }
+:where(html.pg-dir) .listing{ margin-top:0; border-top:1px solid var(--line-soft); padding-top:8px; }
+:where(html.pg-dir) .ltoggle{ display:flex; justify-content:space-between; align-items:center; gap:14px; width:100%; min-height:44px; margin:0; padding:0; background:none; border:none; cursor:pointer; font-family:inherit; color:inherit; text-align:left; }
+:where(html.pg-dir) .ltoggle .lright{ display:flex; align-items:center; }
+:where(html.pg-dir) .ltoggle .chev{ flex:none; width:8px; height:8px; margin-left:12px; border-right:1.5px solid var(--dim); border-bottom:1.5px solid var(--dim); transform:rotate(45deg); }
+:where(html.pg-dir) .ltoggle[aria-expanded="false"] .chev{ transform:rotate(-45deg); }
+:where(html.pg-dir) .ltoggle:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+:where(html.pg-dir) .lrows[hidden]{ display:none; }
+:where(html.pg-dir) .lfail{ color:var(--dim); font-size:15px; padding:7px 0 5px; }
+:where(html.pg-dir) .recsec:has(+ .recsec) table.docs tbody tr:last-child td{ border-bottom:none; }
+@media (max-width:640px){
+  :where(html.pg-dir) .recsec:has(+ .recsec) table.docs tbody tr:last-child{ border-bottom:none; }
+}
+@media (min-width:641px){
+  :where(html.pg-dir) .recsec + .recsec{ padding-top:36px; }
+}
 /* The record section head, in /ref's section row form (settled
    November 28, 2026): the category and the count stand together
    on one line above the identifier, and the identifier takes
