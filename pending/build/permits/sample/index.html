@@ -24,7 +24,13 @@
    fold body stand in the master sheet's own constructions (its
    pg-dir group-head, entry, listing and table families, as Files
    renders them) and stand in the sheet, not here. What stands in
-   this block is the sample's own, each piece named: the Documents
+   this block is the sample's own, each piece named: the
+   stacked-listing construction (a listing in the stack carries the
+   complete cell the sheet gives Files' single listing: its rule and
+   8 over the bar from the sheet's .listing form, and the 7 under the
+   bar as its own bottom padding, the sheet's .recsec bottom value;
+   the section's own bottom padding stands at 0 here because the
+   last listing already carries its 7); the Documents
    link row's link-form adjustments (an anchor carries no button
    reset, so its underline is removed and its line-height stands
    at normal, the value the sheet's bars take from the button
@@ -40,7 +46,9 @@
    carry no th); and the standing note that takes the Conditions
    fold's place on RESPLM, at the fold's own place, with no gap
    of its own. */
-:where(html.pg-dir) a.ltoggle{ text-decoration:none; line-height:normal; }
+:where(html.pg-dir) .recsec{ padding-bottom:0; }
+:where(html.pg-dir) .listing{ padding-bottom:7px; }
+:where(html.pg-dir) a.ltoggle{ text-decoration:none; line-height:normal; font-size:16px; }
 :where(html.pg-dir) a.ltoggle .chev{ transform:rotate(-45deg); }
 :where(html.pg-dir) table.docs td.note{ color:var(--dim); }
 :where(html.pg-dir) .recsec:has(+ .recsec) table.docs tbody tr:last-child th{ border-bottom:none; }
