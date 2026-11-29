@@ -149,7 +149,7 @@
     var h = location.hash.replace(/^#/, '');
     if (!h) return;
     var el = document.getElementById(h);
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (el) el.scrollIntoView({ block: 'start' });
   }
   document.getElementById('gateform').addEventListener('submit', function (ev) {
     ev.preventDefault();
