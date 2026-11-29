@@ -158,8 +158,16 @@
    sheet's focus form does not arise. Nothing else changes.
    (Correction, Nov 28, 2026: the sheet's pg-dir block now carries
    the token's light-ground value, so the rule below uses
-   var(--entry-hover) itself; the painted value is unchanged.) */
-:where(html.pg-dir) table.docs tbody tr:hover td{ background:var(--entry-hover); }
+   var(--entry-hover) itself; the painted value is unchanged.)
+   (Correction, Nov 28, 2026: the tint moves from the cells to the row
+   itself. On the cells it stepped at phone width, where the phone
+   form's cells stand at different heights: the size and date cells
+   ended above the foot of the name and type cells, leaving a notch
+   at the row's bottom right and the size and date standing outside
+   the painted shape. On the row the tint paints as one rectangle
+   over the whole row at every width, the cells transparent above
+   it. The painted value and the hover's reach are unchanged.) */
+:where(html.pg-dir) table.docs tbody tr:hover{ background:var(--entry-hover); }
 :where(html.pg-dir) .lfail{ color:var(--dim); font-size:15px; padding:7px 0 5px; }
 :where(html.pg-dir) .zone{ color:var(--dim); font-size:13.5px; line-height:1.6; margin-top:22px; }
 :where(html.pg-dir) .zone a{ color:var(--accent); }
