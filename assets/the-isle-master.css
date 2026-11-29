@@ -127,7 +127,7 @@ a{ color:inherit; }
 .t-serif-line{ font-family:var(--serif); font-weight:500; font-style:italic; font-size:19px; line-height:1.4; }
 .t-heading{ font-family:var(--serif); font-weight:500; font-size:34px; line-height:1.15; }
 .t-body{ font-family:var(--sans); font-weight:400; font-size:17px; line-height:1.65; }
-.t-label, :where(html.pg-dir) .ltoggle .lt{ font-family:var(--sans); font-weight:600; font-size:12px; letter-spacing:.34em; text-transform:uppercase; }
+.t-label, :where(html.pg-dir) .ltoggle .lt, :where(html.pg-dir) .subhead{ font-family:var(--sans); font-weight:600; font-size:12px; letter-spacing:.34em; text-transform:uppercase; }
 .t-small{ font-family:var(--sans); font-weight:400; font-size:10.5px; letter-spacing:.26em; }
 
 /* The silver dot that heads a status group */
@@ -2223,13 +2223,23 @@ html.pg-dir{
 :where(html.pg-dir) .recsec{ padding:9px 0 7px; border-top:1px solid var(--line-soft); }
 :where(html.pg-dir) .recsec:first-child{ border-top:none; padding-top:0; }
 :where(html.pg-dir) .recsec + .recsec{ padding-top:35px; }
-:where(html.pg-dir) .listing{ margin-top:0; border-top:1px solid var(--line-soft); padding-top:8px; }
-:where(html.pg-dir) .ltoggle{ display:flex; justify-content:space-between; align-items:center; gap:14px; width:100%; min-height:44px; margin:0; padding:0; background:none; border:none; cursor:pointer; font-family:inherit; color:inherit; text-align:left; }
+/* The fold family, unified November 29, 2026 in the Permits
+   rebuild: one construction for the listing on Files and the
+   folds on Permits, the wrapper's rule and the 8px depth below
+   it (9px from the rule to the bar), the bar's form with its
+   chevron and its focus ring, and the hidden body; the bar's
+   label takes the label type role above. The listing stands
+   directly under its entry, its gap the entry's own padding;
+   the fold stands 18px below what precedes it. */
+:where(html.pg-dir) .listing, :where(html.pg-dir) .sub{ border-top:1px solid var(--line-soft); padding-top:8px; }
+:where(html.pg-dir) .listing{ margin-top:0; }
+:where(html.pg-dir) .sub{ margin-top:18px; }
+:where(html.pg-dir) .ltoggle, :where(html.pg-dir) button.subhead{ display:flex; justify-content:space-between; align-items:center; gap:14px; width:100%; min-height:44px; margin:0; padding:0; background:none; border:none; cursor:pointer; font-family:inherit; color:inherit; text-align:left; }
 :where(html.pg-dir) .ltoggle .lright{ display:flex; align-items:center; }
-:where(html.pg-dir) .ltoggle .chev{ flex:none; width:8px; height:8px; margin-left:12px; border-right:1.5px solid var(--dim); border-bottom:1.5px solid var(--dim); transform:rotate(45deg); }
-:where(html.pg-dir) .ltoggle[aria-expanded="false"] .chev{ transform:rotate(-45deg); }
-:where(html.pg-dir) .ltoggle:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
-:where(html.pg-dir) .lrows[hidden]{ display:none; }
+:where(html.pg-dir) .ltoggle .chev, :where(html.pg-dir) button.subhead .chev{ flex:none; width:8px; height:8px; margin-left:12px; border-right:1.5px solid var(--dim); border-bottom:1.5px solid var(--dim); transform:rotate(45deg); }
+:where(html.pg-dir) .ltoggle[aria-expanded="false"] .chev, :where(html.pg-dir) button.subhead[aria-expanded="false"] .chev{ transform:rotate(-45deg); }
+:where(html.pg-dir) .ltoggle:focus-visible, :where(html.pg-dir) button.subhead:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+:where(html.pg-dir) .lrows[hidden], :where(html.pg-dir) .subbody[hidden]{ display:none; }
 :where(html.pg-dir) .lfail{ color:var(--dim); font-size:15px; padding:7px 0 5px; }
 :where(html.pg-dir) .recsec:has(+ .recsec) table.docs tbody tr:last-child td{ border-bottom:none; }
 @media (max-width:640px){
