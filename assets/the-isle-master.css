@@ -2109,6 +2109,13 @@ html:where(.pg-3d), :where(html.pg-3d) body { height: 100%; overflow: hidden; }
    four sides, the wordmark alone in the header band, the depth
    line at the head of the panel, and the footer row of THE ISLE,
    the palm and 1S1E.COM, its words inset to the body's measure.
+   The page stands full height, a column at least the viewport's
+   height: on a short page the panel grows to meet the footer
+   band at the bottom of the screen, its content keeping its
+   standing top-anchored place and the extra ivory gathering
+   below it inside the panel (the short-page form, settled
+   November 28, 2026); on a long page the band follows the
+   content exactly as it always has.
    The frame's values are keyed by ground, not by mode: the bands
    carry the dark ground's steps, the panel the light ground's.
    The header wordmark is the shared file
@@ -2140,6 +2147,7 @@ html.pg-dir{
 :where(html.pg-dir) body{
   background:#1d2a3b; color:var(--ink); font-size:17px; line-height:1.65;
   -webkit-font-smoothing:auto; overflow-x:visible;
+  display:flex; flex-direction:column; min-height:100vh; min-height:100dvh;
 }
 :where(html.pg-dir) a{ text-decoration:none; }
 :where(html.pg-dir) img{ display:block; }
@@ -2216,9 +2224,12 @@ html.pg-dir{
   :where(html.pg-dir) .hh-word{ font-size:38.55px; letter-spacing:12.95px; line-height:61.66px; transform:translateX(6.5px); }
 }
 
-/* The panel */
+/* The panel: the growing member of the frame's full-height
+   column, so on a short page its bottom edge meets the footer
+   band at the bottom of the screen. */
 :where(html.pg-dir) .panel{
   position:relative; background:var(--ground); max-width:1020px;
+  flex:1 0 auto; width:100%;
   padding-left:39px; padding-right:39px; padding-bottom:52px;
   border:1px solid rgba(192,192,192,.30);
 }
