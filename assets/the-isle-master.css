@@ -2201,6 +2201,7 @@ html.pg-dir{
 :where(html.pg-dir) .entry .cat{ font-size:11.5px; font-weight:700; letter-spacing:.22em; text-transform:uppercase; color:var(--accent); margin-top:2px; }
 :where(html.pg-dir) .entry .desc{ color:var(--dim); font-size:16.5px; line-height:1.7; margin-top:2px; }
 :where(html.pg-dir) .entry:hover{ background:var(--entry-hover); }
+:where(html.pg-dir) .entry:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
 :where(html.pg-dir) .records{ margin:2px 0 14px 16px; border-left:1px solid var(--line); padding-left:18px; }
 :where(html.pg-dir) .record{ display:block; padding:9px 0 7px; border-top:1px solid var(--line-soft); }
 :where(html.pg-dir) .record:first-child{ border-top:none; }
