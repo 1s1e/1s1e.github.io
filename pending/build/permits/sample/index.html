@@ -44,7 +44,11 @@
    label-cell border (the sheet's phone form takes the border off
    the plain cells only, so a label cell in a body row keeps its
    own short line under the label; here the label cells in body
-   rows lose theirs too, and the row's rule stands alone), with
+   rows lose theirs too, and the row's rule stands alone; and in
+   that same phone form the join lift stands on the row itself,
+   as the sheet's own phone rule stands for section joins, since
+   at phone width the row carries the border, not the cells),
+   with
    the steps table's phone lines (the step's name and standing on
    one line, its detail on the next). The steps and conditions
    tables carry their column shares as colgroups in their markup:
@@ -58,6 +62,7 @@
 :where(html.pg-dir) :is(.recsec:has(+ .recsec), .listing:has(+ .listing)) table.docs tbody tr:last-child :is(td, th){ border-bottom:none; }
 @media (max-width:640px){
 :where(html.pg-dir) table.docs tbody th{ border-bottom:none; }
+:where(html.pg-dir) .listing:has(+ .listing) table.docs tbody tr:last-child{ border-bottom:none; }
 :where(html.pg-dir) table.steps td.sname{ flex:1 1 0; min-width:0; }
 :where(html.pg-dir) table.steps td.detail{ flex:0 0 100%; padding-top:0; }
 }
