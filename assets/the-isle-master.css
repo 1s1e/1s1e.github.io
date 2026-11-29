@@ -128,7 +128,6 @@ a{ color:inherit; }
 .t-heading{ font-family:var(--serif); font-weight:500; font-size:34px; line-height:1.15; }
 .t-body{ font-family:var(--sans); font-weight:400; font-size:17px; line-height:1.65; }
 .t-label, :where(html.pg-dir) .ltoggle .lt{ font-family:var(--sans); font-weight:600; font-size:12px; letter-spacing:.34em; text-transform:uppercase; }
-:where(html.pg-dir) .ltoggle .lcount{ font-family:var(--sans); font-weight:700; font-size:12px; letter-spacing:.34em; text-transform:uppercase; }
 .t-small{ font-family:var(--sans); font-weight:400; font-size:10.5px; letter-spacing:.26em; }
 
 /* The silver dot that heads a status group */
