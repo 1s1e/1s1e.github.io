@@ -22,7 +22,9 @@
 <link rel="stylesheet" href="/assets/the-isle-master.css" />
 
 <style>html.pg-secure body{ min-height:100dvh; } html.pg-secure .box{ transform:translateY(-40px); } html.pg-secure .box .logo{ width:min(530px,86vw); margin-left:50%; transform:translateX(-50%); }
-.demo-trail{ position:fixed; top:0; left:50%; transform:translateX(-50%); width:min(1020px,92vw); padding-top:14px; font-family:"Source Sans 3",sans-serif; font-size:13px; font-weight:600; letter-spacing:.22em; text-transform:uppercase; }
+.demo-band{ position:fixed; top:0; left:0; right:0; height:164px; background:#1d2a3b; }
+.demo-trail{ position:absolute; left:50%; transform:translateX(-50%); bottom:13px; width:min(1020px,92vw); font-family:"Source Sans 3",sans-serif; font-size:13px; font-weight:600; letter-spacing:.22em; text-transform:uppercase; }
+@media (max-width:640px){ .demo-band{ height:120px; } }
 .demo-trail a{ color:#C0C0C0; text-decoration:none; }
 .demo-trail .cur{ color:#f0e8d5; }
 .demo-trail .sep{ color:#C0C0C0; margin:0 6px; }
@@ -35,7 +37,7 @@
 @media (max-width:640px){ .demo-foot .fh3r-in{ padding-top:12px; padding-bottom:12px; } }</style>
 </head>
 <body>
-  <nav class="demo-trail" aria-label="Depth"><a href="https://1s1e.com/dir/">Directory</a><span class="sep">/</span><span class="cur">Secure</span></nav>
+  <header class="demo-band"><nav class="demo-trail" aria-label="Depth"><a href="https://1s1e.com/dir/">Directory</a><span class="sep">/</span><span class="cur">Secure</span></nav></header>
   <form class="box" id="f">
     <div class="logo">
       <img class="lg-dark" src="/assets/the-isle-vertical-silver-colourtree.png" alt="The Isle" />
