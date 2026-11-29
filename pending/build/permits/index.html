@@ -25,16 +25,21 @@
    succeeding the old Permits & Documents page, and standing at
    /pending/build/permits/ for its verification in that form. The frame, the section shells and the
    section joins are the master sheet's own (its pg-dir .recsec
-   family), and the section heads take the sheet's record values
-   outright (settlement, November 29, 2026). What stands in this
-   block is the page's own: the head row and status word the sheet
-   carries no family for, the Files link line in each record
-   section's head, the facts grid, the fold family, the list
-   families, the update block, the source line and the phone block,
-   their text at the sheet's unified steps, the 14.5px reading step
-   and the 12px label role (settlement, November 29, 2026). They
-   stand here until the page's finalization moves them into the
-   sheet on the Files pattern. */
+   family), the fold family stands in the sheet as its own unified
+   construction, shared with the Files listing (rebuild, November
+   29, 2026; spec at workspace/build-round/permits-rebuild/spec.md),
+   and the section heads take the sheet's record values outright
+   (settlement, November 29, 2026). What stands in this block is
+   the page's own, each family named: the section head row and its
+   status word, at the sheet's record values, their sheet home
+   waiting on the /style round's settlement of the sheet's
+   record-family disagreement (spacing audit F3); the Files link
+   line in each record section's head; the facts grid; the fold
+   notes; the step list; the inspection and condition families;
+   the update facts and the update block's link; the source line;
+   and the phone forms. Their text stands at the sheet's unified
+   steps, the 14.5px reading step and the 12px label role
+   (settlement, November 29, 2026). */
 :where(html.pg-dir) .recsec .cat{ font-size:10.5px; font-weight:700; letter-spacing:.26em; text-transform:uppercase; color:var(--accent); }
 :where(html.pg-dir) .recsec .top{ display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin-top:8px; }
 :where(html.pg-dir) .recsec .rid{ font-family:var(--serif); font-weight:600; font-size:21px; overflow-wrap:anywhere; }
@@ -47,13 +52,6 @@
 :where(html.pg-dir) .recsec .fact{ display:flex; gap:10px; align-items:baseline; }
 :where(html.pg-dir) .recsec .fk{ font-size:10.5px; font-weight:600; letter-spacing:.26em; text-transform:uppercase; color:var(--dim); flex:none; }
 :where(html.pg-dir) .recsec .fv{ font-size:14.5px; }
-:where(html.pg-dir) .sub{ margin-top:18px; border-top:1px solid var(--line-soft); padding-top:12px; }
-:where(html.pg-dir) .subhead{ font-size:12px; font-weight:600; letter-spacing:.34em; text-transform:uppercase; }
-:where(html.pg-dir) button.subhead{ display:flex; justify-content:space-between; align-items:center; gap:14px; width:100%; min-height:44px; margin:0; padding:0; background:none; border:none; cursor:pointer; font-family:inherit; color:inherit; text-align:left; }
-:where(html.pg-dir) button.subhead .chev{ flex:none; width:8px; height:8px; margin-left:12px; border-right:1.5px solid var(--dim); border-bottom:1.5px solid var(--dim); transform:rotate(45deg); }
-:where(html.pg-dir) button.subhead[aria-expanded="false"] .chev{ transform:rotate(-45deg); }
-:where(html.pg-dir) button.subhead:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
-:where(html.pg-dir) .subbody[hidden]{ display:none; }
 :where(html.pg-dir) .sub .note{ color:var(--dim); font-size:14.5px; line-height:1.6; margin-top:8px; }
 :where(html.pg-dir) .steps{ list-style:none; margin:4px 0 0; padding:0; }
 :where(html.pg-dir) .steps li{ font-size:14.5px; line-height:1.6; padding:6px 0; border-top:1px solid var(--line-soft); }
@@ -67,7 +65,6 @@
 :where(html.pg-dir) .crow .cmeta{ display:flex; gap:18px; align-items:baseline; white-space:nowrap; }
 :where(html.pg-dir) .crow .cdt{ font-size:14.5px; color:var(--dim); }
 :where(html.pg-dir) .upd .facts{ margin-top:12px; }
-:where(html.pg-dir) .upd .sub{ margin-top:18px; }
 :where(html.pg-dir) .upd a{ color:var(--accent); }
 :where(html.pg-dir) .src{ color:var(--dim); font-size:14.5px; line-height:1.6; margin-top:18px; }
 @media (max-width:560px){
@@ -258,12 +255,14 @@
    <section class="recsec upd">
     <div class="cat">The Last Check</div>
     <div class="top"><span class="rid">November 25, 2026 · 11:35 AM</span></div>
-    <button type="button" class="subhead stoggle" aria-expanded="false" aria-controls="sub-upd-lastcheck"><span>THE LAST CHECK</span><span class="chev" aria-hidden="true"></span></button>
-    <div class="subbody" id="sub-upd-lastcheck" role="region" aria-label="The Last Check" hidden>
-    <div class="facts">
-     <div class="fact wide"><span class="fv">A new record, a status change and two new documents were found.</span></div>
-     <div class="fact"><span class="fk">ACTION</span><span class="fv">Full check completed against the record. The four new documents were downloaded and read in full.</span></div>
-    </div>
+    <div class="sub">
+     <button type="button" class="subhead stoggle" aria-expanded="false" aria-controls="sub-upd-lastcheck"><span>What the check found</span><span class="chev" aria-hidden="true"></span></button>
+     <div class="subbody" id="sub-upd-lastcheck" role="region" aria-label="What the check found" hidden>
+     <div class="facts">
+      <div class="fact wide"><span class="fv">A new record, a status change and two new documents were found.</span></div>
+      <div class="fact"><span class="fk">ACTION</span><span class="fv">Full check completed against the record. The four new documents were downloaded and read in full.</span></div>
+     </div>
+     </div>
     </div>
     <div class="sub">
      <button type="button" class="subhead stoggle" aria-expanded="false" aria-controls="sub-upd-next"><span>WHAT HAPPENS NEXT</span><span class="chev" aria-hidden="true"></span></button>
