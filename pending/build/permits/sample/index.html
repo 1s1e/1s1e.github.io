@@ -25,21 +25,31 @@
    standing as prepared texts, not settlements) was added the same
    day at the user's direction, in the sheet's group-head and entry
    constructions exactly as /build carries them, with no page CSS.
-   The frame, the
+   A second correction the same day, also at the user's direction:
+   every section head takes Files' head form exactly, the record's
+   standing in the group head's right cell at the count's form in
+   place of a documents count, the identifier standing alone in its
+   entry, and the sections' facts stand as ruled rows (the frows
+   family below, the fold bodies' row form), the facts grid dropped
+   from the sections and standing only inside the update block's
+   folds; the head's phone stack rule leaves the block with its
+   subject, the standing's place in the entry's top row. The frame, the
    section shells and joins, the section heads and the fold shells
    are the master sheet's own constructions (its pg-dir group-head,
    entry and listing families, as Files and /dir render them) and
    stand in the sheet, not here. What stands in this block is the
    sample's own, each family cited to the spec: the Documents link
-   line, the facts grid and its label step, the fold gap, the fold
+   line, the facts rows and the facts grid and their label step, the fold gap, the fold
    body families (notes, rows, group heads, condition rows), the
-   update facts' fold margin, the source line, and the phone stack
-   of the head's top row (walk point 6). */
+   update facts' fold margin, and the source line. */
 :where(html.pg-dir) .flink{ display:flex; gap:10px; align-items:baseline; margin-top:0; }
 :where(html.pg-dir) .flink a{ font-size:14.5px; color:var(--accent); }
 :where(html.pg-dir) .facts{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:8px 34px; margin-top:14px; }
 :where(html.pg-dir) .fact{ display:flex; gap:10px; align-items:baseline; }
 :where(html.pg-dir) .fact.wide{ grid-column:1 / -1; }
+:where(html.pg-dir) .frows{ margin-top:14px; }
+:where(html.pg-dir) .frow{ display:flex; gap:10px; align-items:baseline; padding:7px 0; border-top:1px solid var(--line-soft); }
+:where(html.pg-dir) .frow:first-child{ border-top:none; }
 :where(html.pg-dir) .fk{ font-size:10.5px; font-weight:600; letter-spacing:.26em; text-transform:uppercase; color:var(--dim); flex:none; }
 :where(html.pg-dir) .fv{ font-size:14.5px; }
 :where(html.pg-dir) .fold{ margin-top:18px; }
@@ -57,7 +67,6 @@
 :where(html.pg-dir) .upd a{ color:var(--accent); }
 :where(html.pg-dir) .src{ color:var(--dim); font-size:14.5px; line-height:1.6; margin-top:18px; }
 @media (max-width:560px){
-  :where(html.pg-dir) .entry .top{ flex-direction:column; align-items:flex-start; gap:8px; }
   :where(html.pg-dir) .facts{ grid-template-columns:1fr; }
   :where(html.pg-dir) .crow{ flex-direction:column; align-items:flex-start; gap:2px; }
 }
@@ -90,26 +99,26 @@
      <div class="top"><span class="name">The three records</span></div>
     <div class="desc">The standing of the three permit records.</div>
     </div>
-    <div class="facts">
-     <div class="fact"><span class="fk">RESNEW-2026-005776</span><span class="fv">Pending Additional Review</span></div>
-     <div class="fact"><span class="fk">RESPLM-2026-006023</span><span class="fv">Permit Issued</span></div>
-     <div class="fact"><span class="fk">STMWTR-2026-004185</span><span class="fv">Permit Issued</span></div>
-     <div class="fact"><span class="fk">Inspections</span><span class="fv">35 upcoming, 0 completed</span></div>
-     <div class="fact"><span class="fk">Last check</span><span class="fv">November 25, 2026 · 11:35 AM</span></div>
+    <div class="frows">
+     <div class="frow"><span class="fk">RESNEW-2026-005776</span><span class="fv">Pending Additional Review</span></div>
+     <div class="frow"><span class="fk">RESPLM-2026-006023</span><span class="fv">Permit Issued</span></div>
+     <div class="frow"><span class="fk">STMWTR-2026-004185</span><span class="fv">Permit Issued</span></div>
+     <div class="frow"><span class="fk">Inspections</span><span class="fv">35 upcoming, 0 completed</span></div>
+     <div class="frow"><span class="fk">Last check</span><span class="fv">November 25, 2026 · 11:35 AM</span></div>
     </div>
    </section>
    <section class="recsec">
-    <div class="group-head"><span class="g">Residential New</span></div>
+    <div class="group-head"><span class="g">Residential New</span><span class="n">Pending Additional Review</span></div>
     <div class="entry">
-     <div class="top"><span class="name">RESNEW-2026-005776</span><span class="loc">Pending Additional Review</span></div>
+     <div class="top"><span class="name">RESNEW-2026-005776</span></div>
     <div class="desc">The record for The Isle itself: documents, inspections and reviews.</div>
     </div>
     <div class="flink"><span class="t-label">Documents</span><a href="https://1s1e.com/build/permits/files/#RESNEW-2026-005776">Files</a></div>
-    <div class="facts">
-     <div class="fact"><span class="fk">Applied</span><span class="fv">11/17/2026</span></div>
-     <div class="fact"><span class="fk">Job value</span><span class="fv">$781,500.00</span></div>
-     <div class="fact"><span class="fk">Inspection status</span><span class="fv">31 upcoming, 0 completed</span></div>
-     <div class="fact"><span class="fk">Fees shown</span><span class="fv">$27,671.96</span></div>
+    <div class="frows">
+     <div class="frow"><span class="fk">Applied</span><span class="fv">11/17/2026</span></div>
+     <div class="frow"><span class="fk">Job value</span><span class="fv">$781,500.00</span></div>
+     <div class="frow"><span class="fk">Inspection status</span><span class="fv">31 upcoming, 0 completed</span></div>
+     <div class="frow"><span class="fk">Fees shown</span><span class="fv">$27,671.96</span></div>
     </div>
     <div class="listing fold">
      <button type="button" class="ltoggle" aria-expanded="false" aria-controls="sub-resnew-processing"><span class="lt">Progress</span><span class="lright"><span class="chev" aria-hidden="true"></span></span></button>
@@ -186,17 +195,17 @@
     </div>
    </section>
    <section class="recsec">
-    <div class="group-head"><span class="g">Residential Plumbing</span></div>
+    <div class="group-head"><span class="g">Residential Plumbing</span><span class="n">Permit Issued</span></div>
     <div class="entry">
-     <div class="top"><span class="name">RESPLM-2026-006023</span><span class="loc">Permit Issued</span></div>
+     <div class="top"><span class="name">RESPLM-2026-006023</span></div>
     <div class="desc">The irrigation record: the system across the grounds.</div>
     </div>
     <div class="flink"><span class="t-label">Documents</span><a href="https://1s1e.com/build/permits/files/#RESPLM-2026-006023">Files</a></div>
-    <div class="facts">
-     <div class="fact"><span class="fk">Applied</span><span class="fv">11/18/2026</span></div>
-     <div class="fact"><span class="fk">Job value</span><span class="fv">$3,220.10</span></div>
-     <div class="fact"><span class="fk">Inspection status</span><span class="fv">1 upcoming, 0 completed</span></div>
-     <div class="fact"><span class="fk">Fees shown</span><span class="fv">Not shown</span></div>
+    <div class="frows">
+     <div class="frow"><span class="fk">Applied</span><span class="fv">11/18/2026</span></div>
+     <div class="frow"><span class="fk">Job value</span><span class="fv">$3,220.10</span></div>
+     <div class="frow"><span class="fk">Inspection status</span><span class="fv">1 upcoming, 0 completed</span></div>
+     <div class="frow"><span class="fk">Fees shown</span><span class="fv">Not shown</span></div>
     </div>
     <div class="listing fold">
      <button type="button" class="ltoggle" aria-expanded="false" aria-controls="sub-resplm-processing"><span class="lt">Progress</span><span class="lright"><span class="chev" aria-hidden="true"></span></span></button>
@@ -229,17 +238,17 @@
     </div>
    </section>
    <section class="recsec">
-    <div class="group-head"><span class="g">Storm Water</span></div>
+    <div class="group-head"><span class="g">Storm Water</span><span class="n">Permit Issued</span></div>
     <div class="entry">
-     <div class="top"><span class="name">STMWTR-2026-004185</span><span class="loc">Permit Issued</span></div>
+     <div class="top"><span class="name">STMWTR-2026-004185</span></div>
     <div class="desc">The storm water record for The Isle and its grounds.</div>
     </div>
     <div class="flink"><span class="t-label">Documents</span><a href="https://1s1e.com/build/permits/files/#STMWTR-2026-004185">Files</a></div>
-    <div class="facts">
-     <div class="fact"><span class="fk">Applied</span><span class="fv">11/24/2026</span></div>
-     <div class="fact"><span class="fk">Job value</span><span class="fv">Not shown</span></div>
-     <div class="fact"><span class="fk">Inspection status</span><span class="fv">3 upcoming, 0 completed</span></div>
-     <div class="fact"><span class="fk">Fees shown</span><span class="fv">$145</span></div>
+    <div class="frows">
+     <div class="frow"><span class="fk">Applied</span><span class="fv">11/24/2026</span></div>
+     <div class="frow"><span class="fk">Job value</span><span class="fv">Not shown</span></div>
+     <div class="frow"><span class="fk">Inspection status</span><span class="fv">3 upcoming, 0 completed</span></div>
+     <div class="frow"><span class="fk">Fees shown</span><span class="fv">$145</span></div>
     </div>
     <div class="listing fold">
      <button type="button" class="ltoggle" aria-expanded="false" aria-controls="sub-stmwtr-processing"><span class="lt">Progress</span><span class="lright"><span class="chev" aria-hidden="true"></span></span></button>
