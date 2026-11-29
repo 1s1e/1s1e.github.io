@@ -113,18 +113,27 @@
    focus-visible rule (2px solid var(--accent), 2px offset, the
    sheet's own 2px focus outline weight), and each region a toggle
    folds now carries role region and a label naming its record.
-   Nothing else changes. */
+   Nothing else changes.
+   Alignment adoption (user pick a on the amended question,
+   Nov 28, 2026): the section head is rebuilt as /ref's section
+   row, the category and the count together on one line above the
+   identifier, the count set into the head by the script and off
+   the toggle line; the identifier takes /ref's Contents title
+   step (Playfair Display 500, 23px) and the description's margin
+   /ref's 7px. The head construction stands in the master sheet,
+   and this block's restatements of the category, the identifier,
+   the description and the toggle count stand removed. The panel
+   stands at The Isle Ivory throughout, no section tinted; the
+   sheet's pg-dir entry-hover token takes the tint #f3eee0, so
+   the row hover below paints the tint as the highlight, the
+   tint's settled role, never a ground. */
 :where(html.pg-dir) .recsec{ padding:9px 0 7px; border-top:1px solid var(--line-soft); }
 :where(html.pg-dir) .recsec:first-child{ border-top:none; padding-top:0; }
 :where(html.pg-dir) .recsec + .recsec{ padding-top:35px; }
-:where(html.pg-dir) .recsec .cat{ text-transform:uppercase; color:var(--accent); }
-:where(html.pg-dir) .recsec .rid{ display:block; font-family:var(--serif); font-weight:600; font-size:21px; overflow-wrap:anywhere; margin-top:8px; }
-:where(html.pg-dir) .recsec .rdesc{ color:var(--dim); line-height:1.6; margin-top:6px; }
 :where(html.pg-dir) .listing{ margin-top:7px; border-top:1px solid var(--line-soft); padding-top:8px; }
 :where(html.pg-dir) .ltoggle{ display:flex; justify-content:flex-end; align-items:center; gap:14px; width:100%; min-height:44px; margin:0; padding:0; background:none; border:none; cursor:pointer; font-family:inherit; color:inherit; text-align:left; }
 :where(html.pg-dir) .ltoggle .lt{ font-weight:600; letter-spacing:.34em; text-transform:uppercase; }
 :where(html.pg-dir) .ltoggle .lright{ display:flex; align-items:center; }
-:where(html.pg-dir) .ltoggle .lcount{ letter-spacing:.34em; text-transform:uppercase; color:var(--dim); }
 :where(html.pg-dir) .ltoggle .chev{ flex:none; width:8px; height:8px; margin-left:12px; border-right:1.5px solid var(--dim); border-bottom:1.5px solid var(--dim); transform:rotate(45deg); }
 :where(html.pg-dir) .ltoggle[aria-expanded="false"] .chev{ transform:rotate(-45deg); }
 :where(html.pg-dir) .ltoggle:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
@@ -235,29 +244,29 @@
  <div class="cols">
   <div class="col-l">
    <section class="recsec">
-    <div class="cat">Residential New</div>
+    <div class="sechead"><span class="cat">Residential New</span><span class="lcount"></span></div>
     <span class="rid">RESNEW-2026-005776</span>
     <div class="rdesc">The record for The Isle itself: documents, inspections and reviews.</div>
     <div class="listing" data-record="RESNEW-2026-005776">
-     <button type="button" class="ltoggle" aria-expanded="true" aria-controls="lrows-RESNEW-2026-005776"><span class="lright"><span class="lcount"></span><span class="chev" aria-hidden="true"></span></span></button>
+     <button type="button" class="ltoggle" aria-expanded="true" aria-controls="lrows-RESNEW-2026-005776"><span class="lright"><span class="chev" aria-hidden="true"></span></span></button>
      <div class="lrows" id="lrows-RESNEW-2026-005776" role="region" aria-label="Documents for RESNEW-2026-005776"></div>
     </div>
    </section>
    <section class="recsec">
-    <div class="cat">Residential Plumbing</div>
+    <div class="sechead"><span class="cat">Residential Plumbing</span><span class="lcount"></span></div>
     <span class="rid">RESPLM-2026-006023</span>
     <div class="rdesc">The irrigation record: the system across the grounds.</div>
     <div class="listing" data-record="RESPLM-2026-006023">
-     <button type="button" class="ltoggle" aria-expanded="true" aria-controls="lrows-RESPLM-2026-006023"><span class="lright"><span class="lcount"></span><span class="chev" aria-hidden="true"></span></span></button>
+     <button type="button" class="ltoggle" aria-expanded="true" aria-controls="lrows-RESPLM-2026-006023"><span class="lright"><span class="chev" aria-hidden="true"></span></span></button>
      <div class="lrows" id="lrows-RESPLM-2026-006023" role="region" aria-label="Documents for RESPLM-2026-006023"></div>
     </div>
    </section>
    <section class="recsec">
-    <div class="cat">Storm Water</div>
+    <div class="sechead"><span class="cat">Storm Water</span><span class="lcount"></span></div>
     <span class="rid">STMWTR-2026-004185</span>
     <div class="rdesc">The storm water record for The Isle and its grounds.</div>
     <div class="listing" data-record="STMWTR-2026-004185">
-     <button type="button" class="ltoggle" aria-expanded="true" aria-controls="lrows-STMWTR-2026-004185"><span class="lright"><span class="lcount"></span><span class="chev" aria-hidden="true"></span></span></button>
+     <button type="button" class="ltoggle" aria-expanded="true" aria-controls="lrows-STMWTR-2026-004185"><span class="lright"><span class="chev" aria-hidden="true"></span></span></button>
      <div class="lrows" id="lrows-STMWTR-2026-004185" role="region" aria-label="Documents for STMWTR-2026-004185"></div>
     </div>
    </section>
@@ -445,7 +454,7 @@
   function fail(listing) {
     var box = listing.querySelector(".lrows");
     if (box) box.innerHTML = '<div class="lfail">The document list could not be read.</div>';
-    var c = listing.querySelector(".lcount");
+    var c = listing.closest(".recsec").querySelector(".lcount");
     if (c) c.textContent = "";
   }
 
@@ -492,7 +501,7 @@
           if (a.type !== b.type) return a.type < b.type ? -1 : 1;
           return a.name < b.name ? -1 : (a.name > b.name ? 1 : 0);
         });
-        var head = listing.querySelector(".lcount");
+        var head = listing.closest(".recsec").querySelector(".lcount");
         head.textContent = sorted.length + (sorted.length === 1 ? " Document" : " Documents");
         var box = listing.querySelector(".lrows");
         var table = document.createElement("table");
