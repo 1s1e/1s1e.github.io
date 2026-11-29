@@ -127,7 +127,8 @@ a{ color:inherit; }
 .t-serif-line{ font-family:var(--serif); font-weight:500; font-style:italic; font-size:19px; line-height:1.4; }
 .t-heading{ font-family:var(--serif); font-weight:500; font-size:34px; line-height:1.15; }
 .t-body{ font-family:var(--sans); font-weight:400; font-size:17px; line-height:1.65; }
-.t-label, :where(html.pg-dir) .ltoggle .lt, :where(html.pg-dir) .ltoggle .lcount{ font-family:var(--sans); font-weight:600; font-size:12px; letter-spacing:.34em; text-transform:uppercase; }
+.t-label, :where(html.pg-dir) .ltoggle .lt{ font-family:var(--sans); font-weight:600; font-size:12px; letter-spacing:.34em; text-transform:uppercase; }
+:where(html.pg-dir) .ltoggle .lcount{ font-family:var(--sans); font-weight:700; font-size:12px; letter-spacing:.34em; text-transform:uppercase; }
 .t-small{ font-family:var(--sans); font-weight:400; font-size:10.5px; letter-spacing:.26em; }
 
 /* The silver dot that heads a status group */
@@ -2111,8 +2112,8 @@ html:where(.pg-3d), :where(html.pg-3d) body { height: 100%; overflow: hidden; }
    untouched. */
 
 :where(html.pg-dir){
-  --ground:#f0e8d5; --ink:#1d2a3b; --dim:#3c4763;
-  --accent:#686868; --line:rgba(104,104,104,.38); --line-soft:rgba(104,104,104,.20);
+  --ground:#f3eee0; --ink:#1d2a3b; --dim:#3c4763;
+  --accent:#686868; --line:rgba(104,104,104,.38); --line-soft:rgba(104,104,104,.38);
 }
 /* The shared tokens at their light-ground values for the frame pages,
    keyed by ground as the block above keys its own. The frame pages
@@ -2157,7 +2158,7 @@ html.pg-dir{
 :where(html.pg-dir) .record:first-child{ border-top:none; }
 :where(html.pg-dir) .record .top{ display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin-top:8px; }
 :where(html.pg-dir) .record .rid{ font-family:var(--serif); font-weight:600; font-size:21px; overflow-wrap:anywhere; transition:color .25s ease; }
-:where(html.pg-dir) .record .cat, :where(html.pg-dir) .recsec .cat{ font-size:10.5px; letter-spacing:.26em; text-transform:uppercase; color:var(--accent); }
+:where(html.pg-dir) .record .cat, :where(html.pg-dir) .recsec .cat{ font-weight:700; font-size:10.5px; letter-spacing:.26em; text-transform:uppercase; color:var(--accent); }
 :where(html.pg-dir) .record .desc, :where(html.pg-dir) .recsec .rdesc{ color:var(--dim); font-size:14.5px; line-height:1.6; margin-top:6px; }
 :where(html.pg-dir) .record:hover .rid{ color:var(--accent); }
 @media (max-width:820px){
