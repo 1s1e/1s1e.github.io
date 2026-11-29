@@ -31,13 +31,9 @@
    bar as its own bottom padding, the sheet's .recsec bottom value;
    the section's own bottom padding stands at 0 here because the
    last listing already carries its 7); the Documents
-   link row's link-form adjustments (an anchor carries no button
-   reset, so its underline is removed and its line-height stands
-   at normal, the value the sheet's bars take from the button
-   form, so the label centres in the bar as Files' label does;
-   and its chevron stands in the closed state, pointing right as
-   the page's fold bars stand at rest, since the row opens
-   nothing); the dim
+   link in the group head (its underline removed, and a
+   focus-visible outline in the sheet's form, as the Directory
+   entry takes); the dim
    colour of the note rows inside the table bodies (their spacing
    is the sheet's table spacing, not this block's); the sheet's
    section-join rule, which lifts the last body row's rule where
@@ -48,8 +44,8 @@
    of its own. */
 :where(html.pg-dir) .recsec{ padding-bottom:0; }
 :where(html.pg-dir) .listing{ padding-bottom:7px; }
-:where(html.pg-dir) a.ltoggle{ text-decoration:none; line-height:normal; font-size:16px; }
-:where(html.pg-dir) a.ltoggle .chev{ transform:rotate(-45deg); }
+:where(html.pg-dir) .group-head a.n{ text-decoration:none; }
+:where(html.pg-dir) .group-head a.n:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
 :where(html.pg-dir) table.docs td.note{ color:var(--dim); }
 :where(html.pg-dir) .recsec:has(+ .recsec) table.docs tbody tr:last-child th{ border-bottom:none; }
 :where(html.pg-dir) .recsec p.note.solo{ color:var(--dim); font-size:14.5px; line-height:1.6; margin-top:0; }
@@ -71,13 +67,10 @@
  <div class="cols">
   <div class="col-l">
    <section class="recsec">
-    <div class="group-head"><span class="g">Residential New</span><span class="n">Pending Additional Review</span></div>
+    <div class="group-head"><span class="g">Residential New</span><a class="n" href="https://1s1e.com/build/permits/files/#RESNEW-2026-005776">Documents</a></div>
     <div class="entry">
      <div class="top"><span class="name">RESNEW-2026-005776</span></div>
      <div class="desc">The record for The Isle itself: documents, inspections and reviews.</div>
-    </div>
-    <div class="listing">
-     <a class="ltoggle" href="https://1s1e.com/build/permits/files/#RESNEW-2026-005776"><span class="lt">Documents</span><span class="lright"><span class="chev" aria-hidden="true"></span></span></a>
     </div>
     <div class="listing">
      <button type="button" class="ltoggle" aria-expanded="false" aria-controls="sub-resnew-processing"><span class="lt">Progress</span><span class="lright"><span class="chev" aria-hidden="true"></span></span></button>
@@ -168,13 +161,10 @@
     </div>
    </section>
    <section class="recsec">
-    <div class="group-head"><span class="g">Residential Plumbing</span><span class="n">Permit Issued</span></div>
+    <div class="group-head"><span class="g">Residential Plumbing</span><a class="n" href="https://1s1e.com/build/permits/files/#RESPLM-2026-006023">Documents</a></div>
     <div class="entry">
      <div class="top"><span class="name">RESPLM-2026-006023</span></div>
      <div class="desc">The irrigation record: the system across the grounds.</div>
-    </div>
-    <div class="listing">
-     <a class="ltoggle" href="https://1s1e.com/build/permits/files/#RESPLM-2026-006023"><span class="lt">Documents</span><span class="lright"><span class="chev" aria-hidden="true"></span></span></a>
     </div>
     <div class="listing">
      <button type="button" class="ltoggle" aria-expanded="false" aria-controls="sub-resplm-processing"><span class="lt">Progress</span><span class="lright"><span class="chev" aria-hidden="true"></span></span></button>
@@ -212,13 +202,10 @@
     <p class="note solo">No conditions of approval are shown on this record.</p>
    </section>
    <section class="recsec">
-    <div class="group-head"><span class="g">Storm Water</span><span class="n">Permit Issued</span></div>
+    <div class="group-head"><span class="g">Storm Water</span><a class="n" href="https://1s1e.com/build/permits/files/#STMWTR-2026-004185">Documents</a></div>
     <div class="entry">
      <div class="top"><span class="name">STMWTR-2026-004185</span></div>
      <div class="desc">The storm water record for The Isle and its grounds.</div>
-    </div>
-    <div class="listing">
-     <a class="ltoggle" href="https://1s1e.com/build/permits/files/#STMWTR-2026-004185"><span class="lt">Documents</span><span class="lright"><span class="chev" aria-hidden="true"></span></span></a>
     </div>
     <div class="listing">
      <button type="button" class="ltoggle" aria-expanded="false" aria-controls="sub-stmwtr-processing"><span class="lt">Progress</span><span class="lright"><span class="chev" aria-hidden="true"></span></span></button>
