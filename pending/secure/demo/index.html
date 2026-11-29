@@ -48,6 +48,10 @@
   </form>
  </main>
 <style>
+/* On a frame page the frame's body stands: the sheet's pg-secure
+   body rule centres the standalone lock page's own column, so the
+   frame's alignment is restated here for this page. */
+:where(html.pg-secure) body{ align-items:stretch; justify-content:flex-start; padding:0; }
 /* The Secure form in its light standing, on the ivory panel: the
    master sheet's own light values, scoped to the form. The logo
    takes Secure's light colourway, the full colour lockup. */
