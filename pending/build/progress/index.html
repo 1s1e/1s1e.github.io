@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en" class="pg-dir">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Isle · Build Progress</title>
+<link rel="icon" href="https://1s1e.com/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="512x512" href="https://1s1e.com/assets/favicon.png">
+<link rel="icon" type="image/png" sizes="48x48" href="https://1s1e.com/assets/favicon-48.png">
+<link rel="icon" type="image/png" sizes="32x32" href="https://1s1e.com/assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="https://1s1e.com/assets/favicon-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="https://1s1e.com/assets/apple-touch-icon.png">
+<link rel="mask-icon" href="https://1s1e.com/assets/safari-pinned-tab.svg" color="#1d2a3b">
+<meta name="theme-color" content="#1d2a3b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://1s1e.com/assets/the-isle-master.css">
+<style>
+/* Build Progress, the status page of the Build family, generated
+   from the Accela watch's standing record by build_progress_page.py
+   in the watch's folder; regenerate there, never edit this page by
+   hand. First built November 29, 2026, for its full verification at
+   /pending/build/progress/. The frame, the section shells and the
+   section joins are the master sheet's own (its pg-dir .recsec
+   family), and the section heads take the sheet's record values
+   outright (settlement, November 29, 2026). What stands in this
+   block is the page's own: the head row and status word the sheet
+   carries no family for, the facts grid, the fold family, the list
+   families, the update block, the source line and the phone block,
+   their text at the sheet's unified steps, the 14.5px reading step
+   and the 12px label role (settlement, November 29, 2026). They
+   stand here until the page's finalization moves them into the
+   sheet on the Files pattern. */
+:where(html.pg-dir) .recsec .cat{ font-size:10.5px; font-weight:700; letter-spacing:.26em; text-transform:uppercase; color:var(--accent); }
+:where(html.pg-dir) .recsec .top{ display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin-top:8px; }
+:where(html.pg-dir) .recsec .rid{ font-family:var(--serif); font-weight:600; font-size:21px; overflow-wrap:anywhere; }
+:where(html.pg-dir) .recsec .rstat{ font-size:10.5px; font-weight:600; letter-spacing:.26em; text-transform:uppercase; color:var(--dim); white-space:nowrap; }
+:where(html.pg-dir) .recsec .rdesc{ color:var(--dim); font-size:14.5px; line-height:1.6; margin-top:6px; }
+:where(html.pg-dir) .recsec .facts{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:8px 34px; margin-top:14px; }
+:where(html.pg-dir) .recsec .fact.wide{ grid-column:1 / -1; }
+:where(html.pg-dir) .recsec .fact{ display:flex; gap:10px; align-items:baseline; }
+:where(html.pg-dir) .recsec .fk{ font-size:10.5px; font-weight:600; letter-spacing:.26em; text-transform:uppercase; color:var(--dim); flex:none; }
+:where(html.pg-dir) .recsec .fv{ font-size:14.5px; }
+:where(html.pg-dir) .sub{ margin-top:18px; border-top:1px solid var(--line-soft); padding-top:12px; }
+:where(html.pg-dir) .subhead{ font-size:12px; font-weight:600; letter-spacing:.34em; text-transform:uppercase; }
+:where(html.pg-dir) button.subhead{ display:flex; justify-content:space-between; align-items:center; gap:14px; width:100%; min-height:44px; margin:0; padding:0; background:none; border:none; cursor:pointer; font-family:inherit; color:inherit; text-align:left; }
+:where(html.pg-dir) button.subhead .chev{ flex:none; width:8px; height:8px; margin-left:12px; border-right:1.5px solid var(--dim); border-bottom:1.5px solid var(--dim); transform:rotate(45deg); }
+:where(html.pg-dir) button.subhead[aria-expanded="false"] .chev{ transform:rotate(-45deg); }
+:where(html.pg-dir) button.subhead:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+:where(html.pg-dir) .subbody[hidden]{ display:none; }
+:where(html.pg-dir) .sub .note{ color:var(--dim); font-size:14.5px; line-height:1.6; margin-top:8px; }
+:where(html.pg-dir) .steps{ list-style:none; margin:4px 0 0; padding:0; }
+:where(html.pg-dir) .steps li{ font-size:14.5px; line-height:1.6; padding:6px 0; border-top:1px solid var(--line-soft); }
+:where(html.pg-dir) .steps li:first-child{ border-top:none; }
+:where(html.pg-dir) .igroup{ font-size:10.5px; font-weight:600; letter-spacing:.26em; text-transform:uppercase; color:var(--dim); margin-top:14px; }
+:where(html.pg-dir) .irow{ display:flex; justify-content:space-between; align-items:baseline; gap:14px; padding:6px 0 4px; border-top:1px solid var(--line-soft); }
+:where(html.pg-dir) .irow .inm{ font-size:14.5px; overflow-wrap:anywhere; }
+:where(html.pg-dir) .irow .chip, :where(html.pg-dir) .crow .chip{ font-size:10.5px; font-weight:600; letter-spacing:.26em; text-transform:uppercase; color:var(--dim); white-space:nowrap; }
+:where(html.pg-dir) .crow{ display:flex; justify-content:space-between; align-items:baseline; gap:14px; padding:6px 0 4px; border-top:1px solid var(--line-soft); }
+:where(html.pg-dir) .crow .cnm{ font-size:14.5px; overflow-wrap:anywhere; }
+:where(html.pg-dir) .crow .cmeta{ display:flex; gap:18px; align-items:baseline; white-space:nowrap; }
+:where(html.pg-dir) .crow .cdt{ font-size:14.5px; color:var(--dim); }
+:where(html.pg-dir) .upd .facts{ margin-top:12px; }
+:where(html.pg-dir) .upd .sub{ margin-top:18px; }
+:where(html.pg-dir) .upd a{ color:var(--accent); }
+:where(html.pg-dir) .src{ color:var(--dim); font-size:14.5px; line-height:1.6; margin-top:18px; }
+@media (max-width:560px){
+  :where(html.pg-dir) .recsec .facts{ grid-template-columns:1fr; }
+  :where(html.pg-dir) .recsec .top{ flex-wrap:wrap; row-gap:8px; }
+  :where(html.pg-dir) .crow{ flex-direction:column; align-items:flex-start; gap:2px; }
+}
+</style>
+</head>
+<body>
+
+<header class="band-navy band-top hh">
+ <div class="wrap">
+  <div class="hh-r1">
+   <a class="hh-home" href="https://1s1e.com/" aria-label="The Isle, home"><span class="hh-word">THE ISLE</span></a>
+  </div>
+ </div>
+</header>
+
+<div class="wrap panel">
+ <nav class="hh-trail" aria-label="Depth" data-trail='[["Directory","https://1s1e.com/dir/"],["Build","https://1s1e.com/build/"],["Progress",null]]'></nav>
+ <script src="/assets/the-isle-trail.js"></script>
+ <div class="cols">
+  <div class="col-l">
+   <section class="recsec">
+    <div class="cat">Residential New</div>
+    <div class="top"><span class="rid">RESNEW-2026-005776</span><span class="rstat">Pending Additional Review</span></div>
+    <div class="rdesc">The record for The Isle itself: documents, inspections and reviews.</div>
+    <div class="facts">
+     <div class="fact"><span class="fk">Applied</span><span class="fv">11/17/2026</span></div>
+     <div class="fact"><span class="fk">Job value</span><span class="fv">$781,500.00</span></div>
+     <div class="fact"><span class="fk">Inspection status</span><span class="fv">31 upcoming, 0 completed</span></div>
+     <div class="fact"><span class="fk">Fees shown</span><span class="fv">$27,671.96</span></div>
+    </div>
+    <div class="sub">
+     <button type="button" class="subhead stoggle" aria-expanded="false" aria-controls="sub-resnew-processing"><span>Progress</span><span class="chev" aria-hidden="true"></span></button>
+     <div class="subbody" id="sub-resnew-processing" role="region" aria-label="Progress for RESNEW-2026-005776" hidden>
+     <ul class="steps">
+     <li>Application Submittal (Previously Active): Accepted - Plan Review Required 11/17/2026; Awaiting Plans 11/17/2026; Plans Received 11/17/2026</li>
+     <li>Plans Distribution (Previously Active): Routed for Review 11/17/2026; sub-reviews Mechanical, Plumbing, Electrical, Fire (no individual status shown)</li>
+     <li>Flood Review (Complete): Approved 11/18/2026 by Robert H Fikar, due 12/01/2026</li>
+     <li>Natural Resources Review (Complete): Not Required 11/18/2026 by Robert H Fikar</li>
+     <li>Building Review (active): TBD, due 12/01/2026, Josiah T Osasona</li>
+     <li>Drainage Review (Complete): Approved 11/18/2026 by Robert H Fikar, due 12/07/2026</li>
+     <li>DOCUMENT REVIEW - Notice of Commencement (Complete): Approved 11/18/2026 by Kayla Altenburg</li>
+     <li>Development Code Review (Complete): Marked Approved with Conditions on 11/24/2026 by Robert H Fikar, and Marked as Pending Additional Review on 11/24/2026 by Robert H Fikar, due 12/01/2026</li>
+     <li>Plans Coordination</li>
+     <li>Permit Issuance</li>
+     <li>Inspection</li>
+     <li>Final Document Review</li>
+     </ul>
+     </div>
+    </div>
+    <div class="sub">
+     <button type="button" class="subhead stoggle" aria-expanded="false" aria-controls="sub-resnew-inspections"><span>Inspections</span><span class="chev" aria-hidden="true"></span></button>
+     <div class="subbody" id="sub-resnew-inspections" role="region" aria-label="Inspections for RESNEW-2026-005776" hidden>
+    <p class="note">All are unscheduled, with no inspector assigned yet.</p>
+    <div class="igroup">Building (15)</div>
+    <div class="irow"><span class="inm">102 Building Foundation</span></div>
+    <div class="irow"><span class="inm">104 Building Slab</span></div>
+    <div class="irow"><span class="inm">105 Building Stem/Retaining Wall</span></div>
+    <div class="irow"><span class="inm">108 Building Lintels</span></div>
+    <div class="irow"><span class="inm">109 Building Lintels/Bond Beam</span></div>
+    <div class="irow"><span class="inm">110 Building Sheathing</span></div>
+    <div class="irow"><span class="inm">111 Building Framing</span></div>
+    <div class="irow"><span class="inm">116 Building Form Board Survey</span></div>
+    <div class="irow"><span class="inm">117 Building Vertical Dry-In and Soffit</span></div>
+    <div class="irow"><span class="inm">119 Building Exterior Wall Covering</span></div>
+    <div class="irow"><span class="inm">130 Building Roof Dry In</span></div>
+    <div class="irow"><span class="inm">131 Building Roof Flashing/Metals</span></div>
+    <div class="irow"><span class="inm">140 Building Final</span></div>
+    <div class="irow"><span class="inm">304 Building Insulation Rough</span></div>
+    <div class="irow"><span class="inm">311 Building Insulation Final</span></div>
+    <div class="igroup">Electric (5)</div>
+    <div class="irow"><span class="inm">201 Electric Underground</span></div>
+    <div class="irow"><span class="inm">202 Electric Rough</span></div>
+    <div class="irow"><span class="inm">208 Electric TUG Service</span></div>
+    <div class="irow"><span class="inm">212 Electric Grounding Electrode System</span></div>
+    <div class="irow"><span class="inm">215 Electric Final</span></div>
+    <div class="igroup">Mechanical (6)</div>
+    <div class="irow"><span class="inm">302 Mechanical Rough</span></div>
+    <div class="irow"><span class="inm">316 Mechanical Blower Door</span></div>
+    <div class="irow"><span class="inm">320 Mechanical Final</span></div>
+    <div class="irow"><span class="inm">330 Mechanical Gas Underground</span></div>
+    <div class="irow"><span class="inm">331 Mechanical Gas Rough</span></div>
+    <div class="irow"><span class="inm">332 Mechanical Gas Final</span></div>
+    <div class="igroup">Plumbing (5)</div>
+    <div class="irow"><span class="inm">401 Plumbing Rough</span></div>
+    <div class="irow"><span class="inm">402 Plumbing Top Out</span></div>
+    <div class="irow"><span class="inm">403 Plumbing Sewer</span></div>
+    <div class="irow"><span class="inm">404 Plumbing Water</span></div>
+    <div class="irow"><span class="inm">405 Plumbing Final</span></div>
+     </div>
+    </div>
+    <div class="sub">
+     <button type="button" class="subhead stoggle" aria-expanded="false" aria-controls="sub-resnew-conditions"><span>Conditions</span><span class="chev" aria-hidden="true"></span></button>
+     <div class="subbody" id="sub-resnew-conditions" role="region" aria-label="Conditions for RESNEW-2026-005776" hidden>
+    <p class="note">5 conditions are still open, 2 are met, 7 in total.</p>
+    <div class="crow"><span class="cnm">Air Filtration-Blower Door Test Report</span><span class="cmeta"><span class="chip">Applied</span><span class="cdt">11/17/2026</span></span></div>
+    <div class="crow"><span class="cnm">Calculate and Invoice Mobility Fees</span><span class="cmeta"><span class="chip">Applied</span><span class="cdt">11/17/2026</span></span></div>
+    <div class="crow"><span class="cnm">Form Board Survey</span><span class="cmeta"><span class="chip">Applied</span><span class="cdt">11/17/2026</span></span></div>
+    <div class="crow"><span class="cnm">Verify Elevation Certificate</span><span class="cmeta"><span class="chip">Applied</span><span class="cdt">11/17/2026</span></span></div>
+    <div class="crow"><span class="cnm">Verify Termite Final Sticker</span><span class="cmeta"><span class="chip">Applied</span><span class="cdt">11/17/2026</span></span></div>
+    <div class="crow"><span class="cnm">Notice of Commencement Required</span><span class="cmeta"><span class="chip">Met</span><span class="cdt">11/17/2026</span></span></div>
+    <div class="crow"><span class="cnm">Citation</span><span class="cmeta"><span class="chip">Met</span><span class="cdt">10/20/2026</span></span></div>
+     </div>
+    </div>
+   </section>
+   <section class="recsec">
+    <div class="cat">Residential Plumbing</div>
+    <div class="top"><span class="rid">RESPLM-2026-006023</span><span class="rstat">Permit Issued</span></div>
+    <div class="rdesc">The irrigation record: the system across the grounds.</div>
+    <div class="facts">
+     <div class="fact"><span class="fk">Applied</span><span class="fv">11/18/2026</span></div>
+     <div class="fact"><span class="fk">Job value</span><span class="fv">$3,220.10</span></div>
+     <div class="fact"><span class="fk">Inspection status</span><span class="fv">1 upcoming, 0 completed</span></div>
+     <div class="fact"><span class="fk">Fees shown</span><span class="fv">Not shown</span></div>
+    </div>
+    <div class="sub">
+     <button type="button" class="subhead stoggle" aria-expanded="false" aria-controls="sub-resplm-processing"><span>Progress</span><span class="chev" aria-hidden="true"></span></button>
+     <div class="subbody" id="sub-resplm-processing" role="region" aria-label="Progress for RESPLM-2026-006023" hidden>
+     <ul class="steps">
+     <li>Application Submittal (Previously Active): Marked Accepted - Plan Review Not Required on 11/18/2026</li>
+     <li>Plans Distribution</li>
+     <li>Development Code Review</li>
+     <li>Flood Review</li>
+     <li>Building Review</li>
+     <li>Plans Coordination</li>
+     <li>Permit Issuance (Previously Active): Marked Permit Issued on 11/18/2026</li>
+     <li>Inspection (active)</li>
+     </ul>
+     </div>
+    </div>
+    <div class="sub">
+     <button type="button" class="subhead stoggle" aria-expanded="false" aria-controls="sub-resplm-inspections"><span>Inspections</span><span class="chev" aria-hidden="true"></span></button>
+     <div class="subbody" id="sub-resplm-inspections" role="region" aria-label="Inspections for RESPLM-2026-006023" hidden>
+    <div class="igroup">Plumbing (1)</div>
+    <div class="irow"><span class="inm">410 Plumbing Irrigation Final</span></div>
+    <p class="note">It is unscheduled, with no inspector assigned yet.</p>
+     </div>
+    </div>
+    <div class="sub">
+     <button type="button" class="subhead stoggle" aria-expanded="false" aria-controls="sub-resplm-conditions"><span>Conditions</span><span class="chev" aria-hidden="true"></span></button>
+     <div class="subbody" id="sub-resplm-conditions" role="region" aria-label="Conditions for RESPLM-2026-006023" hidden>
+    <p class="note">No conditions of approval are shown on this record.</p>
+     </div>
+    </div>
+   </section>
+   <section class="recsec">
+    <div class="cat">Storm Water</div>
+    <div class="top"><span class="rid">STMWTR-2026-004185</span><span class="rstat">Permit Issued</span></div>
+    <div class="rdesc">The storm water record for The Isle and its grounds.</div>
+    <div class="facts">
+     <div class="fact"><span class="fk">Applied</span><span class="fv">11/24/2026</span></div>
+     <div class="fact"><span class="fk">Job value</span><span class="fv">Not shown</span></div>
+     <div class="fact"><span class="fk">Inspection status</span><span class="fv">3 upcoming, 0 completed</span></div>
+     <div class="fact"><span class="fk">Fees shown</span><span class="fv">$145</span></div>
+    </div>
+    <div class="sub">
+     <button type="button" class="subhead stoggle" aria-expanded="false" aria-controls="sub-stmwtr-processing"><span>Progress</span><span class="chev" aria-hidden="true"></span></button>
+     <div class="subbody" id="sub-stmwtr-processing" role="region" aria-label="Progress for STMWTR-2026-004185" hidden>
+     <ul class="steps">
+     <li>Application Submittal (Complete): Issue Permit on 11/24/2026 by Robert H Fikar, due 11/24/2026</li>
+     <li>Inspection (active): due 11/24/2026</li>
+     </ul>
+     </div>
+    </div>
+    <div class="sub">
+     <button type="button" class="subhead stoggle" aria-expanded="false" aria-controls="sub-stmwtr-inspections"><span>Inspections</span><span class="chev" aria-hidden="true"></span></button>
+     <div class="subbody" id="sub-stmwtr-inspections" role="region" aria-label="Inspections for STMWTR-2026-004185" hidden>
+    <p class="note">All are unscheduled, with no inspector assigned yet.</p>
+    <div class="igroup">Storm (3)</div>
+    <div class="irow"><span class="inm">701 Storm Water Pre-Construction</span></div>
+    <div class="irow"><span class="inm">702 Storm Water Mid-Construction</span></div>
+    <div class="irow"><span class="inm">703 Storm Water Post Construction</span></div>
+     </div>
+    </div>
+    <div class="sub">
+     <button type="button" class="subhead stoggle" aria-expanded="false" aria-controls="sub-stmwtr-conditions"><span>Conditions</span><span class="chev" aria-hidden="true"></span></button>
+     <div class="subbody" id="sub-stmwtr-conditions" role="region" aria-label="Conditions for STMWTR-2026-004185" hidden>
+    <p class="note">No conditions of approval are shown on this record.</p>
+     </div>
+    </div>
+   </section>
+   <section class="recsec upd">
+    <div class="cat">The Last Check</div>
+    <div class="top"><span class="rid">November 25, 2026 · 11:35 AM</span></div>
+    <button type="button" class="subhead stoggle" aria-expanded="false" aria-controls="sub-upd-lastcheck"><span>THE LAST CHECK</span><span class="chev" aria-hidden="true"></span></button>
+    <div class="subbody" id="sub-upd-lastcheck" role="region" aria-label="The Last Check" hidden>
+    <div class="facts">
+     <div class="fact wide"><span class="fv">A new record, a status change and two new documents were found.</span></div>
+     <div class="fact"><span class="fk">ACTION</span><span class="fv">Full check completed against the record. The four new documents were downloaded and read in full.</span></div>
+    </div>
+    </div>
+    <div class="sub">
+     <button type="button" class="subhead stoggle" aria-expanded="false" aria-controls="sub-upd-next"><span>WHAT HAPPENS NEXT</span><span class="chev" aria-hidden="true"></span></button>
+     <div class="subbody" id="sub-upd-next" role="region" aria-label="What Happens Next" hidden>
+     <div class="facts">
+     <div class="fact"><span class="fk">PAUSED</span><span class="fv">The county watch is paused while the home server is set up.</span></div>
+     <div class="fact"><span class="fk">NEXT CHECK</span><span class="fv">A full check of the <a href="https://aca-prod.accela.com/PASCO/customization/common/searchPage.aspx" target="_blank" rel="noopener">county site</a> runs first when the watch resumes.</span></div>
+     </div>
+     </div>
+    </div>
+   </section>
+   <div class="src">Source: Pasco County Accela public records, read through the Accela watch. Verified November 25, 2026.</div>
+  </div>
+ </div>
+</div>
+
+<div class="band-deep band-bot">
+ <div class="wrap fh3r-in">
+  <div class="fh3r-row">
+   <span class="fh3r-l">THE ISLE</span>
+   <img class="fh3r-palm" src="https://1s1e.com/assets/the-isle-tree.png" alt="">
+   <span class="fh3r-r">1S1E.COM</span>
+  </div>
+ </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  document.querySelectorAll(".stoggle").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var region = document.getElementById(btn.getAttribute("aria-controls"));
+      var open = btn.getAttribute("aria-expanded") === "true";
+      btn.setAttribute("aria-expanded", open ? "false" : "true");
+      if (region) region.hidden = open;
+    });
+  });
+})();
+</script>
+</body>
+</html>
