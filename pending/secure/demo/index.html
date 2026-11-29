@@ -1,46 +1,33 @@
-<!DOCTYPE html>
-<html lang="en" class="pg-dir pg-secure">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#1d2a3b">
-<title>The Isle · Secure</title>
-<script>
-  try { document.documentElement.dataset.theme = 'dark'; } catch (e) {}
-</script>
-<link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="icon" type="image/png" sizes="512x512" href="/assets/favicon.png">
-<link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48.png">
-<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
-<link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16.png">
-<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
-<link rel="mask-icon" href="/assets/safari-pinned-tab.svg" color="#1d2a3b">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/the-isle-master.css">
-<style>
-/* The login in the settled standard design: the frame's own
-   constructions stand from the master sheet (the band, the panel,
-   the coded trail, the footer band). This block carries only the
-   all navy variant and the form's place in the panel: the panel
-   ground navy, the panel a column so the lock form centres in the
-   space between the trail and the footer band, the form's text
-   silver on the navy ground, and the trail in the dark ground's
-   colours (ancestors silver, the current page ivory). */
-:where(html.pg-dir) .panel{ background:#1d2a3b; display:flex; flex-direction:column; --dim-sm:#a89f88; }
-:where(html.pg-dir) .box{ margin:auto; color:var(--silver); }
-:where(html.pg-dir) .box .logo{ width:min(720px,86vw); margin-left:50%; transform:translateX(-50%); }
-:where(html.pg-dir) .hh-trail .hh-crumb{ color:#C0C0C0; }
-:where(html.pg-dir) .hh-trail .hh-crumb.cur{ color:#f0e8d5; }
-:where(html.pg-dir) .hh-trail .hh-sep{ color:#C0C0C0; }
-</style>
-</head>
-<body>
+<!doctype html>
+<html lang="en" class="pg-dir pg-404 pg-secure">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="author" content="MDS" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="512x512" href="/assets/favicon.png" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="mask-icon" href="/assets/safari-pinned-tab.svg" color="#1d2a3b" />
+    <meta name="theme-color" content="#1d2a3b" />
+    <meta name="msapplication-config" content="/browserconfig.xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/assets/the-isle-master.css" />
+    <title>The Isle · Secure</title>
+  </head>
+  <body>
+
 <header class="band-navy band-top hh">
  <div class="wrap">
   <div class="hh-r1">
+   <a class="hh-home" href="https://1s1e.com/" aria-label="The Isle, home"><span class="hh-word">THE ISLE</span></a>
   </div>
  </div>
 </header>
@@ -48,9 +35,11 @@
 <div class="wrap panel">
  <nav class="hh-trail" aria-label="Depth" data-trail='[["Directory","https://1s1e.com/dir/"],["Secure",null]]'></nav>
  <script src="/assets/the-isle-trail.js"></script>
+ <main>
 <form class="box" id="f">
     <div class="logo">
-      <img src="/assets/the-isle-vertical-colour.png" alt="The Isle" />
+      <img class="lg-dark" src="/assets/the-isle-vertical-silver-colourtree.png" alt="The Isle" />
+      <img class="lg-light" src="/assets/mark-colour.png" alt="The Isle" />
     </div>
     <label for="u" class="t-label">Username</label>
     <input id="u" class="field" type="text" autocomplete="username" />
@@ -60,13 +49,23 @@
     <button type="submit" class="btn">Open</button>
     <div class="err" id="e"></div>
   </form>
+ </main>
+<style>
+/* The Secure form in its light standing, on the 404 page's ivory
+   panel: the master sheet's own light values, scoped to the form.
+   The logo takes Secure's light colourway, the full colour lockup. */
+:where(html.pg-secure) .box{ --ivory:#1d2a3b; --ivory-soft:#3c4763; --dim-sm:#3c4763; --gold:#686868; --gold-bright:#686868; color:#1d2a3b; }
+:where(html.pg-secure) .box .logo .lg-dark{ display:none; }
+:where(html.pg-secure) .box .logo .lg-light{ display:block; }
+:where(html.pg-secure) .box .field{ background:#f3eee0; }
+</style>
 </div>
 
 <div class="band-deep band-bot">
  <div class="wrap fh3r-in">
   <div class="fh3r-row">
    <span class="fh3r-l">THE ISLE</span>
-   <img class="fh3r-palm" src="/assets/the-isle-tree.png" alt="">
+   <img class="fh3r-palm" src="/assets/the-isle-tree.png" alt="" />
    <span class="fh3r-r">1S1E.COM</span>
   </div>
  </div>
@@ -111,6 +110,5 @@
     pw.focus();
   });
 </script>
-
-</body>
+  </body>
 </html>
