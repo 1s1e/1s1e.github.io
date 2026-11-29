@@ -31,6 +31,7 @@
    colours (ancestors silver, the current page ivory). */
 :where(html.pg-dir) .panel{ background:#1d2a3b; display:flex; flex-direction:column; --dim-sm:#a89f88; }
 :where(html.pg-dir) .box{ margin:auto; color:var(--silver); }
+:where(html.pg-dir) .box .logo{ width:min(720px,86vw); margin-left:50%; transform:translateX(-50%); }
 :where(html.pg-dir) .hh-trail .hh-crumb{ color:#C0C0C0; }
 :where(html.pg-dir) .hh-trail .hh-crumb.cur{ color:#f0e8d5; }
 :where(html.pg-dir) .hh-trail .hh-sep{ color:#C0C0C0; }
@@ -49,8 +50,7 @@
  <script src="/assets/the-isle-trail.js"></script>
 <form class="box" id="f">
     <div class="logo">
-      <img class="lg-dark" src="/assets/the-isle-vertical-silver-colourtree.png" alt="The Isle" />
-      <img class="lg-light" src="/assets/mark-colour.png" alt="The Isle" />
+      <img src="/assets/the-isle-vertical-colour.png" alt="The Isle" />
     </div>
     <label for="u" class="t-label">Username</label>
     <input id="u" class="field" type="text" autocomplete="username" />
