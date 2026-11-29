@@ -21,7 +21,14 @@
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="/assets/the-isle-master.css" />
 
-<style>html.pg-secure body{ min-height:100dvh; } html.pg-secure .box{ transform:translateY(-40px); } html.pg-secure .box .logo{ width:min(530px,86vw); margin-left:50%; transform:translateX(-50%); }</style>
+<style>html.pg-secure body{ min-height:100dvh; } html.pg-secure .box{ transform:translateY(-40px); } html.pg-secure .box .logo{ width:min(530px,86vw); margin-left:50%; transform:translateX(-50%); }
+.demo-foot{ position:fixed; left:0; right:0; bottom:0; background:#1d2a3b; }
+.demo-foot .fh3r-in{ width:min(1020px,92vw); margin:0 auto; padding-top:16px; padding-bottom:16px; }
+.demo-foot .fh3r-row{ display:grid; grid-template-columns:1fr auto 1fr; align-items:center; font-family:"Source Sans 3",sans-serif; font-size:13px; font-weight:600; letter-spacing:.34em; text-transform:uppercase; white-space:nowrap; }
+.demo-foot .fh3r-l{ justify-self:start; color:#C0C0C0; }
+.demo-foot .fh3r-r{ justify-self:end; color:#C0C0C0; }
+.demo-foot .fh3r-palm{ display:block; height:40px; width:auto; justify-self:center; }
+@media (max-width:640px){ .demo-foot .fh3r-in{ padding-top:12px; padding-bottom:12px; } }</style>
 </head>
 <body>
   <form class="box" id="f">
@@ -76,5 +83,15 @@
     pw.focus();
   });
 </script>
+
+<div class="demo-foot">
+ <div class="fh3r-in">
+  <div class="fh3r-row">
+   <span class="fh3r-l">THE ISLE</span>
+   <img class="fh3r-palm" src="https://1s1e.com/assets/the-isle-tree.png" alt="">
+   <span class="fh3r-r">1S1E.COM</span>
+  </div>
+ </div>
+</div>
 </body>
 </html>
