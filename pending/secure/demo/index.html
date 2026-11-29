@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="pg-dir pg-404 pg-secure">
+<html lang="en" class="pg-dir pg-404">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -48,17 +48,23 @@
   </form>
  </main>
 <style>
-/* On a frame page the frame's body stands: the sheet's pg-secure
-   body rule centres the standalone lock page's own column, so the
-   frame's alignment is restated here for this page. */
-:where(html.pg-secure) body{ align-items:stretch; justify-content:flex-start; padding:0; }
-/* The Secure form in its light standing, on the ivory panel: the
-   master sheet's own light values, scoped to the form. The logo
-   takes Secure's light colourway, the full colour lockup. */
-:where(html.pg-secure) .box{ --ivory:#1d2a3b; --ivory-soft:#3c4763; --dim-sm:#3c4763; --gold:#686868; --gold-bright:#686868; color:#1d2a3b; }
-:where(html.pg-secure) .box .logo .lg-dark{ display:none; }
-:where(html.pg-secure) .box .logo .lg-light{ display:block; }
-:where(html.pg-secure) .box .field{ background:#f3eee0; }
+/* The Secure form standing in the frame, in its light form.
+   Every value is the master sheet's own: the form's rhythm from
+   its form rules, the label, field and error colours from the
+   sheet's light tokens. The logo takes the light colourway, the
+   full colour lockup. At this page's finalization these rules
+   move into the master sheet as the form's frame standing. */
+main .box{ width:100%; max-width:340px; text-align:center; color:#1d2a3b; }
+main .box .logo img{ width:100%; height:auto; display:block; }
+main .box .logo .lg-dark{ display:none; }
+main .box label{ display:block; text-align:left; color:#3c4763; margin-top:26px; margin-bottom:12px; }
+main .box label:first-of-type{ margin-top:34px; }
+main .box input{ width:100%; text-align:center; background:#f3eee0; }
+main .box .pwrow{ text-align:right; margin-top:8px; }
+main .box .showpw{ font-family:var(--sans); font-size:12.5px; font-weight:600; letter-spacing:.06em; color:#3c4763; background:none; border:0; padding:2px 0; cursor:pointer; }
+main .box .showpw:hover{ color:#3c4763; text-decoration:underline; }
+main .box .btn{ width:100%; margin-top:26px; color:#1d2a3b; border-color:#686868; }
+main .box .err{ margin-top:14px; font-size:13px; color:#3c4763; min-height:18px; }
 </style>
 </div>
 
