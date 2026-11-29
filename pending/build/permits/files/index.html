@@ -142,20 +142,23 @@
    anywhere. The sechead, rid and rdesc markup stands
    removed; the toggle, the tables and the section joins
    are unchanged.
-   Trail emission (creation process, user pick, Nov 28, 2026):
-   the trail at the head of this page is emitted into its
-   markup at creation, in the Directory generator's own form
-   (generate.py in ~/workspace/templates/directory-generator/:
-   the MENU_NEW and BUILD_MENU emissions), from the page's
-   standing place in the generator's structure.json, where
-   the page stands recorded under its /pending address with
-   its standing path /build/permits/files/ preserved. The
-   crumbs follow the standing place: Directory, Build,
-   Permits, Files, the page itself last as the current page;
-   the link targets follow the pages' current homes. No
-   runtime code draws the trail, and no exception is made
-   for the temporary address. A future rebuild of this page
-   takes its trail from that source and form. */
+   Trail, coded form (the user's final pick, Nov 28, 2026):
+   the trail at the head of this page is drawn at view time
+   by the one shared script at /assets/the-isle-trail.js,
+   from the standing place declared in the nav's data-trail
+   attribute: Directory, Build, Permits, Files, the page
+   itself last as the current page, the link targets
+   following the pages' current homes. The declaration
+   carries the standing structure only: /pending stands in
+   no crumb name, and no exception is made for the temporary
+   address. This supersedes the creation process emission
+   that stood here earlier the same evening (the trail
+   emitted into the markup from the generator's
+   structure.json, where the page stands recorded under its
+   /pending address with its standing path
+   /build/permits/files/ preserved). A future rebuild of
+   this page declares its trail the same way, its place
+   taken from that source. */
 :where(html.pg-dir) .recsec{ padding:9px 0 7px; border-top:1px solid var(--line-soft); }
 :where(html.pg-dir) .recsec:first-child{ border-top:none; padding-top:0; }
 :where(html.pg-dir) .recsec + .recsec{ padding-top:35px; }
@@ -282,7 +285,8 @@
 </header>
 
 <div class="wrap panel">
- <nav class="hh-trail" aria-label="Depth"><span class="hh-sep" aria-hidden="true">/</span><a class="hh-crumb" href="https://1s1e.com/dir/">Directory</a><span class="hh-sep" aria-hidden="true">/</span><a class="hh-crumb" href="https://1s1e.com/build/">Build</a><span class="hh-sep" aria-hidden="true">/</span><a class="hh-crumb" href="https://1s1e.com/pending/build/permits/">Permits</a><span class="hh-sep" aria-hidden="true">/</span><span class="hh-crumb cur" aria-current="page">Files</span><span class="hh-sep" aria-hidden="true">/</span></nav>
+ <nav class="hh-trail" aria-label="Depth" data-trail='[["Directory","https://1s1e.com/dir/"],["Build","https://1s1e.com/build/"],["Permits","https://1s1e.com/pending/build/permits/"],["Files",null]]'></nav>
+ <script src="/assets/the-isle-trail.js"></script>
  <!-- Sample: the files page of the permits split, design round 2, variant E5 (the register table rebuilt in the master sheet's own standing table construction, each section head styled exactly as a Directory entry, sections given more air, the Documents word off the listing heads, the foot line removed). One page
       for the three records' files, a section per record, each section's
       documents listed live at view time from the repository. The page
