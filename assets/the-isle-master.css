@@ -2151,10 +2151,12 @@ html.pg-dir{
 }
 :where(html.pg-dir) .wrap{ max-width:1020px; margin:0 auto; padding:0 40px; }
 
-/* The Directory's body */
-:where(html.pg-dir) .cols{ display:grid; grid-template-columns:1fr 1fr; margin-top:12px; }
-:where(html.pg-dir) .col-l{ padding:30px 44px 6px 0; }
-:where(html.pg-dir) .col-r{ padding:30px 0 6px 44px; border-left:1px solid var(--line); }
+/* The Directory's body: the listing stands in one column at
+   every width, its padding the values the single column has
+   always carried (30px top, 6px bottom above 820px; 26px top,
+   0 bottom at and below it), so the entries take the body's
+   full measure. */
+:where(html.pg-dir) .cols{ display:grid; grid-template-columns:1fr; margin-top:12px; padding:30px 0 6px; }
 :where(html.pg-dir) .group-head{ display:flex; justify-content:space-between; align-items:baseline; padding-bottom:8px; }
 :where(html.pg-dir) .group-head .g{ font-size:12px; font-weight:600; letter-spacing:.34em; text-transform:uppercase; }
 :where(html.pg-dir) .group-head .n{ font-size:12px; font-weight:600; letter-spacing:.34em; text-transform:uppercase; color:var(--dim); }
@@ -2186,21 +2188,7 @@ html.pg-dir{
 :where(html.pg-dir) .recsec .rdesc{ color:var(--dim); font-size:14.5px; line-height:1.6; margin-top:7px; }
 @media (max-width:820px){
   :where(html.pg-dir) .wrap{ padding:0 26px; }
-  :where(html.pg-dir) .cols{ grid-template-columns:1fr; }
-  :where(html.pg-dir) .col-l{ padding:26px 0 0; }
-  :where(html.pg-dir) .col-r{ padding:30px 0 0; border-left:none; }
-}
-
-/* The one column variant, carried beside pg-dir by a sub directory
-   page (the Build page): its listing stands in one column at every
-   width, and its column takes the values above, the desktop padding
-   (30px top, 6px bottom) above 820px and the stacked padding (26px
-   top, 0 bottom) at and below it, with the right padding at 0 so
-   the entries take the body's full measure. */
-:where(html.pg-dir.dir-1col) .cols{ grid-template-columns:1fr; }
-:where(html.pg-dir.dir-1col) .col-l{ padding:30px 0 6px; }
-@media (max-width:820px){
-  :where(html.pg-dir.dir-1col) .col-l{ padding:26px 0 0; }
+  :where(html.pg-dir) .cols{ padding:26px 0 0; }
 }
 
 /* The header band: the wordmark alone */
