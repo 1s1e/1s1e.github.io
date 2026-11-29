@@ -191,13 +191,23 @@
    content in each column across all three tables (name 394px, type 317px,
    size 73px, date 63px of 847px natural, measured on this page), so the
    TYPE, SIZE and DATE edges coincide in every section. The sheet sets no
-   column widths; this is the page's own exception, as the phone form is. */
+   column widths; this is the page's own exception, as the phone form is.
+   Rebalanced Nov 28, 2026 (user pick a, after the whole verification
+   measured the date text hanging past the row rules at tablet widths):
+   the shares are computed from the measured need at the narrowest
+   fixed-layout table, 589px at a 641px viewport. The date's text
+   measures 67.8px with no cell padding, and the size's text 59.5px
+   plus its 18px right padding makes 77.5px; those needs set the DATE
+   and SIZE shares, the TYPE share stands, and the NAME column yields
+   the room, so at every fixed-layout width each cell holds its text
+   inside its own padding and the date's right edge stands at the
+   table's right edge. */
 @media (min-width:641px){
   :where(html.pg-dir) table.docs{ table-layout:fixed; }
-  :where(html.pg-dir) table.docs th:nth-child(1){ width:46.52%; }
+  :where(html.pg-dir) table.docs th:nth-child(1){ width:37.55%; }
   :where(html.pg-dir) table.docs th:nth-child(2){ width:37.43%; }
-  :where(html.pg-dir) table.docs th:nth-child(3){ width:8.62%; }
-  :where(html.pg-dir) table.docs th:nth-child(4){ width:7.43%; }
+  :where(html.pg-dir) table.docs th:nth-child(3){ width:13.33%; }
+  :where(html.pg-dir) table.docs th:nth-child(4){ width:11.69%; }
 }
 /* Test page phone form (user pick, Nov 28, 2026): at phone width the type
    stands on the page, under the name. Each row is two lines: the name, then
