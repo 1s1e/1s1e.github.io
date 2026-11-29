@@ -23,21 +23,27 @@
    and joins, the section heads and the fold shells are the master
    sheet's own constructions (its pg-dir group-head, entry and
    listing families, as Files renders them) and stand in the sheet,
-   not here. What stands in this block is the sample's own: the
-   Documents link line, the facts rows, the fold gap, the fold body
+   not here. The folds stand in Files' own listing construction,
+   the same markup and classes Files itself uses, so the sheet's
+   rules take hold the same way by construction (rebuild, November
+   29, 2026, at the user's correction: the sample's own fold-gap
+   pattern, an 18px margin carried on an extra fold class, is
+   removed, not patched; each fold follows at the sheet's own
+   margin, and each fold body opens flush at its bar's foot, as
+   Files' table does). What stands in this block is the sample's
+   own: the Documents link line, the facts rows, the fold body
    families (notes, rows, group heads, condition rows) and the
-   standing note that takes the Conditions fold's place on RESPLM. */
+   standing note that takes the Conditions fold's place on RESPLM,
+   at the fold's own place, with no gap of its own. */
 :where(html.pg-dir) .flink{ display:flex; gap:10px; align-items:baseline; margin-top:0; }
 :where(html.pg-dir) .flink a{ font-size:14.5px; color:var(--accent); }
-:where(html.pg-dir) .frows{ margin-top:14px; }
-:where(html.pg-dir) .lrows .frows{ margin-top:8px; }
+:where(html.pg-dir) .lrows > :first-child{ margin-top:0; }
 :where(html.pg-dir) .frow{ display:flex; gap:10px; align-items:baseline; padding:7px 0; border-top:1px solid var(--line-soft); }
 :where(html.pg-dir) .frow:first-child{ border-top:none; }
 :where(html.pg-dir) .fk{ font-size:10.5px; font-weight:600; letter-spacing:.26em; text-transform:uppercase; color:var(--dim); flex:none; }
 :where(html.pg-dir) .fv{ font-size:14.5px; }
-:where(html.pg-dir) .fold{ margin-top:18px; }
 :where(html.pg-dir) .note{ color:var(--dim); font-size:14.5px; line-height:1.6; margin-top:8px; }
-:where(html.pg-dir) .recsec .note.solo{ margin-top:18px; }
+:where(html.pg-dir) .recsec .note.solo{ margin-top:0; }
 :where(html.pg-dir) .steps{ list-style:none; margin:8px 0 0; padding:0; }
 :where(html.pg-dir) .steps li{ font-size:14.5px; line-height:1.6; padding:7px 0; border-top:1px solid var(--line-soft); }
 :where(html.pg-dir) .steps li:first-child{ border-top:none; }
@@ -74,7 +80,7 @@
      <div class="desc">The record for The Isle itself: documents, inspections and reviews.</div>
     </div>
     <div class="flink"><span class="t-label">Documents</span><a href="https://1s1e.com/build/permits/files/#RESNEW-2026-005776">Files</a></div>
-    <div class="listing fold">
+    <div class="listing">
      <button type="button" class="ltoggle" aria-expanded="false" aria-controls="sub-resnew-processing"><span class="lt">Progress</span><span class="lright"><span class="chev" aria-hidden="true"></span></span></button>
      <div class="lrows" id="sub-resnew-processing" role="region" aria-label="Progress for RESNEW-2026-005776" hidden>
     <div class="frows">
@@ -99,7 +105,7 @@
      </ul>
      </div>
     </div>
-    <div class="listing fold">
+    <div class="listing">
      <button type="button" class="ltoggle" aria-expanded="false" aria-controls="sub-resnew-inspections"><span class="lt">Inspections</span><span class="lright"><span class="chev" aria-hidden="true"></span></span></button>
      <div class="lrows" id="sub-resnew-inspections" role="region" aria-label="Inspections for RESNEW-2026-005776" hidden>
     <p class="note">All are unscheduled, with no inspector assigned yet.</p>
@@ -140,7 +146,7 @@
     <div class="irow"><span class="inm">405 Plumbing Final</span></div>
      </div>
     </div>
-    <div class="listing fold">
+    <div class="listing">
      <button type="button" class="ltoggle" aria-expanded="false" aria-controls="sub-resnew-conditions"><span class="lt">Conditions</span><span class="lright"><span class="chev" aria-hidden="true"></span></span></button>
      <div class="lrows" id="sub-resnew-conditions" role="region" aria-label="Conditions for RESNEW-2026-005776" hidden>
     <p class="note">5 conditions are still open, 2 are met, 7 in total.</p>
@@ -161,7 +167,7 @@
      <div class="desc">The irrigation record: the system across the grounds.</div>
     </div>
     <div class="flink"><span class="t-label">Documents</span><a href="https://1s1e.com/build/permits/files/#RESPLM-2026-006023">Files</a></div>
-    <div class="listing fold">
+    <div class="listing">
      <button type="button" class="ltoggle" aria-expanded="false" aria-controls="sub-resplm-processing"><span class="lt">Progress</span><span class="lright"><span class="chev" aria-hidden="true"></span></span></button>
      <div class="lrows" id="sub-resplm-processing" role="region" aria-label="Progress for RESPLM-2026-006023" hidden>
     <div class="frows">
@@ -182,7 +188,7 @@
      </ul>
      </div>
     </div>
-    <div class="listing fold">
+    <div class="listing">
      <button type="button" class="ltoggle" aria-expanded="false" aria-controls="sub-resplm-inspections"><span class="lt">Inspections</span><span class="lright"><span class="chev" aria-hidden="true"></span></span></button>
      <div class="lrows" id="sub-resplm-inspections" role="region" aria-label="Inspections for RESPLM-2026-006023" hidden>
     <div class="igroup">Plumbing (1)</div>
@@ -199,7 +205,7 @@
      <div class="desc">The storm water record for The Isle and its grounds.</div>
     </div>
     <div class="flink"><span class="t-label">Documents</span><a href="https://1s1e.com/build/permits/files/#STMWTR-2026-004185">Files</a></div>
-    <div class="listing fold">
+    <div class="listing">
      <button type="button" class="ltoggle" aria-expanded="false" aria-controls="sub-stmwtr-processing"><span class="lt">Progress</span><span class="lright"><span class="chev" aria-hidden="true"></span></span></button>
      <div class="lrows" id="sub-stmwtr-processing" role="region" aria-label="Progress for STMWTR-2026-004185" hidden>
     <div class="frows">
@@ -214,7 +220,7 @@
      </ul>
      </div>
     </div>
-    <div class="listing fold">
+    <div class="listing">
      <button type="button" class="ltoggle" aria-expanded="false" aria-controls="sub-stmwtr-inspections"><span class="lt">Inspections</span><span class="lright"><span class="chev" aria-hidden="true"></span></span></button>
      <div class="lrows" id="sub-stmwtr-inspections" role="region" aria-label="Inspections for STMWTR-2026-004185" hidden>
     <p class="note">All are unscheduled, with no inspector assigned yet.</p>
@@ -224,7 +230,7 @@
     <div class="irow"><span class="inm">703 Storm Water Post Construction</span></div>
      </div>
     </div>
-    <div class="listing fold">
+    <div class="listing">
      <button type="button" class="ltoggle" aria-expanded="false" aria-controls="sub-stmwtr-conditions"><span class="lt">Conditions</span><span class="lright"><span class="chev" aria-hidden="true"></span></span></button>
      <div class="lrows" id="sub-stmwtr-conditions" role="region" aria-label="Conditions for STMWTR-2026-004185" hidden>
     <p class="note">No conditions of approval are shown on this record.</p>
