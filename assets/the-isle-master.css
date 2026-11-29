@@ -2143,8 +2143,8 @@ html.pg-dir{
 :where(html.pg-dir) .col-l{ padding:30px 44px 6px 0; }
 :where(html.pg-dir) .col-r{ padding:30px 0 6px 44px; border-left:1px solid var(--line); }
 :where(html.pg-dir) .group-head{ display:flex; justify-content:space-between; align-items:baseline; padding-bottom:8px; }
-:where(html.pg-dir) .group-head .g{ font-size:11px; font-weight:600; letter-spacing:.34em; text-transform:uppercase; }
-:where(html.pg-dir) .group-head .n{ font-size:11px; font-weight:600; letter-spacing:.34em; text-transform:uppercase; color:var(--dim); }
+:where(html.pg-dir) .group-head .g{ font-size:12px; font-weight:600; letter-spacing:.34em; text-transform:uppercase; }
+:where(html.pg-dir) .group-head .n{ font-size:12px; font-weight:600; letter-spacing:.34em; text-transform:uppercase; color:var(--dim); }
 :where(html.pg-dir) .entry{ display:block; padding:15px 0 13px; border-top:1px solid var(--line-soft); }
 :where(html.pg-dir) .entry .top{ display:flex; justify-content:space-between; align-items:baseline; gap:14px; }
 :where(html.pg-dir) .entry .name{ font-family:var(--serif); font-weight:500; font-size:34px; line-height:1.15; }
@@ -2157,7 +2157,7 @@ html.pg-dir{
 :where(html.pg-dir) .record:first-child{ border-top:none; }
 :where(html.pg-dir) .record .top{ display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin-top:8px; }
 :where(html.pg-dir) .record .rid{ font-family:var(--serif); font-weight:600; font-size:21px; overflow-wrap:anywhere; transition:color .25s ease; }
-:where(html.pg-dir) .record .cat, :where(html.pg-dir) .recsec .cat{ font-size:10.5px; letter-spacing:.3em; text-transform:uppercase; color:var(--accent); }
+:where(html.pg-dir) .record .cat, :where(html.pg-dir) .recsec .cat{ font-size:10.5px; letter-spacing:.26em; text-transform:uppercase; color:var(--accent); }
 :where(html.pg-dir) .record .desc, :where(html.pg-dir) .recsec .rdesc{ color:var(--dim); font-size:14.5px; line-height:1.6; margin-top:6px; }
 :where(html.pg-dir) .record:hover .rid{ color:var(--accent); }
 @media (max-width:820px){
