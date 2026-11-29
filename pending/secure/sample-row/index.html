@@ -44,9 +44,8 @@
         <div class="labrow"><label for="p" class="t-label">Password</label><button type="button" class="showpw" id="showpw" aria-pressed="false">Show</button></div>
         <input id="p" class="field" type="password" autocomplete="current-password" />
       </div>
-      <button type="submit" class="btn">Open</button>
     </div>
-    <div class="err" id="e"></div>
+    <div class="act"><div class="err" id="e"></div><button type="submit" class="btn">Open</button></div>
   </form>
  </main>
 <style>
@@ -68,9 +67,11 @@ main .box .showpw:hover{ color:#1d2a3b; text-decoration:underline; }
 main .box input{ width:100%; border-radius:0; background:#f3eee0; color:#1d2a3b; border-color:rgba(104,104,104,.38); }
 main .box .btn{ flex:none; height:44px; padding:0 22px; color:#1d2a3b; border-color:rgba(104,104,104,.38); }
 main .box .btn:hover, main .box .btn:focus-visible{ background:#686868; color:#f0e8d5; border-color:#686868; }
-main .box .err{ margin-top:14px; font-size:13px; color:#3c4763; min-height:18px; text-align:center; }
+main .box .act{ display:flex; justify-content:space-between; align-items:center; gap:20px; max-width:720px; margin:18px auto 0; }
+main .box .err{ font-size:13px; color:#3c4763; min-height:18px; text-align:left; }
 @media (max-width:560px){
   main .box .row{ flex-direction:column; align-items:stretch; }
+  main .box .act{ flex-direction:column; align-items:stretch; }
   main .box .btn{ width:100%; }
 }
 </style>
