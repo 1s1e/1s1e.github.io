@@ -1216,7 +1216,7 @@ html:where(.pg-ref)[data-theme="light"] .thumb.current { box-shadow: none; }
    retired Style page's family, which no page used. */
 :where(html.pg-style) .st-eyebrow{ font-size:12px; font-weight:600; letter-spacing:.34em; text-transform:uppercase; color:var(--accent); margin-top:42px; }
 :where(html.pg-style) .st-title{ font-family:var(--serif); font-weight:500; font-size:52px; line-height:1.05; margin-top:8px; border-top:1px solid var(--line-soft); padding-top:15px; }
-:where(html.pg-style) .st-tagline{ font-family:var(--serif); font-weight:500; font-style:italic; font-size:19px; line-height:1.4; margin-top:12px; }
+:where(html.pg-style) .st-tagline{ font-family:var(--serif); font-weight:500; font-style:italic; font-size:19px; line-height:1.4; margin-top:12px; text-wrap:balance; }
 :where(html.pg-style) .st-intro{ font-size:17px; line-height:1.65; margin-top:14px; max-width:640px; }
 :where(html.pg-style) .st-work{ display:flex; gap:40px; margin-top:32px; border-top:2px solid var(--ink); padding-top:28px; }
 :where(html.pg-style) .st-rail{ flex:0 0 208px; }
@@ -1240,6 +1240,7 @@ html:where(.pg-ref)[data-theme="light"] .thumb.current { box-shadow: none; }
 :where(html.pg-style) .st-vrow{ display:grid; grid-template-columns:104px 1fr 196px; gap:18px; align-items:center; padding:14px 0; border-bottom:1px solid var(--line-soft); }
 :where(html.pg-style) .st-vrow .role{ font-size:12px; font-weight:600; letter-spacing:.26em; text-transform:uppercase; }
 :where(html.pg-style) .st-vrow .set{ font-size:13.5px; line-height:1.55; color:var(--dim); }
+:where(html.pg-style) .st-nw{ white-space:nowrap; }
 :where(html.pg-style) .st-r-display{ font-family:var(--serif); font-weight:500; font-size:64px; line-height:1.05; }
 :where(html.pg-style) .st-r-serif{ font-family:var(--serif); font-weight:500; font-style:italic; font-size:19px; line-height:1.4; }
 :where(html.pg-style) .st-r-heading{ font-family:var(--serif); font-weight:500; font-size:34px; line-height:1.15; }
