@@ -13,7 +13,7 @@
    every asset stands once, at one address, and is used by every
    page that needs it, rather than copied per page. The frame's
    header wordmark is the splash's own file,
-   /assets/the-isle-text-silver.svg, and its footer palm is
+   /assets/the-isle-text-silver.png, and its footer palm is
    /assets/the-isle-tree.png, each referenced at its standing
    address by every page that carries the frame. A page that needs
    an asset the site already holds references the standing
@@ -1817,7 +1817,7 @@ html:where(.pg-3d), :where(html.pg-3d) body { height: 100%; overflow: hidden; }
    The frame's values are keyed by ground, not by mode: the bands
    carry the dark ground's steps, the panel the light ground's.
    The header wordmark is the shared file
-   /assets/the-isle-text-silver.svg, rendered one step above the
+   /assets/the-isle-text-silver.png, rendered one step above the
    splash's own sizes at desktop and tablet and shifted by the
    proportions recorded in the Directory generator's notes, so
    its drawn lettering stands on the panel's left edge at
