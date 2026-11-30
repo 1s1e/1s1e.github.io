@@ -213,7 +213,12 @@ main table.docs .btn:disabled{ opacity:.55; cursor:default; }
     var h = location.hash.replace(/^#/, '');
     if (!h) return;
     var el = document.getElementById(h);
-    if (el) el.scrollIntoView({ block: 'start' });
+    if (!el) return;
+    el.scrollIntoView({ block: 'start' });
+    if (el.tagName === 'TR') {
+      var b = el.querySelector('button.btn');
+      if (b) readDoc(byId[b.getAttribute('data-id')], b);
+    }
   }
   form.addEventListener('submit', function (ev) {
     ev.preventDefault();
