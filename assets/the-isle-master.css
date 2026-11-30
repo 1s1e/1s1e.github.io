@@ -2327,6 +2327,7 @@ html.pg-dir{
 :where(html.pg-dir) .hh-crumb{ font-size:13px; font-weight:600; letter-spacing:.30em; text-transform:uppercase; color:var(--accent); white-space:nowrap; display:flex; align-items:center; }
 :where(html.pg-dir) a.hh-crumb:hover{ color:var(--ink); }
 :where(html.pg-dir) .hh-crumb.cur{ color:var(--ink); }
+:where(html.pg-dir) .hh-trail .hh-crumb.ell{ color:var(--dim); }
 :where(html.pg-dir) .hh-sep{ color:var(--dim); font-size:13px; font-weight:600; letter-spacing:.30em; flex:none; }
 :where(html.pg-dir) .hh-ellipsis{ display:none; color:#a89f88; font-size:12px; font-weight:600; min-height:44px; align-items:center; }
 :where(html.pg-dir) .hh-sep-ell{ display:none; }
@@ -2443,5 +2444,5 @@ html:where(.pg-viewer)[data-theme="light"] .lockup img.mark-silver { display: no
 :where(html.pg-docs) main table.docs .btn{ font-family:var(--sans); font-size:14.5px; height:44px; font-weight:600; letter-spacing:.06em; background:#1d2a3b; color:#f0e8d5; border:1px solid #1d2a3b; padding:7px 16px; border-radius:0; cursor:pointer; }
 :where(html.pg-docs) main table.docs .btn:hover, :where(html.pg-docs) main table.docs .btn:focus-visible{ background:#22344a; border-color:#22344a; }
 :where(html.pg-docs) main table.docs .btn:disabled{ opacity:.55; cursor:default; }
-@media (max-width:560px){ :where(html.pg-docs) .hh-trail{ flex-wrap:wrap; } }
+@media (max-width:560px){  }
 @media (max-width:640px){ :where(html.pg-docs) main table.docs td.act{ flex:1; } }
