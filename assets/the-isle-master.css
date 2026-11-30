@@ -1880,8 +1880,8 @@ html:where(.pg-3d), :where(html.pg-3d) body { height: 100%; overflow: hidden; }
 :where(html.pg-3d) .grp .group { margin: 0 0 6px; }
 :where(html.pg-3d) .grp .group:last-child { margin-bottom: 0; }
 /* Segmented controls and chips fill their track, edges flush */
-:where(html.pg-3d) .segmented, :where(html.pg-3d) .seg { display: flex; width: 100%; }
-:where(html.pg-3d) .segmented button, :where(html.pg-3d) .seg button { flex: 1 1 0; padding: 0 8px; min-height: 44px; white-space: nowrap; }
+:where(html.pg-3d) .segmented { display: flex; width: 100%; }
+:where(html.pg-3d) .segmented button { flex: 1 1 0; padding: 0 8px; min-height: 44px; white-space: nowrap; }
 :where(html.pg-3d) .chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; width: 100%; }
 :where(html.pg-3d) .chips button { min-height: 44px; padding: 0 4px; white-space: nowrap; width: 100%; }
 /* House toggles: two aligned columns, tracks on two vertical lines */
