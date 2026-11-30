@@ -998,15 +998,6 @@ function setAllLayers(on) {
   for (const d of OV_DEFS) { state.ov[d.key] = on; const el = document.getElementById('t-ov-' + d.key); if (el) el.checked = on; syncCellOff(d.key); }
   applyLayers();
 }
-document.querySelectorAll('.sec').forEach((sec) => {
-  const tog = sec.querySelector('.sec-toggle');
-  if (tog) tog.addEventListener('click', () => sec.classList.toggle('closed'));
-  const switches = [...sec.querySelectorAll('input[id^="t-ov-"]')];
-  if (!switches.length) return;
-  const head = sec.querySelector('.sec-head');
-  const mk = (label, on) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'sec-all'; b.textContent = label; b.addEventListener('click', () => { switches.forEach((el) => { if (el.checked !== on) el.click(); }); }); head.appendChild(b); };
-  mk('Show', true); mk('Hide', false);
-});
 document.getElementById('layers-all').addEventListener('click', () => setAllLayers(true));
 document.getElementById('layers-none').addEventListener('click', () => setAllLayers(false));
 document.getElementById('layers-reset').addEventListener('click', () => {
