@@ -234,16 +234,8 @@ body{
 }
 a{ color:inherit; }
 
-/* The six type roles, at their master sizes */
-.t-display{ font-family:var(--serif); font-weight:500; font-size:64px; line-height:1.05; }
-.t-serif-line{ font-family:var(--serif); font-weight:500; font-style:italic; font-size:19px; line-height:1.4; }
-.t-heading{ font-family:var(--serif); font-weight:500; font-size:34px; line-height:1.15; }
-.t-body{ font-family:var(--sans); font-weight:400; font-size:17px; line-height:1.65; }
+/* The type label role, at its master size */
 .t-label, :where(html.pg-dir) .ltoggle .lt{ font-family:var(--sans); font-weight:600; font-size:12px; letter-spacing:.34em; text-transform:uppercase; }
-.t-small{ font-family:var(--sans); font-weight:400; font-size:10.5px; letter-spacing:.26em; }
-
-/* Hairlines */
-.rule-soft{ border:0; border-top:1px solid var(--gold-line-soft); }
 
 /* The switch: one form everywhere, the slider from /ref.
    A pill on Deep, a silver knob resting on the side of the mode in use. */
