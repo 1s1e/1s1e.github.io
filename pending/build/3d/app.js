@@ -768,6 +768,7 @@ function setMode(mode, moveCamera = true) {
 // ---------------------------------------------------------------- sun controls
 const sunState = { date: '2026-11-23', mins: 690 };
 let shadowDim = 1;   // Shadow slider on the Sun pane: 1 is the standard look
+let studyMode = false;   // Shadow Study on the Sun pane: the retired /shadow page's lighting recipe
 // Pool in sun readout: the share of the pool water surface with a clear line
 // to the sun, sampled on a grid over the water and ray-tested against the
 // same meshes that cast the shadows in the scene (screen and glass cast
@@ -831,7 +832,8 @@ function applySun() {
   sun.position.copy(CENTRE).addScaledVector(dir, 170);
   const day = Math.max(0, Math.sin(altr));
   sun.intensity = 3.0 * Math.min(1, day * 3.2);
-  hemi.intensity = (0.35 + 0.6 * Math.min(1, day * 1.6 + 0.15)) * shadowDim;
+  const fill = Math.min(1, day * 1.6 + 0.15);
+  hemi.intensity = (studyMode ? 0.25 + 0.40 * fill : 0.35 + 0.6 * fill) * shadowDim;
   const t = sunTimes(y, mo, d);
   document.getElementById('sun-clock').textContent = fmtClock(sunState.mins);
   document.getElementById('sf-rise').textContent = fmtClock(t.rise);
@@ -851,6 +853,45 @@ const shadowRangeEl = document.getElementById('shadow-range');
 const shadowValEl = document.getElementById('shadow-val');
 function syncShadow() { const v = +shadowRangeEl.value; shadowValEl.textContent = v + '%'; shadowDim = v <= 50 ? 1 + (50 - v) * 0.012 : 1 - (v - 50) * 0.017; }
 shadowRangeEl.addEventListener('input', () => { syncShadow(); applySun(); });
+// Shadow Study: one tap puts the page into the retired /shadow page's
+// study settings, the pale Shadow natural ground and its lighting recipe
+// (no tone mapping, no environment fill, and the lower hemisphere
+// constants applySun reads while studyMode stands). Pressing it again
+// restores the ground the user had and the standing lighting. The ground
+// moves through the Ground pane's own buttons, so that pane shows the
+// change too. A viewing state only: nothing is stored, and a fresh load
+// stands exactly as the page stands without it.
+let studyPrevBase = null;
+const studyBtn = document.getElementById('sun-study');
+function refreshPrograms() {
+  scene.traverse((o) => {
+    if (!o.material) return;
+    for (const m of Array.isArray(o.material) ? o.material : [o.material]) m.needsUpdate = true;
+  });
+}
+function setStudyMode(on) {
+  if (on === studyMode) return;
+  studyMode = on;
+  studyBtn.classList.toggle('on', on);
+  studyBtn.setAttribute('aria-pressed', String(on));
+  if (on) {
+    studyPrevBase = state.base;
+    renderer.toneMapping = THREE.NoToneMapping;
+    scene.environmentIntensity = 0;
+    shadowRangeEl.disabled = true;
+    if (state.base !== 'shadownat') document.querySelector('#seg-variant button[data-v="shadownat"]').click();
+  } else {
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    scene.environmentIntensity = 0.45;
+    shadowRangeEl.disabled = false;
+    const prev = studyPrevBase;
+    studyPrevBase = null;
+    if (prev && state.base !== prev) document.querySelector('#seg-variant button[data-v="' + prev + '"]').click();
+  }
+  refreshPrograms();
+  applySun();
+}
+studyBtn.addEventListener('click', () => setStudyMode(!studyMode));
 function setSunMins(m) { sunState.mins = Math.round(m); syncSunInputs(); applySun(); }
 document.getElementById('sun-rise').addEventListener('click', () => { const [y, mo, d] = sunState.date.split('-').map(Number); const t = sunTimes(y, mo, d); if (t.rise !== null) setSunMins(t.rise); });
 document.getElementById('sun-noon').addEventListener('click', () => { const [y, mo, d] = sunState.date.split('-').map(Number); const t = sunTimes(y, mo, d); if (t.noon !== null) setSunMins(t.noon); });
