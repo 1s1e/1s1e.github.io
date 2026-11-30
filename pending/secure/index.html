@@ -121,7 +121,6 @@ main .box input:-webkit-autofill{ -webkit-box-shadow:0 0 0 60px #f0e8d5 inset; -
   function capsCheck(ev) { if (ev.getModifierState) caps.hidden = !ev.getModifierState("CapsLock"); }
   pwField.addEventListener("keydown", capsCheck);
   pwField.addEventListener("keyup", capsCheck);
-  pwField.addEventListener("blur", function () { caps.hidden = true; });
 </script>
 <script>
   var pw = document.getElementById("p");
