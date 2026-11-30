@@ -1708,7 +1708,7 @@ html:where(.pg-3d) {
   /* The viewer's panel colours on dark: Panel ground, Ivory text,
      The Isle Silver carrying the active states. */
   --color-bg: #1d2a3b;
-  --color-surface: #22344a;
+  --color-surface: #1d2a3b;
   --color-text: #f0e8d5;
   --color-text-muted: #a89f88;
   --color-text-muted-sm: #a89f88;
@@ -1729,7 +1729,7 @@ html:where(.pg-3d)[data-theme="light"] {
   /* The viewer's panel colours on light: Light Tint ground, The
      Isle Navy text and active fills, Page Silver the accent. */
   --color-bg: #f0e8d5;
-  --color-surface: #f3eee0;
+  --color-surface: #f0e8d5;
   --color-text: #1d2a3b;
   --color-text-muted: #767c8d;
   --color-text-muted-sm: #3c4763;
@@ -1832,7 +1832,7 @@ html:where(.pg-3d), :where(html.pg-3d) body { height: 100%; overflow: hidden; }
 :where(html.pg-3d) .laygrid { display: flex; flex-wrap: wrap; gap: 6px 14px; }
 :where(html.pg-3d) .laybtns { gap: 8px; margin-top: 10px; }
 :where(html.pg-3d) .controls { max-height: 52vh; overflow-y: auto; overscroll-behavior: contain; }
-:where(html.pg-3d) .laysec { border-top: 1px solid rgb(201 171 114 / 0.5); padding-top: 8px; color: var(--gold); font-weight: 700; }
+:where(html.pg-3d) .laysec { border-top: 1px solid rgb(192 192 192 / 0.5); padding-top: 8px; color: var(--color-accent); font-weight: 700; }
 :where(html.pg-3d) .sunctl { display: grid; gap: 6px; margin-top: 10px; width: 100%; }
 :where(html.pg-3d) .sunrow { display: flex; align-items: center; gap: 8px; }
 :where(html.pg-3d) .sunlab { font-size: 12px; color: var(--color-text-muted-sm); width: 64px; flex: none; }
@@ -2028,7 +2028,7 @@ html:where(.pg-3d), :where(html.pg-3d) body { height: 100%; overflow: hidden; }
 :where(html.pg-3d) .panel-foot { justify-content: space-between; }
 :where(html.pg-3d) .factslink { background: none; border: none; cursor: pointer; min-height: 44px; padding: 0 2px; font-size: 11px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-text-muted-sm); }
 :where(html.pg-3d) .factslink[aria-expanded="true"] { color: var(--gold); }
-:where(html.pg-3d) .factspop { position: absolute; left: 12px; right: 12px; bottom: 70px; z-index: 40; background: var(--color-surface, #22344a); border: 1px solid var(--color-border); padding: 12px 16px 14px; }
+:where(html.pg-3d) .factspop { position: absolute; left: 12px; right: 12px; bottom: 70px; z-index: 40; background: var(--color-surface, #1d2a3b); border: 1px solid var(--color-border); padding: 12px 16px 14px; }
 :where(html.pg-3d) .factspop-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
 :where(html.pg-3d) .factspop-head span { font-size: 11px; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); }
 :where(html.pg-3d) .factspop-x { background: none; border: none; cursor: pointer; color: var(--color-text-muted-sm); font-size: 18px; line-height: 1; min-width: 32px; min-height: 32px; padding: 0; }
@@ -2079,10 +2079,10 @@ html:where(.pg-3d), :where(html.pg-3d) body { height: 100%; overflow: hidden; }
 :where(html.pg-3d) #pane-layers .oprow { display: flex; align-items: center; gap: 8px; margin-top: 2px; }
 :where(html.pg-3d) #pane-layers .laycell.off .oprow { opacity: 0.45; }
 :where(html.pg-3d) #pane-layers .oprange { -webkit-appearance: none; appearance: none; box-sizing: border-box; flex: 1; min-width: 0; height: 44px; padding: 12px 0; background: transparent; cursor: pointer; }
-:where(html.pg-3d) #pane-layers .oprange::-webkit-slider-runnable-track { height: 4px; background: var(--gold); }
-:where(html.pg-3d) #pane-layers .oprange::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 16px; height: 16px; margin-top: -6px; background: var(--gold); border: none; border-radius: 0; }
-:where(html.pg-3d) #pane-layers .oprange::-moz-range-track { height: 4px; background: var(--gold); }
-:where(html.pg-3d) #pane-layers .oprange::-moz-range-thumb { width: 16px; height: 16px; background: var(--gold); border: none; border-radius: 0; }
+:where(html.pg-3d) #pane-layers .oprange::-webkit-slider-runnable-track { height: 4px; background: var(--color-accent); }
+:where(html.pg-3d) #pane-layers .oprange::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 16px; height: 16px; margin-top: -6px; background: var(--color-accent); border: none; border-radius: 0; }
+:where(html.pg-3d) #pane-layers .oprange::-moz-range-track { height: 4px; background: var(--color-accent); }
+:where(html.pg-3d) #pane-layers .oprange::-moz-range-thumb { width: 16px; height: 16px; background: var(--color-accent); border: none; border-radius: 0; }
 :where(html.pg-3d) #pane-layers .pct { font-size: 12px; color: var(--dim-sm); width: 36px; flex: none; text-align: right; font-variant-numeric: tabular-nums; }
 
 /* ---------- The frame, and The Directory, /dir/ ----------
