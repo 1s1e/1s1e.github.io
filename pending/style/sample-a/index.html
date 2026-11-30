@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="MDS">
+<title>The Isle · Style</title>
+<link rel="stylesheet" href="/assets/the-isle-master.css">
+<style>
+  :root{
+    --navy:#1d2a3b; --green:#46936a; --gold:#c9ab72; --silver:#C0C0C0; --ivory:#f0e8d5;
+    --page-silver:#686868; --soft-ink:#3c4763; --tint:#f3eee0;
+    --hair:rgba(192,192,192,.45); --hair-soft:rgba(29,42,59,.18);
+    --serif:"Playfair Display", Georgia, "Times New Roman", serif;
+    --sans:"Source Sans 3", "Avenir Next", "Segoe UI", sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--navy);font-family:var(--sans);color:var(--navy);}
+  .band{background:var(--navy);color:var(--ivory);}
+  .band .in{max-width:1020px;margin:0 auto;padding:0 26px;}
+  .head-band .in{display:flex;align-items:center;justify-content:space-between;height:64px;}
+  .wordmark{font-family:var(--serif);font-weight:500;font-size:24px;letter-spacing:.14em;color:var(--silver);}
+  .head-band .where{font-size:11px;font-weight:600;letter-spacing:.34em;text-transform:uppercase;color:var(--silver);}
+  .panel{background:var(--ivory);max-width:1020px;margin:0 auto;padding:0 26px 56px;}
+  .col{max-width:700px;margin:0 auto;}
+  .eyebrow{font-size:12px;font-weight:600;letter-spacing:.34em;text-transform:uppercase;color:var(--page-silver);margin:0;padding-top:44px;}
+  h1.title{font-family:var(--serif);font-weight:500;font-size:64px;line-height:1.05;margin:10px 0 0;}
+  .tagline{font-family:var(--serif);font-weight:500;font-style:italic;font-size:19px;line-height:1.4;margin:14px 0 0;}
+  .intro{font-size:17px;line-height:1.65;margin:18px 0 0;max-width:620px;}
+  .rule{height:1px;background:var(--navy);opacity:.85;margin:30px 0 0;}
+  /* Contents: a book's contents page; folds on the phone */
+  .contents{margin:26px 0 0;}
+  .contents h2{font-size:12px;font-weight:600;letter-spacing:.34em;text-transform:uppercase;color:var(--page-silver);margin:0 0 6px;}
+  .contents ol{list-style:none;margin:0;padding:0;columns:2;column-gap:44px;}
+  .contents li{break-inside:avoid;border-bottom:1px solid var(--hair-soft);}
+  .contents a{display:flex;gap:14px;padding:8px 0;color:var(--navy);text-decoration:none;font-size:16.5px;}
+  .contents .n{font-family:var(--serif);font-size:15px;color:var(--page-silver);min-width:22px;text-align:right;}
+  .contents a[aria-current]{font-weight:600;}
+  .contents details{display:none;}
+  /* Sections in the book's fixed shape */
+  section{margin:52px 0 0;}
+  .sec-head{display:flex;align-items:baseline;gap:16px;border-bottom:2px solid var(--navy);padding-bottom:10px;}
+  .sec-num{font-family:var(--serif);font-size:30px;color:var(--page-silver);}
+  .sec-head h2{font-family:var(--serif);font-weight:500;font-size:34px;line-height:1.15;margin:0;}
+  .sec-head .cite{margin-left:auto;font-size:10.5px;letter-spacing:.26em;text-transform:uppercase;color:var(--page-silver);}
+  section p{font-size:17px;line-height:1.65;margin:16px 0 0;}
+  /* The ladder: the site's own words at each step, the measure in the margin line */
+  .ladder{margin:26px 0 0;border-top:1px solid var(--hair-soft);}
+  .step{padding:18px 0 14px;border-bottom:1px solid var(--hair-soft);}
+  .step .spec{margin:10px 0 0;font-size:13.5px;line-height:1.5;color:var(--soft-ink);}
+  .step .spec b{font-weight:600;color:var(--navy);}
+  .r-display{font-family:var(--serif);font-weight:500;font-size:64px;line-height:1.05;}
+  .r-serif{font-family:var(--serif);font-weight:500;font-style:italic;font-size:19px;line-height:1.4;}
+  .r-heading{font-family:var(--serif);font-weight:500;font-size:34px;line-height:1.15;}
+  .r-body{font-family:var(--sans);font-weight:400;font-size:17px;line-height:1.65;}
+  .r-label{font-family:var(--sans);font-weight:600;font-size:12px;letter-spacing:.34em;text-transform:uppercase;}
+  .r-small{font-family:var(--sans);font-weight:400;font-size:10.5px;letter-spacing:.26em;text-transform:uppercase;}
+  /* Colours opening: entries in the book's shape */
+  .master{display:flex;gap:18px;padding:16px 0;border-bottom:1px solid var(--hair-soft);align-items:flex-start;}
+  .master:first-of-type{border-top:1px solid var(--hair-soft);margin-top:22px;}
+  .chip{flex:0 0 64px;width:64px;height:64px;border:1px solid var(--hair-soft);}
+  .master .nm{font-family:var(--serif);font-weight:500;font-size:20px;margin:0;}
+  .master .hx{font-size:13.5px;color:var(--soft-ink);margin:2px 0 0;letter-spacing:.06em;}
+  .master .role{font-size:15.5px;line-height:1.55;margin:4px 0 0;}
+  .foot-band .in{display:flex;align-items:center;justify-content:space-between;height:72px;font-size:11px;font-weight:600;letter-spacing:.34em;text-transform:uppercase;color:var(--silver);}
+  @media (max-width:820px){
+    .contents ol{columns:1;}
+    h1.title{font-size:44px;}
+    .r-display{font-size:44px;}
+  }
+  @media (max-width:560px){
+    .contents>ol,.contents>h2{display:none;}
+    .contents details{display:block;border:1px solid var(--hair-soft);padding:10px 14px;}
+    .contents summary{font-size:12px;font-weight:600;letter-spacing:.34em;text-transform:uppercase;color:var(--page-silver);cursor:pointer;}
+    .contents details ol{columns:1;margin-top:8px;}
+    .head-band .where{display:none;}
+  }
+</style>
+</head>
+<body>
+<header class="band head-band"><div class="in">
+  <span class="wordmark">THE ISLE</span>
+  <span class="where">Style</span>
+</div></header>
+
+<div class="panel">
+ <div class="col">
+  <p class="eyebrow">The Isle</p>
+  <h1 class="title">Style</h1>
+  <p class="tagline">More than a place you come to, a place you stay.</p>
+  <p class="intro">The fonts, colours, measures and forms from which every page for The Isle is built, and the rules that govern their use.</p>
+  <div class="rule"></div>
+
+  <nav class="contents" aria-label="Contents">
+    <h2>Contents</h2>
+    <ol>
+      <li><a href="#type" aria-current="true"><span class="n">1</span>Type</a></li>
+      <li><a href="#colours"><span class="n">2</span>Colours</a></li>
+      <li><a href="#console"><span class="n">3</span>The console</a></li>
+      <li><a href="#layout"><span class="n">4</span>Layout and spacing</a></li>
+      <li><a href="#components"><span class="n">5</span>Components</a></li>
+      <li><a href="#logo"><span class="n">6</span>The logo</a></li>
+      <li><a href="#naming"><span class="n">7</span>Naming and the register</a></li>
+      <li><a href="#print"><span class="n">8</span>Print</a></li>
+      <li><a href="#directory"><span class="n">9</span>The Directory</a></li>
+      <li><a href="#locks"><span class="n">10</span>The locks</a></li>
+      <li><a href="#reader"><span class="n">11</span>The reader</a></li>
+      <li><a href="#materials"><span class="n">12</span>The building materials</a></li>
+    </ol>
+    <details>
+      <summary>Contents</summary>
+      <ol>
+        <li><a href="#type" aria-current="true"><span class="n">1</span>Type</a></li>
+        <li><a href="#colours"><span class="n">2</span>Colours</a></li>
+        <li><a href="#console"><span class="n">3</span>The console</a></li>
+        <li><a href="#layout"><span class="n">4</span>Layout and spacing</a></li>
+        <li><a href="#components"><span class="n">5</span>Components</a></li>
+        <li><a href="#logo"><span class="n">6</span>The logo</a></li>
+        <li><a href="#naming"><span class="n">7</span>Naming and the register</a></li>
+        <li><a href="#print"><span class="n">8</span>Print</a></li>
+        <li><a href="#directory"><span class="n">9</span>The Directory</a></li>
+        <li><a href="#locks"><span class="n">10</span>The locks</a></li>
+        <li><a href="#reader"><span class="n">11</span>The reader</a></li>
+        <li><a href="#materials"><span class="n">12</span>The building materials</a></li>
+      </ol>
+    </details>
+  </nav>
+
+  <section id="type">
+    <div class="sec-head"><span class="sec-num">1</span><h2>Type</h2><span class="cite">Part 1</span></div>
+    <p>Two faces only, everywhere on 1s1e.com: Playfair Display for display, headings and serif lines; Source Sans 3 for body, labels and small text. The faces are self-hosted in the site's own files, with Google's files standing as the first fallback. The fallback stacks are &ldquo;Playfair Display&rdquo;, Georgia, &ldquo;Times New Roman&rdquo;, serif, and &ldquo;Source Sans 3&rdquo;, &ldquo;Avenir Next&rdquo;, &ldquo;Segoe UI&rdquo;, sans-serif.</p>
+    <div class="ladder">
+      <div class="step"><div class="r-display">The Isle</div><p class="spec"><b>Display.</b> Playfair Display, weight 500, 64px, line height 1.05.</p></div>
+      <div class="step"><div class="r-serif">More than a place you come to, a place you stay.</div><p class="spec"><b>Serif line.</b> Playfair Display, weight 500 italic, 19px, line height 1.4.</p></div>
+      <div class="step"><div class="r-heading">Permits and Documents</div><p class="spec"><b>Heading.</b> Playfair Display, weight 500, 34px, line height 1.15.</p></div>
+      <div class="step"><div class="r-body">Body text carries the page's ordinary reading matter: the descriptions, the notes and the record, set at the size a reader takes in without effort.</div><p class="spec"><b>Body.</b> Source Sans 3, weight 400, 17px, line height 1.65.</p></div>
+      <div class="step"><div class="r-label">The Isle &middot; Style</div><p class="spec"><b>Label.</b> Source Sans 3, weight 600, 12px, letter spacing .34em, uppercase.</p></div>
+      <div class="step"><div class="r-small">Settled November 26, 2026 &middot; 1s1e.com</div><p class="spec"><b>Small.</b> Source Sans 3, weight 400, 10.5px, letter spacing .26em.</p></div>
+    </div>
+    <p>Roboto Mono, in weights 400, 500 and 700, is kept for technical surfaces only: the figures, statuses, codes and timestamps of the systems pages.</p>
+  </section>
+
+  <section id="colours">
+    <div class="sec-head"><span class="sec-num">2</span><h2>Colours</h2><span class="cite">Part 2</span></div>
+    <p>Every colour is spoken and written under its full house name; a master colour's name is never shortened, in speech, in records or in code.</p>
+    <div class="master"><div class="chip" style="background:#1d2a3b"></div><div><p class="nm">The Isle Navy</p><p class="hx">#1d2a3b</p><p class="role">The grounds, the ink, and the logo's island and lettering in colour artwork.</p></div></div>
+    <div class="master"><div class="chip" style="background:#46936a"></div><div><p class="nm">The Isle Green</p><p class="hx">#46936a</p><p class="role">The palm crown, in the artwork only.</p></div></div>
+    <div class="master"><div class="chip" style="background:#c9ab72"></div><div><p class="nm">The Isle Gold</p><p class="hx">#c9ab72</p><p class="role">The palm trunk, in the artwork only; never a page accent.</p></div></div>
+    <div class="master"><div class="chip" style="background:#C0C0C0"></div><div><p class="nm">The Isle Silver</p><p class="hx">#C0C0C0</p><p class="role">The logo on dark grounds, and the site accent on dark grounds.</p></div></div>
+    <div class="master"><div class="chip" style="background:#f0e8d5"></div><div><p class="nm">The Isle Ivory</p><p class="hx">#f0e8d5</p><p class="role">Text on dark grounds, and the light page ground.</p></div></div>
+  </section>
+ </div>
+</div>
+
+<footer class="band foot-band"><div class="in">
+  <span>The Isle</span>
+  <span>1S1E.com</span>
+</div></footer>
+</body>
+</html>
