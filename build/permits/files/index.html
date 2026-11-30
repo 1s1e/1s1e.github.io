@@ -298,7 +298,7 @@
     if (el) el.scrollIntoView({ block: "start" });
   }
 
-  fetch("https://api.github.com/repos/1s1e/1s1e.github.io/contents/pending/secure/permits/manifest.json", {
+  fetch("https://api.github.com/repos/1s1e/1s1e.github.io/contents/secure/permits/manifest.json", {
     headers: { "Accept": "application/vnd.github+json" }
   }).then(function (res) {
     if (!res.ok) throw new Error("contents " + res.status);
@@ -355,7 +355,7 @@
           var nm = document.createElement("td");
           nm.className = "dn";
           var lk = document.createElement("a");
-          lk.href = "https://1s1e.com/pending/secure/permits/#doc-" + rid + "-" + ids[r.name];
+          lk.href = "https://1s1e.com/secure/permits/#doc-" + rid + "-" + ids[r.name];
           lk.textContent = r.name;
           nm.appendChild(lk);
           var tc = document.createElement("td");
