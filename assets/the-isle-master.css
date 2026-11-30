@@ -300,7 +300,7 @@ a{ color:inherit; }
    light (the --gold-line token), curved corners of 6px and
    padding 8px by 12px. On focus the
    border brightens to the accent and the field shows the 2px
-   silver focus outline. A field's label is a label in the house form. */
+   silver focus outline. A field's label is a label in The Isle's form. */
 .field{
   font-family:var(--sans); font-size:17px; min-height:44px;
   padding:8px 12px; color:var(--ivory);
@@ -1603,7 +1603,7 @@ html:where(.pg-3d), :where(html.pg-3d) body { height: 100%; overflow: hidden; }
 :where(html.pg-3d) .segmented button { flex: 1 1 0; padding: 0 8px; min-height: 44px; white-space: nowrap; }
 :where(html.pg-3d) .chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; width: 100%; }
 :where(html.pg-3d) .chips button { min-height: 44px; padding: 0 4px; white-space: nowrap; width: 100%; }
-/* House toggles: two aligned columns, tracks on two vertical lines */
+/* The Isle toggles: two aligned columns, tracks on two vertical lines */
 :where(html.pg-3d) .toggrid { display: grid; grid-template-columns: 118px 150px; column-gap: 8px; row-gap: 6px; }
 :where(html.pg-3d) .toggrid .toggle { min-height: 44px; margin: 0; white-space: nowrap; font-size: 14px; gap: 6px; }
 /* Actions: Photo / Full screen on one row sized from their labels, Download full width */
@@ -1637,7 +1637,7 @@ html:where(.pg-3d), :where(html.pg-3d) body { height: 100%; overflow: hidden; }
 :where(html.pg-3d) .laygrid .toggle { min-height: 44px; margin: 0; white-space: nowrap; font-size: 14px; gap: 6px; }
 /* Sample F, top text row: the five section entries leave the left rail and
    stand as plain text in one row at the top of the panel, under the head.
-   No boxes, no borders, no fills: the names in the house label form,
+   No boxes, no borders, no fills: the names in The Isle's label form,
    inactive in the mode's dimmer ink, the active entry in the mode's
    silver with a 2px silver underline under its word, sitting on the row's hairline.
    The rail's width is returned to the pane: the panel narrows from 436px
@@ -1651,7 +1651,7 @@ html:where(.pg-3d), :where(html.pg-3d) body { height: 100%; overflow: hidden; }
 /* Sample F slim: the same top text row menu, slimmed down.
    1. Panel width returns to the site's standard 308px (from 400px), so the
       pane track is 276px, the D single column track. The grids take D's
-      proven geometry at this width: House toggles 124/144, actions 118/152,
+      proven geometry at this width: The Isle toggles 124/144, actions 118/152,
       layer toggles in two 1fr columns at 13px so Flood lines (old) and
       Flood map (old) hold one line, corner-to-corner toggles full width.
    2. Panel head: one row. Measured first with Hide Menu as a text button:
@@ -1660,7 +1660,7 @@ html:where(.pg-3d), :where(html.pg-3d) body { height: 100%; overflow: hidden; }
       against the 276px track, which did not fit. With the hide control
       carrying the settled Close glyph alone (44px tap area, its name kept
       for assistive technology), the row fits cleanly: 44 + 117 + 44 with
-      gaps, about 221px. Project Home carries no lines around the house:
+      gaps, about 221px. Project Home carries no lines around The Isle:
       no border, no box, no background; the glyph stands alone on the
       panel ground with its 44px tap area. The restore control on the
       stage carries the settled Menu glyph alone, its name likewise kept.
@@ -1697,7 +1697,7 @@ html:where(.pg-3d), :where(html.pg-3d) body { height: 100%; overflow: hidden; }
 /* ---- Cleanup (user's option b): the repeated pane labels are dropped
    and the Layers bulk pair shares one row.
    1. Each pane opened with a gold .grp-label repeating the pane's own
-      name (House, Sun & Shadow, Ground, Layers, Lot Facts) directly
+      name (The Isle, Sun & Shadow, Ground, Layers, Lot Facts) directly
       under the text row that already names and lights the pane. Those
       five labels are removed from the markup; every pane now opens
       directly with its first control group at the .grp top padding,
@@ -1719,14 +1719,14 @@ html:where(.pg-3d), :where(html.pg-3d) body { height: 100%; overflow: hidden; }
 :where(html.pg-3d) .bulkrow .satrow { grid-template-columns: 1fr 1fr; }
 :where(html.pg-3d) .bulkrow #layers-reset { grid-column: 1 / -1; }
 :where(html.pg-3d) .bulkrow #layers-all, :where(html.pg-3d) .bulkrow #layers-none { font-size: 11.5px; letter-spacing: 0.05em; padding: 14px 12px; }
-/* Publish correction (Nov 25, 2026): in the F slim block above, the House
+/* Publish correction (Nov 25, 2026): in the F slim block above, the Isle
    toggle grid and the action grid each totalled 276px on the pane's 275px
    track, ending their second columns at x292 against the x291 grid edge.
    Their second columns are trimmed 1px (144 to 143, 152 to 151) so every
    fitted control in every pane measures x16 to x291. */
 /* Menu cleanup pass, spacing only: no control changes size, no label wraps.
    Layers: subgroup label margins 12/4 to 4/2, grid row gap 6 to 2, bulk row
-   and pane padding tightened. House: the Show and Measure labels take the
+   and pane padding tightened. The Isle: the Show and Measure labels take the
    same tightened rhythm so the grouping costs as little height as
    possible. */
 :where(html.pg-3d) #pane-layers .laysec { margin: 4px 0 2px; }
