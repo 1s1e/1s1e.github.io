@@ -1750,19 +1750,7 @@ html:where(.pg-3d), :where(html.pg-3d) body { height: 100%; overflow: hidden; }
 :where(html.pg-3d) #view { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; touch-action: none; cursor: grab; }
 :where(html.pg-3d) #view:active { cursor: grabbing; }
 :where(html.pg-3d) #labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
-:where(html.pg-3d) .card {
-  position: absolute;
-  background: var(--color-surface);
-  backdrop-filter: blur(14px) saturate(1.2);
-  -webkit-backdrop-filter: blur(14px) saturate(1.2);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
-}
-:where(html.pg-3d) .title-card { top: var(--space-4); left: var(--space-4); padding: var(--space-3) var(--space-5) var(--space-4); max-width: min(28rem, calc(100vw - 2rem)); }
-:where(html.pg-3d) .eyebrow { font-size: var(--text-xs); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-accent); }
 :where(html.pg-3d) h1 { font-family: var(--serif); font-weight: 700; font-size: var(--text-xl); letter-spacing: 0.01em; margin-top: 2px; }
-:where(html.pg-3d) .meta { font-size: var(--text-sm); color: var(--color-text-muted-sm); margin-top: 2px; font-variant-numeric: tabular-nums; }
 :where(html.pg-3d) .controls {
   left: 50%; bottom: var(--space-4); transform: translateX(-50%);
   display: flex; align-items: center; gap: var(--space-4);
@@ -1771,7 +1759,6 @@ html:where(.pg-3d), :where(html.pg-3d) body { height: 100%; overflow: hidden; }
   width: max-content; max-width: calc(100vw - 2rem);
 }
 :where(html.pg-3d) .group { display: flex; align-items: center; gap: var(--space-2); }
-:where(html.pg-3d) .group-label { font-size: var(--text-xs); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-text-muted-sm); }
 :where(html.pg-3d) .segmented { display: flex; background: var(--color-fill); border-radius: var(--radius-md); padding: 3px; gap: 2px; }
 :where(html.pg-3d) .segmented button {
   font-size: var(--text-sm); font-weight: 500; padding: 0 var(--space-3); min-height: 44px;
@@ -1826,16 +1813,10 @@ html:where(.pg-3d), :where(html.pg-3d) body { height: 100%; overflow: hidden; }
   :where(html.pg-3d) .controls { width: min(46rem, calc(100vw - 1.5rem)); }
   :where(html.pg-3d) .hint { display: none; }
 }
-:where(html.pg-3d) .satctl { display: grid; gap: 6px; margin-top: 10px; }
 :where(html.pg-3d) .satrow { display: flex; align-items: center; gap: 8px; }
-:where(html.pg-3d) .satlab { font-size: 12px; color: var(--color-text-muted-sm); width: 44px; flex: none; }
-:where(html.pg-3d) .satrow .seg { flex: 1; }
-:where(html.pg-3d) .satrow .seg button { flex: 1; padding: 7px 2px; font-size: 12px; }
 @media (max-width: 640px) {
-  :where(html.pg-3d) .title-card { top: var(--space-2); left: var(--space-2); right: var(--space-2); max-width: none; padding: var(--space-2) var(--space-4) var(--space-3); }
   :where(html.pg-3d) .controls { bottom: var(--space-2); padding: var(--space-3); width: calc(100vw - 1rem); gap: var(--space-2); }
   :where(html.pg-3d) .group { width: 100%; justify-content: center; }
-  :where(html.pg-3d) .group-label { display: none; }
   :where(html.pg-3d) .segmented { width: 100%; }
   :where(html.pg-3d) .segmented button { flex: 1; min-height: 44px; padding: 0 var(--space-2); }
   :where(html.pg-3d) .chips { width: 100%; }
@@ -1850,12 +1831,7 @@ html:where(.pg-3d), :where(html.pg-3d) body { height: 100%; overflow: hidden; }
 :where(html.pg-3d) .laysec { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--color-text-muted-sm); margin: 10px 0 2px; }
 :where(html.pg-3d) .laygrid { display: flex; flex-wrap: wrap; gap: 6px 14px; }
 :where(html.pg-3d) .laybtns { gap: 8px; margin-top: 10px; }
-:where(html.pg-3d) .lotfacts { font-size: 12px; line-height: 1.5; color: var(--color-text-muted-sm); margin-top: 10px; }
 :where(html.pg-3d) .controls { max-height: 52vh; overflow-y: auto; overscroll-behavior: contain; }
-:where(html.pg-3d) .seg { display: flex; background: var(--color-fill); border-radius: var(--radius-md); padding: 3px; gap: 2px; }
-:where(html.pg-3d) .seg button { font-size: var(--text-sm); font-weight: 500; padding: 0 var(--space-3); min-height: 44px; border-radius: calc(var(--radius-md) - 3px); color: var(--color-text); white-space: nowrap; background: transparent; border: 0; cursor: pointer; }
-:where(html.pg-3d) .seg button:hover { background: var(--color-fill); }
-:where(html.pg-3d) .seg button.on { background: var(--color-primary); color: var(--color-on-primary); font-weight: 700; box-shadow: 0 1px 3px rgb(29 42 59 / 0.35); }
 :where(html.pg-3d) .laysec { border-top: 1px solid rgb(201 171 114 / 0.5); padding-top: 8px; color: var(--gold); font-weight: 700; }
 :where(html.pg-3d) .sunctl { display: grid; gap: 6px; margin-top: 10px; width: 100%; }
 :where(html.pg-3d) .sunrow { display: flex; align-items: center; gap: 8px; }
@@ -1871,18 +1847,9 @@ html:where(.pg-3d), :where(html.pg-3d) body { height: 100%; overflow: hidden; }
 :where(html.pg-3d) #stage { position: relative; inset: auto; flex: 1 1 auto; min-width: 0; }
 :where(html.pg-3d) #panel { width: 308px; flex: 0 0 308px; height: 100%; background: var(--color-surface); border-right: 1px solid var(--color-border); display: flex; flex-direction: column; z-index: 20; }
 :where(html.pg-3d) .panel-head { padding: 14px 16px 12px; border-bottom: 1px solid var(--color-border); display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
-:where(html.pg-3d) .panel-head h1 { font-family: var(--serif); font-size: 26px; font-weight: 600; color: var(--color-primary); line-height: 1.1; margin: 2px 0 3px; }
 :where(html.pg-3d) .controls { position: static; transform: none; left: auto; bottom: auto; width: auto; max-width: none; max-height: none; overflow-y: auto; overscroll-behavior: contain; flex: 1; display: block; padding: 0 16px 16px; background: transparent; border: none; box-shadow: none; }
-:where(html.pg-3d) .sec { border-bottom: 1px solid var(--color-border); padding-bottom: 10px; }
-:where(html.pg-3d) .sec-head { display: flex; align-items: center; padding: 13px 0 4px; }
-:where(html.pg-3d) .sec-toggle { flex: 1; display: flex; align-items: center; background: none; border: none; cursor: pointer; padding: 0; font-family: inherit; font-size: 11px; font-weight: 600; letter-spacing: 0.34em; text-transform: uppercase; color: var(--gold); text-align: left; min-height: 44px; }
 :where(html.pg-3d) .sec-all { background: none; border: none; cursor: pointer; font: inherit; font-size: 12px; font-weight: 600; color: var(--color-primary-strong); min-height: 44px; padding: 0 6px; flex: none; }
 :where(html.pg-3d) .sec-all:hover { text-decoration: underline; }
-:where(html.pg-3d) .sec-toggle .chev { margin-left: 8px; color: var(--color-text-muted-sm); font-size: 11px; transition: transform 0.15s; }
-:where(html.pg-3d) .sec.closed .sec-toggle .chev { transform: rotate(-90deg); }
-:where(html.pg-3d) .sec.closed .sec-body { display: none; }
-:where(html.pg-3d) .sec-body .group { margin: 6px 0; }
-:where(html.pg-3d) .sec-body .laygrid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; margin: 4px 0; }
 :where(html.pg-3d) .bulkrow { padding: 12px 0 2px; }
 :where(html.pg-3d) .bulkrow .satrow { display: flex; flex-wrap: wrap; gap: 6px; }
 :where(html.pg-3d) #menu-show { display: none; position: absolute; top: var(--space-3); left: var(--space-3); right: auto; bottom: auto; z-index: 30; box-shadow: var(--shadow-card); }
@@ -1897,13 +1864,7 @@ html:where(.pg-3d), :where(html.pg-3d) body { height: 100%; overflow: hidden; }
 }
 /* panel fit fixes: rows wrap inside the 308px panel instead of clipping */
 :where(html.pg-3d) .panel-head { flex-wrap: wrap; }
-:where(html.pg-3d) .sec-body .group { flex-wrap: wrap; }
-:where(html.pg-3d) .sec-body .segmented, :where(html.pg-3d) .sec-body .chips, :where(html.pg-3d) .sec-body .seg { flex-wrap: wrap; }
-:where(html.pg-3d) .sec-body .group.toggles { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; }
-:where(html.pg-3d) .sec-body .sunrow { flex-wrap: wrap; }
 /* panel opacity + grid shrink fixes */
-:where(html.pg-3d) .sec-body .laygrid, :where(html.pg-3d) .sec-body .group.toggles { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-:where(html.pg-3d) .sec-body .toggle { white-space: normal; min-width: 0; }
 /* panel header: Project Home, the theme switch and Hide Menu,
    in the Lot Viewer's manner */
 :where(html.pg-3d) .panel-head { padding: 10px 16px; justify-content: flex-start; align-items: center; }
@@ -1916,7 +1877,6 @@ html:where(.pg-3d), :where(html.pg-3d) body { height: 100%; overflow: hidden; }
    Groups separated by hairlines, labels on one pattern, every control row
    at least 44px, no wrapped button labels. */
 :where(html.pg-3d) .grp { padding: 13px 0 12px; border-bottom: 1px solid var(--color-border); }
-:where(html.pg-3d) .grp-label { font-size: 11px; font-weight: 600; letter-spacing: 0.34em; text-transform: uppercase; color: var(--gold); line-height: 15px; margin-bottom: 9px; }
 :where(html.pg-3d) .grp .group { margin: 0 0 6px; }
 :where(html.pg-3d) .grp .group:last-child { margin-bottom: 0; }
 /* Segmented controls and chips fill their track, edges flush */
@@ -1948,9 +1908,6 @@ html:where(.pg-3d), :where(html.pg-3d) body { height: 100%; overflow: hidden; }
 /* Ground: toggle row, then the image segmented as a fitted 2-column grid */
 :where(html.pg-3d) .satrow { margin: 0 0 6px; }
 :where(html.pg-3d) .satrow:last-child { margin-bottom: 0; }
-:where(html.pg-3d) .satrow .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--color-fill); border-radius: var(--radius-md); padding: 3px; }
-:where(html.pg-3d) .satrow .seg button { min-height: 44px; }
-:where(html.pg-3d) .satrow .seg button:last-child { grid-column: 1 / -1; }
 /* Bulk row: three full-width buttons, one rhythm */
 :where(html.pg-3d) .bulkrow { padding: 0 0 4px; }
 :where(html.pg-3d) .bulkrow .satrow { display: grid; gap: 6px; }
@@ -1960,7 +1917,6 @@ html:where(.pg-3d), :where(html.pg-3d) body { height: 100%; overflow: hidden; }
 :where(html.pg-3d) .laygrid { display: grid; grid-template-columns: 146px 146px; column-gap: 8px; row-gap: 6px; margin: 0; }
 :where(html.pg-3d) .laygrid .toggle { min-height: 44px; margin: 0; white-space: nowrap; font-size: 14px; gap: 6px; }
 :where(html.pg-3d) .laygrid .toggle.span2 { grid-column: 1 / -1; }
-:where(html.pg-3d) .btn.wide { width: 100%; justify-content: center; }
 /* Sample F, top text row: the five section entries leave the left rail and
    stand as plain text in one row at the top of the panel, under the head.
    No boxes, no borders, no fills: the names in the house label form,
@@ -2008,7 +1964,6 @@ html:where(.pg-3d), :where(html.pg-3d) body { height: 100%; overflow: hidden; }
 :where(html.pg-3d) #menu-show svg { display: block; }
 :where(html.pg-3d) #menutabs button { min-height: 44px; }
 :where(html.pg-3d) .grp { padding: 10px 0 9px; }
-:where(html.pg-3d) .grp-label { margin-bottom: 7px; }
 :where(html.pg-3d) .laysec { margin: 9px 0 3px; }
 :where(html.pg-3d) .controls { padding-bottom: 12px; }
 :where(html.pg-3d) .pane .toggrid { grid-template-columns: 124px 143px; column-gap: 8px; }
@@ -2047,7 +2002,6 @@ html:where(.pg-3d), :where(html.pg-3d) body { height: 100%; overflow: hidden; }
       it fit but with only 3.7px of slack; at 11.5px both labels hold
       one line on the grid with real slack (Show 8.0px, Hide 14.6px),
       so the pair stands at 11.5px. ---- */
-:where(html.pg-3d) .lotfacts { margin-top: 0; }
 :where(html.pg-3d) .bulkrow .satrow { grid-template-columns: 1fr 1fr; }
 :where(html.pg-3d) .bulkrow #layers-reset { grid-column: 1 / -1; }
 :where(html.pg-3d) .bulkrow #layers-all, :where(html.pg-3d) .bulkrow #layers-none { font-size: 11.5px; letter-spacing: 0.05em; padding: 14px 12px; }
