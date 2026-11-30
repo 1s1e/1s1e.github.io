@@ -588,12 +588,7 @@ html:where(.pg-splash) {
 html:where(.pg-ref) {
         --navy: #1d2a3b;
         --navy-deep: #152130;
-        --gold-const: #C0C0C0;
-        --gold-const-bright: #C0C0C0;
         --img-back: #f0e8d5;
-        --ink-soft: #a89f88;
-        --shadow-cover: 0 22px 44px rgba(29, 42, 59, 0.55), 0 4px 12px rgba(29, 42, 59, 0.4);
-        --shadow-page: 0 10px 26px rgba(29, 42, 59, 0.45), 0 2px 6px rgba(29, 42, 59, 0.3);
       }
 html:where(.pg-ref)[data-theme="light"] {
         --gold-const: #686868;
