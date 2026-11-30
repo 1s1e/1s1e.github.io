@@ -1940,7 +1940,7 @@ html:where(.pg-3d), :where(html.pg-3d) body { height: 100%; overflow: hidden; }
 :where(html.pg-3d) .sunclock { min-width: 42px; text-align: right; }
 :where(html.pg-3d) .sunbtns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 :where(html.pg-3d) .sunbtns .btn { width: 100%; justify-content: center; white-space: nowrap; padding: 14px 12px; letter-spacing: 0.05em; }
-:where(html.pg-3d) .sunbtns #sun-playyear { grid-column: 1 / -1; }
+:where(html.pg-3d) .sunbtns .btn.on { background: var(--color-primary); color: var(--color-on-primary); border-color: var(--color-primary); }
 :where(html.pg-3d) #seg-variant [data-v="shadownat"] { grid-column: 1 / -1; }
 :where(html.pg-3d) #seg-variant { grid-template-columns: 1fr; flex: 1; }
 :where(html.pg-3d) #seg-variant .btn.on { background: var(--gold-bright); color: #152130; border-color: var(--gold-bright); }
