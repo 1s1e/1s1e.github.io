@@ -81,6 +81,10 @@
 .st-fieldwrap label{ display:block; margin-bottom:10px; }
 .st-fieldwrap .field{ width:100%; }
 .st-navytile{ background:#1d2a3b; padding:24px; margin-top:18px; display:flex; justify-content:center; }
+.st-swstage{ --ivory:#1d2a3b; --gold:#686868; --gold-bright:#686868; --gold-line:rgba(104,104,104,.38); --panel:#f3eee0; background:#f0e8d5; color:#1d2a3b; border:1px solid var(--line-soft); padding:20px; transition:background-color .25s ease, color .25s ease; }
+.st-swstage.dark{ --ivory:#f0e8d5; --gold:#C0C0C0; --gold-bright:#C0C0C0; --gold-line:rgba(192,192,192,.30); --panel:#22344a; background:#1d2a3b; color:#f0e8d5; }
+.st-swstage .st-fieldwrap{ margin-top:20px; }
+.st-marktile{ background:#f0e8d5; border:1px solid var(--line-soft); padding:26px; margin-top:18px; display:flex; justify-content:center; }
 .st-symgrid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(78px,1fr)); gap:10px; margin-top:18px; }
 .st-sym{ border:1px solid var(--line-soft); padding:13px 6px 10px; text-align:center; color:var(--ink); }
 .st-sym p{ font-size:12px; margin-top:7px; color:var(--dim); }
@@ -148,6 +152,8 @@
   .st-r-display{ font-size:44px; }
 }
 @media (max-width:700px){
+  .st-sec-head{ flex-direction:column; align-items:flex-start; gap:2px; }
+  .st-sec-head .no{ white-space:nowrap; }
   .st-row{ grid-template-columns:1fr; gap:3px; }
   .st-crow, .st-crow.m{ grid-template-columns:32px 1fr; }
   .st-crow .hx{ grid-column:2; }
@@ -323,7 +329,7 @@
     <div class="st-rows">
       <div class="st-row"><span class="k">The panel</span><span class="v">1020px, closed by the silver hairline on all four sides.</span></div>
       <div class="st-row"><span class="k">The body measure</span><span class="v">940px.</span></div>
-      <div class="st-row"><span class="k">The header band</span><span class="v">The wordmark alone, 16px above and below.</span></div>
+      <div class="st-row"><span class="k">The header band</span><span class="v">The wordmark alone, 8px above and 8px below.</span></div>
       <div class="st-row"><span class="k">The wordmark</span><span class="v">Live text: Playfair Display 500, The Isle Silver, fitted to the image wordmark's ink width and inset to the body's measure; centred at phone widths.</span></div>
       <div class="st-row"><span class="k">The depth line</span><span class="v">13px, letter spacing .30em, at the head of the panel; its ancestors as links in the ground's accent, the current page plain in the body ink.</span></div>
       <div class="st-row"><span class="k">The trail</span><span class="v">One shared script builds the depth line from each page's declared standing place; every trail begins with DIRECTORY. Where the full line is wider than its measure, the middle crumbs collapse to one ellipsis, so the line holds one line at every width.</span></div>
@@ -333,10 +339,9 @@
     </div>
     <h3 class="st-sub">The record measures</h3>
     <div class="st-rows">
-      <div class="st-row"><span class="k">The category line</span><span class="v">Source Sans 3, 10.5px, weight 600, letter spacing .26em, uppercase.</span></div>
+      <div class="st-row"><span class="k">The category line</span><span class="v">Source Sans 3, 10.5px, weight 700, letter spacing .26em, uppercase.</span></div>
       <div class="st-row"><span class="k">The record identifier</span><span class="v">Playfair Display, weight 600, 21px.</span></div>
-      <div class="st-row"><span class="k">The record category line</span><span class="v">10px, letter spacing .3em, uppercase.</span></div>
-      <div class="st-row"><span class="k">The record description</span><span class="v">13.5px, line height 1.6.</span></div>
+      <div class="st-row"><span class="k">The record description</span><span class="v">14.5px, line height 1.6.</span></div>
       <div class="st-row"><span class="k">Records</span><span class="v">Records nested under an entry take the record form in these measures, aligned to the master sheet. No page keeps a record form of its own.</span></div>
       <div class="st-row"><span class="k">Sideways scrolling</span><span class="v">Nothing on any page requires sideways scrolling, at any width.</span></div>
     </div>
@@ -383,7 +388,18 @@
     </div>
     <h3 class="st-sub">The switch</h3>
     <div class="st-navytile">
-     <button type="button" class="switch" role="switch" aria-checked="true" aria-label="Dark mode" data-mode="dark"><span class="glyph sun" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.1"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5 5l1.8 1.8M17.2 17.2L19 19M19 5l-1.8 1.8M6.8 17.2L5 19"/></svg></span><span class="glyph moon" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span><span class="knob" aria-hidden="true"><span class="knob-glyph k-sun"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.1"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5 5l1.8 1.8M17.2 17.2L19 19M19 5l-1.8 1.8M6.8 17.2L5 19"/></svg></span><span class="knob-glyph k-moon"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span></span></button>
+     <button type="button" class="switch" id="swDemo" role="switch" aria-checked="false" aria-label="Dark mode"><span class="glyph sun" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.1"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5 5l1.8 1.8M17.2 17.2L19 19M19 5l-1.8 1.8M6.8 17.2L5 19"/></svg></span><span class="glyph moon" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span><span class="knob" aria-hidden="true"><span class="knob-glyph k-sun"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.1"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5 5l1.8 1.8M17.2 17.2L19 19M19 5l-1.8 1.8M6.8 17.2L5 19"/></svg></span><span class="knob-glyph k-moon"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span></span></button>
+    </div>
+    <div class="st-swstage" id="swStage" data-theme="light">
+     <div class="st-btnrow">
+      <button type="button" class="btn on"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>Read</button>
+      <button type="button" class="btn"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Download</button>
+     </div>
+     <div class="st-fieldwrap">
+      <label class="t-label" for="swField">Field label</label>
+      <input class="field" id="swField" type="text" placeholder="Text stands here">
+     </div>
+     <p>A link inside text stands in the accent, as <a class="t-link" href="#components">this link</a> stands in this sentence.</p>
     </div>
     <div class="st-rows">
       <div class="st-row"><span class="k">The form</span><span class="v">A pill, 117px by 44px, fully rounded, on a Deep ground at 94 percent, with a 1px border of The Isle Silver at 55 percent, brightening to full The Isle Silver on hover.</span></div>
@@ -391,7 +407,7 @@
       <div class="st-row"><span class="k">The knob</span><span class="v">54px by 32px, fully rounded, in The Isle Silver, carrying the glyph of the mode in use in Deep. It rests on the side of the mode in use and slides 51px to change, on a .25s ease.</span></div>
       <div class="st-row"><span class="k">A real switch</span><span class="v">Role &ldquo;switch&rdquo;, with its checked state carried for assistive technology, and its focus outline 2px in The Isle Silver. It stands 44px tall, the touch minimum.</span></div>
       <div class="st-row"><span class="k">Its memory</span><span class="v">The choice is remembered on the visitor's own device, in localStorage under the key isle-theme. A remembered choice stands over the system preference, and nothing is sent anywhere.</span></div>
-      <div class="st-row"><span class="k">Where it stands</span><span class="v">The switch stands on the 3D page alone, kept there by decision. The site carries no other switch: every other page stands in the single mode. The specimen above is inert.</span></div>
+      <div class="st-row"><span class="k">Where it stands</span><span class="v">The switch stands on the 3D page alone, kept there by decision. The site carries no other switch: every other page stands in the single mode. The specimen above works: flipping it restages the button pair, the field and the link beneath it between their light and dark forms; the page itself does not change.</span></div>
     </div>
     <h3 class="st-sub">Symbols</h3>
     <div class="st-symgrid">
@@ -435,13 +451,15 @@
       <div class="st-row"><span class="k">The colourways</span><span class="v">Five: black, colour, silver, white, and silver with a colour tree. Colour is the form for light grounds. Silver with a colour tree is the form for The Isle Navy and dark grounds. Black and white are the single-colour forms, for print and reproduction where colour cannot go. Every colourway exists as a mark, a horizontal lockup and a vertical lockup, in PNG and vector, and copies for any use are issued from the masters in the master file set, never redrawn and never recoloured locally.</span></div>
       <div class="st-row"><span class="k">Its care</span><span class="v">The mark is never redrawn, never recoloured outside the five colourways, never stretched, rotated, outlined or shadowed, and never placed on a ground that fights it.</span></div>
     </div>
-    <h3 class="st-sub">The mark standing alone</h3>
+    <h3 class="st-sub">The mark</h3>
+    <div class="st-marktile"><div class="st-markclip"><img src="/assets/the-isle-vertical-colour.png" alt="The mark: the island and the palm, without the words"></div></div>
     <div class="st-rows">
       <div class="st-row"><span class="k">Where it stands</span><span class="v">The mark stands alone where the words are already given, or where they will not fit. Standing alone it carries The Isle in full: it is not a lesser form of the logo, and it is never set beside the words as a substitute for a lockup.</span></div>
       <div class="st-row"><span class="k">Its colourway</span><span class="v">Standing alone, the mark takes the colourway its ground calls for, exactly as the logo does: the colour colourway on light grounds, silver with a colour tree on The Isle Navy and dark grounds, and black or white where a single colour is required.</span></div>
       <div class="st-row"><span class="k">Never separated</span><span class="v">The mark is never separated from its island, and the palm is never lifted out of it.</span></div>
     </div>
-    <h3 class="st-sub">The palm</h3>
+    <h3 class="st-sub">The element</h3>
+    <div class="st-logotile"><img src="/assets/the-isle-tree.png" alt="The element: the windswept palm alone" style="height:150px;width:auto"></div>
     <div class="st-rows">
       <div class="st-row"><span class="k">Its settled places</span><span class="v">Five: the artwork of the icon set; the seal, the palm centred above The Isle's name; the profile picture off the site, whole and uncropped on white or The Isle Ivory; the catalogue footer, where it flanks The Isle on both sides; and the frame's footer, where it stands alone at the centre of the band.</span></div>
       <div class="st-row"><span class="k">Two palms</span><span class="v">Two palms stand in The Isle's artwork and they are never interchanged: the windswept palm of the logo, which is the palm of the icon, the seal, the profile picture and the frame's footer, and the Grand palm of the catalogue footer.</span></div>
@@ -561,7 +579,7 @@
     <div class="st-sec-head"><span class="no">Section 11</span><h2>The reader</h2></div>
     <div class="st-rows">
       <div class="st-row"><span class="k">The construction</span><span class="v">The reader is the Reference Catalogues' own construction, standing over the page: a top bar, a toolbar, a contents rail at the side, the page in view, and its controls.</span></div>
-      <div class="st-row"><span class="k">The toolbar</span><span class="v">The toolbar carries Full Size, Link to This Page, Tear Sheet and Download PDF, standing as text links under the buttons' assignment rule.</span></div>
+      <div class="st-row"><span class="k">The toolbar</span><span class="v">The toolbar carries Full Size, Link to This Page and Tear Sheet as text links, and Download PDF as a button in the off form, under the buttons' assignment rule.</span></div>
       <div class="st-row"><span class="k">Turning the pages</span><span class="v">Previous and Next turn the page in both directions; the page indicator, the caption and the image agree on the page in view.</span></div>
       <div class="st-row"><span class="k">Full size</span><span class="v">Full Size opens the page in view at full size. It closes by its own button, or by Escape.</span></div>
       <div class="st-row"><span class="k">Tear sheets</span><span class="v">The Tear Sheet control follows the page in view: the file it opens is the tear sheet of that page.</span></div>
@@ -618,10 +636,13 @@
     <h3 class="st-sub">The dark pairings</h3>
     <div class="st-rows">
       <div class="st-row"><span class="k">Grounds</span><span class="v">The page ground The Isle Navy; panels and cards Panel; the deepest tone Deep for wells and frames, and the switch's track.</span></div>
-      <div class="st-row"><span class="k">Text</span><span class="v">Text The Isle Ivory; secondary text Ivory Soft; labels, captions and meta text Ivory Dim.</span></div>
-      <div class="st-row"><span class="k">The accent</span><span class="v">The Isle Silver: control borders at 30 percent, hairlines at 16 percent. A link inside text stands in The Isle Silver, brightening on hover.</span></div>
+      <div class="st-row"><span class="k">The ground rule</span><span class="v">The theme colour is #1d2a3b, and the theme colour, the body ground and the gradient's first and last stops are that one colour, so the browser bars meet the page without a seam.</span></div>
+      <div class="st-row"><span class="k">Text</span><span class="v">Text The Isle Ivory and secondary text Ivory Soft, standing on The Isle Navy, Panel and Deep; labels, captions and meta text Ivory Dim.</span></div>
+      <div class="st-row"><span class="k">The accent</span><span class="v">The Isle Silver: control borders at 30 percent, hairlines at 16 percent.</span></div>
+      <div class="st-row"><span class="k">The frame</span><span class="v">The header and footer bands stand as they stand, on The Isle Navy, the wordmark in The Isle Silver. A dark page's body takes the Navy ground, and the panel that stands ivory in the single mode stands as Panel on it, closed by the silver hairline.</span></div>
       <div class="st-row"><span class="k">Buttons</span><span class="v">The off button transparent, its border The Isle Silver and its text The Isle Ivory, filling with The Isle Silver on hover, its text turning to Deep. The on button filled The Isle Navy with The Isle Ivory text, lifting to Panel on hover.</span></div>
       <div class="st-row"><span class="k">Fields</span><span class="v">The field on Panel, with a 1px border of The Isle Silver at 30 percent, brightening on focus.</span></div>
+      <div class="st-row"><span class="k">Links</span><span class="v">A link inside text stands in The Isle Silver, brightening on hover.</span></div>
       <div class="st-row"><span class="k">The switch and its memory</span><span class="v">The switch is the dark form's own control, stated in section 5. Where a page carried it, the choice was remembered in localStorage under isle-theme, standing over the system preference, and pages with a toggle opened in dark. The 3D page keeps this working form.</span></div>
     </div>
    </section>
@@ -678,6 +699,23 @@
   if (fold) {
     fold.querySelectorAll('a[href^="#"]').forEach(function(a){
       a.addEventListener('click', function(){ fold.removeAttribute('open'); });
+    });
+  }
+  var swDemo = document.getElementById('swDemo');
+  var swStage = document.getElementById('swStage');
+  if (swDemo && swStage) {
+    swDemo.addEventListener('click', function(){
+      var dark = swDemo.getAttribute('aria-checked') !== 'true';
+      swDemo.setAttribute('aria-checked', dark ? 'true' : 'false');
+      if (dark) {
+        swDemo.setAttribute('data-mode', 'dark');
+        swStage.classList.add('dark');
+        swStage.removeAttribute('data-theme');
+      } else {
+        swDemo.removeAttribute('data-mode');
+        swStage.classList.remove('dark');
+        swStage.setAttribute('data-theme', 'light');
+      }
     });
   }
   var home = document.getElementById('homeBtn');
