@@ -2402,3 +2402,46 @@ html:where(.pg-viewer)[data-theme="light"] .lockup img.mark-silver { display: no
 :where(html.pg-viewer) footer .dom { font-size: 10px; letter-spacing: 0.34em; text-transform: uppercase; color: var(--ivory-dim); opacity: 0.75; }
 :where(html.pg-viewer) .switch { cursor: pointer; margin: 16px auto 0 auto; display: block; }
 :where(html.pg-viewer) [hidden] { display: none !important; }
+
+/* ---------- Permit Documents, the secure viewer ---------- */
+/* Finalized November 29, 2026: the viewer's settled constructions
+   stand here as the sheet's own, in one family scoped to the page.
+   The gate stands in the pickup form on the navy panel (the gated
+   standing); on the password the panel turns to The Isle Ivory and
+   the documents stand in the frame's forms, the record sections as
+   Files carries them. The reader stands over the page. The Read
+   button stands 44px high with the settled button's 14.5px text
+   (the user's pick, November 29, 2026). */
+:where(html.pg-docs) .wrap.panel.gated{ background:#1d2a3b; border-color:#1d2a3b; }
+:where(html.pg-docs) .gated .hh-trail .hh-crumb{ color:#C0C0C0; }
+:where(html.pg-docs) .gated .hh-trail a.hh-crumb:hover{ color:#f0e8d5; }
+:where(html.pg-docs) .gated .hh-trail .hh-crumb.cur{ color:#f0e8d5; }
+:where(html.pg-docs) .gated .hh-trail .hh-sep{ color:#a89f88; }
+:where(html.pg-docs) main .box{ width:100%; max-width:340px; text-align:center; color:#C0C0C0; }
+:where(html.pg-docs) main .box label{ display:block; text-align:left; color:#C0C0C0; margin-top:26px; margin-bottom:12px; }
+:where(html.pg-docs) .gated main{ display:flex; flex-direction:column; align-items:center; text-align:center; padding-top:84px; }
+:where(html.pg-docs) main .box label:first-of-type{ margin-top:12px; }
+:where(html.pg-docs) main .box input{ width:100%; text-align:center; border-radius:0; background:#f0e8d5; color:#1d2a3b; border-color:#f0e8d5; }
+:where(html.pg-docs) main .box .pwrow{ text-align:right; margin-top:8px; }
+:where(html.pg-docs) main .box .showpw{ font-family:var(--sans); font-size:12.5px; font-weight:600; letter-spacing:.06em; color:#C0C0C0; background:none; border:0; padding:2px 0; cursor:pointer; }
+:where(html.pg-docs) main .box .showpw:hover{ color:#d9d0ba; text-decoration:underline; }
+:where(html.pg-docs) main .box .btn{ width:100%; margin-top:26px; }
+:where(html.pg-docs) main .box .btn:hover, :where(html.pg-docs) main .box .btn:focus-visible, :where(html.pg-docs) main .box .btn:active{ background:#f0e8d5; color:#1d2a3b; border-color:#f0e8d5; }
+:where(html.pg-docs) main .box .err{ margin-top:14px; font-size:13px; color:#d9d0ba; min-height:18px; }
+:where(html.pg-docs) main .box .capsnote{ margin-top:8px; font-size:13px; color:#d9d0ba; }
+:where(html.pg-docs) main .box input:-webkit-autofill{ -webkit-box-shadow:0 0 0 60px #f0e8d5 inset; -webkit-text-fill-color:#1d2a3b; caret-color:#1d2a3b; }
+:where(html.pg-docs) #viewer{ display:none; position:fixed; inset:0; z-index:90; background:#1d2a3b; flex-direction:column; padding:16px 16px 20px; }
+:where(html.pg-docs) #viewer .bar{ display:flex; justify-content:space-between; align-items:baseline; gap:16px; padding:2px 2px 12px; }
+:where(html.pg-docs) #vname{ font-weight:600; color:#f0e8d5; }
+:where(html.pg-docs) #viewer .vtools{ display:flex; align-items:baseline; gap:22px; flex:none; }
+:where(html.pg-docs) #vopen{ font-size:13px; font-weight:600; letter-spacing:.06em; color:#C0C0C0; text-decoration:none; }
+:where(html.pg-docs) #vopen:hover{ color:#f0e8d5; text-decoration:underline; }
+:where(html.pg-docs) #vclose{ font-family:var(--sans); font-size:13px; font-weight:600; letter-spacing:.06em; color:#C0C0C0; background:none; border:0; padding:0; cursor:pointer; }
+:where(html.pg-docs) #vclose:hover{ color:#f0e8d5; text-decoration:underline; }
+:where(html.pg-docs) #vframe{ width:100%; flex:1; border:1px solid var(--gold-line); background:#fff; }
+:where(html.pg-docs) main table.docs td.act{ text-align:right; white-space:nowrap; }
+:where(html.pg-docs) main table.docs .btn{ font-family:var(--sans); font-size:14.5px; height:44px; font-weight:600; letter-spacing:.06em; background:#1d2a3b; color:#f0e8d5; border:1px solid #1d2a3b; padding:7px 16px; border-radius:0; cursor:pointer; }
+:where(html.pg-docs) main table.docs .btn:hover, :where(html.pg-docs) main table.docs .btn:focus-visible{ background:#22344a; border-color:#22344a; }
+:where(html.pg-docs) main table.docs .btn:disabled{ opacity:.55; cursor:default; }
+@media (max-width:560px){ :where(html.pg-docs) .hh-trail{ flex-wrap:wrap; } }
+@media (max-width:640px){ :where(html.pg-docs) main table.docs td.act{ flex:1; } }
