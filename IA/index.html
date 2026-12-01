@@ -30,6 +30,8 @@ section{display:none} section.active{display:block}
 .card .s{font-size:12px;color:#64748b;margin-top:2px;white-space:nowrap}
 .neg{color:#b42318}.pos{color:#137547}.na{color:#94a3b8}
 .panel{background:#fff;border:1px solid #ccd5dc;border-radius:6px;padding:14px 16px;margin:12px 0}
+.grouptitle{font-size:16.5px;font-weight:700;color:#10222f;margin:22px 0 2px}
+#tab-verify .grouptitle:first-child{margin-top:2px}
 .panel h2{margin:0 0 10px;font-size:15.5px;font-weight:650}
 .panel h3{margin:16px 0 8px;font-size:13.5px;font-weight:650}
 .tblwrap{overflow:hidden}
@@ -155,6 +157,7 @@ const DAY=86400000;
 function pDate(s){ const q=String(s).split("-"); return new Date(+q[0],+q[1]-1,+q[2]); }
 function fmtDate(s){ if(!s)return ""; const q=String(s).split("-"); if(q.length<3)return s; return ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][+q[1]-1]+" "+(+q[2])+", "+q[0]; }
 function todayD(){ const t=new Date(); return new Date(t.getFullYear(),t.getMonth(),t.getDate()); }
+function todayISO(){ const t=new Date(); return t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0"); }
 function ltDateOf(s){ const d=pDate(s); const a=new Date(d.getFullYear()+1,d.getMonth(),d.getDate()); a.setDate(a.getDate()+1); return a; }
 function symInfo(sym){ return S.symbols[sym]||(S.symbols[sym]={name:"",sector:"Unclassified",live:null,liveAt:0,liveSrc:"",livePrev:null,manual:null}); }
 function effPrice(sym){ const si=S.symbols[sym]||{}; const v=S.priceMode==="live"?si.live:(S.priceMode==="prevclose"?si.livePrev:si.manual); return v==null?null:+v; }
@@ -201,7 +204,34 @@ function compute(){
  return {lots:lots,holdings:holdings,byAcct:byAcct,bySec:Object.values(bySec).sort((a,b)=>b.market-a.market),totals:totals,acctName:acctName,unpriced:unpriced};
 }
 const tabsEl=document.getElementById("tabs");
-TABS.forEach(([id,label],i)=>{ const b=document.createElement("button"); b.textContent=label; if(i===0)b.classList.add("active"); b.onclick=()=>show(id,b); tabsEl.appendChild(b); });
+TABS.forEach(([id,label],i)=>{ const b=document.createElement("button"); b.textContent=label; if(i===0)b.classList.add("active"); b.onclick=()=>tryShow(id,b); tabsEl.appendChild(b); });
+function dirtyForm(){
+ const g=i=>document.getElementById(i); const v=i=>{ const e=g(i); return e?e.value.trim():""; };
+ const checks={
+  "tab-data":()=>{
+   if(v("d-acct-name")||v("d-acct-note")||v("d-acct-type")) return "the Add Account form";
+   if(v("d-l-symbol")||v("d-l-date")||v("d-l-qty")||v("d-l-price")) return "the lot entry form";
+   if(editAcctId!=null){ const a=S.accounts.find(x=>x.id===editAcctId); if(a&&(v("ed-name-"+a.id)!==(a.name||"")||v("ed-note-"+a.id)!==(a.note||"")||(g("ed-type-"+a.id)&&g("ed-type-"+a.id).value!==(a.type||"taxable")))) return "an account you are editing"; }
+   if(editLotId!=null){ const l=S.lots.find(x=>x.id===editLotId); if(l&&(v("edl-symbol-"+l.id)!==l.symbol||v("edl-date-"+l.id)!==l.date||v("edl-qty-"+l.id)!==String(l.qty)||v("edl-price-"+l.id)!==String(l.price)||(g("edl-acct-"+l.id)&&+g("edl-acct-"+l.id).value!==l.acct))) return "a lot you are editing"; }
+   return "";
+  },
+  "tab-settings":()=>{
+   if(g("ia-pagename")&&g("ia-pagename").value.trim()!==(S.pageName||"")) return "the Page Name box in Settings";
+   if(v("ia-ak-id")||v("ia-ak-secret")) return "the Alpaca key boxes in Settings";
+   return "";
+  }
+ };
+ const cur=document.querySelector("main section.active");
+ const keys=Object.keys(checks);
+ const order=cur&&checks[cur.id]?[cur.id,...keys.filter(k=>k!==cur.id)]:keys;
+ for(const k of order){ const d=checks[k](); if(d) return d; }
+ return "";
+}
+function tryShow(id,btn){
+ const cur=document.querySelector("main section.active");
+ if(cur&&cur.id!=="tab-"+id){ const d=dirtyForm(); if(d&&!confirm("You have unfinished information in "+d+". If you leave this tab, it will be lost. Leave anyway?")) return; }
+ show(id,btn);
+}
 function show(id,btn){ try{ localStorage.setItem("ia_active_tab",id); }catch(e){} document.querySelectorAll("nav.tabs button").forEach(x=>x.classList.remove("active")); if(btn)btn.classList.add("active"); document.querySelectorAll("main section").forEach(s=>s.classList.remove("active")); document.getElementById("tab-"+id).classList.add("active"); if(id==="allocation")drawPies(); }
 function emptyNote(title){ return '<div class="panel"><h2>'+title+'</h2><p class="note">Nothing to show yet. Create an account and enter lots on the Data tab.</p></div>'; }
 function tbl(head,rows,totalRow){ let cg=""; const m=head.match(/^<!--W:([\d,]+)-->/); if(m){ head=head.slice(m[0].length); cg='<colgroup>'+m[1].split(",").map(x=>'<col style="width:'+x+'%">').join("")+'</colgroup>'; } return '<div class="tblwrap"><table class="fixtbl">'+cg+'<thead><tr>'+head+'</tr></thead><tbody>'+rows+(totalRow||"")+'</tbody></table></div>'; }
@@ -323,9 +353,7 @@ function renderVerify(){
   +'<p class="note">'+(ok?"Matches, $0.00 difference.":"DIFFERENCE FOUND, see above.")+'</p></div>';
  };
  let rc=0,rm=null; S.lots.forEach(l=>{ const ep=effPrice(l.symbol); rc+=l.qty*l.price; if(ep!=null) rm=(rm||0)+l.qty*ep; });
- let h=check("All Accounts Combined",rc,rm,C.totals.cost,C.totals.market);
- S.accounts.forEach(a=>{ let c1=0,m1=null; S.lots.filter(l=>l.acct===a.id).forEach(l=>{ const ep=effPrice(l.symbol); c1+=l.qty*l.price; if(ep!=null)m1=(m1||0)+l.qty*ep; }); const agg=C.byAcct.find(x=>x.id===a.id); h+=check(esc(a.name),c1,m1,agg.cost,agg.market); });
- h+='<div class="panel"><h2>Counts</h2>'+tbl('<!--W:70,30--><th>Item</th>'+thNum("Count"),
+ const counts='<div class="panel"><h2>Counts</h2>'+tbl('<!--W:70,30--><th>Item</th>'+thNum("Count"),
   '<tr><td>Accounts</td><td class="num">'+S.accounts.length+'</td></tr>'
  +'<tr><td>Lots entered</td><td class="num">'+S.lots.length+'</td></tr>'
  +'<tr><td>Lots priced in the active mode</td><td class="num">'+C.totals.pricedLots+'</td></tr>'
@@ -333,15 +361,19 @@ function renderVerify(){
  +'<tr><td>Symbols reading Not available</td><td class="num">'+(C.unpriced.length?esc(C.unpriced.join(", ")):"None")+'</td></tr>')+'</div>';
  const usedSyms=[...new Set(S.lots.map(l=>l.symbol))].sort();
  const incomplete=usedSyms.map(s=>{ const si=S.symbols[s]||{}; return {s:s,name:(si.name||"").trim(),sector:si.sector||""}; }).filter(x=>!x.name||!x.sector||x.sector==="Unclassified");
- if(!incomplete.length) h+='<div class="panel"><h2>Names and Sectors</h2><p class="note">All '+usedSyms.length+' symbols have a company name entered and a sector selected.</p></div>';
- else h+='<div class="panel"><h2>Names and Sectors</h2><p class="note">'+incomplete.length+' of '+usedSyms.length+' symbols are missing a company name, a sector, or both. Fill them in on the Data tab, in the Prices section.</p>'
+ let names;
+ if(!incomplete.length) names='<div class="panel"><h2>Names and Sectors</h2><p class="note">All '+usedSyms.length+' symbols have a company name entered and a sector selected.</p></div>';
+ else names='<div class="panel"><h2>Names and Sectors</h2><p class="note">'+incomplete.length+' of '+usedSyms.length+' symbols are missing a company name, a sector, or both. Fill them in on the Data tab, in the Prices section.</p>'
   +tbl('<!--W:20,40,40--><th>Symbol</th><th>Company Name</th><th>Sector</th>',
    incomplete.map(x=>'<tr><td><b>'+esc(x.s)+'</b></td><td>'+(x.name?esc(x.name):"Not entered")+'</td><td>'+((x.sector&&x.sector!=="Unclassified")?esc(x.sector):"Not selected")+'</td></tr>').join(""))+'</div>';
+ let h='<h2 class="grouptitle">System Data</h2>'+counts+names+check("All Accounts Combined",rc,rm,C.totals.cost,C.totals.market);
+ h+='<h2 class="grouptitle">Account Data</h2>';
+ S.accounts.forEach(a=>{ let c1=0,m1=null; S.lots.filter(l=>l.acct===a.id).forEach(l=>{ const ep=effPrice(l.symbol); c1+=l.qty*l.price; if(ep!=null)m1=(m1||0)+l.qty*ep; }); const agg=C.byAcct.find(x=>x.id===a.id); h+=check(esc(a.name),c1,m1,agg.cost,agg.market); });
  el.innerHTML=h;
 }
+function cmpVal(av,bv,dir){ if(av==null&&bv==null)return 0; if(av==null)return 1; if(bv==null)return -1; const d=(typeof av==="string")?String(av).localeCompare(String(bv)):(av-bv); return d*dir; }
 const SECTORS=["Semiconductors","Semiconductor Equipment","Information Technology","Communication Services","Health Care","Financials","Industrials","Consumer Discretionary","Consumer Staples","Energy","Materials","Utilities","Real Estate","Cash & Money Funds","Diversified ETF","Unclassified"];
 let priceStatus="", editAcctId=null, editLotId=null, lSort="date", lDir=1, lotFilter="";
-function cmpVal(av,bv,dir){ if(av==null&&bv==null)return 0; if(av==null)return 1; if(bv==null)return -1; const d=(typeof av==="string")?String(av).localeCompare(String(bv)):(av-bv); return d*dir; }
 function renderData(){
  const el=document.getElementById("tab-data");
  const symsUsed=[...new Set(S.lots.map(l=>l.symbol))].sort();
@@ -351,7 +383,7 @@ function renderData(){
   return '<tr><td><span class="cellbox"><span class="clip"><b>'+esc(a.name)+'</b></span></span></td><td><span class="cellbox"><span class="clip">'+esc(a.note||"")+'</span></span></td><td><span class="cellbox">'+(a.type==="nontaxable"?"Non-Taxable":"Taxable")+'</span></td><td><span class="cellbox num">'+n+'</span></td><td><span class="btnrow"><button class="btn2 mv" data-upacct="'+a.id+'"'+(i===0?" disabled":"")+' title="Move Up">↑</button><button class="btn2 mv" data-downacct="'+a.id+'"'+(i===S.accounts.length-1?" disabled":"")+' title="Move Down">↓</button><button class="btn2" data-editacct="'+a.id+'">Edit</button><button class="btn2" data-delacct="'+a.id+'">Remove</button></span></td></tr>'; }).join("");
  const lVal=(l,k)=>k==="account"?C.acctName(l.acct):(k==="cost"?l.qty*l.price:l[k]);
  const visLots=lotFilter?S.lots.filter(l=>String(l.acct)===String(lotFilter)):S.lots;
- const lotRows=[...visLots].sort((x,y)=>cmpVal(lVal(x,lSort),lVal(y,lSort),lDir)||(lSort==="date"?0:cmpVal(x.date,y.date,1))).map(l=>{ if(editLotId===l.id) return '<tr data-acct="'+l.acct+'"><td><select id="edl-acct-'+l.id+'">'+S.accounts.map(a=>'<option value="'+a.id+'"'+(a.id===l.acct?" selected":"")+'>'+esc(a.name)+'</option>').join("")+'</select></td><td><input id="edl-symbol-'+l.id+'" type="text" value="'+esc(l.symbol)+'"></td><td><input id="edl-date-'+l.id+'" type="date" value="'+l.date+'"></td><td><input id="edl-qty-'+l.id+'" type="number" step="0.0001" value="'+l.qty+'"></td><td><input id="edl-price-'+l.id+'" type="number" step="0.0001" value="'+l.price+'"></td><td><span class="cellbox num" id="edl-cost-'+l.id+'">'+fmt(l.qty*l.price)+'</span></td><td><span class="btnrow"><button class="btn2" data-savelot="'+l.id+'">Save</button><button class="btn2" data-cancellot="1">Cancel</button></span></td></tr>';
+ const lotRows=[...visLots].sort((x,y)=>cmpVal(lVal(x,lSort),lVal(y,lSort),lDir)||(lSort==="date"?0:cmpVal(x.date,y.date,1))).map(l=>{ if(editLotId===l.id) return '<tr data-acct="'+l.acct+'"><td><select id="edl-acct-'+l.id+'">'+S.accounts.map(a=>'<option value="'+a.id+'"'+(a.id===l.acct?" selected":"")+'>'+esc(a.name)+'</option>').join("")+'</select></td><td><input id="edl-symbol-'+l.id+'" type="text" value="'+esc(l.symbol)+'"></td><td><input id="edl-date-'+l.id+'" type="date" max="'+todayISO()+'" value="'+l.date+'"></td><td><input id="edl-qty-'+l.id+'" type="number" step="0.0001" value="'+l.qty+'"></td><td><input id="edl-price-'+l.id+'" type="number" step="0.0001" value="'+l.price+'"></td><td><span class="cellbox num" id="edl-cost-'+l.id+'">'+fmt(l.qty*l.price)+'</span></td><td><span class="btnrow"><button class="btn2" data-savelot="'+l.id+'">Save</button><button class="btn2" data-cancellot="1">Cancel</button></span></td></tr>';
   return '<tr data-acct="'+l.acct+'"><td><span class="cellbox"><span class="clip">'+esc(C.acctName(l.acct))+'</span></span></td><td><span class="cellbox"><b>'+esc(l.symbol)+'</b></span></td><td><span class="cellbox">'+fmtDate(l.date)+'</span></td><td><span class="cellbox num">'+qty4(l.qty)+'</span></td><td><span class="cellbox num">'+pxF4(l.price)+'</span></td><td><span class="cellbox num">'+fmt(l.qty*l.price)+'</span></td><td><span class="btnrow"><button class="btn2" data-editlot="'+l.id+'">Edit</button><button class="btn2" data-dellot="'+l.id+'">Remove</button></span></td></tr>'; }).join("");
  const priceRows=symsUsed.map(s=>{ const si=symInfo(s); const ep=effPrice(s);
   return '<tr><td><span class="cellbox"><b>'+esc(s)+'</b></span></td><td><input data-symname="'+esc(s)+'" type="text" value="'+esc(si.name||"")+'" placeholder="Name"></td>'
@@ -370,7 +402,7 @@ function renderData(){
  +'<div class="panel" id="d-lots"><h2>Lots</h2>'
  +'<div class="tblwrap"><table class="formtbl"><colgroup><col style="width:17%"><col style="width:10%"><col style="width:13%"><col style="width:12%"><col style="width:12%"><col style="width:18%"><col style="width:18%"></colgroup><thead><tr><th>Account</th><th>Symbol</th><th>Purchased</th><th class="num">Quantity</th><th class="num">Price / Share</th><th class="num">Cost Basis</th><th></th></tr></thead><tbody>'
   +'<tr><td><select id="d-l-acct"><option value=""'+(lotFilter?"":" selected")+'>Select Account</option>'+S.accounts.map(a=>'<option value="'+a.id+'"'+(String(a.id)===String(lotFilter)?" selected":"")+'>'+esc(a.name)+'</option>').join("")+'</select></td>'
- +'<td><input id="d-l-symbol" type="text" placeholder="VTI"></td><td><input id="d-l-date" type="date"></td><td><input id="d-l-qty" type="number" step="0.0001"></td><td><input id="d-l-price" type="number" step="0.0001"></td><td><span class="cellbox num" id="d-l-cost"></span></td><td><span class="btnrow"><button class="btn" id="d-l-add">Save Lot</button></span></td></tr></tbody></table></div>'
+ +'<td><input id="d-l-symbol" type="text" placeholder="VTI"></td><td><input id="d-l-date" type="date" max="'+todayISO()+'"></td><td><input id="d-l-qty" type="number" step="0.0001"></td><td><input id="d-l-price" type="number" step="0.0001"></td><td><span class="cellbox num" id="d-l-cost"></span></td><td><span class="btnrow"><button class="btn" id="d-l-add">Save Lot</button></span></td></tr></tbody></table></div>'
  +'<p class="warn" id="d-l-msg"></p>'
  +(lotRows?tbl(lHead,lotRows):"")
  +'</div>'
@@ -398,6 +430,7 @@ function renderData(){
   if(!S.accounts.length){ el.querySelector("#d-l-msg").textContent="Create an account first."; return; }
   const miss=[]; if(!sel.value)miss.push("an account"); if(!symbol)miss.push("a symbol"); if(!date)miss.push("a purchase date"); if(!(qty>0))miss.push("a quantity above zero"); if(!(price>=0))miss.push("a price per share");
   if(miss.length){ el.querySelector("#d-l-msg").textContent="This lot still needs "+miss.join(", ")+". Nothing was saved."; return; }
+  if(date>todayISO()){ el.querySelector("#d-l-msg").textContent="The purchase date cannot be after today. Nothing was saved."; return; }
   S.lots.push({id:nid(),acct:+sel.value,symbol:symbol,date:date,qty:qty,price:price}); symInfo(symbol); lotFilter=""; save(); renderAll("data");
  };
  const acctPick=el.querySelector("#d-l-acct");
@@ -408,6 +441,7 @@ function renderData(){
   const sym=el.querySelector("#edl-symbol-"+id).value.trim().toUpperCase(), dt=el.querySelector("#edl-date-"+id).value, q=parseFloat(el.querySelector("#edl-qty-"+id).value), pr=parseFloat(el.querySelector("#edl-price-"+id).value);
   const needs=[]; if(!sym)needs.push("a symbol"); if(!dt)needs.push("a purchase date"); if(!(q>0))needs.push("a quantity above zero"); if(!(pr>=0))needs.push("a price per share");
   if(needs.length){ el.querySelector("#d-l-msg").textContent="This lot still needs "+needs.join(", ")+". Nothing was saved."; return; }
+  if(dt>todayISO()){ el.querySelector("#d-l-msg").textContent="The purchase date cannot be after today. Nothing was saved."; return; }
   l.acct=+el.querySelector("#edl-acct-"+id).value; l.symbol=sym; l.date=dt; l.qty=q; l.price=pr; symInfo(sym); editLotId=null; save(); renderAll("data"); });
  if(editLotId!=null){ const qi=el.querySelector("#edl-qty-"+editLotId), pi=el.querySelector("#edl-price-"+editLotId), ci=el.querySelector("#edl-cost-"+editLotId); if(qi&&pi&&ci){ const upd=()=>{ const q=parseFloat(qi.value), p=parseFloat(pi.value); ci.textContent=(q>0&&p>=0)?fmt(q*p):ci.textContent; }; qi.oninput=upd; pi.oninput=upd; } }
  el.querySelectorAll("[data-dellot]").forEach(b=>b.onclick=()=>{ const id=+b.dataset.dellot; const l=S.lots.find(x=>x.id===id); if(!confirm("Remove this lot: "+(l?l.symbol+" "+l.qty+" shares, bought "+fmtDate(l.date):"")+"? This cannot be undone.")) return; S.lots=S.lots.filter(x=>x.id!==id); if(editLotId===id)editLotId=null; save(); renderAll("data"); });
