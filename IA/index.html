@@ -64,6 +64,7 @@ tr.total td{font-weight:650;background:#eef2f6;border-top:2px solid #cbd5e1}
 .controls{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px;align-items:center}
 #d-prices-update{margin-left:auto;margin-right:10px}
 #d-prices-head{margin:0 0 6px}
+#d-prices tbody tr.needdata td{background:#fdecec}
 #d-prices-head h2{margin:0}
 @media (max-width:900px){ #d-prices-update{margin-right:7px} }
 .controls button{padding:6px 12px;border:1px solid #aeb9c4;background:#fff;border-radius:5px;cursor:pointer;font-size:13px;white-space:nowrap}
@@ -408,8 +409,8 @@ function renderData(){
  const visLots=lotFilter?S.lots.filter(l=>String(l.acct)===String(lotFilter)):S.lots;
  const lotRows=[...visLots].sort((x,y)=>cmpVal(lVal(x,lSort),lVal(y,lSort),lDir)||(lSort==="date"?0:cmpVal(x.date,y.date,1))).map(l=>{ if(editLotId===l.id) return '<tr data-acct="'+l.acct+'"><td><select id="edl-acct-'+l.id+'">'+S.accounts.map(a=>'<option value="'+a.id+'"'+(a.id===l.acct?" selected":"")+'>'+esc(a.name)+'</option>').join("")+'</select></td><td><input id="edl-symbol-'+l.id+'" type="text" value="'+esc(l.symbol)+'"></td><td><input id="edl-date-'+l.id+'" type="date" max="'+todayISO()+'" value="'+l.date+'"></td><td><input id="edl-qty-'+l.id+'" type="number" step="0.0001" value="'+l.qty+'"></td><td><input id="edl-price-'+l.id+'" type="number" step="0.0001" value="'+l.price+'"></td><td><span class="cellbox num" id="edl-cost-'+l.id+'">'+fmt(l.qty*l.price)+'</span></td><td><span class="btnrow"><button class="btn2" data-savelot="'+l.id+'">Save</button><button class="btn2" data-cancellot="1">Cancel</button></span></td></tr>';
   return '<tr data-acct="'+l.acct+'"><td><span class="cellbox"><span class="clip">'+esc(C.acctName(l.acct))+'</span></span></td><td><span class="cellbox"><b>'+esc(l.symbol)+'</b></span></td><td><span class="cellbox">'+fmtDate(l.date)+'</span></td><td><span class="cellbox num">'+qty4(l.qty)+'</span></td><td><span class="cellbox num">'+pxF4(l.price)+'</span></td><td><span class="cellbox num">'+fmt(l.qty*l.price)+'</span></td><td><span class="btnrow"><button class="btn2" data-editlot="'+l.id+'">Edit</button><button class="btn2" data-dellot="'+l.id+'">Remove</button></span></td></tr>'; }).join("");
- const priceRows=symsUsed.map(s=>{ const si=symInfo(s); const ep=effPrice(s);
-  return '<tr><td><span class="cellbox"><b>'+esc(s)+'</b></span></td><td><input data-symname="'+esc(s)+'" type="text" value="'+esc(si.name||"")+'" placeholder="Name"></td>'
+ const priceRows=symsUsed.map(s=>{ const si=symInfo(s); const ep=effPrice(s); const need=!(si.name&&si.name.trim())||!si.sector||si.sector==="Unclassified";
+  return '<tr'+(need?' class="needdata"':'')+'><td><span class="cellbox"><b>'+esc(s)+'</b></span></td><td><input data-symname="'+esc(s)+'" type="text" value="'+esc(si.name||"")+'" placeholder="Name"></td>'
   +'<td><select data-symsector="'+esc(s)+'">'+SECTORS.map(x=>'<option '+(si.sector===x?"selected":"")+'>'+x+'</option>').join("")+'</select></td>'
   +'<td class="num"><span class="cellbox num">'+(si.live!=null?pxF4(si.live):NA)+'</span></td>'
   +'<td class="num"><span class="cellbox num">'+(si.livePrev!=null?pxF4(si.livePrev):NA)+'</span></td>'
