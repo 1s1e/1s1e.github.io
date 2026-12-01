@@ -148,7 +148,7 @@
       var rid = listing.getAttribute("data-record");
       var docs = manifest.records[rid] || [];
       var sorted = docs.slice().sort(function (a, b) {
-        var d = dateKey(a.date) - dateKey(b.date);
+        var d = dateKey(b.date) - dateKey(a.date);
         if (d) return d;
         if (a.type !== b.type) return a.type < b.type ? -1 : 1;
         return a.name < b.name ? -1 : (a.name > b.name ? 1 : 0);

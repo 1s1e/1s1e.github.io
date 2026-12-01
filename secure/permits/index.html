@@ -139,7 +139,11 @@
     var DESCS = { 'RESNEW-2026-005776': ['Last Checked: 12/01/2026, 5:36 AM', 'Last Event: Permit Issued 11/30/2026'], 'RESPLM-2026-006023': ['Last Checked: 12/01/2026, 5:36 AM', 'Last Event: Permit Issued 11/18/2026'], 'STMWTR-2026-004185': ['Last Checked: 12/01/2026, 5:36 AM', 'Last Event: Permit Issued 11/24/2026'] };
     var html = '';
     Object.keys(manifest.records).sort().forEach(function (rec) {
-      var files = manifest.records[rec];
+      var files = manifest.records[rec].slice().sort(function (a, b) {
+        if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+        if (a.type !== b.type) return a.type < b.type ? -1 : 1;
+        return a.name < b.name ? -1 : (a.name > b.name ? 1 : 0);
+      });
       html += '<section class="recsec" id="' + esc(rec) + '">'
         + '<div class="group-head"><span class="g">' + esc(CATS[rec] || rec) + '</span><span class="n">' + files.length + (files.length === 1 ? ' DOCUMENT' : ' DOCUMENTS') + '</span></div>'
         + '<div class="entry"><div class="top"><span class="name">' + esc(rec) + '</span></div><div class="desc">' + (DESCS[rec] || []).map(function (s) { return esc(s); }).join('</div><div class="desc">') + '</div></div>'
