@@ -8,9 +8,8 @@
 // Doors built on this page only (the shared model is untouched): the
 // front pair at the foyer, hinged and swinging in, and the corner pocket
 // sliders between the Lounge and the Lanai: four panels on the long wall
-// pocketing west, two on the corner return parking in the pocket recess
-// on the Lanai side of the Dining Room wall mass, and no post at the
-// corner, as the plans draw it.
+// pocketing west, two on the corner return stacking at its far end, and
+// no post at the corner, as the plans draw it.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -418,25 +417,16 @@ function collideWater(pos) {
 // lifted out of the shared meshes and rehung on pivots at the jambs.
 // Sliders: a corner system on one button. Four framed glass panels on
 // parallel tracks in the lounge / lanai wall plane, all pocketing west
-// into the model's west pocket; two more on the corner return, parking
-// in the recess on the Lanai side of the Dining Room wall mass: the
-// panels travel north past the end of the return opening into the slot
-// between the wall mass (east) and a thin stucco leaf on the lanai face
-// (west), and stand there stacked with their bypass overlap, as the
-// Floor 1 plan draws them (measured from the registered plan overlay
-// and cross-checked on the master drawing; see recess-fix-notes.md).
-// The model draws neither the leaf nor the cap of wall over the slot,
-// so both are built here in the model's stucco, the leaf at x 11.970 to
-// 12.020, z -21.942 to -19.350, the cap at x 11.970 to 12.192,
-// z -22.148 to -21.942, each full height.
+// into the model's west pocket; two more on the corner return, stacking
+// at the return's far end against the wall stub.
 const frontDoors = { open: false, t: 0, west: null, east: null };
 const sliderDoors = { open: false, t: 0, panels: [], returnPanels: [] };
 const SLIDER_TRACKS = [-18.838, -18.806, -18.774, -18.742];
 const SLIDER_CLOSED = [9.0025, 9.9475, 10.8925, 11.8375];
 const SLIDER_OPEN = [7.5025, 7.5025, 7.5025, 7.5025];
-const RETURN_TRACKS = [12.112, 12.145];
+const RETURN_TRACKS = [12.254, 12.286];
 const RETURN_CLOSED = [-19.2775, -20.2225];
-const RETURN_OPEN = [-20.047, -20.504];
+const RETURN_OPEN = [-20.2225, -20.2225];
 const SLIDER_W = 0.945, SLIDER_H = 3.01;
 const FRONT_SWING = THREE.MathUtils.degToRad(100);
 function ease(t) { return t * t * (3 - 2 * t); }
@@ -696,20 +686,6 @@ function loadModel() {
       wallPatch.castShadow = true; wallPatch.receiveShadow = true;
       wallPatch.name = 'viewer__east_wall_patch';
       gltfScene.add(wallPatch);
-      // The corner return's pocket recess (see the sliders note above):
-      // the model draws no geometry west of the wall mass there, so the
-      // recess leaf and the cap of wall over the slot are built here in
-      // the model's stucco, full height, at the plan's measured lines.
-      const recessLeaf = new THREE.Mesh(new THREE.BoxGeometry(0.05, 3.454, 2.592), stuccoMat);
-      recessLeaf.position.set(11.995, 3.454 / 2, -20.646);
-      recessLeaf.castShadow = true; recessLeaf.receiveShadow = true;
-      recessLeaf.name = 'viewer__recess_leaf';
-      gltfScene.add(recessLeaf);
-      const recessCap = new THREE.Mesh(new THREE.BoxGeometry(0.222, 3.454, 0.206), stuccoMat);
-      recessCap.position.set(12.081, 3.454 / 2, -22.045);
-      recessCap.castShadow = true; recessCap.receiveShadow = true;
-      recessCap.name = 'viewer__recess_cap';
-      gltfScene.add(recessCap);
     }
     const CAGE_RAISE = 11.0 / 10.48;
     for (const n of ['pool__cage', 'pool__screen']) {
@@ -796,7 +772,7 @@ function loadModel() {
       const name = (o.name || o.parent?.name || '');
       const [, m] = name.split('__');
       const tris = collectTris(o, gltfScene);
-      if (SOLID_MATS.has(m) || name === 'viewer__east_wall_patch' || name === 'viewer__recess_leaf' || name === 'viewer__recess_cap') tris.forEach((t) => gridAdd(solidGrid, t));
+      if (SOLID_MATS.has(m) || name === 'viewer__east_wall_patch') tris.forEach((t) => gridAdd(solidGrid, t));
       if (FLOOR_MATS.has(m)) tris.forEach((t) => gridAdd(floorGrid, t));
       if (name === 'pool__water' && tris.length) {
         const min = new THREE.Vector3(Infinity, Infinity, Infinity), max = new THREE.Vector3(-Infinity, -Infinity, -Infinity);
