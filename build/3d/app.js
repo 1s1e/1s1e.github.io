@@ -543,67 +543,6 @@ function buildLawnSlab(lawnMesh) {
   geo.computeVertexNormals();
   return mesh;
 }
-// A flat prism along a plan polyline: a ribbon of the given width with
-// horizontal top and bottom faces, mitred joints, and end faces cut by
-// the vertical planes x = cutX0 and x = cutX1 where those are given
-// (otherwise square to the end segments). Points are [x, z] pairs in
-// model space. UVs are planar in plan coordinates, for materials whose
-// map is laid out over the plan. (The walk page's helper, carried over
-// with the drain construction below.)
-function ribbonPrism(pts, width, yTop, yBot, cutX0, cutX1) {
-  const n = pts.length;
-  const dirs = [], nors = [];
-  for (let i = 0; i < n - 1; i++) {
-    let dx = pts[i + 1][0] - pts[i][0], dz = pts[i + 1][1] - pts[i][1];
-    const l = Math.hypot(dx, dz); dx /= l; dz /= l;
-    dirs.push([dx, dz]); nors.push([-dz, dx]);
-  }
-  const lineAt = (i, s) => ({ p: [pts[i][0] + nors[i][0] * s * width / 2, pts[i][1] + nors[i][1] * s * width / 2], d: dirs[i] });
-  const intersect = (l1, l2) => {
-    const den = l1.d[0] * l2.d[1] - l1.d[1] * l2.d[0];
-    const t = ((l2.p[0] - l1.p[0]) * l2.d[1] - (l2.p[1] - l1.p[1]) * l2.d[0]) / den;
-    return [l1.p[0] + l1.d[0] * t, l1.p[1] + l1.d[1] * t];
-  };
-  const cutAt = (line, cx) => {
-    const t = (cx - line.p[0]) / line.d[0];
-    return [cx, line.p[1] + line.d[1] * t];
-  };
-  const edge = (s) => {
-    const out = [];
-    for (let i = 0; i < n; i++) {
-      if (i === 0) {
-        const l = lineAt(0, s);
-        out.push(cutX0 !== null && Math.abs(l.d[0]) > 1e-9 ? cutAt(l, cutX0) : l.p);
-      } else if (i === n - 1) {
-        const l = lineAt(n - 2, s);
-        out.push(cutX1 !== null && Math.abs(l.d[0]) > 1e-9 ? cutAt(l, cutX1)
-          : [pts[i][0] + nors[n - 2][0] * s * width / 2, pts[i][1] + nors[n - 2][1] * s * width / 2]);
-      } else {
-        out.push(intersect(lineAt(i - 1, s), lineAt(i, s)));
-      }
-    }
-    return out;
-  };
-  const L = edge(1), R = edge(-1);
-  const tris = [];
-  const quad = (a, b, c, d) => { tris.push(a, b, c, a, c, d); };
-  const T = (e, i, y) => [e[i][0], y, e[i][1]];
-  for (let i = 0; i < n - 1; i++) {
-    quad(T(L, i, yTop), T(L, i + 1, yTop), T(R, i + 1, yTop), T(R, i, yTop));
-    quad(T(R, i, yBot), T(R, i + 1, yBot), T(L, i + 1, yBot), T(L, i, yBot));
-    quad(T(L, i, yBot), T(L, i + 1, yBot), T(L, i + 1, yTop), T(L, i, yTop));
-    quad(T(R, i, yTop), T(R, i + 1, yTop), T(R, i + 1, yBot), T(R, i, yBot));
-  }
-  quad(T(L, 0, yTop), T(R, 0, yTop), T(R, 0, yBot), T(L, 0, yBot));
-  quad(T(R, n - 1, yTop), T(L, n - 1, yTop), T(L, n - 1, yBot), T(R, n - 1, yBot));
-  const p = [], u = [];
-  for (const t of tris) { p.push(...t); u.push(t[0] * 0.95, t[2] * 0.95); }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
-  g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2));
-  g.computeVertexNormals();
-  return g;
-}
 function loadModel() {
   new GLTFLoader().load('./model.glb?v=25', (gltf) => {
     modelGroup = new THREE.Group();
@@ -673,43 +612,6 @@ function loadModel() {
     for (const n of ['pool__cage', 'pool__screen']) {
       const o = gltf.scene.getObjectByName(n);
       if (o) o.scale.y = CAGE_RAISE;
-    }
-    // 3) Deck drain moved to the wall faces: the construction proven on
-    // the walk page (walk-round-notes.md), carried into this page at the
-    // user's direction. The model's strip stands off the pool-side wall
-    // faces by 0.183 and stops 0.305 short of the end walls. The
-    // replacement strip runs on the probed centreline shifted by that
-    // 0.183 so its house-side edge touches the wall faces, lengthened
-    // to the end walls (west x 0, east x 16.459), in the drain's own
-    // material; the model's strip is hidden and stays hidden through
-    // the mode pass (keepHidden, as the lawn above). The deck sheet
-    // covers the shifted path (its groove is cut only along the model's
-    // own path), so the strip's top stands at y -0.0045, just above the
-    // deck sheet's -0.006, where the model's own top (-0.009, in its
-    // groove) would be buried; and the model's groove is filled flush
-    // with the deck in the deck's own material, so no second line
-    // remains. A 1 mm clearance is left at the wall faces and end walls
-    // so no two faces stand in the same plane. Both new meshes stand in
-    // the pool group, so they follow the Pool & cage toggle with the
-    // terrace they belong to.
-    const drainObj = gltf.scene.getObjectByName('pool__drain');
-    const marbleObj = gltf.scene.getObjectByName('pool__marble');
-    const drainMeshes = [];
-    if (drainObj) drainObj.traverse((o) => { if (o.isMesh) drainMeshes.push(o); });
-    let marbleMesh = null;
-    if (marbleObj) marbleObj.traverse((o) => { if (!marbleMesh && o.isMesh) marbleMesh = o; });
-    if (drainMeshes.length && marbleMesh) {
-      const stripPts = [[0.001, -23.903], [1.432, -25.335], [4.054, -25.335], [5.578, -23.811], [16.458, -23.811]];
-      const strip = new THREE.Mesh(ribbonPrism(stripPts, 0.076, -0.0045, -0.223, 0.001, 16.458), drainMeshes[0].material.clone());
-      strip.name = 'viewer__drain';
-      strip.castShadow = true; strip.receiveShadow = true;
-      gltf.scene.add(strip); groups.pool.push(strip);
-      const fillPts = [[0.305, -24.392], [1.432, -25.519], [4.054, -25.519], [5.578, -23.995], [16.154, -23.995]];
-      const fill = new THREE.Mesh(ribbonPrism(fillPts, 0.075, -0.006, -0.02, 0.305, 16.154), marbleMesh.material);
-      fill.name = 'viewer__groove_fill';
-      fill.castShadow = true; fill.receiveShadow = true;
-      gltf.scene.add(fill); groups.pool.push(fill);
-      for (const dm of drainMeshes) { dm.visible = false; dm.userData.keepHidden = true; }
     }
     buildPoolSunSamples();
     applySun();
