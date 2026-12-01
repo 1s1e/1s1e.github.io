@@ -132,9 +132,11 @@ canvas{max-width:100%;height:auto;display:block;margin:0 auto}
 .brow .bv{flex:0 0 118px;text-align:right;font-variant-numeric:tabular-nums;font-size:12.5px;white-space:nowrap}
 .tblwrap{overflow:auto;max-height:64vh}
 .scrollbox{position:relative}
-.tblwrap.hasslider{margin-left:18px}
+.scrollbox.scrolling>.tblwrap{margin-left:18px}
 .scrollslider{position:absolute;left:0;top:0;bottom:0;width:12px;background:#e8edf2;border-radius:6px;touch-action:none;z-index:2}
 .scrollthumb{position:absolute;left:1px;top:0;width:10px;min-height:28px;background:#94a3b8;border-radius:5px}
+.panel h2.collapsehead{cursor:pointer}
+.chev{float:right;color:#64748b;font-size:13px}
 thead th{position:sticky;top:0;z-index:1}
 .footnotes{max-width:1320px;margin:0 auto;padding:0 20px 34px;color:#52657a;font-size:12px;line-height:1.55}
 .footnotes p{margin:3px 0}
@@ -145,7 +147,7 @@ thead th{position:sticky;top:0;z-index:1}
  section{display:none} section.active{display:block}
  .tblwrap{max-height:none;overflow:visible}
  .scrollslider{display:none}
- .tblwrap.hasslider{margin-left:0}
+ .scrollbox.scrolling>.tblwrap{margin-left:0}
  thead{display:table-header-group}
  .panel,.card{border-color:#999;break-inside:avoid}
  body{background:#fff}
@@ -398,6 +400,7 @@ function renderGains(){
  el.innerHTML=h;
 }
 let lastQuote=null, qSym="";
+let idxCollapsed=false; try{ idxCollapsed=!!localStorage.getItem("ia_indices_collapsed"); }catch(e){}
 function quoteRow(q){
  const chg=(q.price!=null&&q.prev!=null)? q.price-q.prev : null;
  const pctv=(chg!=null&&q.prev)? chg/q.prev*100 : null;
@@ -407,12 +410,12 @@ function renderQuotes(){
  const el=document.getElementById("tab-quotes");
  const qHead='<!--W:10,26,14,14,12,12--><th>Symbol</th><th>Name</th>'+thNum("Price")+thNum("Previous Close")+thNum("Day Change")+thNum("Day Change %");
  const ticked=(S.indices||[]).filter(x=>x.show!==false);
- let h='<div class="panel"><h2>Indices</h2>';
- if(ticked.length){
+ let h='<div class="panel"><h2 class="collapsehead" id="q-idx-head">Indices<span class="chev">'+(idxCollapsed?"\u25B8":"\u25BE")+'</span></h2>';
+ if(!idxCollapsed&&ticked.length){
   h+=tbl('<!--W:28,18,18,18,18--><th>Index</th>'+thNum("Price")+thNum("Previous Close")+thNum("Day Change")+thNum("Day Change %"),
    ticked.map(x=>{ const chg=(x.live!=null&&x.livePrev!=null)? x.live-x.livePrev : null; const pctv=(chg!=null&&x.livePrev)? chg/x.livePrev*100 : null;
     return '<tr><td>'+esc(x.name||x.symbol)+'</td><td class="num">'+(x.live!=null?x.live.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}):NA)+'</td><td class="num">'+(x.livePrev!=null?x.livePrev.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}):NA)+'</td><td class="num">'+(chg!=null?((chg>=0?"+":"")+chg.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})):NA)+'</td><td class="num">'+(pctv!=null?((pctv>=0?"+":"")+pctv.toFixed(2)+"%"):NA)+'</td></tr>'; }).join(""));
- } else {
+ } else if(!idxCollapsed) {
   h+='<p class="note">No indexes are ticked in Settings.</p>';
  }
  h+='</div>';
@@ -459,6 +462,7 @@ function renderQuotes(){
    renderQuotes();
   }
  };
+ const ih=el.querySelector("#q-idx-head"); if(ih) ih.onclick=()=>{ idxCollapsed=!idxCollapsed; try{ localStorage.setItem("ia_indices_collapsed", idxCollapsed?"1":""); }catch(e){} renderQuotes(); };
  el.querySelector("#q-get").onclick=()=>go(false);
  el.querySelector("#q-add").onclick=()=>go(true);
  inp.onkeydown=e=>{ if(e.key==="Enter") go(false); };
@@ -466,13 +470,13 @@ function renderQuotes(){
  el.querySelectorAll("[data-qrm]").forEach(b=>{ b.onclick=()=>{ const sym=b.dataset.qrm; if(!confirm("Remove "+sym+" from the watchlist?")) return; S.watchlist=S.watchlist.filter(w=>w.symbol!==sym); if(lastQuote&&lastQuote.symbol===sym) lastQuote=null; save(); renderAll("quotes"); }; });
 }
 function addSliders(){
- document.querySelectorAll("#tab-lots .tblwrap").forEach(w=>{
+ document.querySelectorAll(".tblwrap").forEach(w=>{
   if(w.parentElement&&w.parentElement.classList.contains("scrollbox")) return;
   const box=document.createElement("div"); box.className="scrollbox";
-  w.parentNode.insertBefore(box,w); box.appendChild(w); w.classList.add("hasslider");
+  w.parentNode.insertBefore(box,w); box.appendChild(w);
   const tr=document.createElement("div"); tr.className="scrollslider";
   const th=document.createElement("div"); th.className="scrollthumb"; tr.appendChild(th); box.appendChild(tr);
-  const sync=()=>{ const sh=w.scrollHeight, ch=w.clientHeight; if(!ch||sh<=ch+1){ tr.style.display="none"; return; } tr.style.display=""; const trackH=tr.clientHeight||ch; const thH=Math.max(28, Math.round(trackH*ch/sh)); th.style.height=thH+"px"; const maxTop=trackH-thH, maxSt=sh-ch; th.style.top=(maxSt>0? Math.round(maxTop*w.scrollTop/maxSt):0)+"px"; };
+  const sync=()=>{ const sh=w.scrollHeight, ch=w.clientHeight; if(!ch||sh<=ch+1){ tr.style.display="none"; box.classList.remove("scrolling"); return; } box.classList.add("scrolling"); tr.style.display=""; const trackH=tr.clientHeight||ch; const thH=Math.max(28, Math.round(trackH*ch/sh)); th.style.height=thH+"px"; const maxTop=trackH-thH, maxSt=sh-ch; th.style.top=(maxSt>0? Math.round(maxTop*w.scrollTop/maxSt):0)+"px"; };
   w.addEventListener("scroll", sync, {passive:true});
   if(window.ResizeObserver) new ResizeObserver(sync).observe(w);
   let drag=false;
