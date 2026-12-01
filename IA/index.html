@@ -30,7 +30,7 @@ section{display:none} section.active{display:block}
 .card .s{font-size:12px;color:#64748b;margin-top:2px;white-space:nowrap}
 .neg{color:#b42318}.pos{color:#137547}.na{color:#94a3b8}
 .panel{background:#fff;border:1px solid #ccd5dc;border-radius:6px;padding:14px 16px;margin:12px 0}
-.grouptitle{font-size:16.5px;font-weight:700;color:#10222f;margin:22px 0 2px}
+.grouptitle{font-size:16.5px;font-weight:700;color:#10222f;margin:22px 0 2px;padding-left:17px}
 #tab-verify .grouptitle:first-child{margin-top:2px}
 .panel h2{margin:0 0 10px;font-size:15.5px;font-weight:650}
 .panel h3{margin:16px 0 8px;font-size:13.5px;font-weight:650}
@@ -47,6 +47,8 @@ tr.total td{font-weight:650;background:#eef2f6;border-top:2px solid #cbd5e1}
 .warn{font-size:12.5px;color:#b42318;font-weight:600;min-height:20px;line-height:20px;margin:6px 0 2px;padding-left:19px}
 .controls{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px;align-items:center}
 #d-prices-update{margin-left:auto;margin-right:10px}
+#d-prices-head{margin:0 0 6px}
+#d-prices-head h2{margin:0}
 @media (max-width:900px){ #d-prices-update{margin-right:7px} }
 .controls button{padding:6px 12px;border:1px solid #aeb9c4;background:#fff;border-radius:5px;cursor:pointer;font-size:13px;white-space:nowrap}
 .controls button.active{background:#10222f;color:#fff}
@@ -408,7 +410,7 @@ function renderData(){
  +'<p class="warn" id="d-l-msg"></p>'
  +(lotRows?tbl(lHead,lotRows):"")
  +'</div>'
- +'<div class="panel" id="d-prices"><h2>Prices</h2><p class="note" id="d-prices-status" style="margin:0 0 8px">'+esc(priceStatus)+'</p><div class="controls"><button class="btn" id="d-prices-update">Update Live Prices</button></div>'
+ +'<div class="panel" id="d-prices"><div class="controls" id="d-prices-head"><h2>Prices</h2><button class="btn" id="d-prices-update">Update Live Prices</button></div><p class="note" id="d-prices-status" style="margin:0 0 10px">'+esc(priceStatus)+'</p>'
  +(priceRows?'<div class="tblwrap"><table class="formtbl"><colgroup><col style="width:9%"><col style="width:22%"><col style="width:17%"><col style="width:10%"><col style="width:14%"><col style="width:13%"><col style="width:15%"></colgroup><thead><tr><th>Symbol</th><th>Name</th><th>Sector</th>'+thNum("Live")+thNum("Previous Close")+'<th class="num">Manual</th>'+thNum("Price in Use")+'</tr></thead><tbody>'+priceRows+'</tbody></table></div>':'<p class="note">No symbols yet. Symbols appear here as lots are entered.</p>')
  +'<p class="note">The Pricing menu at the top of the page sets the valuation basis: live price, previous close, or manual. The sets never stand in for each other. What the active set does not have reads Not available. Live prices come from the source chosen in Settings.</p></div>';
  el.querySelector("#d-acct-add").onclick=()=>{
