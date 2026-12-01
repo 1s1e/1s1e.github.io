@@ -138,6 +138,7 @@ body.slider-right .scrollbox.scrolling>.tblwrap{margin-left:0;margin-right:18px}
 .scrollslider{position:absolute;left:0;top:0;bottom:0;width:12px;background:#e8edf2;border-radius:6px;touch-action:none;z-index:2}
 .scrollthumb{position:absolute;left:1px;top:0;width:10px;min-height:28px;background:#94a3b8;border-radius:5px}
 .panel h2.collapsehead{cursor:pointer}
+body.noinstr .instr{display:none}
 .chev{float:right;color:#33424f;font-size:24px;line-height:1;padding:4px 13px 6px;border:1px solid #cbd5e1;border-radius:6px;background:#fff}
 thead th{position:sticky;top:0;z-index:1}
 .footnotes{max-width:1320px;margin:0 auto;padding:0 20px 34px;color:#52657a;font-size:12px;line-height:1.55}
@@ -194,6 +195,7 @@ if(!Array.isArray(S.indices)) S.indices=[{symbol:".DJI",name:"Dow Jones"},{symbo
 { const di=S.indices.findIndex(x=>x.symbol===".DJI"), si=S.indices.findIndex(x=>x.symbol===".SPX"); if(si>=0&&di>si){ const d=S.indices.splice(di,1)[0]; S.indices.splice(si,0,d); } }
 if(!Array.isArray(S.watchlist)) S.watchlist=[];
 if(!S.sliderSide) S.sliderSide="left";
+if(S.showInstr===undefined) S.showInstr=true;
 if(!Array.isArray(S.rates)) S.rates=[{symbol:"US3M",name:"US 3-Mo",show:true},{symbol:"US2Y",name:"US 2-Yr",show:true},{symbol:"US5Y",name:"US 5-Yr",show:true},{symbol:"US10Y",name:"US 10-Yr",show:true},{symbol:"US30Y",name:"US 30-Yr",show:true}];
 if(!Array.isArray(S.commodities)) S.commodities=[{symbol:"@GC.1",name:"Gold",show:true},{symbol:"@SI.1",name:"Silver",show:true},{symbol:"@CL.1",name:"Crude Oil",show:true},{symbol:"@NG.1",name:"Natural Gas",show:true},{symbol:"@HG.1",name:"Copper",show:true},{symbol:"@C.1",name:"Corn",show:true},{symbol:"@S.1",name:"Soybeans",show:true},{symbol:"@W.1",name:"Wheat",show:true}];
 if(!Array.isArray(S.currencies)) S.currencies=[{symbol:"EUR=",name:"Euro",show:true},{symbol:"JPY=",name:"Japanese Yen",show:true},{symbol:"GBP=",name:"British Pound",show:true},{symbol:"CHF=",name:"Swiss Franc",show:true},{symbol:"AUD=",name:"Australian Dollar",show:true},{symbol:"CAD=",name:"Canadian Dollar",show:true},{symbol:".DXY",name:"Dollar Index",show:true}];
@@ -293,7 +295,7 @@ function tryShow(id,btn){
  show(id,btn);
 }
 function show(id,btn){ try{ localStorage.setItem("ia_active_tab",id); }catch(e){} document.querySelectorAll("nav.tabs button").forEach(x=>x.classList.remove("active")); if(btn)btn.classList.add("active"); document.querySelectorAll("main section").forEach(s=>s.classList.remove("active")); document.getElementById("tab-"+id).classList.add("active"); if(id==="allocation")drawPies(); }
-function emptyNote(title){ return '<div class="panel"><h2>'+title+'</h2><p class="note">Nothing here yet. Add an account and lots on the Data Entry tab.</p></div>'; }
+function emptyNote(title){ return '<div class="panel"><h2>'+title+'</h2><p class="note">Nothing here yet.</p><p class="note instr">Add an account and lots on the Data Entry tab.</p></div>'; }
 function tbl(head,rows,totalRow){ let cg=""; const m=head.match(/^<!--W:([\d,]+)-->/); if(m){ head=head.slice(m[0].length); cg='<colgroup>'+m[1].split(",").map(x=>'<col style="width:'+x+'%">').join("")+'</colgroup>'; } return '<div class="tblwrap"><table class="fixtbl">'+cg+'<thead><tr>'+head+'</tr></thead><tbody>'+rows+(totalRow||"")+'</tbody></table></div>'; }
 function thNum(label){ return '<th class="num">'+label+'</th>'; }
 function renderOverview(){
@@ -308,7 +310,7 @@ function renderOverview(){
  h+='<div class="panel"><h2>Accounts</h2>'+tbl('<!--W:22,10,8,16,16,16,12--><th>Account</th>'+thNum("Holdings")+thNum("Lots")+thNum("Cost Basis")+thNum("Market Value")+thNum("Gain / Loss")+thNum("Share"),
   C.byAcct.map(a=>'<tr><td><b>'+esc(a.name)+'</b></td><td class="num">'+a.holdings+'</td><td class="num">'+a.lots+'</td><td class="num">'+fmt(a.cost)+'</td><td class="num">'+mNA(a.market)+'</td><td class="num">'+nNA(a.gain)+'</td><td class="num">'+((C.totals.market&&a.market!=null)?pct(a.market/C.totals.market*100):NA)+'</td></tr>').join(""),
   '<tr class="total"><td>Total</td><td></td><td class="num">'+C.totals.lots+'</td><td class="num">'+fmt(C.totals.cost)+'</td><td class="num">'+mNA(C.totals.market)+'</td><td class="num">'+nNA(C.totals.gain)+'</td><td></td></tr>');
- if(C.unpriced.length) h+='<p class="note">No price in the active basis for '+esc(C.unpriced.join(", "))+': these holdings read Not available and sit outside the totals.</p>';
+ if(C.unpriced.length) h+='<p class="note">No price in the active basis for '+esc(C.unpriced.join(", "))+'. These holdings read Not available and are left out of the totals.</p>';
  h+='</div>';
  const top=C.holdings.slice(0,5), worst=[...C.holdings].filter(x=>x.gain!=null).sort((a,b)=>a.gain-b.gain).slice(0,5), best=[...C.holdings].filter(x=>x.gain!=null).sort((a,b)=>b.gain-a.gain).slice(0,5);
  h+='<div class="panel"><h2>Largest Holdings</h2>'+tbl('<!--W:9,20,16,15,9,15,16--><th>Symbol</th><th>Name</th><th>Sector</th>'+thNum("Market Value")+thNum("Share")+thNum("Gain / Loss")+thNum("Day Change"),
@@ -420,7 +422,7 @@ function renderQuotes(){
    ticked.map(x=>{ const chg=(x.live!=null&&x.livePrev!=null)? x.live-x.livePrev : null; const pctv=(chg!=null&&x.livePrev)? chg/x.livePrev*100 : null;
     return '<tr><td>'+esc(x.name||x.symbol)+'</td><td class="num">'+(x.live!=null?x.live.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}):NA)+'</td><td class="num">'+(x.livePrev!=null?x.livePrev.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}):NA)+'</td><td class="num">'+(chg!=null?((chg>=0?"+":"")+chg.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})):NA)+'</td><td class="num">'+(pctv!=null?((pctv>=0?"+":"")+pctv.toFixed(2)+"%"):NA)+'</td></tr>'; }).join(""));
  } else if(!idxCollapsed) {
-  h+='<p class="note">No indexes are ticked in Settings.</p>';
+  h+='<p class="note">No indices are ticked in Settings.</p><p class="note instr">Tick indices on in Settings, under Markets.</p>';
  }
  h+='</div>';
  h+='<div class="panel"><h2>Quote</h2>'
@@ -433,7 +435,7 @@ function renderQuotes(){
   h+=tbl('<!--W:10,22,12,14,11,11,20--><th>Symbol</th><th>Name</th>'+thNum("Price")+thNum("Previous Close")+thNum("Day Change")+thNum("Day Change %")+'<th></th>',
    S.watchlist.map(w=> quoteRow(w).replace('</tr>','<td><span class="btnrow"><button class="btn2" data-qrm="'+esc(w.symbol)+'">Remove</button></span></td></tr>')).join(""));
  } else {
-  h+='<p class="note">The watchlist is empty. Type a symbol above and tap Add to Watchlist.</p>';
+  h+='<p class="note">The watchlist is empty.</p><p class="note instr">Type a symbol above and tap Add to Watchlist.</p>';
  }
  h+='</div>';
  el.innerHTML=h;
@@ -520,7 +522,7 @@ function goFix(tab,after){
 function bindDl(el){ const b=el.querySelector("[data-dl]"); if(b) b.onclick=()=>goFix("settings",()=>{ const btn=document.getElementById("ia-download"); if(btn){ btn.scrollIntoView({block:"center"}); btn.classList.add("fixflash"); btn.focus({preventScroll:true}); } }); }
 function renderVerify(){
  const el=document.getElementById("tab-verify");
- if(!C.totals.lots){ el.innerHTML=(S.unsaved?'<div class="panel dlwarn" data-dl="1" title="Go to Backup in Settings"><h2>Backup Needed</h2><p class="note">New data since your last backup. Tap here to go to Backup in Settings.</p></div>':"")+emptyNote("System"); bindDl(el); return; }
+ if(!C.totals.lots){ el.innerHTML=(S.unsaved?'<div class="panel dlwarn" data-dl="1" title="Go to Backup in Settings"><h2>Backup Needed</h2><p class="note">New data since your last backup.</p><p class="note instr">Tap here to go to Backup in Settings.</p></div>':"")+emptyNote("System"); bindDl(el); return; }
  const dz=n=>Math.abs(n)<0.005?0:n;
  const check=(title,rawCost,rawMarket,dispCost,dispMarket,acctKey)=>{
   const ok=Math.abs(rawCost-dispCost)<0.005&&Math.abs(rawMarket-dispMarket)<0.005;
@@ -528,7 +530,7 @@ function renderVerify(){
    '<tr><td>Added up from the entered lots</td><td class="num">'+fmt(rawCost)+'</td><td class="num">'+mNA(rawMarket)+'</td></tr>'
   +'<tr><td>As displayed on the rest of the page</td><td class="num">'+fmt(dispCost)+'</td><td class="num">'+mNA(dispMarket)+'</td></tr>'
   +'<tr class="total'+(ok?'':' issuerow')+'"'+(ok?'':' data-fixacct="'+acctKey+'" title="Go to these lots in Data Entry"')+'><td>Difference</td><td class="num">'+fmt(dz(rawCost-dispCost))+'</td><td class="num">'+(rawMarket==null||dispMarket==null?NA:fmt(dz(rawMarket-dispMarket)))+'</td></tr>')
-  +'<p class="'+(ok?'note':'warn')+'">'+(ok?"Matches, $0.00 difference.":"DIFFERENCE FOUND, see above. Tap the red row to go to these lots in Data Entry.")+'</p></div>';
+  +(ok?'<p class="note">Matches, $0.00 difference.</p>':'<p class="warn">DIFFERENCE FOUND, see above.</p><p class="note instr">Tap the red row to go to these lots in Data Entry.</p>')+'</div>';
  };
  let rc=0,rm=null; S.lots.forEach(l=>{ const ep=effPrice(l.symbol); rc+=l.qty*l.price; if(ep!=null) rm=(rm||0)+l.qty*ep; });
  const counts='<div class="panel"><h2>Counts</h2>'+tbl('<!--W:70,30--><th>Item</th>'+thNum("Count"),
@@ -541,20 +543,20 @@ function renderVerify(){
  const lf=S.lastFetch; const lfIso=lf? (()=>{ const d=new Date(lf.at); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); })() : "";
  const feedText=!lf? null : lf.result==="success"? "Success, "+lf.ok+" of "+lf.total+" symbols priced" : lf.result==="partial"? "Partial, "+lf.ok+" of "+lf.total+" symbols priced" : lf.why==="nokey"? "Failed, no Alpaca key saved on this device" : lf.why==="reach"? "Failed, "+lf.src+" could not be reached" : "Failed, no symbols were priced";
  const feedRows=lf? '<tr><td>Feed status</td><td class="num">'+(lf.result==="failed"? '<span class="bad">'+feedText+'</span>' : feedText)+'</td></tr><tr><td>Last attempted</td><td class="num">'+fmtDate(lfIso)+', '+new Date(lf.at).toLocaleTimeString([], {hour:"numeric",minute:"2-digit",second:"2-digit"})+'</td></tr>' : '<tr><td>Feed status</td><td class="num">No update attempted yet</td></tr>';
- const pricing='<div class="panel"><h2>Pricing</h2>'+(unpList.length?'<p class="note">'+(S.priceMode==="manual"?"These symbols have no manual price typed in.":"These symbols have no price in the "+basisLabel()+" basis.")+' Tap a red row to open that symbol in Prices.</p>':'')+tbl('<!--W:70,30--><th>Item</th>'+thNum("Value"),
+ const pricing='<div class="panel"><h2>Pricing</h2>'+(unpList.length?'<p class="note">'+(S.priceMode==="manual"?"These symbols have no manual price typed in.":"These symbols have no price in the "+basisLabel()+" basis.")+'</p><p class="note instr">Tap a red row to open that symbol in Prices.</p>':'')+tbl('<!--W:70,30--><th>Item</th>'+thNum("Value"),
   feedRows+'<tr><td>Pricing basis</td><td class="num">'+basisLabel()+'</td></tr>'
  +(unpList.length?unpRows:'<tr><td>Symbols reading Not available</td><td class="num">None</td></tr>'))+'</div>';
  const usedSyms=[...new Set(S.lots.map(l=>l.symbol))].sort();
  const incomplete=usedSyms.map(s=>{ const si=S.symbols[s]||{}; return {s:s,name:(si.name||"").trim(),sector:si.sector||""}; }).filter(x=>!x.name||!x.sector||x.sector==="Unclassified");
  let names;
  if(!incomplete.length) names='<div class="panel"><h2>Names and Sectors</h2><p class="note">All '+usedSyms.length+' symbols have a name and a sector.</p></div>';
- else names='<div class="panel"><h2>Names and Sectors</h2><p class="note">'+incomplete.length+' of '+usedSyms.length+' symbols are missing a name, a sector, or both. Tap a red row to open that symbol in Prices.</p>'
+ else names='<div class="panel"><h2>Names and Sectors</h2><p class="note">'+incomplete.length+' of '+usedSyms.length+' symbols are missing a name, a sector, or both.</p><p class="note instr">Tap a red row to open that symbol in Prices.</p>'
   +tbl('<!--W:20,40,40--><th>Symbol</th><th>Company Name</th><th>Sector</th>',
    incomplete.map(x=>'<tr class="issuerow" data-fixsym="'+esc(x.s)+'" title="Go to this symbol in Data Entry, Prices"><td><b>'+esc(x.s)+'</b></td><td>'+(x.name?esc(x.name):'<b class="bad">Not entered</b>')+'</td><td>'+((x.sector&&x.sector!=="Unclassified")?esc(x.sector):'<b class="bad">Not selected</b>')+'</td></tr>').join(""))+'</div>';
  const nrec=notRecognized(); let nrecHtml="";
  if(nrec.length){ const srcName=(S.source==="alpaca")?"Alpaca":"CNBC"; const rows=[]; nrec.forEach(sy=>{ S.lots.filter(l=>l.symbol===sy).forEach(l=>{ rows.push('<tr class="issuerow" data-fixlot="'+l.id+'" title="Go to this lot in Data Entry"><td><b>'+esc(sy)+'</b></td><td>'+esc(C.acctName(l.acct))+'</td><td>'+fmtDate(l.date)+'</td></tr>'); }); });
-  nrecHtml='<div class="panel"><h2>Symbols Not Recognized</h2><p class="note">'+srcName+' has no listing for these symbols; the symbol on the lot is probably typed wrong. Tap a row to open that lot and fix it.</p>'+tbl('<!--W:20,45,35--><th>Symbol</th><th>Account</th><th>Purchased</th>',rows.join(""))+'</div>'; }
- let h=(S.unsaved?'<div class="panel dlwarn" data-dl="1" title="Go to Backup in Settings"><h2>Backup Needed</h2><p class="note">New data since your last backup. Tap here to go to Backup in Settings.</p></div>':"")+'<h2 class="grouptitle">System Data</h2>'+pricing+nrecHtml+names+check("All Accounts Combined",rc,rm,C.totals.cost,C.totals.market,"")+counts;
+  nrecHtml='<div class="panel"><h2>Symbols Not Recognized</h2><p class="note">'+srcName+' has no listing for these symbols.</p><p class="note instr">The symbol on the lot is probably typed wrong. Tap a row to open that lot and fix it.</p>'+tbl('<!--W:20,45,35--><th>Symbol</th><th>Account</th><th>Purchased</th>',rows.join(""))+'</div>'; }
+ let h=(S.unsaved?'<div class="panel dlwarn" data-dl="1" title="Go to Backup in Settings"><h2>Backup Needed</h2><p class="note">New data since your last backup.</p><p class="note instr">Tap here to go to Backup in Settings.</p></div>':"")+'<h2 class="grouptitle">System Data</h2>'+pricing+nrecHtml+names+check("All Accounts Combined",rc,rm,C.totals.cost,C.totals.market,"")+counts;
  h+='<h2 class="grouptitle">Account Data</h2>';
  S.accounts.forEach(a=>{ let c1=0,m1=null; S.lots.filter(l=>l.acct===a.id).forEach(l=>{ const ep=effPrice(l.symbol); c1+=l.qty*l.price; if(ep!=null)m1=(m1||0)+l.qty*ep; }); const agg=C.byAcct.find(x=>x.id===a.id); h+=check(esc(a.name),c1,m1,agg.cost,agg.market,a.id); });
  el.innerHTML=h;
@@ -601,8 +603,8 @@ function renderData(){
  +(lotRows?tbl(lHead,lotRows):"")
  +'</div>'
  +'<div class="panel" id="d-prices"><div class="controls" id="d-prices-head"><h2>Prices</h2><button class="btn" id="d-prices-update">Update Live Prices</button></div><p class="note" id="d-prices-status" style="margin:8px 0 10px">'+esc(priceStatus)+'</p>'
- +(priceRows?'<div class="tblwrap"><table class="formtbl"><colgroup><col style="width:9%"><col style="width:22%"><col style="width:17%"><col style="width:10%"><col style="width:14%"><col style="width:13%"><col style="width:15%"></colgroup><thead><tr><th>Symbol</th><th>Name</th><th>Sector</th>'+thNum("Live")+thNum("Previous Close")+'<th class="num">Manual</th>'+thNum("Price in Use")+'</tr></thead><tbody>'+priceRows+'</tbody></table></div>':'<p class="note">No symbols yet. They appear here as lots are entered.</p>')
- +'<p class="note">The Pricing selector in Settings sets the basis: Live, Previous Close or Manual. The sets never stand in for each other; anything the active set lacks reads Not available.</p></div>';
+ +(priceRows?'<div class="tblwrap"><table class="formtbl"><colgroup><col style="width:9%"><col style="width:22%"><col style="width:17%"><col style="width:10%"><col style="width:14%"><col style="width:13%"><col style="width:15%"></colgroup><thead><tr><th>Symbol</th><th>Name</th><th>Sector</th>'+thNum("Live")+thNum("Previous Close")+'<th class="num">Manual</th>'+thNum("Price in Use")+'</tr></thead><tbody>'+priceRows+'</tbody></table></div>':'<p class="note">No symbols yet.</p><p class="note instr">They appear here as lots are entered.</p>')
+ +'<p class="note">The Pricing selector in Settings sets the basis: Live, Previous Close or Manual.</p><p class="note instr">The sets never stand in for each other; anything the active set lacks reads Not available.</p></div>';
  el.querySelector("#d-acct-add").onclick=()=>{
   const name=el.querySelector("#d-acct-name").value.trim(); const note=el.querySelector("#d-acct-note").value.trim(); const type=el.querySelector("#d-acct-type").value;
   const miss=[]; if(!name)miss.push("a name"); if(!note)miss.push("a description"); if(type!=="taxable"&&type!=="nontaxable")miss.push("a type");
@@ -694,18 +696,18 @@ async function updateLivePrices(full){
  S.lastFetch={at:asof, src:srcName, ok:ok, total:syms.length, result:failed.length?(ok>0?"partial":"failed"):"success", why:ok>0?"":"none"};
  cleanSave++; save(); cleanSave--; renderAll(); updDone();
 }
-function xsec(key,title,note,addLabel,ph){
+function xsec(key,title,note,addLabel,ph,instr){
  const rows=(S[key]||[]).map(ix=>'<tr><td><input type="checkbox" data-xshow="'+key+'" value="'+esc(ix.symbol)+'"'+(ix.show===false?'':' checked')+'></td><td>'+esc(ix.symbol)+'</td><td>'+esc(ix.name||"")+'</td><td><button class="btn2" data-xrm="'+key+'" value="'+esc(ix.symbol)+'">Remove</button></td></tr>').join("");
- return '<h3>'+title+'</h3><p class="note">'+note+'</p>'
+ return '<h3>'+title+'</h3><p class="note">'+note+'</p>'+(instr?'<p class="note instr">'+instr+'</p>':'')
  +'<div class="tblwrap"><table class="formtbl"><colgroup><col style="width:8%"><col style="width:22%"><col style="width:38%"><col style="width:32%"></colgroup><tbody>'+rows
  +'<tr><td></td><td><input id="ia-x-sym-'+key+'" type="text" placeholder="'+ph+'" autocomplete="off"></td><td><input id="ia-x-name-'+key+'" type="text" placeholder="Name (optional)" autocomplete="off"></td><td><button class="btn2" data-xadd="'+key+'">'+addLabel+'</button></td></tr></tbody></table></div>'
  +'<p class="warn" id="ia-x-msg-'+key+'"></p>';
 }
 function renderSettings(){
  const el=document.getElementById("tab-settings");
- el.innerHTML='<div class="panel"><h2>Backup</h2><p class="note">Downloads a copy of this page with your accounts, lots and prices baked in. On an iPad it lands in the Files app, in Downloads.</p>'
+ el.innerHTML='<div class="panel"><h2>Backup</h2><p class="note">Downloads a copy of this page with your accounts, lots and prices baked in.</p><p class="note instr">On an iPad it lands in the Files app, in Downloads.</p>'
  +'<p><button class="btn" id="ia-download">Backup</button></p></div>'
- +'<div class="panel"><h2>Settings</h2><h3>Page Name</h3><p class="note">Sets the browser tab title and the name at the top left. Leave blank for the standard name.</p>'
+ +'<div class="panel"><h2>Settings</h2><h3>Page Name</h3><p class="note">Sets the browser tab title and the name at the top left.</p><p class="note instr">Leave blank for the standard name.</p>'
  +'<div class="tblwrap"><table class="formtbl"><colgroup><col style="width:68%"><col style="width:32%"></colgroup><tbody><tr><td><input id="ia-pagename" type="text" placeholder="Consolidated Investment View" autocomplete="off"></td><td><button class="btn2" id="ia-pagename-set">Set Name</button></td></tr></tbody></table></div>'
  +'<h3>Start Over</h3><p class="note">Deletes all accounts, lots and prices stored on this device.</p>'
  +'<p><button class="btn2" id="ia-reset">Remove All Data</button></p></div>'
@@ -715,17 +717,20 @@ function renderSettings(){
  +'<p class="srcrow"><label class="src-opt"><input type="radio" name="ia-source" value="cnbc"> CNBC</label><label class="src-opt"><input type="radio" name="ia-source" value="alpaca"> Alpaca</label></p>'
  +'<h3>Alpaca Key</h3><p class="note" id="ia-ak-status"></p>'
  +'<div class="tblwrap"><table class="formtbl"><colgroup><col style="width:34%"><col style="width:34%"><col style="width:32%"></colgroup><tbody><tr><td><input id="ia-ak-id" type="text" placeholder="Key ID" autocomplete="off"></td><td><input id="ia-ak-secret" type="password" placeholder="Secret key" autocomplete="off"></td><td><button class="btn2" id="ia-ak-save">Save Key</button> <button class="btn2" id="ia-ak-del">Delete Key</button></td></tr></tbody></table></div>'
- +'<p class="note">Stored only in this browser, on this device; never written into the file or a downloaded copy. Delete it before passing this page to anyone.</p></div>'
+ +'<p class="note">Stored only in this browser, on this device; never written into the file or a downloaded copy.</p><p class="note instr">Delete it before passing this page to anyone.</p></div>'
  +'<div class="panel"><h2>Markets</h2>'
- +xsec("indices","Indices","Extra symbols for the ticker at the top, priced with the holdings. The tick box controls whether each appears; the holdings always appear. These price only when CNBC is the source.","Add Index","Symbol, such as .SPX")
+ +xsec("indices","Indices","Extra symbols for the ticker at the top, priced with the holdings.","Add Index","Symbol, such as .SPX","The tick box controls whether each appears; the holdings always appear. These price only when CNBC is the source.")
  +xsec("rates","Rates","Interest rates, shown as yields in percent. Priced with the holdings update, from CNBC.","Add Rate","Symbol, such as US10Y")
  +xsec("commodities","Commodities","Commodity futures, front month. Priced with the holdings update, from CNBC.","Add Commodity","Symbol, such as @GC.1")
  +xsec("currencies","Currencies","Currency pairs and the dollar index. Priced with the holdings update, from CNBC.","Add Currency","Symbol, such as EUR=")
  +'</div>'
  +'<div class="panel"><h2>Preferences</h2><h3>Scrollbar</h3><p class="note">Which side of a scrolling box its slider sits on.</p>'
- +'<p><label><input type="radio" name="ia-slider-side" value="left"> Left</label> &nbsp; <label><input type="radio" name="ia-slider-side" value="right"> Right</label></p></div>';
+ +'<p><label><input type="radio" name="ia-slider-side" value="left"> Left</label> &nbsp; <label><input type="radio" name="ia-slider-side" value="right"> Right</label></p>'
+ +'<h3>Instructions</h3><p class="note">The instruction lines under the headings, on every tab.</p>'
+ +'<p><label><input type="radio" name="ia-instr" value="on"> On</label> &nbsp; <label><input type="radio" name="ia-instr" value="off"> Off</label></p></div>';
  el.querySelector("#ia-pagename").value=S.pageName||"";
  el.querySelectorAll('input[name="ia-slider-side"]').forEach(r=>{ r.checked=(S.sliderSide===r.value); r.onchange=()=>{ S.sliderSide=r.value; applySliderSide(); save(); }; });
+ el.querySelectorAll('input[name="ia-instr"]').forEach(r=>{ r.checked=((S.showInstr!==false)===(r.value==="on")); r.onchange=()=>{ S.showInstr=(r.value==="on"); applyInstr(); save(); }; });
  const ps=el.querySelector("#pricing-sel"); ps.value=S.priceMode; ps.onchange=()=>{ S.priceMode=ps.value; save(); renderAll(); if(S.priceMode!=="manual"&&S.lots.length) updateLivePrices(false); };
 el.querySelectorAll("[data-xshow]").forEach(cb=>{ cb.onchange=()=>{ const e=(S[cb.getAttribute("data-xshow")]||[]).find(x=>x.symbol===cb.value); if(e){ e.show=cb.checked; save(); renderTicker(); } }; });
  el.querySelectorAll("[data-xrm]").forEach(b=>{ b.onclick=()=>{ const key=b.getAttribute("data-xrm"); if(!confirm("Remove "+b.value+" from the ticker list?")) return; S[key]=S[key].filter(x=>x.symbol!==b.value); save(); renderAll("settings"); }; });
@@ -804,8 +809,9 @@ function renderHeader(){ applyName();
  hs.textContent=S.accounts.length?("As of "+fmtDate(todayD().toISOString().slice(0,10))+" \u00B7 "+S.accounts.length+(S.accounts.length===1?" account":" accounts")+" \u00B7 "+C.holdings.length+(C.holdings.length===1?" holding":" holdings")+" \u00B7 "+C.totals.lots+(C.totals.lots===1?" tax lot":" tax lots")):"No data yet. Start on the Data Entry tab.";
 }
 function applySliderSide(){ document.body.classList.toggle("slider-right", S.sliderSide==="right"); }
+function applyInstr(){ document.body.classList.toggle("noinstr", S.showInstr===false); }
 function renderAll(tab){
- applySliderSide();
+ applySliderSide(); applyInstr();
  C=compute();
  renderHeader(); renderMode();
  renderOverview(); renderHoldings(); renderLots(); renderAccounts(); renderAllocation(); renderGains(); renderQuotes(); renderVerify(); renderData(); renderSettings();
