@@ -203,6 +203,36 @@ sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.035;
 sun.target.position.copy(CENTRE);
 scene.add(sun, sun.target);
 
+// Standing render quality, and the stepped-down values Play runs at.
+// While Play runs, the render steps down (pixel ratio 1, a 2048 shadow
+// map) so the frame rate can hold; the moment Play stops, stopPlay
+// restores the standing values exactly and the page renders at full
+// quality again. The shadow size steps only to 2048, not to the lowq
+// 1024: at 1024 the pool enclosure's screen shadow lost its panel
+// pattern in the gate captures (see the smoothing round record), while
+// 2048 keeps it; on touch devices 2048 is the standing size, so there
+// only the pixel ratio steps. A shadow map is resized the Three.js
+// way: set the size, dispose the existing map so it reallocates, and
+// force the shadow refresh the page already performs.
+const FULL_PR = renderer.getPixelRatio();
+const FULL_SM = sm;
+const PLAY_PR = 1, PLAY_SM = 2048;
+function setShadowMapSize(n) {
+  if (sun.shadow.mapSize.x === n) return;
+  sun.shadow.mapSize.set(n, n);
+  if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
+  renderer.shadowMap.needsUpdate = true;
+}
+let playQuality = false;
+function setPlayQuality(on) {
+  if (playQuality === on) return;
+  playQuality = on;
+  renderer.setPixelRatio(on ? PLAY_PR : FULL_PR);
+  resize();
+  setShadowMapSize(on ? PLAY_SM : FULL_SM);
+  invalidate(3, true);
+}
+
 // ---------------------------------------------------------------- ground and layers
 // Files are the /lot and /shadow originals, byte-identical. Each texture is
 // uploaded at native size wherever the device GPU allows; only a GPU whose
@@ -775,6 +805,27 @@ let studyMode = false;   // Shadow Study on the Sun pane: the retired /shadow pa
 // none, so they shade none here either).
 let poolSunPts = null, poolOccluders = [], poolSunKey = '';
 let poolSunStamp = 0;   // Wall time the last pool sweep finished: the sweep is the expensive part of a sun update, so it is throttled (see updatePoolSun)
+let poolSunLightPts = [], poolSunLightKey = '';   // The light sample's points and key, used while the sun is in motion (see updatePoolSun)
+let sunDragging = false;   // The time slider is being dragged: the full sweep waits for the settle
+let poolSettleTimer = 0;
+function schedulePoolSettle() {
+  // The full sweep runs once the sun has been still for 200 ms: Play
+  // stopped, or the last slider input 200 ms behind. Every motion
+  // source arms this; the callback re-checks that motion really ended.
+  clearTimeout(poolSettleTimer);
+  poolSettleTimer = setTimeout(() => {
+    poolSettleTimer = 0;
+    sunDragging = false;
+    if (!playKind) sweepPoolSun();
+  }, 200);
+}
+function sweepPoolSun() {
+  const [y, mo, d] = sunState.date.split('-').map(Number);
+  const { alt, az } = sunPosition(y, mo, d, sunState.mins);
+  const altr = alt * RAD, azr = az * RAD;
+  const dir = new THREE.Vector3(Math.cos(altr) * Math.sin(azr), Math.sin(altr), -Math.cos(altr) * Math.cos(azr));
+  updatePoolSun(alt, az, dir);
+}
 const poolSunEl = document.getElementById('sf-pool');
 const poolSunRc = new THREE.Raycaster();
 function buildPoolSunSamples() {
@@ -802,27 +853,57 @@ function buildPoolSunSamples() {
     }
   }
   poolSunPts = pts;
+  // The light sample's points: a fixed coarsening of the grid, every
+  // stride-th point, so the subset spreads over every water surface in
+  // proportion and its figure approximates the full sweep's. The retired
+  // /shadow page sampled 18 points, but its occluders were light
+  // geometry (its whole update cost 2 ms); against this scene's meshes
+  // a ray costs about 0.7 ms in the test browser, and 18 points measured
+  // a 14 ms median per call, so the subset is 6 points, which measures
+  // in the low single digits. The figure is coarser while the sun moves
+  // (steps of about a sixth); the exact figure lands at the settle.
+  const stride = Math.max(1, Math.round(pts.length / 6));
+  poolSunLightPts = pts.filter((_, i) => i % stride === 0);
+}
+function poolSunFigure(pts, dir) {
+  poolSunRc.far = 400;
+  let lit = 0;
+  const org = new THREE.Vector3();
+  for (const pt of pts) {
+    org.copy(pt).addScaledVector(dir, 0.05);
+    poolSunRc.set(org, dir);
+    if (!poolSunRc.intersectObjects(poolOccluders, false).length) lit++;
+  }
+  return Math.round(100 * lit / pts.length);
 }
 function updatePoolSun(alt, az, dir) {
   if (!poolSunEl) return;
   if (!poolSunPts || !poolSunPts.length) { poolSunEl.textContent = ''; return; }
-  if (alt <= 0) { poolSunEl.textContent = '0%'; poolSunKey = 'night'; return; }
+  if (alt <= 0) { poolSunEl.textContent = '0%'; poolSunKey = 'night'; poolSunLightKey = 'night'; return; }
   const key = Math.round(alt * 2) + '/' + Math.round(az * 2);
+  // While the sun is in motion (Play running, or the time slider being
+  // dragged) the full sweep never runs. The readout instead tracks live
+  // from the light sample, a fixed coarsening of the grid on the retired
+  // /shadow page's fixed-point precedent (sized in buildPoolSunSamples),
+  // recomputed as the key changes, so
+  // the figure climbs and falls as the shadow crosses the water. The
+  // sample feeds this readout only: it never touches the rendered
+  // shadows, which come from the shadow map alone. When the motion
+  // settles, the full sweep below replaces the light figure with the
+  // exact one (see schedulePoolSettle).
+  if (playKind || sunDragging) {
+    if (key === poolSunLightKey || !poolSunLightPts.length) return;
+    poolSunLightKey = key;
+    poolSunEl.textContent = poolSunFigure(poolSunLightPts, dir) + '%';
+    return;
+  }
   if (key === poolSunKey) return;
   // At most one sweep per 150 ms of wall time, whatever calls: the shadow
   // moves on every sun update, only this readout waits. The stamp is taken
   // when a sweep finishes, so a sweep's own cost does not re-arm the next.
   if (performance.now() - poolSunStamp < 150) return;
   poolSunKey = key;
-  poolSunRc.far = 400;
-  let lit = 0;
-  const org = new THREE.Vector3();
-  for (const pt of poolSunPts) {
-    org.copy(pt).addScaledVector(dir, 0.05);
-    poolSunRc.set(org, dir);
-    if (!poolSunRc.intersectObjects(poolOccluders, false).length) lit++;
-  }
-  poolSunEl.textContent = Math.round(100 * lit / poolSunPts.length) + '%';
+  poolSunEl.textContent = poolSunFigure(poolSunPts, dir) + '%';
   poolSunStamp = performance.now();
 }
 const fmtClock = (mins) => {
@@ -854,7 +935,7 @@ const sunDateEl = document.getElementById('sun-date');
 const sunTimeEl = document.getElementById('sun-time');
 function syncSunInputs() { sunDateEl.value = sunState.date; sunTimeEl.value = sunState.mins; }
 sunDateEl.addEventListener('change', () => { sunState.date = sunDateEl.value || sunState.date; stopPlay(); applySun(); });
-sunTimeEl.addEventListener('input', () => { sunState.mins = +sunTimeEl.value; stopPlay(); applySun(); });
+sunTimeEl.addEventListener('input', () => { sunState.mins = +sunTimeEl.value; stopPlay(); sunDragging = true; applySun(); schedulePoolSettle(); });
 const shadowRangeEl = document.getElementById('shadow-range');
 const shadowValEl = document.getElementById('shadow-val');
 function syncShadow() { const v = +shadowRangeEl.value; shadowValEl.textContent = v + '%'; shadowDim = v <= 50 ? 1 + (50 - v) * 0.012 : 1 - (v - 50) * 0.017; }
@@ -910,15 +991,28 @@ document.getElementById('sun-shortest').addEventListener('click', () => { sunSta
 // for Play day, one day per 110 ms for Play year, the year accumulated
 // fractionally so no motion is lost to rounding. Play day likewise
 // carries fractional minutes; the clock and slider round for display.
+// While Play runs the render steps down (setPlayQuality) and the pool
+// readout tracks from the light sample; stopping restores the standing
+// render quality at once and settles the readout with the full sweep.
 let playKind = null, lastStamp = 0, playDays = 0;
 function stopPlay() {
+  const was = playKind;
   playKind = null; playDays = 0;
   document.getElementById('sun-playday').textContent = 'Play day';
   document.getElementById('sun-playyear').textContent = 'Play year';
+  if (was) { setPlayQuality(false); schedulePoolSettle(); }
 }
 function startPlay(kind, btn, label) {
   if (playKind === kind) { stopPlay(); return; }
-  stopPlay();
+  if (playKind) {
+    // Switching kinds: the motion continues, so the render stays
+    // stepped down and no settle is armed; only the labels reset.
+    playKind = null; playDays = 0;
+    document.getElementById('sun-playday').textContent = 'Play day';
+    document.getElementById('sun-playyear').textContent = 'Play year';
+  } else {
+    setPlayQuality(true);
+  }
   playKind = kind;
   lastStamp = performance.now();
   btn.textContent = 'Stop';
