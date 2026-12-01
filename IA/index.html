@@ -429,9 +429,9 @@ function renderVerify(){
   '<tr><td>Accounts</td><td class="num">'+S.accounts.length+'</td></tr>'
  +'<tr><td>Lots entered</td><td class="num">'+S.lots.length+'</td></tr>'
  +'<tr><td>Lots priced in the active mode</td><td class="num">'+C.totals.pricedLots+'</td></tr>')+'</div>';
- const pricing='<div class="panel"><h2>Pricing</h2>'+tbl('<!--W:70,30--><th>Item</th>'+thNum("Value"),
+ const pricing='<div class="panel"><h2>Pricing</h2>'+(C.unpriced.length?'<p class="note">'+(S.priceMode==="manual"?"These symbols have no manual price typed in.":"These symbols have no price in the "+basisLabel()+" basis.")+' Tap a red row to go straight to that symbol in the Prices section.</p>':'')+tbl('<!--W:70,30--><th>Item</th>'+thNum("Value"),
   '<tr><td>Pricing basis</td><td class="num">'+basisLabel()+'</td></tr>'
- +(C.unpriced.length?C.unpriced.map(s=>'<tr class="issuerow" data-fixsym="'+esc(s)+'" title="Go to this symbol in Data Entry, Prices"><td><b>'+esc(s)+'</b></td><td class="num">Not available</td></tr>').join(""):'<tr><td>Symbols reading Not available</td><td class="num">None</td></tr>'))+(C.unpriced.length?'</div><p class="note">The symbols above have no price in the active basis. Tap a red row to go straight to that symbol in the Prices section.</p>':'')+'</div>';
+ +(C.unpriced.length?C.unpriced.map(s=>'<tr class="issuerow" data-fixsym="'+esc(s)+'" title="Go to this symbol in Data Entry, Prices"><td><b>'+esc(s)+'</b></td><td class="num">Not available</td></tr>').join(""):'<tr><td>Symbols reading Not available</td><td class="num">None</td></tr>'))+'</div>';
  const usedSyms=[...new Set(S.lots.map(l=>l.symbol))].sort();
  const incomplete=usedSyms.map(s=>{ const si=S.symbols[s]||{}; return {s:s,name:(si.name||"").trim(),sector:si.sector||""}; }).filter(x=>!x.name||!x.sector||x.sector==="Unclassified");
  let names;
