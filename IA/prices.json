@@ -1,70 +1,70 @@
 {
- "asof": 1796149043933,
+ "asof": 1796149500824,
  "source": "Yahoo",
  "symbols": {
   "AAPL": {
    "prev": 354.0,
-   "price": 349.71
+   "price": 349.856
   },
   "ALAB": {
    "prev": 219.25,
-   "price": 228.06
+   "price": 227.41
   },
   "AMAT": {
    "prev": 331.63,
-   "price": 338.91
+   "price": 338.75
   },
   "AMZN": {
    "prev": 258.74,
-   "price": 258.74
+   "price": 258.021
   },
   "COST": {
    "prev": 1079.73,
-   "price": 1071.705
+   "price": 1072.87
   },
   "DRAM": {
    "prev": 40.93,
-   "price": 42.315
+   "price": 42.27
   },
   "GEV": {
    "prev": 776.26,
-   "price": 790.01
+   "price": 792.86
   },
   "GOOGL": {
    "prev": 295.16,
-   "price": 300.95
+   "price": 300.44
   },
   "JPM": {
    "prev": 322.31,
-   "price": 325.77
+   "price": 325.7
   },
   "KLAC": {
    "prev": 145.97,
-   "price": 150.86
+   "price": 150.965
   },
   "LLY": {
    "prev": 1394.3199,
-   "price": 1403.73
+   "price": 1404.05
   },
   "MRVL": {
    "prev": 144.93,
-   "price": 153.27
+   "price": 152.83
   },
   "MSFT": {
    "prev": 487.2,
-   "price": 475.86
+   "price": 475.275
   },
   "MU": {
    "prev": 690.46,
-   "price": 720.69
+   "price": 720.89
   },
   "NVDA": {
    "prev": 152.55,
-   "price": 156.825
+   "price": 156.655
   },
   "ONTO": {
    "prev": 189.46,
-   "price": 197.225
+   "price": 196.641
   },
   "SNAXX": {
    "prev": 1.0,
@@ -72,7 +72,7 @@
   },
   "SOFI": {
    "prev": 13.48,
-   "price": 13.99
+   "price": 13.985
   },
   "SWOXX": {
    "prev": 1.0,
@@ -80,19 +80,19 @@
   },
   "TSM": {
    "prev": 365.37,
-   "price": 378.175
+   "price": 377.24
   },
   "VOO": {
    "prev": 672.84,
-   "price": 678.917
+   "price": 678.592
   },
   "VRTX": {
    "prev": 517.73,
-   "price": 524.315
+   "price": 523.375
   },
   "XOM": {
    "prev": 161.5,
-   "price": 162.4
+   "price": 162.28
   }
  }
 }
