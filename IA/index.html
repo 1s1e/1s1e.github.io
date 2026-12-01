@@ -6,11 +6,15 @@
 *{box-sizing:border-box}
 body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:#1c2733;background:#eceff2;font-size:14px}
 header{background:#10222f;color:#fff;padding:14px 22px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.topbar{position:sticky;top:0;z-index:50;box-shadow:0 2px 10px rgba(16,34,47,.16)}
 header h1{margin:0;font-size:19px;font-weight:650;letter-spacing:.2px;white-space:nowrap}
 header .sub{color:#a9bccb;font-size:12.5px;margin-top:3px;white-space:nowrap}
 .samplebar{background:#f2c230;color:#241d00;padding:7px 22px;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .modewrap{display:flex;align-items:center;gap:10px}
 .modewrap .lbl{font-size:12px;color:#a9bccb;letter-spacing:.6px}
+.lights{display:flex;gap:14px;align-items:center;margin-right:10px}
+.light{display:flex;gap:6px;align-items:center;font-size:12px;color:#a9bccb;letter-spacing:.6px;white-space:nowrap}
+.ldot{width:11px;height:11px;border-radius:50%;background:#e5484d;border:1px solid rgba(255,255,255,.4);flex:none}
 .switch{position:relative;width:118px;height:28px;background:#0a1826;border:1px solid #33506b;border-radius:14px;cursor:pointer;flex:none}
 .switch .knob{position:absolute;top:2px;left:2px;width:55px;height:22px;background:#f2c230;border-radius:11px;transition:left .15s}
 .switch.manual .knob{left:59px}
@@ -30,7 +34,10 @@ section{display:none} section.active{display:block}
 .card .s{font-size:12px;color:#64748b;margin-top:2px;white-space:nowrap}
 .neg{color:#b42318}.pos{color:#137547}.na{color:#94a3b8}
 .panel{background:#fff;border:1px solid #ccd5dc;border-radius:6px;padding:14px 16px;margin:12px 0}
-.grouptitle{font-size:16.5px;font-weight:700;color:#10222f;margin:22px 0 2px;padding-left:17px}
+.grouptitle{font-size:16.5px;font-weight:700;color:#10222f;margin:22px 0 2px;padding-left:27px}
+.panel h2,.panel h3,.panel .note,.panel .srcrow,.panel>p{padding-left:10px}
+.panel>p:not(.note):not(.srcrow){margin:0}
+@media (max-width:900px){ .panel h2,.panel h3,.panel .note,.panel .srcrow,.panel>p{padding-left:7px} .grouptitle{padding-left:24px} }
 #tab-verify .grouptitle:first-child{margin-top:2px}
 .panel h2{margin:0 0 10px;font-size:15.5px;font-weight:650}
 .panel h3{margin:16px 0 8px;font-size:13.5px;font-weight:650}
@@ -43,7 +50,7 @@ tbody tr:hover{background:#f1f5f9}
 td.num,th.num{text-align:right}
 td.num{font-variant-numeric:tabular-nums}
 tr.total td{font-weight:650;background:#eef2f6;border-top:2px solid #cbd5e1}
-.note{font-size:12.5px;color:#64748b;margin:8px 0 0}
+.note{font-size:12.5px;color:#64748b;margin:8px 0}
 .warn{font-size:12.5px;color:#b42318;font-weight:600;min-height:20px;line-height:20px;margin:6px 0 2px;padding-left:19px}
 .controls{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px;align-items:center}
 #d-prices-update{margin-left:auto;margin-right:10px}
@@ -109,16 +116,17 @@ thead th{position:sticky;top:0;z-index:1}
  thead{display:table-header-group}
  .panel,.card{border-color:#999;break-inside:avoid}
  body{background:#fff}
+ .topbar{position:static;box-shadow:none}
  @page{margin:14mm;@bottom-center{content:"Page " counter(page) " of " counter(pages);font-size:10px;color:#666}}
 }
 .dot{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:7px;vertical-align:-1px}
 </style></head><body>
-<header>
+<div class="topbar"><header>
 <div><h1 id="page-name">Consolidated Investment View</h1><div class="sub" id="hdr-sub">No data yet. Start on the Data tab.</div></div>
-<div class="modewrap"><label class="lbl" for="pricing-sel">Pricing</label><select id="pricing-sel"><option value="live">Live Price</option><option value="prevclose">Previous Close</option><option value="manual">Manual</option></select><button class="btn2" id="refresh-btn" type="button">Update Prices</button><span id="mode-note"></span><span id="asof-note"></span></div>
+<div class="modewrap"><span class="lights"><span class="light"><span class="ldot" id="light-quotes"></span>Live Quotes</span><span class="light"><span class="ldot" id="light-system"></span>System Data</span></span><button class="btn2" id="refresh-btn" type="button">Update Prices</button><span id="mode-note"></span><span id="asof-note"></span></div>
 </header>
 <div class="samplebar">IA &middot; Testing &middot; Schwab accounts from the PDFs, plus a test account &middot; Pricing: live price, previous close, or manual &middot; A missing price reads Not available</div>
-<nav class="tabs" id="tabs"></nav>
+<nav class="tabs" id="tabs"></nav></div>
 <main>
 <section id="tab-overview" class="active"></section>
 <section id="tab-holdings"></section>
@@ -410,9 +418,9 @@ function renderData(){
  +'<p class="warn" id="d-l-msg"></p>'
  +(lotRows?tbl(lHead,lotRows):"")
  +'</div>'
- +'<div class="panel" id="d-prices"><div class="controls" id="d-prices-head"><h2>Prices</h2><button class="btn" id="d-prices-update">Update Live Prices</button></div><p class="note" id="d-prices-status" style="margin:0 0 10px">'+esc(priceStatus)+'</p>'
+ +'<div class="panel" id="d-prices"><div class="controls" id="d-prices-head"><h2>Prices</h2><button class="btn" id="d-prices-update">Update Live Prices</button></div><p class="note" id="d-prices-status" style="margin:8px 0 10px">'+esc(priceStatus)+'</p>'
  +(priceRows?'<div class="tblwrap"><table class="formtbl"><colgroup><col style="width:9%"><col style="width:22%"><col style="width:17%"><col style="width:10%"><col style="width:14%"><col style="width:13%"><col style="width:15%"></colgroup><thead><tr><th>Symbol</th><th>Name</th><th>Sector</th>'+thNum("Live")+thNum("Previous Close")+'<th class="num">Manual</th>'+thNum("Price in Use")+'</tr></thead><tbody>'+priceRows+'</tbody></table></div>':'<p class="note">No symbols yet. Symbols appear here as lots are entered.</p>')
- +'<p class="note">The Pricing menu at the top of the page sets the valuation basis: live price, previous close, or manual. The sets never stand in for each other. What the active set does not have reads Not available. Live prices come from the source chosen in Settings.</p></div>';
+ +'<p class="note">The Pricing selector in Settings sets the valuation basis: live price, previous close, or manual. The sets never stand in for each other. What the active set does not have reads Not available. Live prices come from the source chosen in Settings.</p></div>';
  el.querySelector("#d-acct-add").onclick=()=>{
   const name=el.querySelector("#d-acct-name").value.trim(); const note=el.querySelector("#d-acct-note").value.trim(); const type=el.querySelector("#d-acct-type").value;
   const miss=[]; if(!name)miss.push("a name"); if(!note)miss.push("a description"); if(type!=="taxable"&&type!=="nontaxable")miss.push("a type");
@@ -500,6 +508,8 @@ function renderSettings(){
  el.innerHTML='<div class="panel"><h2>Settings</h2>'
  +'<h3>Page Name</h3><p class="note">What this page is called. It sets the title in the browser tab and the name at the top left of the page. Leave it blank for the standard name.</p>'
  +'<div class="tblwrap"><table class="formtbl"><colgroup><col style="width:68%"><col style="width:32%"></colgroup><tbody><tr><td><input id="ia-pagename" type="text" placeholder="Consolidated Investment View" autocomplete="off"></td><td><button class="btn2" id="ia-pagename-set">Set Name</button></td></tr></tbody></table></div>'
+ +'<h3>Pricing</h3><p class="note">Which prices the page uses. Live Price values everything at the current price from the source below. Previous Close values everything at the prior close. Manual uses only the prices typed into the Prices section on the Data tab.</p>'
+ +'<p><select id="pricing-sel"><option value="live">Live Price</option><option value="prevclose">Previous Close</option><option value="manual">Manual</option></select></p>'
  +'<h3>Price Source</h3><p class="note">Where live prices and previous closes come from. CNBC needs nothing. Alpaca reads with your own key, from the IEX feed. Everything happens inside this page.</p>'
  +'<p class="srcrow"><label class="src-opt"><input type="radio" name="ia-source" value="cnbc"> CNBC</label><label class="src-opt"><input type="radio" name="ia-source" value="alpaca"> Alpaca</label></p>'
  +'<h3>Alpaca Key</h3><p class="note" id="ia-ak-status"></p>'
@@ -510,6 +520,7 @@ function renderSettings(){
  +'<h3>Start Over</h3><p class="note">Removes every account, lot and price on this device and returns the page to empty.</p>'
  +'<p><button class="btn2" id="ia-reset">Remove All Data</button></p></div>';
  el.querySelector("#ia-pagename").value=S.pageName||"";
+ const ps=el.querySelector("#pricing-sel"); ps.value=S.priceMode; ps.onchange=()=>{ S.priceMode=ps.value; save(); renderAll(); if(S.priceMode!=="manual"&&S.lots.length) updateLivePrices(false); };
  el.querySelector("#ia-pagename-set").onclick=()=>{ S.pageName=el.querySelector("#ia-pagename").value.trim(); save(); renderAll("settings"); };
  el.querySelectorAll('input[name="ia-source"]').forEach(r=>{ r.checked=(r.value===(S.source||"cnbc")); r.onchange=()=>{ if(!r.checked) return; S.source=r.value; Object.values(S.symbols).forEach(si=>{ si.live=null; si.livePrev=null; si.liveAt=0; si.liveSrc=""; }); save(); if(S.source!=="alpaca"||alpacaKeys()) updateLivePrices(false); else { priceStatus="Alpaca is the chosen source, but no Alpaca key is saved on this device. Add one below."; renderAll("settings"); } }; });
  const akStatus=()=>{ el.querySelector("#ia-ak-status").textContent=alpacaKeys()?"A key is saved on this device.":"No key is saved on this device."; };
@@ -528,8 +539,32 @@ function renderSettings(){
  };
  el.querySelector("#ia-reset").onclick=()=>{ if(confirm("Remove all accounts, lots and prices from this page on this device?")){ S={accounts:[],lots:[],symbols:{},priceMode:S.priceMode,source:S.source,pageName:S.pageName||""}; save(); renderAll("overview"); } };
 }
+const LIGHT_COLORS={green:"#2fbf71",yellow:"#f2b01e",red:"#e5484d"};
+function quotesLightState(){
+ const latest=Math.max(0,...Object.values(S.symbols).map(si=>si.liveAt||0));
+ if(!latest) return "red";
+ const age=Date.now()-latest;
+ if(age<5*60000) return "green";
+ if(age<10*60000) return "yellow";
+ return "red";
+}
+function systemLightState(){
+ if(!S.lots.length) return "red";
+ const bad=(a,b)=>Math.abs((a||0)-(b||0))>=0.005;
+ let rc=0,rm=null; S.lots.forEach(l=>{ const ep=effPrice(l.symbol); rc+=l.qty*l.price; if(ep!=null) rm=(rm||0)+l.qty*ep; });
+ if(bad(rc,C.totals.cost)||bad(rm,C.totals.market)) return "red";
+ for(const a of S.accounts){ let c1=0,m1=null; S.lots.filter(l=>l.acct===a.id).forEach(l=>{ const ep=effPrice(l.symbol); c1+=l.qty*l.price; if(ep!=null) m1=(m1||0)+l.qty*ep; }); const agg=C.byAcct.find(x=>x.id===a.id); if(!agg||bad(c1,agg.cost)||bad(m1,agg.market)) return "red"; }
+ const incomplete=[...new Set(S.lots.map(l=>l.symbol))].some(sym=>{ const si=S.symbols[sym]||{}; return !(si.name||"").trim()||!si.sector||si.sector==="Unclassified"; });
+ return incomplete?"yellow":"green";
+}
+function renderLights(){
+ const q=document.getElementById("light-quotes"), sy=document.getElementById("light-system");
+ if(q) q.style.background=LIGHT_COLORS[quotesLightState()];
+ if(sy) sy.style.background=LIGHT_COLORS[systemLightState()];
+}
 function renderMode(){
- document.getElementById("pricing-sel").value=S.priceMode;
+ const psel=document.getElementById("pricing-sel"); if(psel) psel.value=S.priceMode;
+ renderLights();
  const t=new Date(); const iso=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");
  document.getElementById("asof-note").textContent="As of "+fmtDate(iso);
  const lastLive=Math.max(0,...Object.values(S.symbols).map(s=>s.liveAt||0));
@@ -549,9 +584,9 @@ function renderAll(tab){
  renderOverview(); renderHoldings(); renderLots(); renderAccounts(); renderAllocation(); renderGains(); renderVerify(); renderData(); renderSettings();
  if(tab){ const b=[...document.querySelectorAll("nav.tabs button")].find(x=>x.textContent===TABS.find(t=>t[0]===tab)[1]); if(b)show(tab,b); }
 }
-document.getElementById("pricing-sel").onchange=e=>{ S.priceMode=e.target.value; save(); renderAll(); if(S.priceMode!=="manual"&&S.lots.length) updateLivePrices(false); };
 document.getElementById("refresh-btn").onclick=()=>{ const n=document.getElementById("mode-note"); if(n) n.textContent="Updating prices..."; updateLivePrices(true); };
 renderAll();
+setInterval(renderLights,30000);
 try{ const t=localStorage.getItem("ia_active_tab"); if(t&&t!=="overview"&&TABS.some(x=>x[0]===t)){ const b=[...document.querySelectorAll("nav.tabs button")].find(x=>x.textContent===TABS.find(x=>x[0]===t)[1]); if(b)show(t,b); } }catch(e){}
 if(S.priceMode!=="manual"&&S.lots.length){ updateLivePrices(false); }
 </script>
