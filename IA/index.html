@@ -150,7 +150,7 @@ body.slider-right .scrollbox.scrolling>.tblwrap{margin-left:0;margin-right:18px}
 body.slider-off .scrollslider{display:none}
 body.slider-off .scrollbox.scrolling>.tblwrap{margin-left:0;margin-right:0}
 body.boxes-full .tblwrap{overflow:visible;max-height:none}
-body.boxes-full thead th{top:138px}
+body.boxes-full thead th{top:139px}
 .scrollslider{position:absolute;left:0;top:0;bottom:0;width:12px;background:var(--rail);border-radius:6px;touch-action:none;z-index:2}
 .scrollthumb{position:absolute;left:1px;top:0;width:10px;min-height:28px;background:var(--thumb);border-radius:5px}
 body.noinstr .instr{display:none}
@@ -179,11 +179,11 @@ thead th{position:sticky;top:0;z-index:1}
 }
 .dot{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:7px;vertical-align:-1px}
 </style></head><body>
-<div class="topbar"><header>
+<div class="topbar"><div class="tickerbar"><div class="tickertrack" id="ticker-track"></div></div>
+<header>
 <div><h1 id="page-name">Consolidated Investment View</h1><div class="sub" id="hdr-sub">No data yet. Start on the Data Entry tab.</div></div>
 <div class="modewrap"><span class="lights"><span class="light"><span class="ldot" id="light-quotes"></span><span id="light-quotes-label">Live Quotes</span><span id="hdr-time"></span></span><span class="light"><span class="ldot" id="light-system"></span>System Data</span></span><button class="btn2" id="refresh-btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>Update Prices</button></div>
 </header>
-<div class="tickerbar"><div class="tickertrack" id="ticker-track"></div></div>
 <nav class="tabs" id="tabs"></nav></div>
 <main>
 <section id="tab-overview" class="active"></section>
@@ -747,19 +747,6 @@ function renderSettings(){
  const el=document.getElementById("tab-settings");
  el.innerHTML='<div class="panel"><h2>Backup</h2><p class="note">Downloads a copy of this page with your accounts, lots and prices baked in.</p><p class="note instr">On an iPad it lands in the Files app, in Downloads.</p>'
  +'<p><button class="btn" id="ia-download">Backup</button></p></div>'
- +'<div class="panel"><h2>Pricing</h2><p class="note">Live uses current prices, Previous Close the prior close, and Manual only the prices typed into Prices on the Data Entry tab.</p>'
- +'<p><select id="pricing-sel"><option value="live">Live</option><option value="prevclose">Previous Close</option><option value="manual">Manual</option></select></p>'
- +'<h3>Price Source</h3><p class="note">CNBC needs no key. Alpaca uses your own key, from the IEX feed. Everything happens inside this page.</p>'
- +'<p class="srcrow"><label class="src-opt"><input type="radio" name="ia-source" value="cnbc"> CNBC</label><label class="src-opt"><input type="radio" name="ia-source" value="alpaca"> Alpaca</label></p>'
- +'<h3>Alpaca Key</h3><p class="note" id="ia-ak-status"></p>'
- +'<div class="tblwrap"><table class="formtbl"><colgroup><col style="width:34%"><col style="width:34%"><col style="width:32%"></colgroup><tbody><tr><td><input id="ia-ak-id" type="text" placeholder="Key ID" autocomplete="off"></td><td><input id="ia-ak-secret" type="password" placeholder="Secret key" autocomplete="off"></td><td><button class="btn2" id="ia-ak-save">Save Key</button> <button class="btn2" id="ia-ak-del">Delete Key</button></td></tr></tbody></table></div>'
- +'<p class="note">Stored only in this browser, on this device; never written into the file or a downloaded copy.</p><p class="note instr">Delete it before passing this page to anyone.</p></div>'
- +'<div class="panel"><h2>Markets</h2>'
- +xsec("indices","Indices","Extra symbols for the ticker at the top, priced with the holdings.","Add Index","Symbol, such as .SPX","The tick box controls whether each appears; the holdings always appear. These price only when CNBC is the source.")
- +xsec("rates","Rates","Interest rates, shown as yields in percent. Priced with the holdings update, from CNBC.","Add Rate","Symbol, such as US10Y")
- +xsec("commodities","Commodities","Commodity futures, front month. Priced with the holdings update, from CNBC.","Add Commodity","Symbol, such as @GC.1")
- +xsec("currencies","Currencies","Currency pairs and the dollar index. Priced with the holdings update, from CNBC.","Add Currency","Symbol, such as EUR=")
- +'</div>'
  +'<div class="panel"><h2>Preferences</h2><h3>Look</h3><p class="note">The colours and type of the whole page.</p>'
  +'<p><label><input type="radio" name="ia-look" value="default"> Default</label> &nbsp; <label><input type="radio" name="ia-look" value="a"> Midnight and Gold</label> &nbsp; <label><input type="radio" name="ia-look" value="c"> Graphite and Signal</label> &nbsp; <label><input type="radio" name="ia-look" value="e"> Porcelain and Cobalt</label></p>'
  +'<h3>Mode</h3><p class="note">Light, dark, or matched to this device.</p>'
@@ -774,6 +761,19 @@ function renderSettings(){
  +'<p><label><input type="radio" name="ia-collapse" value="on"> On</label> &nbsp; <label><input type="radio" name="ia-collapse" value="off"> Off</label></p>'
  +'<h3>Instructions</h3><p class="note">The instruction lines under the headings, on every tab.</p>'
  +'<p><label><input type="radio" name="ia-instr" value="on"> On</label> &nbsp; <label><input type="radio" name="ia-instr" value="off"> Off</label></p></div>'
+ +'<div class="panel"><h2>Pricing</h2><p class="note">Live uses current prices, Previous Close the prior close, and Manual only the prices typed into Prices on the Data Entry tab.</p>'
+ +'<p><select id="pricing-sel"><option value="live">Live</option><option value="prevclose">Previous Close</option><option value="manual">Manual</option></select></p>'
+ +'<h3>Price Source</h3><p class="note">CNBC needs no key. Alpaca uses your own key, from the IEX feed. Everything happens inside this page.</p>'
+ +'<p class="srcrow"><label class="src-opt"><input type="radio" name="ia-source" value="cnbc"> CNBC</label><label class="src-opt"><input type="radio" name="ia-source" value="alpaca"> Alpaca</label></p>'
+ +'<h3>Alpaca Key</h3><p class="note" id="ia-ak-status"></p>'
+ +'<div class="tblwrap"><table class="formtbl"><colgroup><col style="width:34%"><col style="width:34%"><col style="width:32%"></colgroup><tbody><tr><td><input id="ia-ak-id" type="text" placeholder="Key ID" autocomplete="off"></td><td><input id="ia-ak-secret" type="password" placeholder="Secret key" autocomplete="off"></td><td><button class="btn2" id="ia-ak-save">Save Key</button> <button class="btn2" id="ia-ak-del">Delete Key</button></td></tr></tbody></table></div>'
+ +'<p class="note">Stored only in this browser, on this device; never written into the file or a downloaded copy.</p><p class="note instr">Delete it before passing this page to anyone.</p></div>'
+ +'<div class="panel"><h2>Markets</h2>'
+ +xsec("indices","Indices","Extra symbols for the ticker at the top, priced with the holdings.","Add Index","Symbol, such as .SPX","The tick box controls whether each appears; the holdings always appear. These price only when CNBC is the source.")
+ +xsec("rates","Rates","Interest rates, shown as yields in percent. Priced with the holdings update, from CNBC.","Add Rate","Symbol, such as US10Y")
+ +xsec("commodities","Commodities","Commodity futures, front month. Priced with the holdings update, from CNBC.","Add Commodity","Symbol, such as @GC.1")
+ +xsec("currencies","Currencies","Currency pairs and the dollar index. Priced with the holdings update, from CNBC.","Add Currency","Symbol, such as EUR=")
+ +'</div>'
  +'<div class="panel startover"><h2>Start Over</h2><p class="note">Deletes all accounts, lots and prices stored on this device.</p><p class="warn">Warning: this cannot be undone. Only a backup file you saved can bring the data back.</p><p><button class="btn2" id="ia-reset">Remove All Data</button></p></div>';
  el.querySelector("#ia-pagename").value=S.pageName||"";
  el.querySelectorAll('input[name="ia-slider-side"]').forEach(r=>{ r.checked=(S.sliderSide===r.value); r.onchange=()=>{ S.sliderSide=r.value; applySliderSide(); save(); }; });
