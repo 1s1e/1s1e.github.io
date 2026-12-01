@@ -8,8 +8,9 @@
 // Doors built on this page only (the shared model is untouched): the
 // front pair at the foyer, hinged and swinging in, and the corner pocket
 // sliders between the Lounge and the Lanai: four panels on the long wall
-// pocketing west, two on the corner return stacking at its far end, and
-// no post at the corner, as the plans draw it.
+// pocketing west, two on the corner return parking in the pocket recess
+// on the Lanai side of the Dining Room wall mass, and no post at the
+// corner, as the plans draw it.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -417,16 +418,25 @@ function collideWater(pos) {
 // lifted out of the shared meshes and rehung on pivots at the jambs.
 // Sliders: a corner system on one button. Four framed glass panels on
 // parallel tracks in the lounge / lanai wall plane, all pocketing west
-// into the model's west pocket; two more on the corner return, stacking
-// at the return's far end against the wall stub.
+// into the model's west pocket; two more on the corner return, parking
+// in the recess on the Lanai side of the Dining Room wall mass: the
+// panels travel past the end of the return opening into the slot west
+// of the wall mass and stand there stacked with their bypass overlap,
+// as the Floor 1 plan draws them (measured from the master drawing;
+// see recess-redo-notes.md). The plan's two thin lines west of the
+// slot are reference lines only: nothing stands on them, and the slot
+// is open to the lanai along its whole west side. The model draws no
+// cap of wall over the slot's north end, so the cap is built on this
+// page in the model's stucco, at the plan's measured lines: x 11.961
+// to 12.192, z -22.170 to -21.948, full height, solid in collision.
 const frontDoors = { open: false, t: 0, west: null, east: null };
 const sliderDoors = { open: false, t: 0, panels: [], returnPanels: [] };
 const SLIDER_TRACKS = [-18.838, -18.806, -18.774, -18.742];
 const SLIDER_CLOSED = [9.0025, 9.9475, 10.8925, 11.8375];
 const SLIDER_OPEN = [7.5025, 7.5025, 7.5025, 7.5025];
-const RETURN_TRACKS = [12.254, 12.286];
+const RETURN_TRACKS = [12.112, 12.145];
 const RETURN_CLOSED = [-19.2775, -20.2225];
-const RETURN_OPEN = [-20.2225, -20.2225];
+const RETURN_OPEN = [-20.048, -20.503];
 const SLIDER_W = 0.945, SLIDER_H = 3.01;
 const FRONT_SWING = THREE.MathUtils.degToRad(100);
 function ease(t) { return t * t * (3 - 2 * t); }
@@ -686,6 +696,16 @@ function loadModel() {
       wallPatch.castShadow = true; wallPatch.receiveShadow = true;
       wallPatch.name = 'viewer__east_wall_patch';
       gltfScene.add(wallPatch);
+      // The cap of wall over the corner return's pocket recess (see the
+      // sliders note above): drawn solid on the plan, at x 11.961 to
+      // 12.192, z -22.170 to -21.948, full height as the wall mass it
+      // joins. Nothing is built west of the slot: the plan's lines
+      // there are reference lines only.
+      const recessCap = new THREE.Mesh(new THREE.BoxGeometry(0.231, 3.454, 0.222), stuccoMat);
+      recessCap.position.set(12.0765, 3.454 / 2, -22.059);
+      recessCap.castShadow = true; recessCap.receiveShadow = true;
+      recessCap.name = 'viewer__recess_cap';
+      gltfScene.add(recessCap);
     }
     const CAGE_RAISE = 11.0 / 10.48;
     for (const n of ['pool__cage', 'pool__screen']) {
@@ -772,7 +792,7 @@ function loadModel() {
       const name = (o.name || o.parent?.name || '');
       const [, m] = name.split('__');
       const tris = collectTris(o, gltfScene);
-      if (SOLID_MATS.has(m) || name === 'viewer__east_wall_patch') tris.forEach((t) => gridAdd(solidGrid, t));
+      if (SOLID_MATS.has(m) || name === 'viewer__east_wall_patch' || name === 'viewer__recess_cap') tris.forEach((t) => gridAdd(solidGrid, t));
       if (FLOOR_MATS.has(m)) tris.forEach((t) => gridAdd(floorGrid, t));
       if (name === 'pool__water' && tris.length) {
         const min = new THREE.Vector3(Infinity, Infinity, Infinity), max = new THREE.Vector3(-Infinity, -Infinity, -Infinity);
