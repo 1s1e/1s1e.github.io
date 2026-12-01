@@ -50,6 +50,9 @@ tr.total td{font-weight:650;background:#eef2f6;border-top:2px solid #cbd5e1}
 input,select{font-size:13px;padding:6px 8px;border:1px solid #aeb9c4;border-radius:5px;background:#fff;color:#1c2733;max-width:100%}
 table td input[type=text],table td input[type=number],table td input[type=date],table td input[type=password],table td select{width:100%}
 .formtbl{table-layout:fixed;width:100%}
+.srcrow{margin:6px 0 2px}
+.src-opt{display:inline-flex;align-items:center;gap:6px;margin-right:20px;font-size:13.5px;cursor:pointer}
+.src-opt input{width:auto;margin:0}
 .btn{padding:7px 14px;font-size:13px;cursor:pointer;background:#10222f;color:#fff;border:none;border-radius:5px;white-space:nowrap}
 .btn2{padding:5px 11px;font-size:12.5px;cursor:pointer;background:#fff;border:1px solid #aeb9c4;border-radius:5px;white-space:nowrap;color:#24313d}
 .subtabs{display:flex;flex-wrap:nowrap;gap:2px;margin:0 0 12px;border-bottom:2px solid #10222f;padding:0 4px;overflow-x:auto}
@@ -414,7 +417,7 @@ function renderSettings(){
  const el=document.getElementById("tab-settings");
  el.innerHTML='<div class="panel"><h2>Settings</h2>'
  +'<h3>Price source</h3><p class="note">Where live prices and previous closes come from. CNBC needs nothing. Yahoo reads a prices file on this site, kept current by a scheduled job. Alpaca reads with your own key, from the IEX feed.</p>'
- +'<p><select id="ia-source"><option value="cnbc">CNBC</option><option value="yahoo">Yahoo</option><option value="alpaca">Alpaca</option></select></p>'
+ +'<p class="srcrow"><label class="src-opt"><input type="radio" name="ia-source" value="cnbc"> CNBC</label><label class="src-opt"><input type="radio" name="ia-source" value="yahoo"> Yahoo</label><label class="src-opt"><input type="radio" name="ia-source" value="alpaca"> Alpaca</label></p>'
  +'<h3>Alpaca key</h3><p class="note" id="ia-ak-status"></p>'
  +'<div class="tblwrap"><table class="formtbl"><colgroup><col style="width:34%"><col style="width:34%"><col style="width:32%"></colgroup><tbody><tr><td><input id="ia-ak-id" type="text" placeholder="Key ID" autocomplete="off"></td><td><input id="ia-ak-secret" type="password" placeholder="Secret key" autocomplete="off"></td><td><button class="btn2" id="ia-ak-save">Save Key</button> <button class="btn2" id="ia-ak-del">Delete Key</button></td></tr></tbody></table></div>'
  +'<p class="note">The key is stored only in this browser, on this device. It is never written into this file, and a downloaded copy never carries it. Delete the key before passing this page to anyone else.</p>'
@@ -422,8 +425,7 @@ function renderSettings(){
  +'<p><button class="btn" id="ia-download">Download Updated Copy</button></p>'
  +'<h3>Start over</h3><p class="note">Removes every account, lot and price on this device and returns the page to empty.</p>'
  +'<p><button class="btn2" id="ia-reset">Remove All Data</button></p></div>';
- el.querySelector("#ia-source").value=S.source||"cnbc";
- el.querySelector("#ia-source").onchange=e=>{ S.source=e.target.value; save(); if(S.source!=="alpaca"||alpacaKeys()) updateLivePrices(false); else { priceStatus="Alpaca is the chosen source, but no Alpaca key is saved on this device. Add one below."; renderAll("settings"); } };
+ el.querySelectorAll('input[name="ia-source"]').forEach(r=>{ r.checked=(r.value===(S.source||"cnbc")); r.onchange=()=>{ if(!r.checked) return; S.source=r.value; Object.values(S.symbols).forEach(si=>{ si.live=null; si.livePrev=null; si.liveAt=0; si.liveSrc=""; }); save(); if(S.source!=="alpaca"||alpacaKeys()) updateLivePrices(false); else { priceStatus="Alpaca is the chosen source, but no Alpaca key is saved on this device. Add one below."; renderAll("settings"); } }; });
  const akStatus=()=>{ el.querySelector("#ia-ak-status").textContent=alpacaKeys()?"A key is saved on this device.":"No key is saved on this device."; };
  akStatus();
  el.querySelector("#ia-ak-save").onclick=()=>{ const id=el.querySelector("#ia-ak-id").value.trim(), sec=el.querySelector("#ia-ak-secret").value.trim(); if(!id||!sec){ alert("Enter both the key ID and the secret key."); return; } try{ localStorage.setItem("ia_alpaca_keys",JSON.stringify({id:id,secret:sec})); }catch(e){} el.querySelector("#ia-ak-id").value=""; el.querySelector("#ia-ak-secret").value=""; akStatus(); if(S.source==="alpaca") updateLivePrices(false); };
