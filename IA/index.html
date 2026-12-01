@@ -42,7 +42,7 @@ td.num,th.num{text-align:right}
 td.num{font-variant-numeric:tabular-nums}
 tr.total td{font-weight:650;background:#eef2f6;border-top:2px solid #cbd5e1}
 .note{font-size:12.5px;color:#64748b;margin:8px 0 0}
-.warn{font-size:12.5px;color:#b42318;font-weight:600;min-height:20px;line-height:20px;margin:6px 0 2px}
+.warn{font-size:12.5px;color:#b42318;font-weight:600;min-height:20px;line-height:20px;margin:6px 0 2px;padding-left:19px}
 .controls{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px;align-items:center}
 .controls button{padding:6px 12px;border:1px solid #aeb9c4;background:#fff;border-radius:5px;cursor:pointer;font-size:13px;white-space:nowrap}
 .controls button.active{background:#10222f;color:#fff}
@@ -64,7 +64,7 @@ input:focus,select:focus{outline:2px solid #8fb4d6;outline-offset:0}
 .cellbox>.clip{min-width:0}
 table td input[type=number]{text-align:right}
 #d-accts th,#d-lots th{padding-left:19px;padding-right:19px}
-@media (max-width:900px){ #d-accts th,#d-lots th{padding-left:16px;padding-right:16px;font-size:11px;letter-spacing:0} #d-accts th.num,#d-lots th.num{padding-left:2px} }
+@media (max-width:900px){ #d-accts th,#d-lots th{padding-left:16px;padding-right:16px;font-size:11px;letter-spacing:0} #d-accts th.num,#d-lots th.num{padding-left:2px} #d-accts .warn,#d-lots .warn{padding-left:16px} }
 @media (max-width:900px){ thead th{font-size:11px;letter-spacing:0} }
 input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
 .formtbl tbody td{height:52px}
@@ -331,14 +331,18 @@ function renderVerify(){
  el.innerHTML=h;
 }
 const SECTORS=["Semiconductors","Semiconductor Equipment","Information Technology","Communication Services","Health Care","Financials","Industrials","Consumer Discretionary","Consumer Staples","Energy","Materials","Utilities","Real Estate","Cash & Money Funds","Diversified ETF","Unclassified"];
-let priceStatus="", editAcctId=null, editLotId=null;
+let priceStatus="", editAcctId=null, editLotId=null, aSort=null, aDir=1, lSort="date", lDir=1;
+function cmpVal(av,bv,dir){ if(av==null&&bv==null)return 0; if(av==null)return 1; if(bv==null)return -1; const d=(typeof av==="string")?String(av).localeCompare(String(bv)):(av-bv); return d*dir; }
 function renderData(){
  const el=document.getElementById("tab-data");
  const symsUsed=[...new Set(S.lots.map(l=>l.symbol))].sort();
- const acctRows=S.accounts.map(a=>{ const n=S.lots.filter(l=>l.acct===a.id).length;
+ const aVal=(a,k)=>k==="lots"?S.lots.filter(l=>l.acct===a.id).length:(k==="type"?(a.type==="nontaxable"?"Non-Taxable":"Taxable"):(k==="note"?(a.note||""):a.name));
+ const acctList=aSort?[...S.accounts].sort((x,y)=>cmpVal(aVal(x,aSort),aVal(y,aSort),aDir)):S.accounts;
+ const acctRows=acctList.map(a=>{ const n=S.lots.filter(l=>l.acct===a.id).length;
   if(editAcctId===a.id) return '<tr><td><input id="ed-name-'+a.id+'" type="text" value="'+esc(a.name)+'"></td><td><input id="ed-note-'+a.id+'" type="text" maxlength="80" value="'+esc(a.note||"")+'"></td><td><select id="ed-type-'+a.id+'"><option value="taxable"'+(a.type!=="nontaxable"?" selected":"")+'>Taxable</option><option value="nontaxable"'+(a.type==="nontaxable"?" selected":"")+'>Non-Taxable</option></select></td><td><span class="cellbox num">'+n+'</span></td><td><span class=\"btnrow\"><button class="btn2" data-saveacct="'+a.id+'">Save</button> <button class="btn2" data-canceledit="1">Cancel</button> </span></td></tr>';
   return '<tr><td><span class="cellbox"><span class="clip"><b>'+esc(a.name)+'</b></span></span></td><td><span class="cellbox"><span class="clip">'+esc(a.note||"")+'</span></span></td><td><span class="cellbox">'+(a.type==="nontaxable"?"Non-Taxable":"Taxable")+'</span></td><td><span class="cellbox num">'+n+'</span></td><td><span class="btnrow"><button class="btn2" data-editacct="'+a.id+'">Edit</button><button class="btn2" data-delacct="'+a.id+'">Remove</button></span></td></tr>'; }).join("");
- const lotRows=[...S.lots].sort((a,b)=>a.date<b.date?-1:1).map(l=>{ if(editLotId===l.id) return '<tr><td><select id="edl-acct-'+l.id+'">'+S.accounts.map(a=>'<option value="'+a.id+'"'+(a.id===l.acct?" selected":"")+'>'+esc(a.name)+'</option>').join("")+'</select></td><td><input id="edl-symbol-'+l.id+'" type="text" value="'+esc(l.symbol)+'"></td><td><input id="edl-date-'+l.id+'" type="date" value="'+l.date+'"></td><td><input id="edl-qty-'+l.id+'" type="number" step="0.0001" value="'+l.qty+'"></td><td><input id="edl-price-'+l.id+'" type="number" step="0.0001" value="'+l.price+'"></td><td><span class="cellbox num" id="edl-cost-'+l.id+'">'+fmt(l.qty*l.price)+'</span></td><td><span class="btnrow"><button class="btn2" data-savelot="'+l.id+'">Save</button><button class="btn2" data-cancellot="1">Cancel</button></span></td></tr>';
+ const lVal=(l,k)=>k==="account"?C.acctName(l.acct):(k==="cost"?l.qty*l.price:l[k]);
+ const lotRows=[...S.lots].sort((x,y)=>cmpVal(lVal(x,lSort),lVal(y,lSort),lDir)).map(l=>{ if(editLotId===l.id) return '<tr><td><select id="edl-acct-'+l.id+'">'+S.accounts.map(a=>'<option value="'+a.id+'"'+(a.id===l.acct?" selected":"")+'>'+esc(a.name)+'</option>').join("")+'</select></td><td><input id="edl-symbol-'+l.id+'" type="text" value="'+esc(l.symbol)+'"></td><td><input id="edl-date-'+l.id+'" type="date" value="'+l.date+'"></td><td><input id="edl-qty-'+l.id+'" type="number" step="0.0001" value="'+l.qty+'"></td><td><input id="edl-price-'+l.id+'" type="number" step="0.0001" value="'+l.price+'"></td><td><span class="cellbox num" id="edl-cost-'+l.id+'">'+fmt(l.qty*l.price)+'</span></td><td><span class="btnrow"><button class="btn2" data-savelot="'+l.id+'">Save</button><button class="btn2" data-cancellot="1">Cancel</button></span></td></tr>';
   return '<tr><td><span class="cellbox"><span class="clip">'+esc(C.acctName(l.acct))+'</span></span></td><td><span class="cellbox"><b>'+esc(l.symbol)+'</b></span></td><td><span class="cellbox">'+fmtDate(l.date)+'</span></td><td><span class="cellbox num">'+qty4(l.qty)+'</span></td><td><span class="cellbox num">'+px4(l.price)+'</span></td><td><span class="cellbox num">'+fmt(l.qty*l.price)+'</span></td><td><span class="btnrow"><button class="btn2" data-editlot="'+l.id+'">Edit</button><button class="btn2" data-dellot="'+l.id+'">Remove</button></span></td></tr>'; }).join("");
  const priceRows=symsUsed.map(s=>{ const si=symInfo(s); const ep=effPrice(s), pv=effPrev(s);
   return '<tr><td><b>'+esc(s)+'</b></td><td><input data-symname="'+esc(s)+'" type="text" value="'+esc(si.name||"")+'" placeholder="Name"></td>'
@@ -348,18 +352,20 @@ function renderData(){
   +'<td><input data-symmanual="'+esc(s)+'" type="number" step="any" value="'+(si.manual!=null?si.manual:"")+'" placeholder="Price"></td>'
   +'<td><input data-symprev="'+esc(s)+'" type="number" step="any" value="'+(si.manualPrev!=null?si.manualPrev:"")+'" placeholder="Prev close"></td>'
   +'<td class="num">'+(ep==null?NA:px4(ep))+'</td><td class="num">'+(pv==null?NA:px4(pv))+'</td></tr>'; }).join("");
+ const aHead=[["name","Account",0],["note","Description",0],["type","Type",0],["lots","Lots",1]].map(([k,l,n])=>'<th data-ak="'+k+'"'+(n?' class="num"':"")+' style="cursor:pointer">'+l+(aSort===k?(aDir<0?" ↓":" ↑"):"")+'</th>').join("")+'<th></th>';
+ const lHead='<!--W:17,10,13,12,12,18,18-->'+[["account","Account",0],["symbol","Symbol",0],["date","Purchased",0],["qty","Quantity",1],["price","Price / Share",1],["cost","Cost Basis",1]].map(([k,l,n])=>'<th data-lk="'+k+'"'+(n?' class="num"':"")+' style="cursor:pointer">'+l+(lSort===k?(lDir<0?" ↓":" ↑"):"")+'</th>').join("")+'<th></th>';
  el.innerHTML='<div class="panel" id="d-accts"><h2>Accounts</h2>'
  +'<div class="tblwrap"><table class="formtbl"><colgroup><col style="width:17%"><col style="width:37%"><col style="width:15%"><col style="width:31%"></colgroup><thead><tr><th>Account Name</th><th>Description</th><th>Type</th><th></th></tr></thead><tbody>'
   +'<tr><td><input id="d-acct-name" type="text" placeholder="For example: Joint Account"></td><td><input id="d-acct-note" type="text" maxlength="80" placeholder="For example: Schwab joint brokerage"></td><td><select id="d-acct-type"><option value="" disabled selected>Select Type</option><option value="taxable">Taxable</option><option value="nontaxable">Non-Taxable</option></select></td><td><span class="btnrow"><button class="btn" id="d-acct-add">Add Account</button></span></td></tr></tbody></table></div>'
  +'<p class="warn" id="d-a-msg"></p>'
- +(acctRows?'<div class="tblwrap"><table class="formtbl"><colgroup><col style="width:17%"><col style="width:37%"><col style="width:15%"><col style="width:7%"><col style="width:24%"></colgroup><thead><tr><th>Account</th><th>Description</th><th>Type</th>'+thNum("Lots")+'<th></th></tr></thead><tbody>'+acctRows+'</tbody></table></div>':"")
+ +(acctRows?'<div class="tblwrap"><table class="formtbl"><colgroup><col style="width:17%"><col style="width:37%"><col style="width:15%"><col style="width:7%"><col style="width:24%"></colgroup><thead><tr>'+aHead+'</tr></thead><tbody>'+acctRows+'</tbody></table></div>':"")
  +'</div>'
  +'<div class="panel" id="d-lots"><h2>Lots</h2>'
  +'<div class="tblwrap"><table class="formtbl"><colgroup><col style="width:17%"><col style="width:10%"><col style="width:13%"><col style="width:12%"><col style="width:12%"><col style="width:18%"><col style="width:18%"></colgroup><thead><tr><th>Account</th><th>Symbol</th><th>Purchased</th><th class="num">Quantity</th><th class="num">Price / Share</th><th class="num">Cost Basis</th><th></th></tr></thead><tbody>'
   +'<tr><td><select id="d-l-acct"><option value="" disabled selected>Select Account</option>'+S.accounts.map(a=>'<option value="'+a.id+'">'+esc(a.name)+'</option>').join("")+'</select></td>'
  +'<td><input id="d-l-symbol" type="text" placeholder="VTI"></td><td><input id="d-l-date" type="date"></td><td><input id="d-l-qty" type="number" step="0.0001"></td><td><input id="d-l-price" type="number" step="0.0001"></td><td><span class="cellbox num" id="d-l-cost"></span></td><td><span class="btnrow"><button class="btn" id="d-l-add">Save Lot</button></span></td></tr></tbody></table></div>'
  +'<p class="warn" id="d-l-msg"></p>'
- +(lotRows?tbl('<!--W:17,10,13,12,12,18,18--><th>Account</th><th>Symbol</th><th>Purchased</th>'+thNum("Quantity")+thNum("Price / Share")+thNum("Cost Basis")+'<th></th>',lotRows):"")
+ +(lotRows?tbl(lHead,lotRows):"")
  +'</div>'
  +'<div class="panel"><h2>Prices</h2><div class="controls"><button class="btn" id="d-prices-update">Update Live Prices</button><span class="note" id="d-prices-status" style="margin:0">'+esc(priceStatus)+'</span></div>'
  +(priceRows?'<div class="tblwrap"><table class="formtbl"><colgroup><col style="width:7%"><col style="width:15%"><col style="width:13%"><col style="width:9%"><col style="width:11%"><col style="width:10%"><col style="width:13%"><col style="width:10%"><col style="width:12%"></colgroup><thead><tr><th>Symbol</th><th>Name</th><th>Sector</th>'+thNum("Live")+thNum("Live Prev Close")+'<th class="num">Manual</th><th class="num">Manual Prev Close</th>'+thNum("Price in Use")+thNum("Prev Close in Use")+'</tr></thead><tbody>'+priceRows+'</tbody></table></div>':'<p class="note">No symbols yet. Symbols appear here as lots are entered.</p>')
@@ -372,6 +378,8 @@ function renderData(){
  };
  el.querySelectorAll("[data-editacct]").forEach(b=>b.onclick=()=>{ editAcctId=+b.dataset.editacct; renderData(); });
  el.querySelectorAll("[data-canceledit]").forEach(b=>b.onclick=()=>{ editAcctId=null; renderData(); });
+ el.querySelectorAll("th[data-ak]").forEach(th=>th.onclick=()=>{ const k=th.dataset.ak; if(aSort===k)aDir*=-1; else { aSort=k; aDir=1; } renderData(); });
+ el.querySelectorAll("th[data-lk]").forEach(th=>th.onclick=()=>{ const k=th.dataset.lk; if(lSort===k)lDir*=-1; else { lSort=k; lDir=1; } renderData(); });
  el.querySelectorAll("[data-saveacct]").forEach(b=>b.onclick=()=>{ const id=+b.dataset.saveacct; const a=S.accounts.find(x=>x.id===id); const nm=el.querySelector("#ed-name-"+id).value.trim(); const nt=el.querySelector("#ed-note-"+id).value.trim(); const miss=[]; if(!nm)miss.push("a name"); if(!nt)miss.push("a description"); if(miss.length){ el.querySelector("#d-a-msg").textContent="This account still needs "+miss.join(", ")+". Nothing was saved."; return; } a.name=nm; a.note=nt; a.type=el.querySelector("#ed-type-"+id).value==="nontaxable"?"nontaxable":"taxable"; editAcctId=null; save(); renderAll("data"); });
  el.querySelectorAll("[data-delacct]").forEach(b=>b.onclick=()=>{ const id=+b.dataset.delacct; const a=S.accounts.find(x=>x.id===id); const n=S.lots.filter(l=>l.acct===id).length; if(!confirm("Remove account "+(a?a.name:"")+" and its "+n+" lot"+(n===1?"":"s")+"? This cannot be undone.")) return; S.accounts=S.accounts.filter(x=>x.id!==id); S.lots=S.lots.filter(l=>l.acct!==id); editAcctId=null; save(); renderAll("data"); });
  const qtyI=el.querySelector("#d-l-qty"), priceI=el.querySelector("#d-l-price"), costO=el.querySelector("#d-l-cost");
