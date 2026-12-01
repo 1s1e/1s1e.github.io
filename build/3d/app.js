@@ -806,6 +806,9 @@ let studyMode = false;   // Shadow Study on the Sun pane: the retired /shadow pa
 let poolSunPts = null, poolOccluders = [], poolSunKey = '';
 let poolSunStamp = 0;   // Wall time the last pool sweep finished: the sweep is the expensive part of a sun update, so it is throttled (see updatePoolSun)
 let poolSunLightPts = [], poolSunLightKey = '';   // The light sample's points and key, used while the sun is in motion (see updatePoolSun)
+let poolSunShown = null, poolSunTarget = null, poolSunWritten = null;   // The readout's eased display: the shown value glides to the target in the frame loop (see easePoolSun)
+let poolEaseStamp = 0;
+let poolSettleCall = false;   // The update in flight came from the settle sweep: its figure becomes the target, not an instant write
 let sunDragging = false;   // The time slider is being dragged: the full sweep waits for the settle
 let poolSettleTimer = 0;
 function schedulePoolSettle() {
@@ -824,7 +827,9 @@ function sweepPoolSun() {
   const { alt, az } = sunPosition(y, mo, d, sunState.mins);
   const altr = alt * RAD, azr = az * RAD;
   const dir = new THREE.Vector3(Math.cos(altr) * Math.sin(azr), Math.sin(altr), -Math.cos(altr) * Math.cos(azr));
+  poolSettleCall = true;
   updatePoolSun(alt, az, dir);
+  poolSettleCall = false;
 }
 const poolSunEl = document.getElementById('sf-pool');
 const poolSunRc = new THREE.Raycaster();
@@ -858,11 +863,14 @@ function buildPoolSunSamples() {
   // proportion and its figure approximates the full sweep's. The retired
   // /shadow page sampled 18 points, but its occluders were light
   // geometry (its whole update cost 2 ms); against this scene's meshes
-  // a ray costs about 0.7 ms in the test browser, and 18 points measured
-  // a 14 ms median per call, so the subset is 6 points, which measures
-  // in the low single digits. The figure is coarser while the sun moves
-  // (steps of about a sixth); the exact figure lands at the settle.
-  const stride = Math.max(1, Math.round(pts.length / 6));
+  // the subset is sized by measured cost in the test browser: candidate
+  // counts of 12 to 24 measured medians of 13 to 22 ms per call in
+  // isolation, over the single-digit ceiling, and 10 points measured a
+  // 6 to 7 ms median, so the subset is 10 points. The figure is coarser
+  // while the sun moves (steps of about a tenth), and the readout eases
+  // toward it (see easePoolSun), so the steps read as a glide; the
+  // exact figure lands at the settle.
+  const stride = Math.max(1, Math.round(pts.length / 10));
   poolSunLightPts = pts.filter((_, i) => i % stride === 0);
 }
 function poolSunFigure(pts, dir) {
@@ -876,10 +884,37 @@ function poolSunFigure(pts, dir) {
   }
   return Math.round(100 * lit / pts.length);
 }
+function writePoolFigure() {
+  const v = Math.round(poolSunShown);
+  if (v !== poolSunWritten) { poolSunWritten = v; poolSunEl.textContent = v + '%'; }
+}
+function setPoolFigure(fig, ease) {
+  // The single doorway to the readout's number. Non-motion updates set
+  // the figure at once, exactly as the page has always done; on the
+  // motion path, and when the settle sweep lands, the figure becomes
+  // the target and the display glides to it in the frame loop.
+  poolSunTarget = fig;
+  if (!ease || poolSunShown === null) { poolSunShown = fig; writePoolFigure(); }
+}
+function easePoolSun(now) {
+  // Exponential approach on real elapsed time, tau 90 ms: a full swing
+  // is inside half a point in about half a second, and a step of a
+  // tenth crosses in 1 to 2 points a frame at 60 frames a second, so
+  // the number travels the way the shadow travels. Snaps the last
+  // half point so the display lands exactly on the figure.
+  if (poolSunShown === null || poolSunTarget === null || poolSunShown === poolSunTarget) { poolEaseStamp = now; return; }
+  const dt = poolEaseStamp ? Math.min(100, now - poolEaseStamp) : 0;
+  poolEaseStamp = now;
+  if (dt <= 0) return;
+  let next = poolSunShown + (poolSunTarget - poolSunShown) * (1 - Math.exp(-dt / 90));
+  if (Math.abs(poolSunTarget - next) < 0.5) next = poolSunTarget;
+  poolSunShown = next;
+  writePoolFigure();
+}
 function updatePoolSun(alt, az, dir) {
   if (!poolSunEl) return;
-  if (!poolSunPts || !poolSunPts.length) { poolSunEl.textContent = ''; return; }
-  if (alt <= 0) { poolSunEl.textContent = '0%'; poolSunKey = 'night'; poolSunLightKey = 'night'; return; }
+  if (!poolSunPts || !poolSunPts.length) { poolSunEl.textContent = ''; poolSunShown = poolSunTarget = poolSunWritten = null; return; }
+  if (alt <= 0) { poolSunKey = 'night'; poolSunLightKey = 'night'; setPoolFigure(0, false); return; }
   const key = Math.round(alt * 2) + '/' + Math.round(az * 2);
   // While the sun is in motion (Play running, or the time slider being
   // dragged) the full sweep never runs. The readout instead tracks live
@@ -894,7 +929,7 @@ function updatePoolSun(alt, az, dir) {
   if (playKind || sunDragging) {
     if (key === poolSunLightKey || !poolSunLightPts.length) return;
     poolSunLightKey = key;
-    poolSunEl.textContent = poolSunFigure(poolSunLightPts, dir) + '%';
+    setPoolFigure(poolSunFigure(poolSunLightPts, dir), true);
     return;
   }
   if (key === poolSunKey) return;
@@ -903,7 +938,7 @@ function updatePoolSun(alt, az, dir) {
   // when a sweep finishes, so a sweep's own cost does not re-arm the next.
   if (performance.now() - poolSunStamp < 150) return;
   poolSunKey = key;
-  poolSunEl.textContent = poolSunFigure(poolSunPts, dir) + '%';
+  setPoolFigure(poolSunFigure(poolSunPts, dir), poolSettleCall);
   poolSunStamp = performance.now();
 }
 const fmtClock = (mins) => {
@@ -1179,6 +1214,7 @@ window.addEventListener('resize', resize);
 function frame(now) {
   requestAnimationFrame(frame);
   if (playKind) stepPlay(now);
+  easePoolSun(now);
   if (tween) { stepTween(now); dirty = Math.max(dirty, 2); }
   if (controls.autoRotate) dirty = Math.max(dirty, 2);
   if (dirty > 0) {
