@@ -24,6 +24,12 @@
 <meta name="theme-color" content="#1d2a3b">
 <meta name="msapplication-config" content="/browserconfig.xml">
 <link rel="stylesheet" href="/assets/the-isle-master.css">
+<style>
+#vpages{ width:100%; flex:1; border:1px solid var(--gold-line); background:#fff; overflow-y:auto; -webkit-overflow-scrolling:touch; }
+#vpages .vpage{ margin:0 auto; }
+#vpages canvas{ display:block; margin:0 auto; }
+#vpages iframe{ width:100%; height:100%; border:0; display:block; }
+</style>
 </head>
 <body>
 
@@ -57,7 +63,7 @@
   </div>
   <div id="viewer">
    <div class="bar"><span id="vname"></span><span class="vtools"><a id="vopen" href="#" target="_blank" rel="noopener">Full Screen</a><button type="button" id="vclose">Close</button></span></div>
-   <iframe id="vframe" title="Document viewer"></iframe>
+   <div id="vpages" title="Document viewer"></div>
   </div>
  </div>
  </main>
@@ -73,6 +79,7 @@
  </div>
 </div>
 
+<script src="pdf.min.js"></script>
 <script>
 
 (function () {
@@ -82,7 +89,9 @@
   var err = document.getElementById('e');
   var btn = form.querySelector('button[type=submit]');
   var viewer = document.getElementById('viewer');
-  var vframe = document.getElementById('vframe');
+  var vpages = document.getElementById('vpages');
+  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js'; }
+  var curPdf = null, curToken = 0;
   var vname = document.getElementById('vname');
   var vopen = document.getElementById('vopen');
     var manifest = null, key = null, byId = {}, cache = {};
@@ -116,12 +125,80 @@
       });
     });
   }
+  function fallbackFrame(url) {
+    vpages.innerHTML = '';
+    var f = document.createElement('iframe');
+    f.src = url; f.title = 'Document viewer';
+    vpages.appendChild(f);
+  }
+  function renderDoc(url) {
+    var token = ++curToken;
+    vpages.innerHTML = '';
+    vpages.scrollTop = 0;
+    if (curPdf) { curPdf.destroy(); curPdf = null; }
+    if (!window.pdfjsLib) { fallbackFrame(url); return; }
+    fetch(url).then(function (r) { return r.arrayBuffer(); }).then(function (buf) {
+      return pdfjsLib.getDocument({ data: buf }).promise;
+    }).then(function (pdf) {
+      if (token !== curToken) { pdf.destroy(); return; }
+      curPdf = pdf;
+      var width = Math.max(vpages.clientWidth - 2, 280);
+      pdf.getPage(1).then(function (first) {
+        if (token !== curToken) return;
+        var base = first.getViewport({ scale: 1 });
+        var ratio = base.height / base.width;
+        var holders = [];
+        for (var i = 1; i <= pdf.numPages; i++) {
+          var holder = document.createElement('div');
+          holder.className = 'vpage';
+          holder.setAttribute('data-page', i);
+          holder.style.width = width + 'px';
+          holder.style.height = Math.round(width * ratio) + 'px';
+          vpages.appendChild(holder);
+          holders.push(holder);
+        }
+        function drawPage(holder) {
+          var pno = +holder.getAttribute('data-page');
+          pdf.getPage(pno).then(function (page) {
+            if (token !== curToken || holder.getAttribute('data-drawn')) return;
+            var b = page.getViewport({ scale: 1 });
+            var scale = width / b.width;
+            var dpr = Math.min(window.devicePixelRatio || 1, 2);
+            var vp = page.getViewport({ scale: scale * dpr });
+            var canvas = document.createElement('canvas');
+            canvas.width = Math.round(vp.width); canvas.height = Math.round(vp.height);
+            canvas.style.width = Math.round(vp.width / dpr) + 'px';
+            canvas.style.height = Math.round(vp.height / dpr) + 'px';
+            holder.style.height = Math.round(vp.height / dpr) + 'px';
+            holder.appendChild(canvas);
+            holder.setAttribute('data-drawn', '1');
+            page.render({ canvasContext: canvas.getContext('2d'), viewport: vp });
+          });
+        }
+        function clearPage(holder) {
+          holder.removeAttribute('data-drawn');
+          holder.innerHTML = '';
+        }
+        if ('IntersectionObserver' in window) {
+          var io = new IntersectionObserver(function (es) {
+            es.forEach(function (e) {
+              if (e.isIntersecting) drawPage(e.target);
+              else if (e.target.getAttribute('data-drawn')) clearPage(e.target);
+            });
+          }, { root: vpages, rootMargin: '800px 0px' });
+          holders.forEach(function (h) { io.observe(h); });
+        } else {
+          holders.forEach(drawPage);
+        }
+      });
+    }).catch(function () { if (token === curToken) fallbackFrame(url); });
+  }
   function readDoc(entry, button) {
     button.disabled = true; button.textContent = 'Loading';
     function done(url) {
       viewer.style.display = 'flex';
       document.body.style.overflow = 'hidden';
-      vframe.src = url; vopen.href = url; vname.textContent = entry.name;
+      renderDoc(url); vopen.href = url; vname.textContent = entry.name;
       button.disabled = false; button.textContent = 'Read';
       viewer.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
@@ -217,6 +294,9 @@
     });
   });
   function closeViewer() {
+    curToken++;
+    if (curPdf) { curPdf.destroy(); curPdf = null; }
+    vpages.innerHTML = '';
     viewer.style.display = 'none';
     document.body.style.overflow = '';
   }
