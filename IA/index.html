@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Investment Analysis</title>
+<title>Consolidated Investment View</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:#1c2733;background:#eceff2;font-size:14px}
@@ -47,14 +47,16 @@ tr.total td{font-weight:650;background:#eef2f6;border-top:2px solid #cbd5e1}
 .controls button.active{background:#10222f;color:#fff}
 .controls button.btn{background:#10222f;color:#fff;border-color:#10222f}
 .controls input{padding:6px 10px;border:1px solid #aeb9c4;border-radius:5px;font-size:13px;min-width:230px}
-input,select{font-size:13px;padding:6px 8px;border:1px solid #aeb9c4;border-radius:5px;background:#fff;color:#1c2733;max-width:100%}
+input,select{font-size:13px;height:34px;padding:6px 8px;border:1px solid #aeb9c4;border-radius:5px;background:#fff;color:#1c2733;max-width:100%}
 table td input[type=text],table td input[type=number],table td input[type=date],table td input[type=password],table td select{width:100%}
 .formtbl{table-layout:fixed;width:100%}
+.btnrow{display:flex;flex-wrap:wrap;gap:4px}
+input[type=radio]{height:auto}
 .srcrow{margin:6px 0 2px}
 .src-opt{display:inline-flex;align-items:center;gap:6px;margin-right:20px;font-size:13.5px;cursor:pointer}
 .src-opt input{width:auto;margin:0}
-.btn{padding:7px 14px;font-size:13px;cursor:pointer;background:#10222f;color:#fff;border:none;border-radius:5px;white-space:nowrap}
-.btn2{padding:5px 11px;font-size:12.5px;cursor:pointer;background:#fff;border:1px solid #aeb9c4;border-radius:5px;white-space:nowrap;color:#24313d}
+.btn{height:34px;padding:0 14px;font-size:13px;cursor:pointer;background:#10222f;color:#fff;border:none;border-radius:5px;white-space:nowrap}
+.btn2{height:30px;padding:0 11px;font-size:12.5px;cursor:pointer;background:#fff;border:1px solid #aeb9c4;border-radius:5px;white-space:nowrap;color:#24313d}
 .subtabs{display:flex;flex-wrap:nowrap;gap:2px;margin:0 0 12px;border-bottom:2px solid #10222f;padding:0 4px;overflow-x:auto}
 .subtabs button{border:1px solid #b4c0cb;border-bottom:none;background:#eef2f6;padding:7px 14px;font-size:13.5px;cursor:pointer;border-radius:6px 6px 0 0;white-space:nowrap}
 .subtabs button.active{background:#10222f;color:#fff;font-weight:650}
@@ -315,7 +317,7 @@ function renderData(){
  const el=document.getElementById("tab-data");
  const symsUsed=[...new Set(S.lots.map(l=>l.symbol))].sort();
  const acctRows=S.accounts.map(a=>{ const n=S.lots.filter(l=>l.acct===a.id).length;
-  if(editAcctId===a.id) return '<tr><td><input id="ed-name-'+a.id+'" type="text" value="'+esc(a.name)+'"></td><td><input id="ed-note-'+a.id+'" type="text" value="'+esc(a.note||"")+'"></td><td class="num">'+n+'</td><td><button class="btn2" data-saveacct="'+a.id+'">Save</button> <button class="btn2" data-canceledit="1">Cancel</button> <button class="btn2" data-delacct="'+a.id+'">Remove account</button></td></tr>';
+  if(editAcctId===a.id) return '<tr><td><input id="ed-name-'+a.id+'" type="text" value="'+esc(a.name)+'"></td><td><input id="ed-note-'+a.id+'" type="text" value="'+esc(a.note||"")+'"></td><td class="num">'+n+'</td><td><span class=\"btnrow\"><button class="btn2" data-saveacct="'+a.id+'">Save</button> <button class="btn2" data-canceledit="1">Cancel</button> <button class="btn2" data-delacct="'+a.id+'">Remove</button></span></td></tr>';
   return '<tr><td><b>'+esc(a.name)+'</b></td><td>'+esc(a.note||"")+'</td><td class="num">'+n+'</td><td><button class="btn2" data-editacct="'+a.id+'">Edit</button></td></tr>'; }).join("");
  const lotRows=[...S.lots].sort((a,b)=>a.date<b.date?-1:1).map(l=>'<tr><td>'+esc(C.acctName(l.acct))+'</td><td><b>'+esc(l.symbol)+'</b></td><td>'+fmtDate(l.date)+'</td><td class="num">'+qty4(l.qty)+'</td><td class="num">'+px4(l.price)+'</td><td class="num">'+fmt(l.qty*l.price)+'</td><td><button class="btn2" data-dellot="'+l.id+'">Remove</button></td></tr>').join("");
  const priceRows=symsUsed.map(s=>{ const si=symInfo(s); const ep=effPrice(s), pv=effPrev(s);
@@ -329,17 +331,17 @@ function renderData(){
  el.innerHTML='<div class="panel"><h2>Accounts</h2>'
  +'<div class="tblwrap"><table class="formtbl"><colgroup><col style="width:26%"><col style="width:50%"><col style="width:24%"></colgroup><thead><tr><th>Account Name</th><th>Description</th><th></th></tr></thead><tbody>'
   +'<tr><td><input id="d-acct-name" type="text" placeholder="For example: Joint Account"></td><td><input id="d-acct-note" type="text" placeholder="For example: Schwab joint brokerage"></td><td><button class="btn" id="d-acct-add">Add Account</button></td></tr></tbody></table></div>'
- +(acctRows?tbl('<th>Account</th><th>Description</th>'+thNum("Lots")+'<th></th>',acctRows):"")
+ +(acctRows?'<div class="tblwrap"><table class="formtbl"><colgroup><col style="width:17%"><col style="width:51%"><col style="width:7%"><col style="width:25%"></colgroup><thead><tr><th>Account</th><th>Description</th>'+thNum("Lots")+'<th></th></tr></thead><tbody>'+acctRows+'</tbody></table></div>':"")
  +'</div>'
  +'<div class="panel"><h2>Enter a Lot</h2>'
- +'<div class="tblwrap"><table class="formtbl"><colgroup><col style="width:17%"><col style="width:11%"><col style="width:19%"><col style="width:16%"><col style="width:16%"><col style="width:21%"></colgroup><thead><tr><th>Account</th><th>Symbol</th><th>Date Purchased</th><th>Quantity</th><th>Price Per Share</th><th></th></tr></thead><tbody>'
+ +'<div class="tblwrap"><table class="formtbl"><colgroup><col style="width:18%"><col style="width:12%"><col style="width:20%"><col style="width:16%"><col style="width:16%"><col style="width:18%"></colgroup><thead><tr><th>Account</th><th>Symbol</th><th>Date Purchased</th><th>Quantity</th><th>Price Per Share</th><th></th></tr></thead><tbody>'
   +'<tr><td><select id="d-l-acct">'+S.accounts.map(a=>'<option value="'+a.id+'">'+esc(a.name)+'</option>').join("")+'</select></td>'
  +'<td><input id="d-l-symbol" type="text" placeholder="VTI"></td><td><input id="d-l-date" type="date"></td><td><input id="d-l-qty" type="number" step="any"></td><td><input id="d-l-price" type="number" step="any"></td><td><button class="btn" id="d-l-add">Save Lot</button></td></tr></tbody></table></div>'
  +'<p class="note" id="d-l-msg"></p>'
  +(lotRows?'<h3>Lots Entered</h3>'+tbl('<th>Account</th><th>Symbol</th><th>Purchased</th>'+thNum("Quantity")+thNum("Price / Share")+thNum("Cost Basis")+'<th></th>',lotRows):"")
  +'</div>'
  +'<div class="panel"><h2>Prices</h2><div class="controls"><button class="btn" id="d-prices-update">Update Live Prices</button><span class="note" id="d-prices-status" style="margin:0">'+esc(priceStatus)+'</span></div>'
- +(priceRows?tbl('<th>Symbol</th><th>Name</th><th>Sector</th>'+thNum("Live")+thNum("Live Prev Close")+'<th>Manual</th><th>Manual Prev Close</th>'+thNum("Price in Use")+thNum("Prev Close in Use"),priceRows):'<p class="note">No symbols yet. Symbols appear here as lots are entered.</p>')
+ +(priceRows?'<div class="tblwrap"><table class="formtbl"><colgroup><col style="width:8%"><col style="width:19%"><col style="width:16%"><col style="width:9%"><col style="width:11%"><col style="width:10%"><col style="width:12%"><col style="width:8%"><col style="width:7%"></colgroup><thead><tr><th>Symbol</th><th>Name</th><th>Sector</th>'+thNum("Live")+thNum("Live Prev Close")+'<th>Manual</th><th>Manual Prev Close</th>'+thNum("Price in Use")+thNum("Prev Close in Use")+'</tr></thead><tbody>'+priceRows+'</tbody></table></div>':'<p class="note">No symbols yet. Symbols appear here as lots are entered.</p>')
  +'<p class="note">The Pricing menu at the top of the page sets the valuation basis: live price, previous close, or manual. The sets never stand in for each other. What the active set does not have reads Not available. Live prices come from the source chosen in Settings.</p></div>';
  el.querySelector("#d-acct-add").onclick=()=>{
   const name=el.querySelector("#d-acct-name").value.trim(); const note=el.querySelector("#d-acct-note").value.trim();
@@ -449,7 +451,7 @@ function renderMode(){
  else { const srcs={}; Object.values(S.symbols).forEach(s=>{ if(s.liveSrc) srcs[s.liveSrc]=(srcs[s.liveSrc]||0)+1; }); const srcName=Object.keys(srcs).sort((a,b)=>srcs[b]-srcs[a])[0]||"";
   note.textContent=(S.priceMode==="prevclose"?"Previous Close · ":"Live · ")+srcName+" · "+new Date(lastLive).toLocaleTimeString(); }
 }
-function applyName(){ const n=(S.pageName||"").trim(); document.getElementById("page-name").textContent=n||"Consolidated Investment View"; document.title=n||"Investment Analysis"; }
+function applyName(){ const n=(S.pageName||"").trim(); document.getElementById("page-name").textContent=n||"Consolidated Investment View"; document.title=n||"Consolidated Investment View"; }
 function renderHeader(){ applyName();
  const hs=document.getElementById("hdr-sub");
  hs.textContent=S.accounts.length?("As of "+fmtDate(todayD().toISOString().slice(0,10))+" \u00B7 "+S.accounts.length+(S.accounts.length===1?" account":" accounts")+" \u00B7 "+C.holdings.length+(C.holdings.length===1?" holding":" holdings")+" \u00B7 "+C.totals.lots+(C.totals.lots===1?" tax lot":" tax lots")):"No data yet. Start on the Data tab.";
