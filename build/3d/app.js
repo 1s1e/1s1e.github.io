@@ -774,6 +774,7 @@ let studyMode = false;   // Shadow Study on the Sun pane: the retired /shadow pa
 // same meshes that cast the shadows in the scene (screen and glass cast
 // none, so they shade none here either).
 let poolSunPts = null, poolOccluders = [], poolSunKey = '';
+let poolSunStamp = 0;   // Wall time the last pool sweep finished: the sweep is the expensive part of a sun update, so it is throttled (see updatePoolSun)
 const poolSunEl = document.getElementById('sf-pool');
 const poolSunRc = new THREE.Raycaster();
 function buildPoolSunSamples() {
@@ -808,6 +809,10 @@ function updatePoolSun(alt, az, dir) {
   if (alt <= 0) { poolSunEl.textContent = '0%'; poolSunKey = 'night'; return; }
   const key = Math.round(alt * 2) + '/' + Math.round(az * 2);
   if (key === poolSunKey) return;
+  // At most one sweep per 150 ms of wall time, whatever calls: the shadow
+  // moves on every sun update, only this readout waits. The stamp is taken
+  // when a sweep finishes, so a sweep's own cost does not re-arm the next.
+  if (performance.now() - poolSunStamp < 150) return;
   poolSunKey = key;
   poolSunRc.far = 400;
   let lit = 0;
@@ -818,6 +823,7 @@ function updatePoolSun(alt, az, dir) {
     if (!poolSunRc.intersectObjects(poolOccluders, false).length) lit++;
   }
   poolSunEl.textContent = Math.round(100 * lit / poolSunPts.length) + '%';
+  poolSunStamp = performance.now();
 }
 const fmtClock = (mins) => {
   if (mins === null || mins === undefined || isNaN(mins)) return '--:--';
@@ -898,10 +904,15 @@ document.getElementById('sun-noon').addEventListener('click', () => { const [y, 
 document.getElementById('sun-set').addEventListener('click', () => { const [y, mo, d] = sunState.date.split('-').map(Number); const t = sunTimes(y, mo, d); if (t.set !== null) setSunMins(t.set); });
 document.getElementById('sun-longest').addEventListener('click', () => { sunState.date = sunState.date.slice(0, 4) + '-06-21'; syncSunInputs(); applySun(); });
 document.getElementById('sun-shortest').addEventListener('click', () => { sunState.date = sunState.date.slice(0, 4) + '-12-21'; syncSunInputs(); applySun(); });
-let playTimer = null, playKind = null;
+// Play runs inside the frame loop, advancing by real elapsed time (the
+// retired /shadow page's mechanism), so the shadow moves on every frame.
+// The overall speeds are the standing ones: 5 minutes of sun per 60 ms
+// for Play day, one day per 110 ms for Play year, the year accumulated
+// fractionally so no motion is lost to rounding. Play day likewise
+// carries fractional minutes; the clock and slider round for display.
+let playKind = null, lastStamp = 0, playDays = 0;
 function stopPlay() {
-  if (playTimer) clearInterval(playTimer);
-  playTimer = null; playKind = null;
+  playKind = null; playDays = 0;
   document.getElementById('sun-playday').textContent = 'Play day';
   document.getElementById('sun-playyear').textContent = 'Play year';
 }
@@ -909,18 +920,27 @@ function startPlay(kind, btn, label) {
   if (playKind === kind) { stopPlay(); return; }
   stopPlay();
   playKind = kind;
+  lastStamp = performance.now();
   btn.textContent = 'Stop';
-  playTimer = setInterval(() => {
-    if (kind === 'day') {
-      sunState.mins += 5;
-      if (sunState.mins > 1260) sunState.mins = 300;
-    } else {
-      const dt = new Date(sunState.date + 'T12:00:00');
-      dt.setDate(dt.getDate() + 1);
-      sunState.date = dt.toISOString().slice(0, 10);
+}
+function stepPlay(now) {
+  const dt = Math.min(100, now - lastStamp);
+  lastStamp = now;
+  if (dt <= 0) return;
+  if (playKind === 'day') {
+    sunState.mins += dt * (5 / 60);
+    if (sunState.mins > 1260) sunState.mins = 300;
+  } else {
+    playDays += dt * (1 / 110);
+    const whole = Math.floor(playDays);
+    if (whole > 0) {
+      playDays -= whole;
+      const d = new Date(sunState.date + 'T12:00:00');
+      d.setDate(d.getDate() + whole);
+      sunState.date = d.toISOString().slice(0, 10);
     }
-    syncSunInputs(); applySun();
-  }, kind === 'day' ? 60 : 110);
+  }
+  syncSunInputs(); applySun();
 }
 document.getElementById('sun-playday').addEventListener('click', (e) => startPlay('day', e.currentTarget));
 document.getElementById('sun-playyear').addEventListener('click', (e) => startPlay('year', e.currentTarget));
@@ -1064,6 +1084,7 @@ new ResizeObserver(resize).observe(stage);
 window.addEventListener('resize', resize);
 function frame(now) {
   requestAnimationFrame(frame);
+  if (playKind) stepPlay(now);
   if (tween) { stepTween(now); dirty = Math.max(dirty, 2); }
   if (controls.autoRotate) dirty = Math.max(dirty, 2);
   if (dirty > 0) {
