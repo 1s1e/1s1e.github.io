@@ -124,7 +124,7 @@ thead th{position:sticky;top:0;z-index:1}
 <div><h1 id="page-name">Consolidated Investment View</h1><div class="sub" id="hdr-sub">No data yet. Start on the Data Entry tab.</div></div>
 <div class="modewrap"><span class="lights"><span class="light"><span class="ldot" id="light-quotes"></span><span id="light-quotes-label">Live Quotes</span><span id="hdr-time"></span></span><span class="light"><span class="ldot" id="light-system"></span>System Data</span></span><button class="btn2" id="refresh-btn" type="button">Update Prices</button></div>
 </header>
-<div class="samplebar">IA &middot; Testing &middot; Schwab accounts from the PDFs, plus a test account &middot; Pricing: live price, previous close, or manual &middot; A missing price reads Not available</div>
+<div class="samplebar">IA &middot; Testing &middot; Schwab accounts from the PDFs, plus a test account &middot; Pricing: live, previous close, or manual &middot; A missing price reads Not available</div>
 <nav class="tabs" id="tabs"></nav></div>
 <main>
 <section id="tab-overview" class="active"></section>
@@ -173,7 +173,7 @@ function ltDateOf(s){ const d=pDate(s); const a=new Date(d.getFullYear()+1,d.get
 function symInfo(sym){ return S.symbols[sym]||(S.symbols[sym]={name:"",sector:"Unclassified",live:null,liveAt:0,liveSrc:"",livePrev:null,manual:null}); }
 function effPrice(sym){ const si=S.symbols[sym]||{}; const v=S.priceMode==="live"?si.live:(S.priceMode==="prevclose"?si.livePrev:si.manual); return v==null?null:+v; }
 function effPrev(sym){ const si=S.symbols[sym]||{}; const v=S.priceMode==="live"?si.livePrev:null; return v==null?null:+v; }
-function basisLabel(){ return S.priceMode==="live"?"Live price":(S.priceMode==="prevclose"?"Previous close":"Manual"); }
+function basisLabel(){ return S.priceMode==="live"?"Live":(S.priceMode==="prevclose"?"Previous close":"Manual"); }
 let C=null;
 function compute(){
  const today=todayD();
@@ -222,8 +222,8 @@ function dirtyForm(){
   "tab-data":()=>{
    if(v("d-acct-name")||v("d-acct-note")||v("d-acct-type")) return "the Add Account form";
    if(v("d-l-symbol")||v("d-l-date")||v("d-l-qty")||v("d-l-price")) return "the lot entry form";
-   if(editAcctId!=null){ const a=S.accounts.find(x=>x.id===editAcctId); if(a&&(v("ed-name-"+a.id)!==(a.name||"")||v("ed-note-"+a.id)!==(a.note||"")||(g("ed-type-"+a.id)&&g("ed-type-"+a.id).value!==(a.type||"taxable")))) return "an account you are editing"; }
-   if(editLotId!=null){ const l=S.lots.find(x=>x.id===editLotId); if(l&&(v("edl-symbol-"+l.id)!==l.symbol||v("edl-date-"+l.id)!==l.date||v("edl-qty-"+l.id)!==String(l.qty)||v("edl-price-"+l.id)!==String(l.price)||(g("edl-acct-"+l.id)&&+g("edl-acct-"+l.id).value!==l.acct))) return "a lot you are editing"; }
+   if(editAcctId!=null&&S.accounts.some(x=>x.id===editAcctId)) return "an account you are editing";
+   if(editLotId!=null&&S.lots.some(x=>x.id===editLotId)) return "a lot you are editing";
    return "";
   },
   "tab-settings":()=>{
@@ -240,7 +240,7 @@ function dirtyForm(){
 }
 function tryShow(id,btn){
  const cur=document.querySelector("main section.active");
- if(cur&&cur.id!=="tab-"+id){ const d=dirtyForm(); if(d&&!confirm("You have unfinished information in "+d+". If you leave this tab, it will be lost. Leave anyway?")) return; }
+ if(cur&&cur.id!=="tab-"+id){ const d=dirtyForm(); if(d){ let again=true; while(again){ if(!confirm("You have unfinished information in "+d+". It has to be saved or finished before you can leave this tab. This warning will keep coming up until it is.")) again=false; } return; } }
  show(id,btn);
 }
 function show(id,btn){ try{ localStorage.setItem("ia_active_tab",id); }catch(e){} document.querySelectorAll("nav.tabs button").forEach(x=>x.classList.remove("active")); if(btn)btn.classList.add("active"); document.querySelectorAll("main section").forEach(s=>s.classList.remove("active")); document.getElementById("tab-"+id).classList.add("active"); if(id==="allocation")drawPies(); }
@@ -420,7 +420,7 @@ function renderData(){
  +'</div>'
  +'<div class="panel" id="d-prices"><div class="controls" id="d-prices-head"><h2>Prices</h2><button class="btn" id="d-prices-update">Update Live Prices</button></div><p class="note" id="d-prices-status" style="margin:8px 0 10px">'+esc(priceStatus)+'</p>'
  +(priceRows?'<div class="tblwrap"><table class="formtbl"><colgroup><col style="width:9%"><col style="width:22%"><col style="width:17%"><col style="width:10%"><col style="width:14%"><col style="width:13%"><col style="width:15%"></colgroup><thead><tr><th>Symbol</th><th>Name</th><th>Sector</th>'+thNum("Live")+thNum("Previous Close")+'<th class="num">Manual</th>'+thNum("Price in Use")+'</tr></thead><tbody>'+priceRows+'</tbody></table></div>':'<p class="note">No symbols yet. Symbols appear here as lots are entered.</p>')
- +'<p class="note">The Pricing selector in Settings sets the valuation basis: live price, previous close, or manual. The sets never stand in for each other. What the active set does not have reads Not available. Live prices come from the source chosen in Settings.</p></div>';
+ +'<p class="note">The Pricing selector in Settings sets the valuation basis: live, previous close, or manual. The sets never stand in for each other. What the active set does not have reads Not available. Live prices come from the source chosen in Settings.</p></div>';
  el.querySelector("#d-acct-add").onclick=()=>{
   const name=el.querySelector("#d-acct-name").value.trim(); const note=el.querySelector("#d-acct-note").value.trim(); const type=el.querySelector("#d-acct-type").value;
   const miss=[]; if(!name)miss.push("a name"); if(!note)miss.push("a description"); if(type!=="taxable"&&type!=="nontaxable")miss.push("a type");
@@ -508,8 +508,8 @@ function renderSettings(){
  el.innerHTML='<div class="panel"><h2>Settings</h2>'
  +'<h3>Page Name</h3><p class="note">What this page is called. It sets the title in the browser tab and the name at the top left of the page. Leave it blank for the standard name.</p>'
  +'<div class="tblwrap"><table class="formtbl"><colgroup><col style="width:68%"><col style="width:32%"></colgroup><tbody><tr><td><input id="ia-pagename" type="text" placeholder="Consolidated Investment View" autocomplete="off"></td><td><button class="btn2" id="ia-pagename-set">Set Name</button></td></tr></tbody></table></div>'
- +'<h3>Pricing</h3><p class="note">Which prices the page uses. Live Price values everything at the current price from the source below. Previous Close values everything at the prior close. Manual uses only the prices typed into the Prices section on the Data Entry tab.</p>'
- +'<p><select id="pricing-sel"><option value="live">Live Price</option><option value="prevclose">Previous Close</option><option value="manual">Manual</option></select></p>'
+ +'<h3>Pricing</h3><p class="note">Which prices the page uses. Live values everything at the current price from the source below. Previous Close values everything at the prior close. Manual uses only the prices typed into the Prices section on the Data Entry tab.</p>'
+ +'<p><select id="pricing-sel"><option value="live">Live</option><option value="prevclose">Previous Close</option><option value="manual">Manual</option></select></p>'
  +'<h3>Price Source</h3><p class="note">Where live prices and previous closes come from. CNBC needs nothing. Alpaca reads with your own key, from the IEX feed. Everything happens inside this page.</p>'
  +'<p class="srcrow"><label class="src-opt"><input type="radio" name="ia-source" value="cnbc"> CNBC</label><label class="src-opt"><input type="radio" name="ia-source" value="alpaca"> Alpaca</label></p>'
  +'<h3>Alpaca Key</h3><p class="note" id="ia-ak-status"></p>'
