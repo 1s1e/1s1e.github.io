@@ -10,7 +10,7 @@ header h1{margin:0;font-size:19px;font-weight:650;letter-spacing:.2px;white-spac
 header .sub{color:#a9bccb;font-size:12.5px;margin-top:3px;white-space:nowrap}
 .samplebar{background:#f2c230;color:#241d00;padding:7px 22px;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .modewrap{display:flex;align-items:center;gap:10px}
-.modewrap .lbl{font-size:12px;color:#a9bccb;text-transform:uppercase;letter-spacing:.6px}
+.modewrap .lbl{font-size:12px;color:#a9bccb;letter-spacing:.6px}
 .switch{position:relative;width:118px;height:28px;background:#0a1826;border:1px solid #33506b;border-radius:14px;cursor:pointer;flex:none}
 .switch .knob{position:absolute;top:2px;left:2px;width:55px;height:22px;background:#f2c230;border-radius:11px;transition:left .15s}
 .switch.manual .knob{left:59px}
@@ -25,7 +25,7 @@ main{padding:16px 20px 40px;max-width:1320px;margin:0 auto}
 section{display:none} section.active{display:block}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:12px 0}
 .card{background:#fff;border:1px solid #ccd5dc;border-radius:6px;padding:12px 14px}
-.card .k{font-size:11px;text-transform:uppercase;color:#64748b;letter-spacing:.6px;white-space:nowrap}
+.card .k{font-size:11.5px;color:#64748b;letter-spacing:.3px;white-space:nowrap}
 .card .v{font-size:21px;font-weight:650;margin-top:4px;white-space:nowrap}
 .card .s{font-size:12px;color:#64748b;margin-top:2px;white-space:nowrap}
 .neg{color:#b42318}.pos{color:#137547}.na{color:#94a3b8}
@@ -35,7 +35,7 @@ section{display:none} section.active{display:block}
 .tblwrap{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:13px}
 th,td{border-bottom:1px solid #e2e8f0;padding:6px 10px;white-space:nowrap;text-align:left;vertical-align:middle}
-thead th{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:#52657a;background:#f1f5f9;border-bottom:1px solid #cbd5e1}
+thead th{font-size:11.5px;letter-spacing:.3px;color:#52657a;background:#f1f5f9;border-bottom:1px solid #cbd5e1}
 tbody tr:nth-child(even){background:#fafbfc}
 tbody tr:hover{background:#f1f5f9}
 td.num,th.num{text-align:right}
@@ -85,10 +85,10 @@ thead th{position:sticky;top:0;z-index:1}
 .dot{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:7px;vertical-align:-1px}
 </style></head><body>
 <header>
-<div><h1>Consolidated Investment View</h1><div class="sub" id="hdr-sub">No data yet. Start on the Data tab.</div></div>
-<div class="modewrap"><label class="lbl" for="pricing-sel">Pricing</label><select id="pricing-sel"><option value="live">Live price</option><option value="prevclose">Previous close</option><option value="manual">Manual</option></select><button class="btn2" id="refresh-btn" type="button">Update Prices</button><span id="mode-note"></span><span id="asof-note"></span></div>
+<div><h1 id="page-name">Consolidated Investment View</h1><div class="sub" id="hdr-sub">No data yet. Start on the Data tab.</div></div>
+<div class="modewrap"><label class="lbl" for="pricing-sel">Pricing</label><select id="pricing-sel"><option value="live">Live Price</option><option value="prevclose">Previous Close</option><option value="manual">Manual</option></select><button class="btn2" id="refresh-btn" type="button">Update Prices</button><span id="mode-note"></span><span id="asof-note"></span></div>
 </header>
-<div class="samplebar">IA &middot; TESTING &middot; Schwab accounts from the PDFs, plus a test account &middot; Pricing: live price, previous close, or manual &middot; A missing price reads Not available</div>
+<div class="samplebar">IA &middot; Testing &middot; Schwab accounts from the PDFs, plus a test account &middot; Pricing: live price, previous close, or manual &middot; A missing price reads Not available</div>
 <nav class="tabs" id="tabs"></nav>
 <main>
 <section id="tab-overview" class="active"></section>
@@ -187,19 +187,19 @@ function renderOverview(){
  if(!C.totals.lots){ el.innerHTML=emptyNote("Overview"); return; }
  const mode=basisLabel();
  let h='<div class="cards">'
- +'<div class="card"><div class="k">Market value</div><div class="v">'+mNA(C.totals.market)+'</div><div class="s">'+(S.priceMode==="prevclose"?"At previous close":mode+" prices")+'</div></div>'
- +'<div class="card"><div class="k">Cost basis</div><div class="v">'+fmt(C.totals.cost)+'</div><div class="s">Quantity x purchase price</div></div>'
- +'<div class="card"><div class="k">Unrealized gain / loss</div><div class="v">'+nNA(C.totals.gain)+'</div><div class="s">ST '+mNA(C.totals.st)+' &middot; LT '+mNA(C.totals.lt)+'</div></div>'
- +'<div class="card"><div class="k">Day change</div><div class="v">'+nNA(C.totals.day)+'</div><div class="s">Against previous close</div></div></div>';
- h+='<div class="panel"><h2>Accounts</h2>'+tbl('<th>Account</th>'+thNum("Holdings")+thNum("Lots")+thNum("Cost basis")+thNum("Market value")+thNum("Gain / loss")+thNum("Share"),
+ +'<div class="card"><div class="k">Market Value</div><div class="v">'+mNA(C.totals.market)+'</div><div class="s">'+(S.priceMode==="prevclose"?"At previous close":mode+" prices")+'</div></div>'
+ +'<div class="card"><div class="k">Cost Basis</div><div class="v">'+fmt(C.totals.cost)+'</div><div class="s">Quantity x purchase price</div></div>'
+ +'<div class="card"><div class="k">Unrealized Gain / Loss</div><div class="v">'+nNA(C.totals.gain)+'</div><div class="s">ST '+mNA(C.totals.st)+' &middot; LT '+mNA(C.totals.lt)+'</div></div>'
+ +'<div class="card"><div class="k">Day Change</div><div class="v">'+nNA(C.totals.day)+'</div><div class="s">Against previous close</div></div></div>';
+ h+='<div class="panel"><h2>Accounts</h2>'+tbl('<th>Account</th>'+thNum("Holdings")+thNum("Lots")+thNum("Cost Basis")+thNum("Market Value")+thNum("Gain / Loss")+thNum("Share"),
   C.byAcct.map(a=>'<tr><td><b>'+esc(a.name)+'</b></td><td class="num">'+a.holdings+'</td><td class="num">'+a.lots+'</td><td class="num">'+fmt(a.cost)+'</td><td class="num">'+mNA(a.market)+'</td><td class="num">'+nNA(a.gain)+'</td><td class="num">'+((C.totals.market&&a.market!=null)?pct(a.market/C.totals.market*100):NA)+'</td></tr>').join(""),
   '<tr class="total"><td>Total</td><td></td><td class="num">'+C.totals.lots+'</td><td class="num">'+fmt(C.totals.cost)+'</td><td class="num">'+mNA(C.totals.market)+'</td><td class="num">'+nNA(C.totals.gain)+'</td><td></td></tr>');
  if(C.unpriced.length) h+='<p class="note">No price in the active basis for '+esc(C.unpriced.join(", "))+': those holdings read Not available and are outside the market value and gain totals.</p>';
  h+='</div>';
  const top=C.holdings.slice(0,5), worst=[...C.holdings].filter(x=>x.gain!=null).sort((a,b)=>a.gain-b.gain).slice(0,5);
- h+='<div class="panel"><h2>Largest holdings</h2>'+tbl('<th>Symbol</th><th>Name</th><th>Sector</th>'+thNum("Market value")+thNum("Share")+thNum("Gain / loss")+thNum("Day change"),
+ h+='<div class="panel"><h2>Largest Holdings</h2>'+tbl('<th>Symbol</th><th>Name</th><th>Sector</th>'+thNum("Market Value")+thNum("Share")+thNum("Gain / Loss")+thNum("Day Change"),
   top.map(x=>'<tr><td><b>'+esc(x.symbol)+'</b></td><td>'+esc(x.name)+'</td><td>'+esc(x.sector)+'</td><td class="num">'+mNA(x.market)+'</td><td class="num">'+pNA(x.pct)+'</td><td class="num">'+nNA(x.gain)+'</td><td class="num">'+nNA(x.day)+'</td></tr>').join(""))+'</div>';
- h+='<div class="panel"><h2>Largest unrealized losses</h2>'+tbl('<th>Symbol</th><th>Name</th>'+thNum("Market value")+thNum("Gain / loss"),
+ h+='<div class="panel"><h2>Largest Unrealized Losses</h2>'+tbl('<th>Symbol</th><th>Name</th>'+thNum("Market Value")+thNum("Gain / Loss"),
   worst.map(x=>'<tr><td><b>'+esc(x.symbol)+'</b></td><td>'+esc(x.name)+'</td><td class="num">'+mNA(x.market)+'</td><td class="num">'+nNA(x.gain)+'</td></tr>').join(""))+'</div>';
  el.innerHTML=h;
 }
@@ -212,9 +212,9 @@ function renderHoldings(){
  else { const acc={}; C.lots.forEach(l=>{ const k=l.symbol+"|"+l.acct; const b=acc[k]||(acc[k]={symbol:l.symbol,name:(S.symbols[l.symbol]||{}).name||l.symbol,sector:(S.symbols[l.symbol]||{}).sector||"Unclassified",qty:0,cost:0,market:null,gain:null,day:null,account:C.acctName(l.acct)}); b.qty+=l.qty; b.cost+=l.cost; if(l.market!=null){ b.market=(b.market||0)+l.market; b.gain=(b.gain||0)+l.gain; } if(l.day!=null)b.day=(b.day||0)+l.day; }); rows=Object.values(acc); rows.forEach(r=>r.pct=(C.totals.market&&r.market!=null)?r.market/C.totals.market*100:null); }
  if(hQuery) rows=rows.filter(r=>(r.symbol+" "+r.name+" "+r.sector+" "+r.account).toLowerCase().includes(hQuery));
  rows.sort((a,b)=>{ const av=a[hSort], bv=b[hSort]; if(av==null&&bv==null)return 0; if(av==null)return 1; if(bv==null)return -1; const d=(typeof av==="string")?String(av).localeCompare(String(bv)):(av-bv); return d*hDir; });
- const cols=[["symbol","Symbol",0],["name","Name",0],["sector","Sector",0],["qty","Quantity",1],["cost","Cost basis",1],["market","Market value",1],["gain","Gain / loss",1],["day","Day change",1],["pct","Share",1],["account","Account",0]];
+ const cols=[["symbol","Symbol",0],["name","Name",0],["sector","Sector",0],["qty","Quantity",1],["cost","Cost Basis",1],["market","Market Value",1],["gain","Gain / Loss",1],["day","Day Change",1],["pct","Share",1],["account","Account",0]];
  const head=cols.map(([k,l,n])=>'<th data-k="'+k+'" class="'+(n?"num":"")+'" style="cursor:pointer">'+l+(hSort===k?(hDir<0?" \u2193":" \u2191"):"")+'</th>').join("");
- let h='<div class="panel"><h2>Holdings</h2><div class="controls"><button data-v="combined" class="'+(hView==="combined"?"active":"")+'">Combined</button><button data-v="account" class="'+(hView==="account"?"active":"")+'">By account</button><input id="h-q" type="search" placeholder="Search" value="'+esc(hQuery)+'"></div>';
+ let h='<div class="panel"><h2>Holdings</h2><div class="controls"><button data-v="combined" class="'+(hView==="combined"?"active":"")+'">Combined</button><button data-v="account" class="'+(hView==="account"?"active":"")+'">By Account</button><input id="h-q" type="search" placeholder="Search" value="'+esc(hQuery)+'"></div>';
  h+=tbl(head, rows.map(r=>'<tr><td><b>'+esc(r.symbol)+'</b></td><td>'+esc(r.name)+'</td><td>'+esc(r.sector)+'</td><td class="num">'+qty4(r.qty)+'</td><td class="num">'+fmt(r.cost)+'</td><td class="num">'+mNA(r.market)+'</td><td class="num">'+nNA(r.gain)+'</td><td class="num">'+nNA(r.day)+'</td><td class="num">'+pNA(r.pct)+'</td><td>'+esc(r.account)+'</td></tr>').join(""),
   '<tr class="total"><td colspan="4">Total</td><td class="num">'+fmt(C.totals.cost)+'</td><td class="num">'+mNA(C.totals.market)+'</td><td class="num">'+nNA(C.totals.gain)+'</td><td class="num">'+nNA(C.totals.day)+'</td><td></td><td></td></tr>');
  h+='</div>'; el.innerHTML=h;
@@ -226,8 +226,8 @@ function renderLots(){
  const el=document.getElementById("tab-lots");
  if(!C.totals.lots){ el.innerHTML=emptyNote("Tax Lots"); return; }
  const rows=[...C.lots].sort((a,b)=>a.date<b.date?-1:1);
- el.innerHTML='<div class="panel"><h2>Tax lots &middot; '+rows.length+'</h2>'
- +tbl('<th>Account</th><th>Symbol</th><th>Purchased</th><th>Holding</th>'+thNum("Quantity")+thNum("Price / share")+thNum("Cost basis")+thNum("Current price")+thNum("Market value")+thNum("Gain / loss")+'<th>Class</th>',
+ el.innerHTML='<div class="panel"><h2>Tax Lots &middot; '+rows.length+'</h2>'
+ +tbl('<th>Account</th><th>Symbol</th><th>Purchased</th><th>Holding</th>'+thNum("Quantity")+thNum("Price / Share")+thNum("Cost Basis")+thNum("Current Price")+thNum("Market Value")+thNum("Gain / Loss")+'<th>Class</th>',
   rows.map(l=>'<tr><td>'+esc(C.acctName(l.acct))+'</td><td><b>'+esc(l.symbol)+'</b></td><td>'+fmtDate(l.date)+'</td><td>'+l.holding+'</td><td class="num">'+qty4(l.qty)+'</td><td class="num">'+px4(l.price)+'</td><td class="num">'+fmt(l.cost)+'</td><td class="num">'+(l.cur==null?NA:px4(l.cur))+'</td><td class="num">'+mNA(l.market)+'</td><td class="num">'+nNA(l.gain)+'</td><td>'+(l.isLT?"Long term":"Short term")+'</td></tr>').join(""),
   '<tr class="total"><td colspan="6">Total</td><td class="num">'+fmt(C.totals.cost)+'</td><td></td><td class="num">'+mNA(C.totals.market)+'</td><td class="num">'+nNA(C.totals.gain)+'</td><td></td></tr>')
  +'</div>';
@@ -242,11 +242,11 @@ function renderAccounts(){
   const agg=C.byAcct.find(x=>x.id===a.id); const ls=C.lots.filter(l=>l.acct===a.id);
   const syms={}; ls.forEach(l=>{ const b=syms[l.symbol]||(syms[l.symbol]={symbol:l.symbol,qty:0,cost:0,market:null,gain:null,lots:0}); b.qty+=l.qty; b.cost+=l.cost; if(l.market!=null){ b.market=(b.market||0)+l.market; b.gain=(b.gain||0)+l.gain; } b.lots++; });
   h+='<div class="panel"><h2>'+esc(a.name)+'</h2>'
-  +tbl('<th>Symbol</th><th>Name</th>'+thNum("Quantity")+thNum("Lots")+thNum("Cost basis")+thNum("Market value")+thNum("Gain / loss"),
+  +tbl('<th>Symbol</th><th>Name</th>'+thNum("Quantity")+thNum("Lots")+thNum("Cost Basis")+thNum("Market Value")+thNum("Gain / Loss"),
    Object.values(syms).sort((x,y)=>(y.market||0)-(x.market||0)).map(b=>'<tr><td><b>'+esc(b.symbol)+'</b></td><td>'+esc((S.symbols[b.symbol]||{}).name||b.symbol)+'</td><td class="num">'+qty4(b.qty)+'</td><td class="num">'+b.lots+'</td><td class="num">'+fmt(b.cost)+'</td><td class="num">'+mNA(b.market)+'</td><td class="num">'+nNA(b.gain)+'</td></tr>').join(""),
    '<tr class="total"><td colspan="4">Account total</td><td class="num">'+fmt(agg.cost)+'</td><td class="num">'+mNA(agg.market)+'</td><td class="num">'+nNA(agg.gain)+'</td></tr>')
   +'<h3>Lots</h3>'
-  +tbl('<th>Symbol</th><th>Purchased</th><th>Holding</th>'+thNum("Quantity")+thNum("Price / share")+thNum("Cost basis")+thNum("Current price")+thNum("Market value")+thNum("Gain / loss"),
+  +tbl('<th>Symbol</th><th>Purchased</th><th>Holding</th>'+thNum("Quantity")+thNum("Price / Share")+thNum("Cost Basis")+thNum("Current Price")+thNum("Market Value")+thNum("Gain / Loss"),
    ls.map(l=>'<tr><td><b>'+esc(l.symbol)+'</b></td><td>'+fmtDate(l.date)+'</td><td>'+l.holding+'</td><td class="num">'+qty4(l.qty)+'</td><td class="num">'+px4(l.price)+'</td><td class="num">'+fmt(l.cost)+'</td><td class="num">'+(l.cur==null?NA:px4(l.cur))+'</td><td class="num">'+mNA(l.market)+'</td><td class="num">'+nNA(l.gain)+'</td></tr>').join(""))
   +'</div>';
  });
@@ -255,7 +255,7 @@ function renderAccounts(){
 }
 const COLORS=["#10222f","#c9a227","#2e7d5b","#7a4fa3","#b42318","#175cd3","#8a6d00","#5b7a99","#d2691e","#3f8f8a","#946b54","#6b8e23","#44546a","#a3b18a","#806000","#5f4b32","#8899aa"];
 function pie(id,rows){ const c=document.getElementById(id); if(!c)return; const ctx=c.getContext("2d"); const total=rows.reduce((a,r)=>a+r.market,0); if(!total)return; let ang=-Math.PI/2; rows.forEach((r,i)=>{ const sl=r.market/total*Math.PI*2; ctx.beginPath(); ctx.moveTo(170,170); ctx.arc(170,170,162,ang,ang+sl); ctx.closePath(); ctx.fillStyle=COLORS[i%COLORS.length]; ctx.fill(); ang+=sl; }); }
-function legend(rows,labelKey){ const total=rows.reduce((a,r)=>a+r.market,0); return tbl('<th>'+labelKey+'</th>'+thNum("Market value")+thNum("Share"), rows.map((r,i)=>'<tr><td><span class="dot" style="background:'+COLORS[i%COLORS.length]+'"></span>'+esc(r.name||r.sector)+'</td><td class="num">'+fmt(r.market)+'</td><td class="num">'+pct(total?r.market/total*100:0)+'</td></tr>').join("")); }
+function legend(rows,labelKey){ const total=rows.reduce((a,r)=>a+r.market,0); return tbl('<th>'+labelKey+'</th>'+thNum("Market Value")+thNum("Share"), rows.map((r,i)=>'<tr><td><span class="dot" style="background:'+COLORS[i%COLORS.length]+'"></span>'+esc(r.name||r.sector)+'</td><td class="num">'+fmt(r.market)+'</td><td class="num">'+pct(total?r.market/total*100:0)+'</td></tr>').join("")); }
 function chartBlock(id,rows,label){
  const total=rows.reduce((a,r)=>a+r.market,0);
  if(rows.length<=6) return '<canvas id="'+id+'" width="340" height="340"></canvas>'+legend(rows,label);
@@ -267,9 +267,9 @@ function renderAllocation(){
  const el=document.getElementById("tab-allocation");
  if(!C.totals.lots){ el.innerHTML=emptyNote("Allocation"); return; }
  const holdRows=C.holdings.filter(x=>x.market!=null), acctRows=C.byAcct.filter(a=>a.market!=null).map(a=>({name:a.name,market:a.market}));
- let h='<div class="pies"><div class="panel"><h2>By sector</h2>'+chartBlock("pie-sector",C.bySec,"Sector")+'</div>'
- +'<div class="panel"><h2>By holding</h2>'+chartBlock("pie-holding",holdRows.map(x=>({name:x.symbol,market:x.market})),"Holding")+'</div>'
- +'<div class="panel"><h2>By account</h2>'+chartBlock("pie-account",acctRows,"Account")+'</div></div>';
+ let h='<div class="pies"><div class="panel"><h2>By Sector</h2>'+chartBlock("pie-sector",C.bySec,"Sector")+'</div>'
+ +'<div class="panel"><h2>By Holding</h2>'+chartBlock("pie-holding",holdRows.map(x=>({name:x.symbol,market:x.market})),"Holding")+'</div>'
+ +'<div class="panel"><h2>By Account</h2>'+chartBlock("pie-account",acctRows,"Account")+'</div></div>';
  if(C.unpriced.length) h+='<p class="note">Not in the charts, no price in the active basis: '+esc(C.unpriced.join(", "))+'</p>';
  el.innerHTML=h;
 }
@@ -277,12 +277,12 @@ function drawPies(){ if(!C||!C.totals.lots)return; pie("pie-sector",C.bySec); pi
 function renderGains(){
  const el=document.getElementById("tab-gains");
  if(!C.totals.lots){ el.innerHTML=emptyNote("Gains & Losses"); return; }
- let h='<div class="cards"><div class="card"><div class="k">Short term</div><div class="v">'+nNA(C.totals.st)+'</div><div class="s">Held one year or less</div></div>'
- +'<div class="card"><div class="k">Long term</div><div class="v">'+nNA(C.totals.lt)+'</div><div class="s">Held more than one year</div></div>'
+ let h='<div class="cards"><div class="card"><div class="k">Short Term</div><div class="v">'+nNA(C.totals.st)+'</div><div class="s">Held one year or less</div></div>'
+ +'<div class="card"><div class="k">Long Term</div><div class="v">'+nNA(C.totals.lt)+'</div><div class="s">Held more than one year</div></div>'
  +'<div class="card"><div class="k">Total</div><div class="v">'+nNA(C.totals.gain)+'</div><div class="s">Computed lot by lot</div></div></div>';
- h+='<div class="panel"><h2>By holding</h2>'+tbl('<th>Symbol</th><th>Name</th>'+thNum("Short term")+thNum("Long term")+thNum("Total"),
+ h+='<div class="panel"><h2>By Holding</h2>'+tbl('<th>Symbol</th><th>Name</th>'+thNum("Short Term")+thNum("Long Term")+thNum("Total"),
   C.holdings.map(x=>'<tr><td><b>'+esc(x.symbol)+'</b></td><td>'+esc(x.name)+'</td><td class="num">'+nNA(x.st)+'</td><td class="num">'+nNA(x.lt)+'</td><td class="num">'+nNA(x.gain)+'</td></tr>').join(""))+'</div>';
- h+='<div class="panel"><h2>By account</h2>'+tbl('<th>Account</th>'+thNum("Short term")+thNum("Long term")+thNum("Total"),
+ h+='<div class="panel"><h2>By Account</h2>'+tbl('<th>Account</th>'+thNum("Short Term")+thNum("Long Term")+thNum("Total"),
   C.byAcct.map(a=>'<tr><td><b>'+esc(a.name)+'</b></td><td class="num">'+nNA(a.st)+'</td><td class="num">'+nNA(a.lt)+'</td><td class="num">'+nNA(a.gain)+'</td></tr>').join(""))+'</div>';
  el.innerHTML=h;
 }
@@ -292,14 +292,14 @@ function renderVerify(){
  const dz=n=>Math.abs(n)<0.005?0:n;
  const check=(title,rawCost,rawMarket,dispCost,dispMarket)=>{
   const ok=Math.abs(rawCost-dispCost)<0.005&&Math.abs(rawMarket-dispMarket)<0.005;
-  return '<div class="panel"><h2>'+title+'</h2>'+tbl('<th>Check</th>'+thNum("Cost basis")+thNum("Market value"),
+  return '<div class="panel"><h2>'+title+'</h2>'+tbl('<th>Check</th>'+thNum("Cost Basis")+thNum("Market Value"),
    '<tr><td>Added up from the entered lots</td><td class="num">'+fmt(rawCost)+'</td><td class="num">'+mNA(rawMarket)+'</td></tr>'
   +'<tr><td>As displayed on the rest of the page</td><td class="num">'+fmt(dispCost)+'</td><td class="num">'+mNA(dispMarket)+'</td></tr>'
   +'<tr class="total"><td>Difference</td><td class="num">'+fmt(dz(rawCost-dispCost))+'</td><td class="num">'+(rawMarket==null||dispMarket==null?NA:fmt(dz(rawMarket-dispMarket)))+'</td></tr>')
   +'<p class="note">'+(ok?"Matches, $0.00 difference.":"DIFFERENCE FOUND, see above.")+'</p></div>';
  };
  let rc=0,rm=null; S.lots.forEach(l=>{ const ep=effPrice(l.symbol); rc+=l.qty*l.price; if(ep!=null) rm=(rm||0)+l.qty*ep; });
- let h=check("All accounts combined",rc,rm,C.totals.cost,C.totals.market);
+ let h=check("All Accounts Combined",rc,rm,C.totals.cost,C.totals.market);
  S.accounts.forEach(a=>{ let c1=0,m1=null; S.lots.filter(l=>l.acct===a.id).forEach(l=>{ const ep=effPrice(l.symbol); c1+=l.qty*l.price; if(ep!=null)m1=(m1||0)+l.qty*ep; }); const agg=C.byAcct.find(x=>x.id===a.id); h+=check(esc(a.name),c1,m1,agg.cost,agg.market); });
  h+='<div class="panel"><h2>Counts</h2>'+tbl('<th>Item</th>'+thNum("Count"),
   '<tr><td>Accounts</td><td class="num">'+S.accounts.length+'</td></tr>'
@@ -327,19 +327,19 @@ function renderData(){
   +'<td><input data-symprev="'+esc(s)+'" type="number" step="any" value="'+(si.manualPrev!=null?si.manualPrev:"")+'" placeholder="Prev close"></td>'
   +'<td class="num">'+(ep==null?NA:px4(ep))+'</td><td class="num">'+(pv==null?NA:px4(pv))+'</td></tr>'; }).join("");
  el.innerHTML='<div class="panel"><h2>Accounts</h2>'
- +'<div class="tblwrap"><table class="formtbl"><colgroup><col style="width:26%"><col style="width:50%"><col style="width:24%"></colgroup><thead><tr><th>Account name</th><th>Description</th><th></th></tr></thead><tbody>'
+ +'<div class="tblwrap"><table class="formtbl"><colgroup><col style="width:26%"><col style="width:50%"><col style="width:24%"></colgroup><thead><tr><th>Account Name</th><th>Description</th><th></th></tr></thead><tbody>'
   +'<tr><td><input id="d-acct-name" type="text" placeholder="For example: Joint Account"></td><td><input id="d-acct-note" type="text" placeholder="For example: Schwab joint brokerage"></td><td><button class="btn" id="d-acct-add">Add Account</button></td></tr></tbody></table></div>'
  +(acctRows?tbl('<th>Account</th><th>Description</th>'+thNum("Lots")+'<th></th>',acctRows):"")
  +'</div>'
- +'<div class="panel"><h2>Enter a lot</h2>'
- +'<div class="tblwrap"><table class="formtbl"><colgroup><col style="width:17%"><col style="width:11%"><col style="width:19%"><col style="width:16%"><col style="width:16%"><col style="width:21%"></colgroup><thead><tr><th>Account</th><th>Symbol</th><th>Date purchased</th><th>Quantity</th><th>Price per share</th><th></th></tr></thead><tbody>'
+ +'<div class="panel"><h2>Enter a Lot</h2>'
+ +'<div class="tblwrap"><table class="formtbl"><colgroup><col style="width:17%"><col style="width:11%"><col style="width:19%"><col style="width:16%"><col style="width:16%"><col style="width:21%"></colgroup><thead><tr><th>Account</th><th>Symbol</th><th>Date Purchased</th><th>Quantity</th><th>Price Per Share</th><th></th></tr></thead><tbody>'
   +'<tr><td><select id="d-l-acct">'+S.accounts.map(a=>'<option value="'+a.id+'">'+esc(a.name)+'</option>').join("")+'</select></td>'
  +'<td><input id="d-l-symbol" type="text" placeholder="VTI"></td><td><input id="d-l-date" type="date"></td><td><input id="d-l-qty" type="number" step="any"></td><td><input id="d-l-price" type="number" step="any"></td><td><button class="btn" id="d-l-add">Save Lot</button></td></tr></tbody></table></div>'
  +'<p class="note" id="d-l-msg"></p>'
- +(lotRows?'<h3>Lots entered</h3>'+tbl('<th>Account</th><th>Symbol</th><th>Purchased</th>'+thNum("Quantity")+thNum("Price / share")+thNum("Cost basis")+'<th></th>',lotRows):"")
+ +(lotRows?'<h3>Lots Entered</h3>'+tbl('<th>Account</th><th>Symbol</th><th>Purchased</th>'+thNum("Quantity")+thNum("Price / Share")+thNum("Cost Basis")+'<th></th>',lotRows):"")
  +'</div>'
  +'<div class="panel"><h2>Prices</h2><div class="controls"><button class="btn" id="d-prices-update">Update Live Prices</button><span class="note" id="d-prices-status" style="margin:0">'+esc(priceStatus)+'</span></div>'
- +(priceRows?tbl('<th>Symbol</th><th>Name</th><th>Sector</th>'+thNum("Live")+thNum("Live prev close")+'<th>Manual</th><th>Manual prev close</th>'+thNum("Price in use")+thNum("Prev close in use"),priceRows):'<p class="note">No symbols yet. Symbols appear here as lots are entered.</p>')
+ +(priceRows?tbl('<th>Symbol</th><th>Name</th><th>Sector</th>'+thNum("Live")+thNum("Live Prev Close")+'<th>Manual</th><th>Manual Prev Close</th>'+thNum("Price in Use")+thNum("Prev Close in Use"),priceRows):'<p class="note">No symbols yet. Symbols appear here as lots are entered.</p>')
  +'<p class="note">The Pricing menu at the top of the page sets the valuation basis: live price, previous close, or manual. The sets never stand in for each other. What the active set does not have reads Not available. Live prices come from the source chosen in Settings.</p></div>';
  el.querySelector("#d-acct-add").onclick=()=>{
   const name=el.querySelector("#d-acct-name").value.trim(); const note=el.querySelector("#d-acct-note").value.trim();
@@ -409,15 +409,19 @@ async function updateLivePrices(full){
 function renderSettings(){
  const el=document.getElementById("tab-settings");
  el.innerHTML='<div class="panel"><h2>Settings</h2>'
- +'<h3>Price source</h3><p class="note">Where live prices and previous closes come from. CNBC needs nothing. Alpaca reads with your own key, from the IEX feed. Everything happens inside this page.</p>'
+ +'<h3>Page Name</h3><p class="note">What this page is called. It sets the title in the browser tab and the name at the top left of the page. Leave it blank for the standard name.</p>'
+ +'<div class="tblwrap"><table class="formtbl"><colgroup><col style="width:68%"><col style="width:32%"></colgroup><tbody><tr><td><input id="ia-pagename" type="text" placeholder="Consolidated Investment View" autocomplete="off"></td><td><button class="btn2" id="ia-pagename-set">Set Name</button></td></tr></tbody></table></div>'
+ +'<h3>Price Source</h3><p class="note">Where live prices and previous closes come from. CNBC needs nothing. Alpaca reads with your own key, from the IEX feed. Everything happens inside this page.</p>'
  +'<p class="srcrow"><label class="src-opt"><input type="radio" name="ia-source" value="cnbc"> CNBC</label><label class="src-opt"><input type="radio" name="ia-source" value="alpaca"> Alpaca</label></p>'
- +'<h3>Alpaca key</h3><p class="note" id="ia-ak-status"></p>'
+ +'<h3>Alpaca Key</h3><p class="note" id="ia-ak-status"></p>'
  +'<div class="tblwrap"><table class="formtbl"><colgroup><col style="width:34%"><col style="width:34%"><col style="width:32%"></colgroup><tbody><tr><td><input id="ia-ak-id" type="text" placeholder="Key ID" autocomplete="off"></td><td><input id="ia-ak-secret" type="password" placeholder="Secret key" autocomplete="off"></td><td><button class="btn2" id="ia-ak-save">Save Key</button> <button class="btn2" id="ia-ak-del">Delete Key</button></td></tr></tbody></table></div>'
  +'<p class="note">The key is stored only in this browser, on this device. It is never written into this file, and a downloaded copy never carries it. Delete the key before passing this page to anyone else.</p>'
- +'<h3>Download updated copy</h3><p class="note">A fresh copy of this page with your accounts, lots and prices baked into the file. On an iPad: tap the button, tap Download when Safari asks, and the copy lands in the Files app, in Downloads.</p>'
+ +'<h3>Download Updated Copy</h3><p class="note">A fresh copy of this page with your accounts, lots and prices baked into the file. On an iPad: tap the button, tap Download when Safari asks, and the copy lands in the Files app, in Downloads.</p>'
  +'<p><button class="btn" id="ia-download">Download Updated Copy</button></p>'
- +'<h3>Start over</h3><p class="note">Removes every account, lot and price on this device and returns the page to empty.</p>'
+ +'<h3>Start Over</h3><p class="note">Removes every account, lot and price on this device and returns the page to empty.</p>'
  +'<p><button class="btn2" id="ia-reset">Remove All Data</button></p></div>';
+ el.querySelector("#ia-pagename").value=S.pageName||"";
+ el.querySelector("#ia-pagename-set").onclick=()=>{ S.pageName=el.querySelector("#ia-pagename").value.trim(); save(); renderAll("settings"); };
  el.querySelectorAll('input[name="ia-source"]').forEach(r=>{ r.checked=(r.value===(S.source||"cnbc")); r.onchange=()=>{ if(!r.checked) return; S.source=r.value; Object.values(S.symbols).forEach(si=>{ si.live=null; si.livePrev=null; si.liveAt=0; si.liveSrc=""; }); save(); if(S.source!=="alpaca"||alpacaKeys()) updateLivePrices(false); else { priceStatus="Alpaca is the chosen source, but no Alpaca key is saved on this device. Add one below."; renderAll("settings"); } }; });
  const akStatus=()=>{ el.querySelector("#ia-ak-status").textContent=alpacaKeys()?"A key is saved on this device.":"No key is saved on this device."; };
  akStatus();
@@ -433,7 +437,7 @@ function renderSettings(){
   const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="Investment_Analysis_Updated.html"; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),4000);
  };
- el.querySelector("#ia-reset").onclick=()=>{ if(confirm("Remove all accounts, lots and prices from this page on this device?")){ S={accounts:[],lots:[],symbols:{},priceMode:S.priceMode,source:S.source}; save(); renderAll("overview"); } };
+ el.querySelector("#ia-reset").onclick=()=>{ if(confirm("Remove all accounts, lots and prices from this page on this device?")){ S={accounts:[],lots:[],symbols:{},priceMode:S.priceMode,source:S.source,pageName:S.pageName||""}; save(); renderAll("overview"); } };
 }
 function renderMode(){
  document.getElementById("pricing-sel").value=S.priceMode;
@@ -443,9 +447,10 @@ function renderMode(){
  const note=document.getElementById("mode-note");
  if(S.priceMode==="manual"||!lastLive) note.textContent="";
  else { const srcs={}; Object.values(S.symbols).forEach(s=>{ if(s.liveSrc) srcs[s.liveSrc]=(srcs[s.liveSrc]||0)+1; }); const srcName=Object.keys(srcs).sort((a,b)=>srcs[b]-srcs[a])[0]||"";
-  note.textContent=(S.priceMode==="prevclose"?"Previous close · ":"Live · ")+srcName+" · "+new Date(lastLive).toLocaleTimeString(); }
+  note.textContent=(S.priceMode==="prevclose"?"Previous Close · ":"Live · ")+srcName+" · "+new Date(lastLive).toLocaleTimeString(); }
 }
-function renderHeader(){
+function applyName(){ const n=(S.pageName||"").trim(); document.getElementById("page-name").textContent=n||"Consolidated Investment View"; document.title=n||"Investment Analysis"; }
+function renderHeader(){ applyName();
  const hs=document.getElementById("hdr-sub");
  hs.textContent=S.accounts.length?("As of "+fmtDate(todayD().toISOString().slice(0,10))+" \u00B7 "+S.accounts.length+(S.accounts.length===1?" account":" accounts")+" \u00B7 "+C.holdings.length+(C.holdings.length===1?" holding":" holdings")+" \u00B7 "+C.totals.lots+(C.totals.lots===1?" tax lot":" tax lots")):"No data yet. Start on the Data tab.";
 }
