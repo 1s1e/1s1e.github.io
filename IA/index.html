@@ -135,6 +135,10 @@ canvas{max-width:100%;height:auto;display:block;margin:0 auto}
 .scrollbox.scrolling>.tblwrap{margin-left:18px}
 body.slider-right .scrollslider{left:auto;right:0}
 body.slider-right .scrollbox.scrolling>.tblwrap{margin-left:0;margin-right:18px}
+body.slider-off .scrollslider{display:none}
+body.slider-off .scrollbox.scrolling>.tblwrap{margin-left:0;margin-right:0}
+body.boxes-full .tblwrap{overflow:visible;max-height:none}
+body.boxes-full thead th{top:138px}
 .scrollslider{position:absolute;left:0;top:0;bottom:0;width:12px;background:#e8edf2;border-radius:6px;touch-action:none;z-index:2}
 .scrollthumb{position:absolute;left:1px;top:0;width:10px;min-height:28px;background:#94a3b8;border-radius:5px}
 .panel h2.collapsehead{cursor:pointer}
@@ -196,6 +200,7 @@ if(!Array.isArray(S.indices)) S.indices=[{symbol:".DJI",name:"Dow Jones"},{symbo
 if(!Array.isArray(S.watchlist)) S.watchlist=[];
 if(!S.sliderSide) S.sliderSide="left";
 if(S.showInstr===undefined) S.showInstr=true;
+if(!S.boxMode) S.boxMode="scroll";
 if(!Array.isArray(S.rates)) S.rates=[{symbol:"US3M",name:"US 3-Mo",show:true},{symbol:"US2Y",name:"US 2-Yr",show:true},{symbol:"US5Y",name:"US 5-Yr",show:true},{symbol:"US10Y",name:"US 10-Yr",show:true},{symbol:"US30Y",name:"US 30-Yr",show:true}];
 if(!Array.isArray(S.commodities)) S.commodities=[{symbol:"@GC.1",name:"Gold",show:true},{symbol:"@SI.1",name:"Silver",show:true},{symbol:"@CL.1",name:"Crude Oil",show:true},{symbol:"@NG.1",name:"Natural Gas",show:true},{symbol:"@HG.1",name:"Copper",show:true},{symbol:"@C.1",name:"Corn",show:true},{symbol:"@S.1",name:"Soybeans",show:true},{symbol:"@W.1",name:"Wheat",show:true}];
 if(!Array.isArray(S.currencies)) S.currencies=[{symbol:"EUR=",name:"Euro",show:true},{symbol:"JPY=",name:"Japanese Yen",show:true},{symbol:"GBP=",name:"British Pound",show:true},{symbol:"CHF=",name:"Swiss Franc",show:true},{symbol:"AUD=",name:"Australian Dollar",show:true},{symbol:"CAD=",name:"Canadian Dollar",show:true},{symbol:".DXY",name:"Dollar Index",show:true}];
@@ -722,14 +727,17 @@ function renderSettings(){
  +'</div>'
  +'<div class="panel"><h2>Preferences</h2><h3>Page Name</h3><p class="note">Sets the browser tab title and the name at the top left.</p><p class="note instr">Leave blank for the standard name.</p>'
  +'<div class="tblwrap"><table class="formtbl"><colgroup><col style="width:68%"><col style="width:32%"></colgroup><tbody><tr><td><input id="ia-pagename" type="text" placeholder="Consolidated Investment View" autocomplete="off"></td><td><button class="btn2" id="ia-pagename-set">Set Name</button></td></tr></tbody></table></div>'
- +'<h3>Scrollbar</h3><p class="note">Which side of a scrolling box its slider sits on.</p>'
- +'<p><label><input type="radio" name="ia-slider-side" value="left"> Left</label> &nbsp; <label><input type="radio" name="ia-slider-side" value="right"> Right</label></p>'
+ +'<h3>Boxes</h3><p class="note">Table boxes scroll under a cap, or show at full length.</p>'
+ +'<p><label><input type="radio" name="ia-boxes" value="scroll"> Scrollable</label> &nbsp; <label><input type="radio" name="ia-boxes" value="full"> Full Size</label></p>'
+ +'<h3>Scrollbar</h3><p class="note">The slider on a scrolling box: left side, right side, or off.</p>'
+ +'<p><label><input type="radio" name="ia-slider-side" value="left"> Left</label> &nbsp; <label><input type="radio" name="ia-slider-side" value="right"> Right</label> &nbsp; <label><input type="radio" name="ia-slider-side" value="off"> Off</label></p>'
  +'<h3>Instructions</h3><p class="note">The instruction lines under the headings, on every tab.</p>'
  +'<p><label><input type="radio" name="ia-instr" value="on"> On</label> &nbsp; <label><input type="radio" name="ia-instr" value="off"> Off</label></p></div>'
  +'<div class="panel"><h2>Start Over</h2><p class="note">Deletes all accounts, lots and prices stored on this device.</p><p class="warn">Warning: this cannot be undone. Only a backup file you saved can bring the data back.</p><p><button class="btn2" id="ia-reset">Remove All Data</button></p></div>';
  el.querySelector("#ia-pagename").value=S.pageName||"";
  el.querySelectorAll('input[name="ia-slider-side"]').forEach(r=>{ r.checked=(S.sliderSide===r.value); r.onchange=()=>{ S.sliderSide=r.value; applySliderSide(); save(); }; });
  el.querySelectorAll('input[name="ia-instr"]').forEach(r=>{ r.checked=((S.showInstr!==false)===(r.value==="on")); r.onchange=()=>{ S.showInstr=(r.value==="on"); applyInstr(); save(); }; });
+ el.querySelectorAll('input[name="ia-boxes"]').forEach(r=>{ r.checked=(S.boxMode===r.value); r.onchange=()=>{ S.boxMode=r.value; applyBoxMode(); save(); }; });
  const ps=el.querySelector("#pricing-sel"); ps.value=S.priceMode; ps.onchange=()=>{ S.priceMode=ps.value; save(); renderAll(); if(S.priceMode!=="manual"&&S.lots.length) updateLivePrices(false); };
 el.querySelectorAll("[data-xshow]").forEach(cb=>{ cb.onchange=()=>{ const e=(S[cb.getAttribute("data-xshow")]||[]).find(x=>x.symbol===cb.value); if(e){ e.show=cb.checked; save(); renderTicker(); } }; });
  el.querySelectorAll("[data-xrm]").forEach(b=>{ b.onclick=()=>{ const key=b.getAttribute("data-xrm"); if(!confirm("Remove "+b.value+" from the ticker list?")) return; S[key]=S[key].filter(x=>x.symbol!==b.value); save(); renderAll("settings"); }; });
@@ -807,10 +815,11 @@ function renderHeader(){ applyName();
  const hs=document.getElementById("hdr-sub");
  hs.textContent=S.accounts.length?("As of "+fmtDate(todayD().toISOString().slice(0,10))+" \u00B7 "+S.accounts.length+(S.accounts.length===1?" account":" accounts")+" \u00B7 "+C.holdings.length+(C.holdings.length===1?" holding":" holdings")+" \u00B7 "+C.totals.lots+(C.totals.lots===1?" tax lot":" tax lots")):"No data yet. Start on the Data Entry tab.";
 }
-function applySliderSide(){ document.body.classList.toggle("slider-right", S.sliderSide==="right"); }
+function applySliderSide(){ document.body.classList.toggle("slider-right", S.sliderSide==="right"); document.body.classList.toggle("slider-off", S.sliderSide==="off"); }
 function applyInstr(){ document.body.classList.toggle("noinstr", S.showInstr===false); }
+function applyBoxMode(){ document.body.classList.toggle("boxes-full", S.boxMode==="full"); }
 function renderAll(tab){
- applySliderSide(); applyInstr();
+ applySliderSide(); applyInstr(); applyBoxMode();
  C=compute();
  renderHeader(); renderMode();
  renderOverview(); renderHoldings(); renderLots(); renderAccounts(); renderAllocation(); renderGains(); renderQuotes(); renderVerify(); renderData(); renderSettings();
