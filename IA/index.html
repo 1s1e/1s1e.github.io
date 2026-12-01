@@ -62,8 +62,10 @@ tr.total td{font-weight:650;background:#eef2f6;border-top:2px solid #cbd5e1}
 .note{font-size:12.5px;color:#64748b;margin:8px 0}
 .warn{font-size:12.5px;color:#b42318;font-weight:600;min-height:20px;line-height:20px;margin:6px 0 2px;padding-left:19px}
 .controls{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px;align-items:center}
-#d-prices-update{margin-left:auto;margin-right:10px}
-#d-prices-head{margin:0 0 6px}
+#d-prices-update{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:6px}
+#d-prices-update svg{width:13px;height:13px;flex:none}
+#d-prices-status{margin:0}
+#d-prices-bar{margin:0 0 8px}
 #d-prices tbody tr.needdata td{background:#fdecec}
 #d-lots tbody tr.notrec td{background:#fdecec}
 #tab-verify tr.issuerow{cursor:pointer}
@@ -78,13 +80,11 @@ nav.tabs button.tabalert.active .tabbadge{background:#fff;color:#b42318}
 .fixflash{animation:fixpulse .9s ease-in-out 3}
 .dlwarn{cursor:pointer;border:2px solid #e5484d;background:#fdecec}
 .dlwarn h2{color:#b42318}
-#refresh-btn:active{background:#d7e0e8;box-shadow:inset 0 2px 5px rgba(16,34,47,.35)}
+#refresh-btn:active,#d-prices-update:active{background:#d7e0e8;box-shadow:inset 0 2px 5px rgba(16,34,47,.35)}
 #refresh-btn.working,#d-prices-update.working{background:#10222f;color:#fff;box-shadow:inset 0 2px 6px rgba(0,0,0,.55)}
-#refresh-btn.working svg{animation:spin .9s linear infinite}
+#refresh-btn.working svg,#d-prices-update.working svg{animation:spin .9s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .formtbl input[type=checkbox]{width:16px;height:16px;accent-color:#10222f;vertical-align:middle}
-#d-prices-head h2{margin:0}
-@media (max-width:900px){ #d-prices-update{margin-right:7px} }
 .controls button{height:34px;padding:0 11px;border:1px solid #aeb9c4;background:#fff;border-radius:5px;cursor:pointer;font-size:12.5px;white-space:nowrap}
 .controls button.active{background:#10222f;color:#fff}
 .controls button.btn{background:#10222f;color:#fff;border-color:#10222f}
@@ -141,9 +141,12 @@ body.boxes-full .tblwrap{overflow:visible;max-height:none}
 body.boxes-full thead th{top:138px}
 .scrollslider{position:absolute;left:0;top:0;bottom:0;width:12px;background:#e8edf2;border-radius:6px;touch-action:none;z-index:2}
 .scrollthumb{position:absolute;left:1px;top:0;width:10px;min-height:28px;background:#94a3b8;border-radius:5px}
-.panel h2.collapsehead{cursor:pointer}
 body.noinstr .instr{display:none}
 .chev{float:right;color:#33424f;font-size:28px;line-height:1;padding:0 2px}
+body:not(.collapse-on) .chev{display:none}
+body.collapse-on .panel>h2{cursor:pointer}
+body.collapse-on .panel.folded>*:not(h2){display:none}
+.panel.startover>p:not(.note):not(.srcrow){margin:8px 0}
 thead th{position:sticky;top:0;z-index:1}
 .footnotes{max-width:1320px;margin:0 auto;padding:0 20px 34px;color:#52657a;font-size:12px;line-height:1.55}
 .footnotes p{margin:3px 0}
@@ -183,11 +186,16 @@ thead th{position:sticky;top:0;z-index:1}
 <section id="tab-settings"></section>
 </main>
 <footer class="footnotes"><p class="fh">Notes</p>
-<p>1. Cost basis is quantity times purchase price, lot by lot, from the lots on the Data Entry tab. Totals use unrounded values.</p>
-<p>2. Long term means held more than one year; exactly one year is short term.</p>
-<p>3. Wash sales are not tracked. A loss shown here may be disallowed, in whole or in part, under the wash sale rules.</p>
-<p>4. For analysis only, not tax advice. Verify all figures against custodian records and Form 1099-B before filing.</p>
-<p>5. Prices come from the source chosen in Settings: CNBC, read directly by this page, or Alpaca, with your own key from the IEX feed. A value the active basis does not hold reads Not available, is left out of the totals, and is named as left out.</p>
+<p>1. Cost basis is quantity times purchase price, computed lot by lot from the lots entered on the Data Entry tab. Figures are shown rounded; all totals are computed from unrounded values.</p>
+<p>2. Long term means held more than one year. A lot held exactly one year is short term. The term is measured from the purchase date entered for each lot.</p>
+<p>3. Gains and losses are estimates before tax. They take no account of tax brackets, deductions, state taxes, or withholding, and accounts marked Non-Taxable are figured the same way as taxable accounts.</p>
+<p>4. Wash sales are not tracked. A loss shown here may be disallowed, in whole or in part, if the same or a substantially identical security was bought within the wash sale window, in any account.</p>
+<p>5. Dividends, interest, fees, and commissions are not included in any figure. Stock splits and other corporate actions are not applied automatically; the affected lots must be corrected by hand.</p>
+<p>6. Prices come from the source chosen in Settings: CNBC, read directly by this page, or Alpaca, from the IEX feed with your own key. Prices may be delayed and can differ from the custodian's records.</p>
+<p>7. A value the active basis does not hold reads Not available, is left out of the totals, and is named as left out. Manual prices are entered by hand, are not verified, and may be out of date.</p>
+<p>8. Day change is measured against the previous close from the same source. It is not shown in the Manual basis.</p>
+<p>9. All data is stored only in this browser, on this device. Nothing is sent anywhere by this page beyond the price requests themselves. Keep a current backup; clearing the browser's stored data removes everything held here.</p>
+<p>10. For analysis only. This page is not investment advice or tax advice, and it places no trades. Verify all figures against custodian records and Form 1099-B before filing or acting.</p>
 </footer>
 <script type="application/json" id="bakedState">{"accounts": [{"id": 101, "name": "*365", "type": "taxable", "note": "From Schwab PDF Account_x365.pdf, report as of Nov 27, 2026."}, {"id": 102, "name": "*245*", "type": "taxable", "note": "From Schwab PDF Account_x245.pdf, report as of Nov 27, 2026. The account number printed inside the PDF reads *365; the label follows the filename."}, {"id": 103, "name": "*943", "type": "taxable", "note": "From Schwab PDF Account_x943.pdf, report as of Nov 30, 2026."}, {"id": 104, "name": "*323", "type": "taxable", "note": "From Schwab PDF Account_x323.pdf, report as of Nov 30, 2026."}, {"id": 105, "name": "*488", "type": "taxable", "note": "From Schwab PDF Account_x488.pdf, report as of Nov 30, 2026."}, {"id": 106, "name": "Test Account", "type": "taxable", "note": "Test account with sample holdings, added Dec 1, 2026. Delete any time."}], "lots": [{"id": 1001, "acct": 104, "symbol": "MU", "date": "2025-12-30", "qty": 27.0, "price": 295.63}, {"id": 1002, "acct": 104, "symbol": "MU", "date": "2026-04-15", "qty": 0.009, "price": 450.0}, {"id": 1003, "acct": 104, "symbol": "MU", "date": "2026-06-25", "qty": 6.2077, "price": 1227.4997}, {"id": 1004, "acct": 104, "symbol": "MU", "date": "2026-07-21", "qty": 0.0053, "price": 939.6226}, {"id": 1005, "acct": 104, "symbol": "MU", "date": "2026-10-29", "qty": 0.0053, "price": 939.6226}, {"id": 1006, "acct": 104, "symbol": "NVDA", "date": "2024-06-17", "qty": 60.0, "price": 131.85}, {"id": 1007, "acct": 102, "symbol": "AMAT", "date": "2026-10-07", "qty": 384.7832, "price": 519.7731}, {"id": 1008, "acct": 102, "symbol": "AMAT", "date": "2026-10-21", "qty": 244.8879, "price": 408.35}, {"id": 1009, "acct": 102, "symbol": "AMAT", "date": "2026-11-11", "qty": 247.7879, "price": 403.5708}, {"id": 1010, "acct": 102, "symbol": "LLY", "date": "2026-11-13", "qty": 138.9183, "price": 1439.695}, {"id": 1011, "acct": 102, "symbol": "MU", "date": "2026-11-05", "qty": 706.2294, "price": 759.5205}, {"id": 1012, "acct": 102, "symbol": "MU", "date": "2026-11-06", "qty": 71.8441, "price": 695.951}, {"id": 1013, "acct": 102, "symbol": "MU", "date": "2026-11-09", "qty": 135.2565, "price": 739.336}, {"id": 1014, "acct": 102, "symbol": "MU", "date": "2026-11-11", "qty": 258.2344, "price": 774.4899}, {"id": 1015, "acct": 102, "symbol": "MU", "date": "2026-11-11", "qty": 247.4742, "price": 808.165}, {"id": 1016, "acct": 102, "symbol": "SOFI", "date": "2025-10-28", "qty": 2000.0, "price": 29.795}, {"id": 1017, "acct": 102, "symbol": "SOFI", "date": "2026-10-14", "qty": 1417.6755, "price": 14.1076}, {"id": 1018, "acct": 102, "symbol": "SWOXX", "date": "2026-10-09", "qty": 60909.67, "price": 1.0}, {"id": 1019, "acct": 102, "symbol": "SWOXX", "date": "2026-10-30", "qty": 4171.83, "price": 1.0}, {"id": 1020, "acct": 102, "symbol": "SWOXX", "date": "2026-10-30", "qty": 567.76, "price": 1.0}, {"id": 1021, "acct": 102, "symbol": "SWOXX", "date": "2026-10-30", "qty": 673000.0, "price": 1.0}, {"id": 1022, "acct": 102, "symbol": "SWOXX", "date": "2026-11-05", "qty": 4800000.0, "price": 1.0}, {"id": 1023, "acct": 102, "symbol": "SWOXX", "date": "2026-11-10", "qty": 338000.0, "price": 1.0}, {"id": 1024, "acct": 102, "symbol": "SWOXX", "date": "2026-11-24", "qty": 820000.0, "price": 1.0}, {"id": 1025, "acct": 102, "symbol": "VRTX", "date": "2026-11-16", "qty": 367.3195, "price": 544.485}, {"id": 1026, "acct": 103, "symbol": "MU", "date": "2026-06-02", "qty": 105.7443, "price": 1040.2451}, {"id": 1027, "acct": 103, "symbol": "MU", "date": "2026-07-21", "qty": 0.0169, "price": 938.4615}, {"id": 1028, "acct": 103, "symbol": "MU", "date": "2026-10-29", "qty": 0.0167, "price": 949.7006}, {"id": 1029, "acct": 105, "symbol": "DRAM", "date": "2026-06-02", "qty": 298.049, "price": 68.7806}, {"id": 1030, "acct": 101, "symbol": "ALAB", "date": "2026-05-28", "qty": 431.1956, "price": 347.8699}, {"id": 1031, "acct": 101, "symbol": "ALAB", "date": "2026-11-06", "qty": 526.0405, "price": 190.0994}, {"id": 1032, "acct": 101, "symbol": "ALAB", "date": "2026-11-09", "qty": 227.5623, "price": 219.72}, {"id": 1033, "acct": 101, "symbol": "GEV", "date": "2026-07-13", "qty": 19.1763, "price": 1042.9525}, {"id": 1034, "acct": 101, "symbol": "GEV", "date": "2026-11-04", "qty": 60.4446, "price": 827.2028}, {"id": 1035, "acct": 101, "symbol": "GEV", "date": "2026-11-24", "qty": 0.0133, "price": 721.0526}, {"id": 1036, "acct": 101, "symbol": "GOOGL", "date": "2026-10-29", "qty": 355.8802, "price": 280.9934}, {"id": 1037, "acct": 101, "symbol": "GOOGL", "date": "2026-10-29", "qty": 700.1853, "price": 285.6387}, {"id": 1038, "acct": 101, "symbol": "KLAC", "date": "2026-07-13", "qty": 90.592, "price": 220.77}, {"id": 1039, "acct": 101, "symbol": "KLAC", "date": "2026-09-01", "qty": 0.1234, "price": 168.8817}, {"id": 1040, "acct": 101, "symbol": "MRVL", "date": "2026-11-12", "qty": 600.5414, "price": 166.5164}, {"id": 1041, "acct": 101, "symbol": "NVDA", "date": "2026-09-03", "qty": 879.7581, "price": 227.3352}, {"id": 1042, "acct": 101, "symbol": "NVDA", "date": "2026-10-01", "qty": 0.9529, "price": 230.8112}, {"id": 1043, "acct": 101, "symbol": "NVDA", "date": "2026-11-06", "qty": 519.3321, "price": 192.555}, {"id": 1044, "acct": 101, "symbol": "NVDA", "date": "2026-11-12", "qty": 1214.6978, "price": 164.65}, {"id": 1045, "acct": 101, "symbol": "ONTO", "date": "2026-07-13", "qty": 31.746, "price": 315.0}, {"id": 1046, "acct": 101, "symbol": "SNAXX", "date": "2026-04-30", "qty": 1.0, "price": 1.0}, {"id": 1047, "acct": 101, "symbol": "SNAXX", "date": "2026-05-29", "qty": 5283.72, "price": 1.0}, {"id": 1048, "acct": 101, "symbol": "SNAXX", "date": "2026-06-30", "qty": 15.76, "price": 1.0}, {"id": 1049, "acct": 101, "symbol": "SNAXX", "date": "2026-07-31", "qty": 17.43, "price": 1.0}, {"id": 1050, "acct": 101, "symbol": "SNAXX", "date": "2026-08-31", "qty": 15.45, "price": 1.0}, {"id": 1051, "acct": 101, "symbol": "SNAXX", "date": "2026-09-30", "qty": 16.46, "price": 1.0}, {"id": 1052, "acct": 101, "symbol": "SNAXX", "date": "2026-10-30", "qty": 18.18, "price": 1.0}, {"id": 1053, "acct": 101, "symbol": "SWOXX", "date": "2026-10-14", "qty": 1182675.05, "price": 1.0}, {"id": 1054, "acct": 101, "symbol": "SWOXX", "date": "2026-10-30", "qty": 10803.56, "price": 1.0}, {"id": 1055, "acct": 101, "symbol": "SWOXX", "date": "2026-10-30", "qty": 2458.66, "price": 1.0}, {"id": 1056, "acct": 101, "symbol": "SWOXX", "date": "2026-10-30", "qty": 296000.0, "price": 1.0}, {"id": 1057, "acct": 101, "symbol": "SWOXX", "date": "2026-11-05", "qty": 2900000.0, "price": 1.0}, {"id": 1058, "acct": 101, "symbol": "SWOXX", "date": "2026-11-10", "qty": 550000.0, "price": 1.0}, {"id": 1059, "acct": 101, "symbol": "SWOXX", "date": "2026-11-17", "qty": 1199000.0, "price": 1.0}, {"id": 1060, "acct": 101, "symbol": "SWOXX", "date": "2026-11-24", "qty": 605000.0, "price": 1.0}, {"id": 1061, "acct": 101, "symbol": "TSM", "date": "2026-11-10", "qty": 507.421, "price": 394.15}, {"id": 1062, "acct": 101, "symbol": "VOO", "date": "2026-03-10", "qty": 322.1148, "price": 626.6299}, {"id": 1063, "acct": 101, "symbol": "VOO", "date": "2026-04-17", "qty": 766.0, "price": 652.6134}, {"id": 1064, "acct": 101, "symbol": "VOO", "date": "2026-08-07", "qty": 228.2151, "price": 709.8565}, {"id": 1065, "acct": 101, "symbol": "VOO", "date": "2026-11-03", "qty": 288.811, "price": 692.4943}, {"id": 1066, "acct": 101, "symbol": "VOO", "date": "2026-11-04", "qty": 426.7183, "price": 703.0399}, {"id": 1067, "acct": 101, "symbol": "VOO", "date": "2026-11-04", "qty": 708.4352, "price": 705.7808}, {"id": 1068, "acct": 101, "symbol": "VOO", "date": "2026-11-04", "qty": 2839.9572, "price": 704.2359}, {"id": 1069, "acct": 101, "symbol": "VOO", "date": "2026-11-05", "qty": 433.4257, "price": 692.16}, {"id": 1070, "acct": 101, "symbol": "VOO", "date": "2026-11-05", "qty": 728.4817, "price": 686.359}, {"id": 1071, "acct": 101, "symbol": "VOO", "date": "2026-11-06", "qty": 739.459, "price": 676.17}, {"id": 1072, "acct": 101, "symbol": "VOO", "date": "2026-11-06", "qty": 338.0314, "price": 680.41}, {"id": 1073, "acct": 101, "symbol": "VOO", "date": "2026-11-06", "qty": 733.8803, "price": 681.31}, {"id": 1074, "acct": 101, "symbol": "VOO", "date": "2026-11-11", "qty": 714.5715, "price": 699.72}, {"id": 1075, "acct": 101, "symbol": "VOO", "date": "2026-11-17", "qty": 447.3606, "price": 670.5999}, {"id": 1076, "acct": 101, "symbol": "VOO", "date": "2026-11-20", "qty": 307.7325, "price": 649.915}, {"id": 1077, "acct": 106, "symbol": "AAPL", "date": "2024-03-12", "qty": 40, "price": 182.4}, {"id": 1078, "acct": 106, "symbol": "MSFT", "date": "2025-01-21", "qty": 25, "price": 388.1}, {"id": 1079, "acct": 106, "symbol": "AMZN", "date": "2023-08-03", "qty": 60, "price": 141.25}, {"id": 1080, "acct": 106, "symbol": "JPM", "date": "2024-06-17", "qty": 80, "price": 158.9}, {"id": 1081, "acct": 106, "symbol": "XOM", "date": "2022-11-29", "qty": 120, "price": 104.55}, {"id": 1082, "acct": 106, "symbol": "COST", "date": "2025-09-08", "qty": 15, "price": 692.3}, {"id": 1083, "acct": 106, "symbol": "HD", "date": "2025-06-16", "qty": 10, "price": 372.5}, {"id": 1084, "acct": 106, "symbol": "NKE", "date": "2026-02-09", "qty": 20, "price": 68.25}, {"id": 1085, "acct": 106, "symbol": "FAKE", "date": "2026-05-04", "qty": 100, "price": 12.0}], "symbols": {"MU": {"name": "Micron Technology Inc", "sector": "Semiconductors", "live": null, "liveAt": 0, "liveSrc": "", "manual": 690.46}, "NVDA": {"name": "NVIDIA Corporation", "sector": "Semiconductors", "live": null, "liveAt": 0, "liveSrc": "", "manual": 152.55}, "AMAT": {"name": "Applied Materials Inc", "sector": "Semiconductor Equipment", "live": null, "liveAt": 0, "liveSrc": "", "manual": 316.475}, "LLY": {"name": "Eli Lilly & Co", "sector": "Health Care", "live": null, "liveAt": 0, "liveSrc": "", "manual": 1392.335}, "SOFI": {"name": "SoFi Technologies Inc", "sector": "Financials", "live": null, "liveAt": 0, "liveSrc": "", "manual": 13.41}, "SWOXX": {"name": "Schwab Municipal Money Fund", "sector": "Cash & Money Funds", "live": null, "liveAt": 0, "liveSrc": "", "manual": 1.0}, "VRTX": {"name": "Vertex Pharmaceuticals Inc", "sector": "Health Care", "live": null, "liveAt": 0, "liveSrc": "", "manual": 533.65}, "DRAM": {"name": "Roundhill Memory ETF", "sector": "Information Technology", "live": null, "liveAt": 0, "liveSrc": "", "manual": 40.93}, "ALAB": {"name": "Astera Labs Inc", "sector": "Semiconductors", "live": null, "liveAt": 0, "liveSrc": "", "manual": 201.6}, "GEV": {"name": "GE Vernova LLC", "sector": "Industrials", "live": null, "liveAt": 0, "liveSrc": "", "manual": 735.885}, "GOOGL": {"name": "Alphabet Inc - Class A", "sector": "Communication Services", "live": null, "liveAt": 0, "liveSrc": "", "manual": 273.24}, "KLAC": {"name": "KLA Corporation", "sector": "Semiconductor Equipment", "live": null, "liveAt": 0, "liveSrc": "", "manual": 136.82}, "MRVL": {"name": "Marvell Technology Inc", "sector": "Semiconductors", "live": null, "liveAt": 0, "liveSrc": "", "manual": 137.02}, "ONTO": {"name": "Onto Innovation Inc", "sector": "Semiconductor Equipment", "live": null, "liveAt": 0, "liveSrc": "", "manual": 174.785}, "SNAXX": {"name": "Schwab Prime Advantage Money Fund", "sector": "Cash & Money Funds", "live": null, "liveAt": 0, "liveSrc": "", "manual": 1.0}, "TSM": {"name": "Taiwan Semiconductor Manufacturing", "sector": "Semiconductors", "live": null, "liveAt": 0, "liveSrc": "", "manual": 352.27}, "VOO": {"name": "Vanguard S&P 500 ETF", "sector": "Diversified ETF", "live": null, "liveAt": 0, "liveSrc": "", "manual": 667.63}, "AAPL": {"name": "Apple Inc", "sector": "Information Technology", "live": null, "liveAt": 0, "liveSrc": "", "manual": 268.5}, "MSFT": {"name": "Microsoft Corp", "sector": "Information Technology", "live": null, "liveAt": 0, "liveSrc": "", "manual": 512.75}, "AMZN": {"name": "Amazon.com Inc", "sector": "Consumer Discretionary", "live": null, "liveAt": 0, "liveSrc": "", "manual": 228.4}, "JPM": {"name": "JPMorgan Chase & Co", "sector": "Financials", "live": null, "liveAt": 0, "liveSrc": "", "manual": 271.3}, "XOM": {"name": "Exxon Mobil Corp", "sector": "Energy", "live": null, "liveAt": 0, "liveSrc": "", "manual": 118.65}, "COST": {"name": "Costco Wholesale Corp", "sector": "Consumer Staples", "live": null, "liveAt": 0, "liveSrc": "", "manual": 913.2}, "HD": {"name": "Home Depot", "sector": "Unclassified", "live": null, "liveAt": 0, "liveSrc": "", "manual": 385.0}, "NKE": {"name": "Nike", "sector": "Consumer Discretionary", "live": null, "liveAt": 0, "liveSrc": "", "manual": null}, "FAKE": {"name": "", "sector": "Consumer Discretionary", "live": null, "liveAt": 0, "liveSrc": "", "manual": null}}, "indices": [{"symbol": ".DJI", "name": "Dow Jones"}, {"symbol": ".SPX", "name": "S&P 500"}, {"symbol": ".IXIC", "name": "Nasdaq Composite"}, {"symbol": ".RUT", "name": "Russell 2000"}, {"symbol": ".VIX", "name": "VIX"}], "rates": [{"symbol": "US3M", "name": "US 3-Mo", "show": true}, {"symbol": "US2Y", "name": "US 2-Yr", "show": true}, {"symbol": "US5Y", "name": "US 5-Yr", "show": true}, {"symbol": "US10Y", "name": "US 10-Yr", "show": true}, {"symbol": "US30Y", "name": "US 30-Yr", "show": true}], "commodities": [{"symbol": "@GC.1", "name": "Gold", "show": true}, {"symbol": "@SI.1", "name": "Silver", "show": true}, {"symbol": "@CL.1", "name": "Crude Oil", "show": true}, {"symbol": "@NG.1", "name": "Natural Gas", "show": true}, {"symbol": "@HG.1", "name": "Copper", "show": true}, {"symbol": "@C.1", "name": "Corn", "show": true}, {"symbol": "@S.1", "name": "Soybeans", "show": true}, {"symbol": "@W.1", "name": "Wheat", "show": true}], "currencies": [{"symbol": "EUR=", "name": "Euro", "show": true}, {"symbol": "JPY=", "name": "Japanese Yen", "show": true}, {"symbol": "GBP=", "name": "British Pound", "show": true}, {"symbol": "CHF=", "name": "Swiss Franc", "show": true}, {"symbol": "AUD=", "name": "Australian Dollar", "show": true}, {"symbol": "CAD=", "name": "Canadian Dollar", "show": true}, {"symbol": ".DXY", "name": "Dollar Index", "show": true}], "priceMode": "prevclose"}</script>
 <script>
@@ -201,6 +209,7 @@ if(!Array.isArray(S.watchlist)) S.watchlist=[];
 if(!S.sliderSide) S.sliderSide="left";
 if(S.showInstr===undefined) S.showInstr=true;
 if(!S.boxMode) S.boxMode="scroll";
+if(S.collapseOn===undefined) S.collapseOn=true;
 if(!Array.isArray(S.rates)) S.rates=[{symbol:"US3M",name:"US 3-Mo",show:true},{symbol:"US2Y",name:"US 2-Yr",show:true},{symbol:"US5Y",name:"US 5-Yr",show:true},{symbol:"US10Y",name:"US 10-Yr",show:true},{symbol:"US30Y",name:"US 30-Yr",show:true}];
 if(!Array.isArray(S.commodities)) S.commodities=[{symbol:"@GC.1",name:"Gold",show:true},{symbol:"@SI.1",name:"Silver",show:true},{symbol:"@CL.1",name:"Crude Oil",show:true},{symbol:"@NG.1",name:"Natural Gas",show:true},{symbol:"@HG.1",name:"Copper",show:true},{symbol:"@C.1",name:"Corn",show:true},{symbol:"@S.1",name:"Soybeans",show:true},{symbol:"@W.1",name:"Wheat",show:true}];
 if(!Array.isArray(S.currencies)) S.currencies=[{symbol:"EUR=",name:"Euro",show:true},{symbol:"JPY=",name:"Japanese Yen",show:true},{symbol:"GBP=",name:"British Pound",show:true},{symbol:"CHF=",name:"Swiss Franc",show:true},{symbol:"AUD=",name:"Australian Dollar",show:true},{symbol:"CAD=",name:"Canadian Dollar",show:true},{symbol:".DXY",name:"Dollar Index",show:true}];
@@ -411,7 +420,6 @@ function renderGains(){
  el.innerHTML=h;
 }
 let lastQuote=null, qSym="";
-let idxCollapsed=false; try{ idxCollapsed=!!localStorage.getItem("ia_indices_collapsed"); }catch(e){}
 function quoteRow(q){
  const chg=(q.price!=null&&q.prev!=null)? q.price-q.prev : null;
  const pctv=(chg!=null&&q.prev)? chg/q.prev*100 : null;
@@ -421,12 +429,12 @@ function renderQuotes(){
  const el=document.getElementById("tab-quotes");
  const qHead='<!--W:10,26,14,14,12,12--><th>Symbol</th><th>Name</th>'+thNum("Price")+thNum("Previous Close")+thNum("Day Change")+thNum("Day Change %");
  const ticked=(S.indices||[]).filter(x=>x.show!==false);
- let h='<div class="panel"><h2 class="collapsehead" id="q-idx-head">Indices<span class="chev">'+(idxCollapsed?"\u25B8":"\u25BE")+'</span></h2>';
- if(!idxCollapsed&&ticked.length){
+ let h='<div class="panel"><h2>Indices</h2>';
+ if(ticked.length){
   h+=tbl('<!--W:28,18,18,18,18--><th>Index</th>'+thNum("Price")+thNum("Previous Close")+thNum("Day Change")+thNum("Day Change %"),
    ticked.map(x=>{ const chg=(x.live!=null&&x.livePrev!=null)? x.live-x.livePrev : null; const pctv=(chg!=null&&x.livePrev)? chg/x.livePrev*100 : null;
     return '<tr><td>'+esc(x.name||x.symbol)+'</td><td class="num">'+(x.live!=null?x.live.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}):NA)+'</td><td class="num">'+(x.livePrev!=null?x.livePrev.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}):NA)+'</td><td class="num">'+(chg!=null?((chg>=0?"+":"")+chg.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})):NA)+'</td><td class="num">'+(pctv!=null?((pctv>=0?"+":"")+pctv.toFixed(2)+"%"):NA)+'</td></tr>'; }).join(""));
- } else if(!idxCollapsed) {
+ } else {
   h+='<p class="note">No indices are ticked in Settings.</p><p class="note instr">Tick indices on in Settings, under Markets.</p>';
  }
  h+='</div>';
@@ -473,7 +481,6 @@ function renderQuotes(){
    renderQuotes();
   }
  };
- const ih=el.querySelector("#q-idx-head"); if(ih) ih.onclick=()=>{ idxCollapsed=!idxCollapsed; try{ localStorage.setItem("ia_indices_collapsed", idxCollapsed?"1":""); }catch(e){} renderQuotes(); };
  el.querySelector("#q-get").onclick=()=>go(false);
  el.querySelector("#q-add").onclick=()=>go(true);
  inp.onkeydown=e=>{ if(e.key==="Enter") go(false); };
@@ -497,6 +504,18 @@ function addSliders(){
   tr.addEventListener("pointerup", ()=>{ drag=false; });
   tr.addEventListener("pointercancel", ()=>{ drag=false; });
   sync();
+ });
+}
+let foldMap={}; try{ foldMap=JSON.parse(localStorage.getItem("ia_folded")||"{}"); if(localStorage.getItem("ia_indices_collapsed")) foldMap["tab-quotes|Indices"]=true; }catch(e){}
+function saveFold(){ try{ localStorage.setItem("ia_folded", JSON.stringify(foldMap)); }catch(e){} }
+function enhanceCollapse(){
+ document.querySelectorAll("main .panel").forEach(pn=>{
+  if(pn.classList.contains("dlwarn")) return;
+  const h2=pn.querySelector(":scope>h2"); if(!h2||h2.querySelector(".chev")) return;
+  const sec=pn.closest("section"); const key=(sec?sec.id:"")+"|"+h2.textContent.trim();
+  const sp=document.createElement("span"); sp.className="chev"; sp.textContent=foldMap[key]?"▸":"▾"; h2.appendChild(sp);
+  if(foldMap[key]) pn.classList.add("folded");
+  h2.addEventListener("click", ()=>{ if(S.collapseOn===false) return; const now=!pn.classList.contains("folded"); pn.classList.toggle("folded", now); sp.textContent=now?"▸":"▾"; if(now) foldMap[key]=true; else delete foldMap[key]; saveFold(); });
  });
 }
 function notRecognized(){ if(!S.lastMiss||S.lastMiss.src!==(S.source||"cnbc")) return []; const used=new Set(S.lots.map(l=>l.symbol)); return (S.lastMiss.syms||[]).filter(s=>used.has(s)); }
@@ -607,7 +626,7 @@ function renderData(){
  +'<p class="warn" id="d-l-msg"></p>'
  +(lotRows?tbl(lHead,lotRows):"")
  +'</div>'
- +'<div class="panel" id="d-prices"><div class="controls" id="d-prices-head"><h2>Prices</h2><button class="btn" id="d-prices-update">Update Live Prices</button></div><p class="note" id="d-prices-status" style="margin:8px 0 10px">'+esc(priceStatus)+'</p>'
+ +'<div class="panel" id="d-prices"><h2>Prices</h2><div class="controls" id="d-prices-bar"><span class="note" id="d-prices-status">'+esc(priceStatus)+'</span><button class="btn2" id="d-prices-update"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>Update Prices</button></div>'
  +(priceRows?'<div class="tblwrap"><table class="formtbl"><colgroup><col style="width:9%"><col style="width:22%"><col style="width:17%"><col style="width:10%"><col style="width:14%"><col style="width:13%"><col style="width:15%"></colgroup><thead><tr><th>Symbol</th><th>Name</th><th>Sector</th>'+thNum("Live")+thNum("Previous Close")+'<th class="num">Manual</th>'+thNum("Price in Use")+'</tr></thead><tbody>'+priceRows+'</tbody></table></div>':'<p class="note">No symbols yet.</p><p class="note instr">They appear here as lots are entered.</p>')
  +'<p class="note">The Pricing selector in Settings sets the basis: Live, Previous Close or Manual.</p><p class="note instr">The sets never stand in for each other; anything the active set lacks reads Not available.</p></div>';
  el.querySelector("#d-acct-add").onclick=()=>{
@@ -731,13 +750,16 @@ function renderSettings(){
  +'<p><label><input type="radio" name="ia-boxes" value="scroll"> Scrollable</label> &nbsp; <label><input type="radio" name="ia-boxes" value="full"> Full Size</label></p>'
  +'<h3>Scrollbar</h3><p class="note">The slider on a scrolling box: left side, right side, or off.</p>'
  +'<p><label><input type="radio" name="ia-slider-side" value="left"> Left</label> &nbsp; <label><input type="radio" name="ia-slider-side" value="right"> Right</label> &nbsp; <label><input type="radio" name="ia-slider-side" value="off"> Off</label></p>'
+ +'<h3>Collapsible Boxes</h3><p class="note">Boxes fold away from their headings, on every tab.</p>'
+ +'<p><label><input type="radio" name="ia-collapse" value="on"> On</label> &nbsp; <label><input type="radio" name="ia-collapse" value="off"> Off</label></p>'
  +'<h3>Instructions</h3><p class="note">The instruction lines under the headings, on every tab.</p>'
  +'<p><label><input type="radio" name="ia-instr" value="on"> On</label> &nbsp; <label><input type="radio" name="ia-instr" value="off"> Off</label></p></div>'
- +'<div class="panel"><h2>Start Over</h2><p class="note">Deletes all accounts, lots and prices stored on this device.</p><p class="warn">Warning: this cannot be undone. Only a backup file you saved can bring the data back.</p><p><button class="btn2" id="ia-reset">Remove All Data</button></p></div>';
+ +'<div class="panel startover"><h2>Start Over</h2><p class="note">Deletes all accounts, lots and prices stored on this device.</p><p class="warn">Warning: this cannot be undone. Only a backup file you saved can bring the data back.</p><p><button class="btn2" id="ia-reset">Remove All Data</button></p></div>';
  el.querySelector("#ia-pagename").value=S.pageName||"";
  el.querySelectorAll('input[name="ia-slider-side"]').forEach(r=>{ r.checked=(S.sliderSide===r.value); r.onchange=()=>{ S.sliderSide=r.value; applySliderSide(); save(); }; });
  el.querySelectorAll('input[name="ia-instr"]').forEach(r=>{ r.checked=((S.showInstr!==false)===(r.value==="on")); r.onchange=()=>{ S.showInstr=(r.value==="on"); applyInstr(); save(); }; });
  el.querySelectorAll('input[name="ia-boxes"]').forEach(r=>{ r.checked=(S.boxMode===r.value); r.onchange=()=>{ S.boxMode=r.value; applyBoxMode(); save(); }; });
+ el.querySelectorAll('input[name="ia-collapse"]').forEach(r=>{ r.checked=((S.collapseOn!==false)===(r.value==="on")); r.onchange=()=>{ S.collapseOn=(r.value==="on"); applyCollapse(); save(); }; });
  const ps=el.querySelector("#pricing-sel"); ps.value=S.priceMode; ps.onchange=()=>{ S.priceMode=ps.value; save(); renderAll(); if(S.priceMode!=="manual"&&S.lots.length) updateLivePrices(false); };
 el.querySelectorAll("[data-xshow]").forEach(cb=>{ cb.onchange=()=>{ const e=(S[cb.getAttribute("data-xshow")]||[]).find(x=>x.symbol===cb.value); if(e){ e.show=cb.checked; save(); renderTicker(); } }; });
  el.querySelectorAll("[data-xrm]").forEach(b=>{ b.onclick=()=>{ const key=b.getAttribute("data-xrm"); if(!confirm("Remove "+b.value+" from the ticker list?")) return; S[key]=S[key].filter(x=>x.symbol!==b.value); save(); renderAll("settings"); }; });
@@ -818,12 +840,13 @@ function renderHeader(){ applyName();
 function applySliderSide(){ document.body.classList.toggle("slider-right", S.sliderSide==="right"); document.body.classList.toggle("slider-off", S.sliderSide==="off"); }
 function applyInstr(){ document.body.classList.toggle("noinstr", S.showInstr===false); }
 function applyBoxMode(){ document.body.classList.toggle("boxes-full", S.boxMode==="full"); }
+function applyCollapse(){ document.body.classList.toggle("collapse-on", S.collapseOn!==false); }
 function renderAll(tab){
- applySliderSide(); applyInstr(); applyBoxMode();
+ applySliderSide(); applyInstr(); applyBoxMode(); applyCollapse();
  C=compute();
  renderHeader(); renderMode();
  renderOverview(); renderHoldings(); renderLots(); renderAccounts(); renderAllocation(); renderGains(); renderQuotes(); renderVerify(); renderData(); renderSettings();
- addSliders();
+ addSliders(); enhanceCollapse();
  if(tab){ const b=document.getElementById("tabs").children[TABS.findIndex(t=>t[0]===tab)]; if(b)show(tab,b); }
 }
 document.getElementById("refresh-btn").onclick=()=>{ updateLivePrices(true); };
