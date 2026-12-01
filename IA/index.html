@@ -62,6 +62,8 @@ input:focus,select:focus{outline:2px solid #8fb4d6;outline-offset:0}
 .cellbox.num{justify-content:flex-end}
 .cellbox>.clip{min-width:0}
 table td input[type=number]{text-align:right}
+#d-accts th,#d-lots th{padding-left:19px;padding-right:19px}
+@media (max-width:900px){ #d-accts th,#d-lots th{padding-left:16px;padding-right:16px;font-size:10.5px;letter-spacing:0} #d-accts th.num,#d-lots th.num{padding-left:2px} }
 input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
 .formtbl tbody td{height:52px}
 #tab-data .fixtbl tbody td{height:52px}
@@ -344,12 +346,12 @@ function renderData(){
   +'<td><input data-symmanual="'+esc(s)+'" type="number" step="any" value="'+(si.manual!=null?si.manual:"")+'" placeholder="Price"></td>'
   +'<td><input data-symprev="'+esc(s)+'" type="number" step="any" value="'+(si.manualPrev!=null?si.manualPrev:"")+'" placeholder="Prev close"></td>'
   +'<td class="num">'+(ep==null?NA:px4(ep))+'</td><td class="num">'+(pv==null?NA:px4(pv))+'</td></tr>'; }).join("");
- el.innerHTML='<div class="panel"><h2>Accounts</h2>'
+ el.innerHTML='<div class="panel" id="d-accts"><h2>Accounts</h2>'
  +'<div class="tblwrap"><table class="formtbl"><colgroup><col style="width:17%"><col style="width:37%"><col style="width:15%"><col style="width:31%"></colgroup><thead><tr><th>Account Name</th><th>Description</th><th>Type</th><th></th></tr></thead><tbody>'
   +'<tr><td><input id="d-acct-name" type="text" placeholder="For example: Joint Account"></td><td><input id="d-acct-note" type="text" maxlength="80" placeholder="For example: Schwab joint brokerage"></td><td><select id="d-acct-type"><option value="taxable">Taxable</option><option value="nontaxable">Non-Taxable</option></select></td><td><span class="btnrow"><button class="btn" id="d-acct-add">Add Account</button></span></td></tr></tbody></table></div>'
  +(acctRows?'<div class="tblwrap"><table class="formtbl"><colgroup><col style="width:17%"><col style="width:37%"><col style="width:15%"><col style="width:7%"><col style="width:24%"></colgroup><thead><tr><th>Account</th><th>Description</th><th>Type</th>'+thNum("Lots")+'<th></th></tr></thead><tbody>'+acctRows+'</tbody></table></div>':"")
  +'</div>'
- +'<div class="panel"><h2>Lots</h2>'
+ +'<div class="panel" id="d-lots"><h2>Lots</h2>'
  +'<div class="tblwrap"><table class="formtbl"><colgroup><col style="width:17%"><col style="width:10%"><col style="width:13%"><col style="width:12%"><col style="width:12%"><col style="width:18%"><col style="width:18%"></colgroup><thead><tr><th>Account</th><th>Symbol</th><th>Purchased</th><th class="num">Quantity</th><th class="num">Price / Share</th><th class="num">Cost Basis</th><th></th></tr></thead><tbody>'
   +'<tr><td><select id="d-l-acct">'+S.accounts.map(a=>'<option value="'+a.id+'">'+esc(a.name)+'</option>').join("")+'</select></td>'
  +'<td><input id="d-l-symbol" type="text" placeholder="VTI"></td><td><input id="d-l-date" type="date"></td><td><input id="d-l-qty" type="number" step="0.0001"></td><td><input id="d-l-price" type="number" step="0.0001"></td><td><span class="cellbox num" id="d-l-cost"></span></td><td><span class="btnrow"><button class="btn" id="d-l-add">Save Lot</button></span></td></tr></tbody></table></div>'
