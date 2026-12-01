@@ -95,199 +95,20 @@
 <script>
 (function () {
   "use strict";
-  /* The record data each section carries: the type and the latest update
-     of every document, exactly as the record's own page states them.
-     The list itself, the names and the sizes, are read live below. */
-  var ROWS = {
- "RESNEW-2026-005776": [
-  {
-   "name": "250447 LOT 12 BLOCK 47 TWO RIVERS PARCEL D6 PP.pdf",
-   "type": "Site Plans",
-   "size": "447.54 KB",
-   "date": "11/17/2026"
-  },
-  {
-   "name": "Flexible Flashing-EagleRoof-product Information.pdf",
-   "type": "Product Approval Document & Installation Instructions",
-   "size": "264.93 KB",
-   "date": "11/17/2026"
-  },
-  {
-   "name": "Letter-Pasco Co-No caulk at window sill.pdf",
-   "type": "Correspondence",
-   "size": "122.53 KB",
-   "date": "11/17/2026"
-  },
-  {
-   "name": "Termite Letter of Intent TR 01247.pdf",
-   "type": "Other",
-   "size": "143.61 KB",
-   "date": "11/17/2026"
-  },
-  {
-   "name": "Product Approval TR 70's 01247.pdf",
-   "type": "Product Approval Document & Installation Instructions",
-   "size": "63.80 KB",
-   "date": "11/17/2026"
-  },
-  {
-   "name": "Driveway Permit TR 01247.pdf",
-   "type": "Driveway Connection",
-   "size": "1.31 MB",
-   "date": "11/17/2026"
-  },
-  {
-   "name": "TR 01247 Calcs (Rev).pdf",
-   "type": "AC Energy and/or Load Calculations",
-   "size": "457.09 KB",
-   "date": "11/17/2026"
-  },
-  {
-   "name": "Grading TR 01247.pdf",
-   "type": "Drainage Plan",
-   "size": "429.10 KB",
-   "date": "11/17/2026"
-  },
-  {
-   "name": "PCS_Details_FL ZONE-WFL-2020-11-27.pdf",
-   "type": "Construction Plans (Contractor Signed/ NOT Sealed)",
-   "size": "3.57 MB",
-   "date": "11/17/2026"
-  },
-  {
-   "name": "TUG TR 01247.pdf",
-   "type": "Other",
-   "size": "204.50 KB",
-   "date": "11/17/2026"
-  },
-  {
-   "name": "Certified Recorded Copy -Community Declaration.pdf",
-   "type": "Other",
-   "size": "16.73 MB",
-   "date": "11/17/2026"
-  },
-  {
-   "name": "TR Lot-8898-01247-Regalia-RFM-LED Lights.pdf",
-   "type": "Construction Plans (Signed & sealed)",
-   "size": "9.73 MB",
-   "date": "11/17/2026"
-  },
-  {
-   "name": "typar-buildingwrap-installation-guide.pdf",
-   "type": "Manufacturers Installation Instructions",
-   "size": "1.67 MB",
-   "date": "11/17/2026"
-  },
-  {
-   "name": "WFL-Wall Sections and Details.pdf",
-   "type": "Construction Plans (Signed & sealed)",
-   "size": "6.62 MB",
-   "date": "11/17/2026"
-  },
-  {
-   "name": "TR70_8898_01247_NOC.pdf",
-   "type": "Notice of Commencement",
-   "size": "98.70 KB",
-   "date": "11/18/2026"
-  },
-  {
-   "name": "UNSIGNED FEES-2026-005776.pdf",
-   "type": "Mobility Fees",
-   "size": "109.54 KB",
-   "date": "11/24/2026"
-  },
-  {
-   "name": "DCR-2026-005776.pdf",
-   "type": "Approved Supporting Documents",
-   "size": "2.32 MB",
-   "date": "11/24/2026"
-  },
-  {
-   "name": "SIGNED FEES-2026-005776.pdf",
-   "type": "Mobility Fees - Signed",
-   "size": "150.50 KB",
-   "date": "11/30/2026"
-  },
-  {
-   "name": "Building_Permit_SSRS_V1_20261130_092353.pdf",
-   "type": "Permit",
-   "size": "230.78 KB",
-   "date": "11/30/2026"
-  },
-  {
-   "name": "InspectionPlacardCommercialResidential_V3_20261130_092403.pdf",
-   "type": "Document",
-   "size": "79.73 KB",
-   "date": "11/30/2026"
-  },
-  {
-   "name": "APPROVED-RESNEW-2026-005776.pdf",
-   "type": "Approved Plans",
-   "size": "20.10 MB",
-   "date": "11/30/2026"
-  },
-  {
-   "name": "APPROVED DOCUMENTS-RESNEW-2026-005776.pdf",
-   "type": "Approved Supporting Documents",
-   "size": "3.81 MB",
-   "date": "11/30/2026"
-  }
- ],
- "RESPLM-2026-006023": [
-  {
-   "name": "250447 LOT 12 BLOCK 47 TWO RIVERS PARCEL D6 PP.pdf",
-   "type": "Site Plans",
-   "size": "447.54 KB",
-   "date": "11/18/2026"
-  },
-  {
-   "name": "PASCO SPRINKLER PERMIT AFFIDAVIT SIGNED (1).pdf",
-   "type": "Sprinkler Affidavit",
-   "size": "198.47 KB",
-   "date": "11/18/2026"
-  },
-  {
-   "name": "PASCO LANDSCAPE CHECKLIST SIGNED.pdf",
-   "type": "Landscape and Irrigation Compliance and Checklist",
-   "size": "107.36 KB",
-   "date": "11/18/2026"
-  },
-  {
-   "name": "Building_Permit_SSRS_V1_20261118_094321.pdf",
-   "type": "Permit",
-   "size": "224.01 KB",
-   "date": "11/18/2026"
-  },
-  {
-   "name": "InspectionPlacardCommercialResidential_V3_20261118_094332.pdf",
-   "type": "Document",
-   "size": "68.07 KB",
-   "date": "11/18/2026"
-  }
- ],
- "STMWTR-2026-004185": [
-  {
-   "name": "PCStormwaterPermit_V2_Converted_20261124_105747.pdf",
-   "type": "Permit",
-   "size": "61.23 KB",
-   "date": "11/24/2026"
-  },
-  {
-   "name": "InspectionPlacardCommercialResidential_V3_20261124_105755.pdf",
-   "type": "Document",
-   "size": "69.10 KB",
-   "date": "11/24/2026"
-  }
- ]
-};
-
+  /* The lists are rendered from the secure viewer manifest alone:
+     every document's name, type, size and date stand in the
+     manifest, and this page reads them live at view time. */
   function fmtSize(b) {
     if (b < 1024 * 1024) return (b / 1024).toFixed(2) + " KB";
     return (b / 1048576).toFixed(2) + " MB";
   }
+  function fmtDate(s) {
+    var p = s.split("-");
+    return p[1] + "/" + p[2] + "/" + p[0];
+  }
   function dateKey(s) {
-    var p = s.split("/");
-    return (+p[2]) * 10000 + (+p[0]) * 100 + (+p[1]);
+    var p = s.split("-");
+    return (+p[0]) * 10000 + (+p[1]) * 100 + (+p[2]);
   }
   function fail(listing) {
     var box = listing.querySelector(".lrows");
@@ -325,72 +146,54 @@
     });
     document.querySelectorAll(".listing").forEach(function (listing) {
       var rid = listing.getAttribute("data-record");
-      try {
-        var docs = manifest.records[rid];
-        var rows = ROWS[rid];
-        if (!docs || !rows) throw new Error("record missing");
-        var live = {};
-        var ids = {};
-        docs.forEach(function (d) {
-          var src = d.aliasOf ? byId[d.aliasOf] : d;
-          if (!src) throw new Error("alias unresolved");
-          live[d.name] = src.bytes;
-          ids[d.name] = src.id;
-        });
-        if (Object.keys(live).length !== rows.length) throw new Error("count mismatch");
-        rows.forEach(function (r) {
-          if (!(r.name in live)) throw new Error("name mismatch");
-          if (fmtSize(live[r.name]) !== r.size) throw new Error("size mismatch");
-        });
-        var sorted = rows.slice().sort(function (a, b) {
-          var d = dateKey(a.date) - dateKey(b.date);
-          if (d) return d;
-          if (a.type !== b.type) return a.type < b.type ? -1 : 1;
-          return a.name < b.name ? -1 : (a.name > b.name ? 1 : 0);
-        });
-        var head = listing.closest(".recsec").querySelector(".lcount");
-        head.textContent = sorted.length + (sorted.length === 1 ? " Document" : " Documents");
-        var box = listing.querySelector(".lrows");
-        var table = document.createElement("table");
-        table.className = "docs";
-        var thead = document.createElement("thead");
-        var htr = document.createElement("tr");
-        [["Name", ""], ["Type", ""], ["Size", "num"], ["Date", "num"]].forEach(function (h) {
-          var th = document.createElement("th");
-          if (h[1]) th.className = h[1];
-          th.textContent = h[0];
-          htr.appendChild(th);
-        });
-        thead.appendChild(htr);
-        table.appendChild(thead);
-        var tbody = document.createElement("tbody");
-        sorted.forEach(function (r) {
-          var row = document.createElement("tr");
-          var nm = document.createElement("td");
-          nm.className = "dn";
-          var lk = document.createElement("a");
-          lk.href = "https://1s1e.com/secure/permits/#doc-" + rid + "-" + ids[r.name];
-          lk.textContent = r.name;
-          nm.appendChild(lk);
-          var tc = document.createElement("td");
-          tc.textContent = r.type;
-          var sz = document.createElement("td");
-          sz.className = "num";
-          sz.textContent = r.size;
-          var dt = document.createElement("td");
-          dt.className = "num";
-          dt.textContent = r.date;
-          row.appendChild(nm);
-          row.appendChild(tc);
-          row.appendChild(sz);
-          row.appendChild(dt);
-          tbody.appendChild(row);
-        });
-        table.appendChild(tbody);
-        box.appendChild(table);
-      } catch (e) {
-        fail(listing);
-      }
+      var docs = manifest.records[rid] || [];
+      var sorted = docs.slice().sort(function (a, b) {
+        var d = dateKey(a.date) - dateKey(b.date);
+        if (d) return d;
+        if (a.type !== b.type) return a.type < b.type ? -1 : 1;
+        return a.name < b.name ? -1 : (a.name > b.name ? 1 : 0);
+      });
+      var head = listing.closest(".recsec").querySelector(".lcount");
+      head.textContent = sorted.length + (sorted.length === 1 ? " Document" : " Documents");
+      var box = listing.querySelector(".lrows");
+      var table = document.createElement("table");
+      table.className = "docs";
+      var thead = document.createElement("thead");
+      var htr = document.createElement("tr");
+      [["Name", ""], ["Type", ""], ["Size", "num"], ["Date", "num"]].forEach(function (h) {
+        var th = document.createElement("th");
+        if (h[1]) th.className = h[1];
+        th.textContent = h[0];
+        htr.appendChild(th);
+      });
+      thead.appendChild(htr);
+      table.appendChild(thead);
+      var tbody = document.createElement("tbody");
+      sorted.forEach(function (d) {
+        var src = d.aliasOf ? byId[d.aliasOf] : d;
+        var row = document.createElement("tr");
+        var nm = document.createElement("td");
+        nm.className = "dn";
+        var lk = document.createElement("a");
+        lk.href = "https://1s1e.com/secure/permits/#doc-" + rid + "-" + src.id;
+        lk.textContent = d.name;
+        nm.appendChild(lk);
+        var tc = document.createElement("td");
+        tc.textContent = d.type;
+        var sz = document.createElement("td");
+        sz.className = "num";
+        sz.textContent = fmtSize(src.bytes);
+        var dt = document.createElement("td");
+        dt.className = "num";
+        dt.textContent = fmtDate(d.date);
+        row.appendChild(nm);
+        row.appendChild(tc);
+        row.appendChild(sz);
+        row.appendChild(dt);
+        tbody.appendChild(row);
+      });
+      table.appendChild(tbody);
+      box.appendChild(table);
     });
     landOnFragment();
   }).catch(function () {
