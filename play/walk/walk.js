@@ -7,10 +7,10 @@
 // figure and the Shadow Study recipe are not part of this sample.
 // Doors built on this page only (the shared model is untouched): the
 // front pair at the foyer, hinged and swinging in, and the corner pocket
-// sliders between the Lounge and the Lanai: four panels on the long wall
-// pocketing west, two on the corner return parking in the pocket recess
-// on the Lanai side of the Dining Room wall mass, and no post at the
-// corner, as the plans draw it.
+// sliders between the Lounge and the Lanai: three panels of 1.239 m on
+// the long wall pocketing west, two on the corner return parking in
+// the pocket recess on the Lanai side of the Dining Room wall mass,
+// and no post at the corner, as the plans draw it.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -416,9 +416,16 @@ function collideWater(pos) {
 // ------------------------------------------------------------ doors (this page only)
 // Front pair: the model's own static leaf geometry at the foyer entry,
 // lifted out of the shared meshes and rehung on pivots at the jambs.
-// Sliders: a corner system on one button. Four framed glass panels on
-// parallel tracks in the lounge / lanai wall plane, all pocketing west
-// into the model's west pocket; two more on the corner return, parking
+// Sliders: a corner system on one button. Three framed glass panels of
+// 1.239 m each on parallel tracks in the lounge / lanai wall plane,
+// tiling the model's opening between its jambs (x 8.56 to 12.28) as the
+// Floor 1 plan draws them, all pocketing west into the model's west
+// pocket (the plan's north slot), where the parked stack at centre
+// x 7.76 stands fully inside the pocket housing, west of the jamb
+// face (x 8.534) and enclosed by the slab's faces on both sides (room
+// face z -18.669, lanai face z -18.898, probed from the model), so no
+// panel stands in the wall line at the end of the opening; two more
+// on the corner return, parking
 // in the recess on the Lanai side of the Dining Room wall mass: the
 // panels travel past the end of the return opening into the slot west
 // of the wall mass and stand there stacked with their bypass overlap,
@@ -431,13 +438,13 @@ function collideWater(pos) {
 // to 12.192, z -22.170 to -21.948, full height, solid in collision.
 const frontDoors = { open: false, t: 0, west: null, east: null };
 const sliderDoors = { open: false, t: 0, panels: [], returnPanels: [] };
-const SLIDER_TRACKS = [-18.838, -18.806, -18.774, -18.742];
-const SLIDER_CLOSED = [9.0025, 9.9475, 10.8925, 11.8375];
-const SLIDER_OPEN = [7.5025, 7.5025, 7.5025, 7.5025];
+const SLIDER_TRACKS = [-18.838, -18.790, -18.742];
+const SLIDER_CLOSED = [9.1795, 10.4185, 11.6575];
+const SLIDER_OPEN = [7.76, 7.76, 7.76];
 const RETURN_TRACKS = [12.112, 12.145];
 const RETURN_CLOSED = [-19.2775, -20.2225];
 const RETURN_OPEN = [-20.048, -20.503];
-const SLIDER_W = 0.945, SLIDER_H = 3.01;
+const SLIDER_W = 0.945, LONG_W = 1.239, SLIDER_H = 3.01;
 const FRONT_SWING = THREE.MathUtils.degToRad(100);
 function ease(t) { return t * t * (3 - 2 * t); }
 function applyFront(e) {
@@ -489,7 +496,7 @@ function rebuildDoorTris() {
     doorTrisDynamic.push(...boxTrisRotY(-0.445, 1.21, 0, 0.445, 1.21, 0.035, -e * FRONT_SWING, 11.98, -7.11));
   }
   sliderDoors.panels.forEach((p, i) => {
-    doorTrisDynamic.push(...boxTris(p.position.x, 0.02 + SLIDER_H / 2, SLIDER_TRACKS[i], SLIDER_W / 2, SLIDER_H / 2, 0.02));
+    doorTrisDynamic.push(...boxTris(p.position.x, 0.02 + SLIDER_H / 2, SLIDER_TRACKS[i], LONG_W / 2, SLIDER_H / 2, 0.02));
   });
   sliderDoors.returnPanels.forEach((p, i) => {
     doorTrisDynamic.push(...boxTris(RETURN_TRACKS[i], 0.02 + SLIDER_H / 2, p.position.z, 0.02, SLIDER_H / 2, SLIDER_W / 2));
@@ -636,9 +643,9 @@ function findMeshes(root, name) {
   o.traverse((c) => { if (c.isMesh) out.push(c); });
   return out;
 }
-function buildPanel(frameMat, glassMat) {
+function buildPanel(frameMat, glassMat, w = SLIDER_W) {
   const g = new THREE.Group();
-  const t = 0.028, w = SLIDER_W, h = SLIDER_H;
+  const t = 0.028, h = SLIDER_H;
   const rail = (bw, bh, x, y) => {
     const m = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, t), frameMat);
     m.position.set(x, y, 0); m.castShadow = true; m.receiveShadow = true; g.add(m);
@@ -744,7 +751,7 @@ function loadModel() {
 
     // --- the sliders: a corner system. Clear the model's fixed glazing
     // and frame out of the long opening and the corner return, take the
-    // stucco corner pier out below the header band, then hang four
+    // stucco corner pier out below the header band, then hang three
     // pocket panels on the long wall and two on the return ---
     for (const mesh of findMeshes(gltfScene, 'f1__glass')) {
       splitMesh(mesh, gltfScene, (c, va, vb, vc) => {
@@ -773,7 +780,7 @@ function loadModel() {
     const glassSrc = (findMeshes(gltfScene, 'f1__glass')[0] || {}).material;
     const glassMat = glassSrc ? glassSrc.clone() : new THREE.MeshStandardMaterial({ color: 0x9db8c4 });
     sliderDoors.panels = SLIDER_CLOSED.map((cx, i) => {
-      const p = buildPanel(frameMat, glassMat);
+      const p = buildPanel(frameMat, glassMat, LONG_W);
       p.position.set(cx, 0.02, SLIDER_TRACKS[i]);
       modelGroup.add(p);
       return p;
