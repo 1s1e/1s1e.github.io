@@ -61,12 +61,15 @@ const ROOMS = [
   { f: 1, t: 'Spa', s: '9′-0″ × 5′-0″', u: -7, v: 22, p: 8, pool: true, z: 2.5 },
   { f: 1, t: 'Sun Shelf', s: '11′-0″ × 6′-0″', u: -14.5, v: 40, p: 7, pool: true, z: 1 },
   { f: 1, t: 'Steps', u: -14.5, v: 11.5, p: 6, pool: true, z: 1 },
-  { f: 1, t: 'Screen Enclosure', s: '54′-0″ × 30′-0″', u: -3.5, v: 8, p: 7, pool: true, z: 1 },
+  { f: 1, t: 'Pool Terrace', s: '54′-0″ × 30′-0″', u: -3.5, v: 8, p: 7, pool: true, z: 1 },
+  { f: 1, t: 'Rock Bed', s: '5′-0″ × 3′-0″', u: -22.6, v: 40.5, p: 6, pool: true, z: 1 },
+  { f: 1, t: 'Rock Bed', s: '5′-0″ × 3′-0″', u: -22.6, v: 11.4, p: 6, pool: true, z: 1 },
   { f: 2, t: 'Loft', s: '14′-11″ × 24′-10″', u: 34.2, v: 23, p: 9 },
   { f: 2, t: 'Theater', s: '15′-0″ × 16′-6″', u: 30, v: 7.8, p: 9 },
   { f: 2, t: 'Studio', s: '13′-2″ × 16′-0″', u: 34.5, v: 47.3, p: 9 },
   { f: 2, t: 'Equipment Room', u: 43.5, v: 7.5, p: 6 },
   { f: 2, t: 'Studio Bath', u: 36.5, v: 38.3, p: 6 },
+  { f: 2, t: 'Studio Closet', u: 28.7, v: 39.2, p: 5 },
 ];
 
 const canvas = document.getElementById('view');
@@ -347,8 +350,8 @@ function ensureBase(key) {
 }
 // overlays: the /lot stack, its names, order and defaults
 const OV_DEFS = [
-  { key: 'interior', file: '11-floor-plan-house.png', rect: PLAN_RECT, ord: 4, on: true },
-  { key: 'exterior', file: '12-floor-plan-pool.png', rect: PLAN_RECT, ord: 5, on: true },
+  { key: 'floor1', file: '11-floor-plan-floor-1.png', rect: PLAN_RECT, ord: 4, on: true },
+  { key: 'floor2', file: '12-floor-plan-floor-2.png', rect: PLAN_RECT, ord: 5, on: false },
   { key: 'property', file: '03-property-lines.png', detail: '03-property-lines-detail.png', rect: LOT_FRAME, ord: 6, on: true },
   { key: 'surveylines', file: '08-survey-lines.png', rect: DETAIL_RECT, ord: 7, on: false },
   { key: 'surveydata', file: '09-survey-data.png', rect: DETAIL_RECT, ord: 8, on: false },
@@ -386,7 +389,7 @@ function preloadSurvey() {
   step(0);
 }
 const ovMeshes = {};
-function layerY(d) { return (d.key === 'interior' || d.key === 'exterior') ? 0.02 : 0.012 + d.ord * 0.0012; }
+function layerY(d) { return d.key === 'floor1' ? 0.02 : d.key === 'floor2' ? 0.02 + 0.0012 : 0.012 + d.ord * 0.0012; }
 function ensureOverlay(d) {
   if (ovMeshes[d.key]) return ovMeshes[d.key];
   const g = new THREE.Group();
@@ -1109,7 +1112,7 @@ for (const d of OV_DEFS) {
 // detail sheet alike. A slider moved above zero on a layer that is off
 // turns that layer on, as the Lot Viewer's sliders do.
 const LAYER_GROUPS = [
-  ['interior', 'exterior'],
+  ['floor1', 'floor2'],
   ['property', 'surveylines', 'surveydata'],
   ['flood', 'floodmap', 'floodold', 'floodmapold'],
   ['mhside', 'mhback', 'mhfront', 'mhcorner', 'meside', 'meback', 'mecorner'],
