@@ -102,7 +102,6 @@ canvas{max-width:100%;height:auto;display:block;margin:0 auto}
 .brow .bt{flex:1;background:#eef2f6;border-radius:3px;height:14px;overflow:hidden}
 .brow .bf{height:100%;background:#2e5a7d}
 .brow .bv{flex:0 0 118px;text-align:right;font-variant-numeric:tabular-nums;font-size:12.5px;white-space:nowrap}
-#asof-note{font-size:12px;color:#a9bccb;white-space:nowrap}
 .tblwrap{overflow:auto;max-height:64vh}
 thead th{position:sticky;top:0;z-index:1}
 .footnotes{max-width:1320px;margin:0 auto;padding:0 20px 34px;color:#52657a;font-size:12px;line-height:1.55}
@@ -123,7 +122,7 @@ thead th{position:sticky;top:0;z-index:1}
 </style></head><body>
 <div class="topbar"><header>
 <div><h1 id="page-name">Consolidated Investment View</h1><div class="sub" id="hdr-sub">No data yet. Start on the Data tab.</div></div>
-<div class="modewrap"><span class="lights"><span class="light"><span class="ldot" id="light-quotes"></span>Live Quotes</span><span class="light"><span class="ldot" id="light-system"></span>System Data</span></span><span id="mode-note"></span><span id="asof-note"></span><button class="btn2" id="refresh-btn" type="button">Update Prices</button></div>
+<div class="modewrap"><span class="lights"><span class="light"><span class="ldot" id="light-quotes"></span>Live Quotes</span><span class="light"><span class="ldot" id="light-system"></span>System Data</span></span><span id="mode-note"></span><button class="btn2" id="refresh-btn" type="button">Update Prices</button></div>
 </header>
 <div class="samplebar">IA &middot; Testing &middot; Schwab accounts from the PDFs, plus a test account &middot; Pricing: live price, previous close, or manual &middot; A missing price reads Not available</div>
 <nav class="tabs" id="tabs"></nav></div>
@@ -565,8 +564,6 @@ function renderLights(){
 function renderMode(){
  const psel=document.getElementById("pricing-sel"); if(psel) psel.value=S.priceMode;
  renderLights();
- const t=new Date(); const iso=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");
- document.getElementById("asof-note").textContent="As of "+fmtDate(iso);
  const lastLive=Math.max(0,...Object.values(S.symbols).map(s=>s.liveAt||0));
  const note=document.getElementById("mode-note");
  if(S.priceMode==="manual"||!lastLive) note.textContent="";
