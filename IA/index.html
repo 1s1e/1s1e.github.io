@@ -67,9 +67,6 @@ input:focus,select:focus{outline:2px solid #8fb4d6;outline-offset:0}
 .cellbox>.clip{min-width:0}
 table td input[type=number]{text-align:right}
 #d-accts th,#d-lots th{padding-left:19px;padding-right:19px}
-#tab-settings h3,#tab-settings .panel>p{padding-left:19px}
-#tab-settings .formtbl td:first-child{padding-left:19px}
-@media (max-width:900px){ #tab-settings h3,#tab-settings .panel>p{padding-left:16px} #tab-settings .formtbl td:first-child{padding-left:16px} }
 @media (max-width:900px){ #d-accts th,#d-lots th{padding-left:16px;padding-right:16px;font-size:11px;letter-spacing:0} #d-accts th.num,#d-lots th.num{padding-left:2px} #d-accts .warn,#d-lots .warn{padding-left:16px} }
 @media (max-width:900px){ thead th{font-size:11px;letter-spacing:0} }
 input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
@@ -154,14 +151,15 @@ const pct=n=>n.toFixed(2)+"%";
 const pNA=v=>v==null?NA:pct(v);
 const qty4=n=>(+n).toLocaleString("en-US",{minimumFractionDigits:4,maximumFractionDigits:4});
 const px4=n=>"$"+(+n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:4});
+const pxF4=n=>"$"+(+n).toLocaleString("en-US",{minimumFractionDigits:4,maximumFractionDigits:4});
 const DAY=86400000;
 function pDate(s){ const q=String(s).split("-"); return new Date(+q[0],+q[1]-1,+q[2]); }
 function fmtDate(s){ if(!s)return ""; const q=String(s).split("-"); if(q.length<3)return s; return ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][+q[1]-1]+" "+(+q[2])+", "+q[0]; }
 function todayD(){ const t=new Date(); return new Date(t.getFullYear(),t.getMonth(),t.getDate()); }
 function ltDateOf(s){ const d=pDate(s); const a=new Date(d.getFullYear()+1,d.getMonth(),d.getDate()); a.setDate(a.getDate()+1); return a; }
-function symInfo(sym){ return S.symbols[sym]||(S.symbols[sym]={name:"",sector:"Unclassified",live:null,liveAt:0,liveSrc:"",livePrev:null,manual:null,manualPrev:null}); }
+function symInfo(sym){ return S.symbols[sym]||(S.symbols[sym]={name:"",sector:"Unclassified",live:null,liveAt:0,liveSrc:"",livePrev:null,manual:null}); }
 function effPrice(sym){ const si=S.symbols[sym]||{}; const v=S.priceMode==="live"?si.live:(S.priceMode==="prevclose"?si.livePrev:si.manual); return v==null?null:+v; }
-function effPrev(sym){ const si=S.symbols[sym]||{}; const v=S.priceMode==="live"?si.livePrev:(S.priceMode==="manual"?si.manualPrev:null); return v==null?null:+v; }
+function effPrev(sym){ const si=S.symbols[sym]||{}; const v=S.priceMode==="live"?si.livePrev:null; return v==null?null:+v; }
 function basisLabel(){ return S.priceMode==="live"?"Live price":(S.priceMode==="prevclose"?"Previous close":"Manual"); }
 let C=null;
 function compute(){
@@ -205,7 +203,7 @@ function compute(){
 }
 const tabsEl=document.getElementById("tabs");
 TABS.forEach(([id,label],i)=>{ const b=document.createElement("button"); b.textContent=label; if(i===0)b.classList.add("active"); b.onclick=()=>show(id,b); tabsEl.appendChild(b); });
-function show(id,btn){ document.querySelectorAll("nav.tabs button").forEach(x=>x.classList.remove("active")); if(btn)btn.classList.add("active"); document.querySelectorAll("main section").forEach(s=>s.classList.remove("active")); document.getElementById("tab-"+id).classList.add("active"); if(id==="allocation")drawPies(); }
+function show(id,btn){ try{ localStorage.setItem("ia_active_tab",id); }catch(e){} document.querySelectorAll("nav.tabs button").forEach(x=>x.classList.remove("active")); if(btn)btn.classList.add("active"); document.querySelectorAll("main section").forEach(s=>s.classList.remove("active")); document.getElementById("tab-"+id).classList.add("active"); if(id==="allocation")drawPies(); }
 function emptyNote(title){ return '<div class="panel"><h2>'+title+'</h2><p class="note">Nothing to show yet. Create an account and enter lots on the Data tab.</p></div>'; }
 function tbl(head,rows,totalRow){ let cg=""; const m=head.match(/^<!--W:([\d,]+)-->/); if(m){ head=head.slice(m[0].length); cg='<colgroup>'+m[1].split(",").map(x=>'<col style="width:'+x+'%">').join("")+'</colgroup>'; } return '<div class="tblwrap"><table class="fixtbl">'+cg+'<thead><tr>'+head+'</tr></thead><tbody>'+rows+(totalRow||"")+'</tbody></table></div>'; }
 function thNum(label){ return '<th class="num">'+label+'</th>'; }
@@ -255,7 +253,7 @@ function renderLots(){
  const rows=[...C.lots].sort((a,b)=>a.date<b.date?-1:1);
  el.innerHTML='<div class="panel"><h2>Tax Lots &middot; '+rows.length+'</h2>'
  +tbl('<!--W:13,7,10,9,8,9,10,9,10,9,6--><th>Account</th><th>Symbol</th><th>Purchased</th><th>Holding</th>'+thNum("Quantity")+thNum("Price / Share")+thNum("Cost Basis")+thNum("Current Price")+thNum("Market Value")+thNum("Gain / Loss")+'<th>Class</th>',
-  rows.map(l=>'<tr><td>'+esc(C.acctName(l.acct))+'</td><td><b>'+esc(l.symbol)+'</b></td><td>'+fmtDate(l.date)+'</td><td>'+l.holding+'</td><td class="num">'+qty4(l.qty)+'</td><td class="num">'+px4(l.price)+'</td><td class="num">'+fmt(l.cost)+'</td><td class="num">'+(l.cur==null?NA:px4(l.cur))+'</td><td class="num">'+mNA(l.market)+'</td><td class="num">'+nNA(l.gain)+'</td><td>'+(l.isLT?"Long term":"Short term")+'</td></tr>').join(""),
+  rows.map(l=>'<tr><td>'+esc(C.acctName(l.acct))+'</td><td><b>'+esc(l.symbol)+'</b></td><td>'+fmtDate(l.date)+'</td><td>'+l.holding+'</td><td class="num">'+qty4(l.qty)+'</td><td class="num">'+px4(l.price)+'</td><td class="num">'+fmt(l.cost)+'</td><td class="num">'+(l.cur==null?NA:fmt(l.cur))+'</td><td class="num">'+mNA(l.market)+'</td><td class="num">'+nNA(l.gain)+'</td><td>'+(l.isLT?"Long term":"Short term")+'</td></tr>').join(""),
   '<tr class="total"><td colspan="6">Total</td><td class="num">'+fmt(C.totals.cost)+'</td><td></td><td class="num">'+mNA(C.totals.market)+'</td><td class="num">'+nNA(C.totals.gain)+'</td><td></td></tr>')
  +'</div>';
 }
@@ -274,7 +272,7 @@ function renderAccounts(){
    '<tr class="total"><td colspan="4">Account total</td><td class="num">'+fmt(agg.cost)+'</td><td class="num">'+mNA(agg.market)+'</td><td class="num">'+nNA(agg.gain)+'</td></tr>')
   +'<h3>Lots</h3>'
   +tbl('<!--W:8,11,10,9,10,12,12,14,14--><th>Symbol</th><th>Purchased</th><th>Holding</th>'+thNum("Quantity")+thNum("Price / Share")+thNum("Cost Basis")+thNum("Current Price")+thNum("Market Value")+thNum("Gain / Loss"),
-   ls.map(l=>'<tr><td><b>'+esc(l.symbol)+'</b></td><td>'+fmtDate(l.date)+'</td><td>'+l.holding+'</td><td class="num">'+qty4(l.qty)+'</td><td class="num">'+px4(l.price)+'</td><td class="num">'+fmt(l.cost)+'</td><td class="num">'+(l.cur==null?NA:px4(l.cur))+'</td><td class="num">'+mNA(l.market)+'</td><td class="num">'+nNA(l.gain)+'</td></tr>').join(""))
+   ls.map(l=>'<tr><td><b>'+esc(l.symbol)+'</b></td><td>'+fmtDate(l.date)+'</td><td>'+l.holding+'</td><td class="num">'+qty4(l.qty)+'</td><td class="num">'+px4(l.price)+'</td><td class="num">'+fmt(l.cost)+'</td><td class="num">'+(l.cur==null?NA:fmt(l.cur))+'</td><td class="num">'+mNA(l.market)+'</td><td class="num">'+nNA(l.gain)+'</td></tr>').join(""))
   +'</div>';
  });
  el.innerHTML=h;
@@ -353,10 +351,9 @@ function renderData(){
  const priceRows=symsUsed.map(s=>{ const si=symInfo(s); const ep=effPrice(s), pv=effPrev(s);
   return '<tr><td><b>'+esc(s)+'</b></td><td><input data-symname="'+esc(s)+'" type="text" value="'+esc(si.name||"")+'" placeholder="Name"></td>'
   +'<td><select data-symsector="'+esc(s)+'">'+SECTORS.map(x=>'<option '+(si.sector===x?"selected":"")+'>'+x+'</option>').join("")+'</select></td>'
-  +'<td class="num">'+(si.live!=null?px4(si.live):NA)+'</td>'
-  +'<td class="num">'+(si.livePrev!=null?px4(si.livePrev):NA)+'</td>'
+  +'<td class="num">'+(si.live!=null?pxF4(si.live):NA)+'</td>'
+  +'<td class="num">'+(si.livePrev!=null?pxF4(si.livePrev):NA)+'</td>'
   +'<td><input data-symmanual="'+esc(s)+'" type="number" step="any" value="'+(si.manual!=null?si.manual:"")+'" placeholder="Price"></td>'
-  +'<td><input data-symprev="'+esc(s)+'" type="number" step="any" value="'+(si.manualPrev!=null?si.manualPrev:"")+'" placeholder="Prev close"></td>'
   +'<td class="num">'+(ep==null?NA:px4(ep))+'</td><td class="num">'+(pv==null?NA:px4(pv))+'</td></tr>'; }).join("");
  const lHead='<!--W:17,10,13,12,12,18,18-->'+[["account","Account",0],["symbol","Symbol",0],["date","Purchased",0],["qty","Quantity",1],["price","Price / Share",1],["cost","Cost Basis",1]].map(([k,l,n])=>'<th data-lk="'+k+'"'+(n?' class="num"':"")+' style="cursor:pointer">'+l+(lSort===k?(lDir<0?" ↓":" ↑"):"")+'</th>').join("")+'<th></th>';
  el.innerHTML='<div class="panel" id="d-accts"><h2>Accounts</h2>'
@@ -373,7 +370,7 @@ function renderData(){
  +(lotRows?tbl(lHead,lotRows):"")
  +'</div>'
  +'<div class="panel"><h2>Prices</h2><div class="controls"><button class="btn" id="d-prices-update">Update Live Prices</button><span class="note" id="d-prices-status" style="margin:0">'+esc(priceStatus)+'</span></div>'
- +(priceRows?'<div class="tblwrap"><table class="formtbl"><colgroup><col style="width:7%"><col style="width:15%"><col style="width:13%"><col style="width:9%"><col style="width:11%"><col style="width:10%"><col style="width:13%"><col style="width:10%"><col style="width:12%"></colgroup><thead><tr><th>Symbol</th><th>Name</th><th>Sector</th>'+thNum("Live")+thNum("Live Prev Close")+'<th class="num">Manual</th><th class="num">Manual Prev Close</th>'+thNum("Price in Use")+thNum("Prev Close in Use")+'</tr></thead><tbody>'+priceRows+'</tbody></table></div>':'<p class="note">No symbols yet. Symbols appear here as lots are entered.</p>')
+ +(priceRows?'<div class="tblwrap"><table class="formtbl"><colgroup><col style="width:8%"><col style="width:18%"><col style="width:15%"><col style="width:9%"><col style="width:12%"><col style="width:11%"><col style="width:13%"><col style="width:14%"></colgroup><thead><tr><th>Symbol</th><th>Name</th><th>Sector</th>'+thNum("Live")+thNum("Live Prev Close")+'<th class="num">Manual</th>'+thNum("Price in Use")+thNum("Prev Close in Use")+'</tr></thead><tbody>'+priceRows+'</tbody></table></div>':'<p class="note">No symbols yet. Symbols appear here as lots are entered.</p>')
  +'<p class="note">The Pricing menu at the top of the page sets the valuation basis: live price, previous close, or manual. The sets never stand in for each other. What the active set does not have reads Not available. Live prices come from the source chosen in Settings.</p></div>';
  el.querySelector("#d-acct-add").onclick=()=>{
   const name=el.querySelector("#d-acct-name").value.trim(); const note=el.querySelector("#d-acct-note").value.trim(); const type=el.querySelector("#d-acct-type").value;
@@ -412,7 +409,6 @@ function renderData(){
  el.querySelectorAll("[data-symname]").forEach(i=>i.onchange=()=>{ symInfo(i.dataset.symname).name=i.value.trim(); save(); renderAll("data"); });
  el.querySelectorAll("[data-symsector]").forEach(i=>i.onchange=()=>{ symInfo(i.dataset.symsector).sector=i.value; save(); renderAll("data"); });
  el.querySelectorAll("[data-symmanual]").forEach(i=>i.onchange=()=>{ const v=parseFloat(i.value); symInfo(i.dataset.symmanual).manual=isNaN(v)?null:v; save(); renderAll("data"); });
- el.querySelectorAll("[data-symprev]").forEach(i=>i.onchange=()=>{ const v=parseFloat(i.value); symInfo(i.dataset.symprev).manualPrev=isNaN(v)?null:v; save(); renderAll("data"); });
  el.querySelector("#d-prices-update").onclick=()=>updateLivePrices(true);
 }
 async function fetchJSON(u,ms){
@@ -513,6 +509,7 @@ function renderAll(tab){
 document.getElementById("pricing-sel").onchange=e=>{ S.priceMode=e.target.value; save(); renderAll(); if(S.priceMode!=="manual"&&S.lots.length) updateLivePrices(false); };
 document.getElementById("refresh-btn").onclick=()=>{ const n=document.getElementById("mode-note"); if(n) n.textContent="Updating prices..."; updateLivePrices(true); };
 renderAll();
+try{ const t=localStorage.getItem("ia_active_tab"); if(t&&t!=="overview"&&TABS.some(x=>x[0]===t)){ const b=[...document.querySelectorAll("nav.tabs button")].find(x=>x.textContent===TABS.find(x=>x[0]===t)[1]); if(b)show(t,b); } }catch(e){}
 if(S.priceMode!=="manual"&&S.lots.length){ updateLivePrices(false); }
 </script>
 </body></html>
