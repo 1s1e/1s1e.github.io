@@ -86,7 +86,7 @@ thead th{position:sticky;top:0;z-index:1}
 </style></head><body>
 <header>
 <div><h1>Consolidated Investment View</h1><div class="sub" id="hdr-sub">No data yet. Start on the Data tab.</div></div>
-<div class="modewrap"><label class="lbl" for="pricing-sel">Pricing</label><select id="pricing-sel"><option value="live">Live price</option><option value="prevclose">Previous close</option><option value="manual">Manual</option></select><span id="mode-note"></span><span id="asof-note"></span></div>
+<div class="modewrap"><label class="lbl" for="pricing-sel">Pricing</label><select id="pricing-sel"><option value="live">Live price</option><option value="prevclose">Previous close</option><option value="manual">Manual</option></select><button class="btn2" id="refresh-btn" type="button">Update Prices</button><span id="mode-note"></span><span id="asof-note"></span></div>
 </header>
 <div class="samplebar">IA &middot; TESTING &middot; Schwab accounts from the PDFs, plus a test account &middot; Pricing: live price, previous close, or manual &middot; A missing price reads Not available</div>
 <nav class="tabs" id="tabs"></nav>
@@ -456,6 +456,7 @@ function renderAll(tab){
  if(tab){ const b=[...document.querySelectorAll("nav.tabs button")].find(x=>x.textContent===TABS.find(t=>t[0]===tab)[1]); if(b)show(tab,b); }
 }
 document.getElementById("pricing-sel").onchange=e=>{ S.priceMode=e.target.value; save(); renderAll(); if(S.priceMode!=="manual"&&S.lots.length) updateLivePrices(false); };
+document.getElementById("refresh-btn").onclick=()=>{ const n=document.getElementById("mode-note"); if(n) n.textContent="Updating prices..."; updateLivePrices(true); };
 renderAll();
 if(S.priceMode!=="manual"&&S.lots.length){ updateLivePrices(false); }
 </script>
