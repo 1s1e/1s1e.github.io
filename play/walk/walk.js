@@ -514,11 +514,17 @@ function collideWater(pos) {
 // on the corner return, parking
 // in the recess on the Lanai side of the Dining Room wall mass: the
 // panels travel past the end of the return opening into the slot west
-// of the wall mass and stand there stacked with their bypass overlap,
-// as the Floor 1 plan draws them (measured from the master drawing;
-// see recess-redo-notes.md). The plan's two thin lines west of the
-// slot are reference lines only: nothing stands on them, and the slot
-// is open to the lanai along its whole west side. The model draws no
+// of the wall mass and stand there stacked with their bypass overlap.
+// The parked position is the user's directed trial (pick b, Dec 1,
+// 2026; see return-move-notes.md), a deliberate departure from the
+// drawing's drawn parked centres (-20.048, -20.503; recess-redo): the
+// pair now stands all the way at the cap end of the slot, the
+// east-track panel's cap-side end flush with the cap's south face
+// (z -21.948), the standing 0.455 bypass offset kept between the
+// centres, so the corner itself stands clear. The plan's two thin
+// lines west of the slot are reference lines only: nothing stands on
+// them, and the slot is open to the lanai along its whole west side.
+// The model draws no
 // cap of wall over the slot's north end, so the cap is built on this
 // page in the model's stucco, at the plan's measured lines: x 11.961
 // to 12.192, z -22.170 to -21.948, full height, solid in collision.
@@ -529,7 +535,7 @@ const SLIDER_CLOSED = [9.1795, 10.4185, 11.6575];
 const SLIDER_OPEN = [7.76, 7.76, 7.76];
 const RETURN_TRACKS = [12.112, 12.145];
 const RETURN_CLOSED = [-19.2775, -20.2225];
-const RETURN_OPEN = [-20.048, -20.503];
+const RETURN_OPEN = [-21.0205, -21.4755];
 const SLIDER_W = 0.945, LONG_W = 1.239, SLIDER_H = 3.01;
 const FRONT_SWING = THREE.MathUtils.degToRad(100);
 function ease(t) { return t * t * (3 - 2 * t); }
