@@ -1,0 +1,833 @@
+// The Isle - Walkthrough sample (separate page, /play/walk/).
+// A first-person walk through the standing model, loaded by its root
+// address from /build/3d/ (no copy on this page), starting in the Lounge
+// and running out through the pocket sliders and the lanai's rear opening
+// to the terrace and the pool edge. The sun rig, the sun pane forms and
+// the model handling follow build/3d/app.js exactly; the pool-in-sun
+// figure and the Shadow Study recipe are not part of this sample.
+// Doors built on this page only (the shared model is untouched): the
+// front pair at the foyer, hinged and swinging in, and the pocket
+// sliders on the long wall between the Lounge and the Lanai, which slide
+// into wall pockets at both ends of the opening.
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const FT = 0.3048;
+// model-space helpers (the model's own plan coordinates, feet), as app.js
+const P = (u, v, z = 0) => new THREE.Vector3((54 - v) * FT, z * FT, (u - 83) * FT);
+const CENTRE = new THREE.Vector3(-5.55, 0, -11.94); // house centre, world
+
+const canvas = document.getElementById('view');
+const coarse = matchMedia('(pointer: coarse)').matches;
+
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.autoUpdate = false;
+
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.45;
+
+const camera = new THREE.PerspectiveCamera(68, 1, 0.1, 600);
+
+// ---------------------------------------------------------------- sun (NOAA, from the /shadow study, as app.js)
+const LAT = 28.1773, LON = -82.2341;
+const RAD = Math.PI / 180;
+function tzOffsetMinutes(y, m, d) {
+  const dstStart = new Date(Date.UTC(y, 2, 1)); dstStart.setUTCDate(1 + ((7 - dstStart.getUTCDay()) % 7) + 7);
+  const dstEnd = new Date(Date.UTC(y, 10, 1)); dstEnd.setUTCDate(1 + ((7 - dstEnd.getUTCDay()) % 7));
+  const cur = Date.UTC(y, m - 1, d);
+  return (cur >= dstStart.getTime() && cur < dstEnd.getTime()) ? 240 : 300;
+}
+function sunPosition(y, mo, d, mins) {
+  const tzOff = tzOffsetMinutes(y, mo, d);
+  const utc = Date.UTC(y, mo - 1, d, 0, mins + tzOff) / 86400000 + 2440587.5;
+  const T = (utc - 2451545.0) / 36525;
+  const L0 = ((280.46646 + T * (36000.76983 + 0.0003032 * T)) % 360 + 360) % 360;
+  const M = 357.52911 + T * (35999.05029 - 0.0001537 * T);
+  const e = 0.016708634 - T * (0.000042037 + 0.0000001267 * T);
+  const Mr = M * RAD;
+  const C = (1.914602 - T * (0.004817 + 0.000014 * T)) * Math.sin(Mr)
+    + (0.019993 - 0.000101 * T) * Math.sin(2 * Mr) + 0.000289 * Math.sin(3 * Mr);
+  const omega = 125.04 - 1934.136 * T;
+  const lambda = L0 + C - 0.00569 - 0.00478 * Math.sin(omega * RAD);
+  const eps0 = 23 + (26 + (21.448 - T * (46.815 + T * (0.00059 - T * 0.001813))) / 60) / 60;
+  const eps = eps0 + 0.00256 * Math.cos(omega * RAD);
+  const decl = Math.asin(Math.sin(eps * RAD) * Math.sin(lambda * RAD)) / RAD;
+  const epsR = eps * RAD;
+  const yv = Math.tan(epsR / 2) ** 2;
+  const eqtime = 4 / RAD * (yv * Math.sin(2 * L0 * RAD) - 2 * e * Math.sin(Mr)
+    + 4 * e * yv * Math.sin(Mr) * Math.cos(2 * L0 * RAD) - 0.5 * yv * yv * Math.sin(4 * L0 * RAD)
+    - 1.25 * e * e * Math.sin(2 * Mr));
+  let tst = (mins + eqtime + 4 * LON + tzOff) % 1440; if (tst < 0) tst += 1440;
+  let ha = tst / 4 - 180; if (ha < -180) ha += 360;
+  const latR = LAT * RAD, declR = decl * RAD, haR = ha * RAD;
+  const cosZen = Math.sin(latR) * Math.sin(declR) + Math.cos(latR) * Math.cos(declR) * Math.cos(haR);
+  const zen = Math.acos(Math.max(-1, Math.min(1, cosZen))) / RAD;
+  const alt = 90 - zen;
+  let az = Math.atan2(Math.sin(haR), Math.cos(haR) * Math.sin(latR) - Math.tan(declR) * Math.cos(latR)) / RAD + 180;
+  az = ((az % 360) + 360) % 360;
+  return { alt, az };
+}
+function sunTimes(y, mo, d) {
+  // Sunrise and sunset are read at the NOAA horizon, altitude -0.833 degrees
+  const HORIZON = -0.833;
+  let prev = null, rise = null, set = null, noon = null, best = -90;
+  for (let m = 0; m <= 1440; m += 4) {
+    const a = sunPosition(y, mo, d, m).alt;
+    if (a > best) { best = a; noon = m; }
+    if (prev !== null && prev.a < HORIZON && a >= HORIZON) {
+      let lo = prev.m, hi = m;
+      for (let i = 0; i < 24; i++) { const mid = (lo + hi) / 2; (sunPosition(y, mo, d, mid).alt < HORIZON) ? lo = mid : hi = mid; }
+      rise = (lo + hi) / 2;
+    }
+    if (prev !== null && prev.a >= HORIZON && a < HORIZON) {
+      let lo = prev.m, hi = m;
+      for (let i = 0; i < 24; i++) { const mid = (lo + hi) / 2; (sunPosition(y, mo, d, mid).alt >= HORIZON) ? lo = mid : hi = mid; }
+      set = (lo + hi) / 2;
+    }
+    prev = { m, a };
+  }
+  return { rise, noon, set };
+}
+const hemi = new THREE.HemisphereLight(0xeaf1f8, 0xcfc9bd, 0.9);
+scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xfff6e8, 3.0);
+sun.castShadow = true;
+const sm = coarse ? 2048 : 4096;
+sun.shadow.mapSize.set(sm, sm);
+Object.assign(sun.shadow.camera, { left: -55, right: 55, top: 55, bottom: -55, near: 1, far: 400 });
+sun.shadow.camera.updateProjectionMatrix();
+sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.035;
+sun.target.position.copy(CENTRE);
+scene.add(sun, sun.target);
+
+const sunState = { date: '2026-11-23', mins: 690 };
+const fmtClock = (mins) => {
+  if (mins === null || mins === undefined || isNaN(mins)) return '--:--';
+  const m = Math.round(mins);
+  return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+};
+function applySun() {
+  const [y, mo, d] = sunState.date.split('-').map(Number);
+  const { alt, az } = sunPosition(y, mo, d, sunState.mins);
+  const altr = alt * RAD, azr = az * RAD;
+  const dir = new THREE.Vector3(Math.cos(altr) * Math.sin(azr), Math.sin(altr), -Math.cos(altr) * Math.cos(azr));
+  sun.position.copy(CENTRE).addScaledVector(dir, 170);
+  const day = Math.max(0, Math.sin(altr));
+  sun.intensity = 3.0 * Math.min(1, day * 3.2);
+  const fill = Math.min(1, day * 1.6 + 0.15);
+  hemi.intensity = 0.35 + 0.6 * fill;
+  const t = sunTimes(y, mo, d);
+  document.getElementById('sun-clock').textContent = fmtClock(sunState.mins);
+  document.getElementById('sf-rise').textContent = fmtClock(t.rise);
+  document.getElementById('sf-noon').textContent = fmtClock(t.noon);
+  document.getElementById('sf-set').textContent = fmtClock(t.set);
+  document.getElementById('sf-alt').textContent = alt.toFixed(1) + '°';
+  document.getElementById('sf-az').textContent = az.toFixed(1) + '°';
+  renderer.shadowMap.needsUpdate = true;
+}
+const sunDateEl = document.getElementById('sun-date');
+const sunTimeEl = document.getElementById('sun-time');
+function syncSunInputs() { sunDateEl.value = sunState.date; sunTimeEl.value = sunState.mins; }
+let playKind = null, lastStamp = 0;
+const playDayBtn = document.getElementById('sun-playday');
+function stopPlay() {
+  if (!playKind) return;
+  playKind = null;
+  playDayBtn.textContent = 'Play day';
+}
+function startPlay() {
+  if (playKind === 'day') { stopPlay(); return; }
+  playKind = 'day';
+  lastStamp = performance.now();
+  playDayBtn.textContent = 'Stop';
+}
+function stepPlay(now) {
+  const dt = Math.min(100, now - lastStamp);
+  lastStamp = now;
+  if (dt <= 0) return;
+  sunState.mins += dt * (5 / 60);
+  if (sunState.mins > 1260) sunState.mins = 300;
+  syncSunInputs(); applySun();
+}
+sunDateEl.addEventListener('change', () => { sunState.date = sunDateEl.value || sunState.date; stopPlay(); applySun(); });
+sunTimeEl.addEventListener('input', () => { sunState.mins = +sunTimeEl.value; stopPlay(); applySun(); });
+function setSunMins(m) { sunState.mins = Math.round(m); syncSunInputs(); applySun(); }
+document.getElementById('sun-rise').addEventListener('click', () => { const [y, mo, d] = sunState.date.split('-').map(Number); const t = sunTimes(y, mo, d); if (t.rise !== null) setSunMins(t.rise); });
+document.getElementById('sun-noon').addEventListener('click', () => { const [y, mo, d] = sunState.date.split('-').map(Number); const t = sunTimes(y, mo, d); if (t.noon !== null) setSunMins(t.noon); });
+document.getElementById('sun-set').addEventListener('click', () => { const [y, mo, d] = sunState.date.split('-').map(Number); const t = sunTimes(y, mo, d); if (t.set !== null) setSunMins(t.set); });
+document.getElementById('sun-longest').addEventListener('click', () => { sunState.date = sunState.date.slice(0, 4) + '-06-21'; syncSunInputs(); stopPlay(); applySun(); });
+document.getElementById('sun-shortest').addEventListener('click', () => { sunState.date = sunState.date.slice(0, 4) + '-12-21'; syncSunInputs(); stopPlay(); applySun(); });
+playDayBtn.addEventListener('click', () => { playKind ? stopPlay() : startPlay(); });
+const sunPane = document.getElementById('sunpane');
+const sunToggle = document.getElementById('sun-toggle');
+sunToggle.addEventListener('click', () => {
+  const open = sunPane.hidden;
+  sunPane.hidden = !open;
+  sunToggle.setAttribute('aria-pressed', String(open));
+});
+
+// ------------------------------------------------------------ geometry helpers
+// Triangles of a mesh in model space (the model's own coordinates), taken
+// through the mesh's world matrix relative to the loaded glTF scene.
+const _inv = new THREE.Matrix4();
+function meshModelMatrix(mesh, root) {
+  root.updateWorldMatrix(true, true);
+  _inv.copy(root.matrixWorld).invert();
+  return new THREE.Matrix4().multiplyMatrices(_inv, mesh.matrixWorld);
+}
+function collectTris(mesh, root) {
+  const geo = mesh.geometry;
+  const pos = geo.getAttribute('position');
+  const idx = geo.getIndex();
+  const m = meshModelMatrix(mesh, root);
+  const v = new THREE.Vector3();
+  const tris = [];
+  const n = idx ? idx.count : pos.count;
+  for (let i = 0; i + 2 < n; i += 3) {
+    const tri = [];
+    for (let k = 0; k < 3; k++) {
+      const vi = idx ? idx.getX(i + k) : i + k;
+      v.fromBufferAttribute(pos, vi).applyMatrix4(m);
+      tri.push(v.x, v.y, v.z);
+    }
+    tris.push(tri);
+  }
+  return tris;
+}
+// Split a mesh's triangles by a predicate on each triangle's centroid.
+// Kept triangles stay in the mesh (geometry rebuilt from the kept subset);
+// taken triangles are returned as flat position arrays in model space.
+function splitMesh(mesh, root, pred) {
+  const geo = mesh.geometry;
+  const pos = geo.getAttribute('position');
+  const nor = geo.getAttribute('normal');
+  const uv = geo.getAttribute('uv');
+  const idx = geo.getIndex();
+  const m = meshModelMatrix(mesh, root);
+  const n = idx ? idx.count : pos.count;
+  const keep = { p: [], n: [], u: [] };
+  const taken = [];
+  const va = new THREE.Vector3(), vb = new THREE.Vector3(), vc = new THREE.Vector3();
+  const read = (arr, vi) => [arr.getX(vi), arr.getY(vi), arr.getZ(vi)];
+  for (let i = 0; i + 2 < n; i += 3) {
+    const vis = [idx ? idx.getX(i) : i, idx ? idx.getX(i + 1) : i + 1, idx ? idx.getX(i + 2) : i + 2];
+    va.fromBufferAttribute(pos, vis[0]).applyMatrix4(m);
+    vb.fromBufferAttribute(pos, vis[1]).applyMatrix4(m);
+    vc.fromBufferAttribute(pos, vis[2]).applyMatrix4(m);
+    const c = [(va.x + vb.x + vc.x) / 3, (va.y + vb.y + vc.y) / 3, (va.z + vb.z + vc.z) / 3];
+    if (pred(c, va, vb, vc)) {
+      taken.push([va.x, va.y, va.z, vb.x, vb.y, vb.z, vc.x, vc.y, vc.z]);
+    } else {
+      for (const vi of vis) {
+        keep.p.push(...read(pos, vi));
+        if (nor) keep.n.push(...read(nor, vi));
+        if (uv) keep.u.push(uv.getX(vi), uv.getY(vi));
+      }
+    }
+  }
+  const g2 = new THREE.BufferGeometry();
+  g2.setAttribute('position', new THREE.Float32BufferAttribute(keep.p, 3));
+  if (nor) g2.setAttribute('normal', new THREE.Float32BufferAttribute(keep.n, 3));
+  if (uv) g2.setAttribute('uv', new THREE.Float32BufferAttribute(keep.u, 2));
+  mesh.geometry = g2;
+  return taken;
+}
+function meshFromTris(tris, material, offset) {
+  const p = [];
+  for (const t of tris) for (let k = 0; k < 9; k += 3) p.push(t[k] - offset.x, t[k + 1] - offset.y, t[k + 2] - offset.z);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
+  g.computeVertexNormals();
+  const mesh = new THREE.Mesh(g, material);
+  mesh.castShadow = true; mesh.receiveShadow = true;
+  return mesh;
+}
+// 12 triangles of an axis-aligned box centred at (cx, cy, cz), in model space
+function boxTris(cx, cy, cz, hx, hy, hz) {
+  const x0 = cx - hx, x1 = cx + hx, y0 = cy - hy, y1 = cy + hy, z0 = cz - hz, z1 = cz + hz;
+  const F = [
+    [x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0],
+    [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]
+  ];
+  const quads = [[0, 1, 2, 3], [5, 4, 7, 6], [4, 0, 3, 7], [1, 5, 6, 2], [4, 5, 1, 0], [3, 2, 6, 7]];
+  const tris = [];
+  for (const q of quads) { tris.push([...F[q[0]], ...F[q[1]], ...F[q[2]]], [...F[q[0]], ...F[q[2]], ...F[q[3]]]); }
+  return tris;
+}
+
+// ------------------------------------------------------------ collision world
+const SOLID_MATS = new Set(['wall', 'frame', 'stucco', 'glass', 'screen', 'cage']);
+const FLOOR_MATS = new Set(['floor', 'marble', 'coping', 'paver', 'concrete', 'drive']);
+const CELL = 1.0;
+const solidGrid = new Map(), floorGrid = new Map();
+const cellKey = (x, z) => Math.floor(x / CELL) + ',' + Math.floor(z / CELL);
+function gridAdd(grid, tri) {
+  const xs = [tri[0], tri[3], tri[6]], zs = [tri[2], tri[5], tri[8]];
+  const x0 = Math.floor(Math.min(...xs) / CELL), x1 = Math.floor(Math.max(...xs) / CELL);
+  const z0 = Math.floor(Math.min(...zs) / CELL), z1 = Math.floor(Math.max(...zs) / CELL);
+  for (let i = x0; i <= x1; i++) for (let j = z0; j <= z1; j++) {
+    const k = i + ',' + j;
+    if (!grid.has(k)) grid.set(k, []);
+    grid.get(k).push(tri);
+  }
+}
+function gridNear(grid, x, z) {
+  const out = [];
+  const ci = Math.floor(x / CELL), cj = Math.floor(z / CELL);
+  for (let i = ci - 1; i <= ci + 1; i++) for (let j = cj - 1; j <= cj + 1; j++) {
+    const a = grid.get(i + ',' + j);
+    if (a) out.push(...a);
+  }
+  return out;
+}
+const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _n = new THREE.Vector3(), _ab = new THREE.Vector3(), _ac = new THREE.Vector3(), _p = new THREE.Vector3(), _q = new THREE.Vector3();
+function triNormalY(tri) {
+  _a.set(tri[0], tri[1], tri[2]); _b.set(tri[3], tri[4], tri[5]); _c.set(tri[6], tri[7], tri[8]);
+  _ab.subVectors(_b, _a); _ac.subVectors(_c, _a); _n.crossVectors(_ab, _ac);
+  const l = _n.length();
+  return l ? _n.y / l : 0;
+}
+function closestOnTri(px, py, pz, tri, out) {
+  _a.set(tri[0], tri[1], tri[2]); _b.set(tri[3], tri[4], tri[5]); _c.set(tri[6], tri[7], tri[8]);
+  _p.set(px, py, pz);
+  _ab.subVectors(_b, _a); _ac.subVectors(_c, _a);
+  const ap = new THREE.Vector3().subVectors(_p, _a);
+  const d1 = _ab.dot(ap), d2 = _ac.dot(ap);
+  if (d1 <= 0 && d2 <= 0) return out.copy(_a);
+  const bp = new THREE.Vector3().subVectors(_p, _b);
+  const d3 = _ab.dot(bp), d4 = _ac.dot(bp);
+  if (d3 >= 0 && d4 <= d3) return out.copy(_b);
+  const vc = d1 * d4 - d3 * d2;
+  if (vc <= 0 && d1 >= 0 && d3 <= 0) return out.copy(_a).addScaledVector(_ab, d1 / (d1 - d3));
+  const cp = new THREE.Vector3().subVectors(_p, _c);
+  const d5 = _ab.dot(cp), d6 = _ac.dot(cp);
+  if (d6 >= 0 && d5 <= d6) return out.copy(_c);
+  const vb = d5 * d2 - d1 * d6;
+  if (vb <= 0 && d2 >= 0 && d6 <= 0) return out.copy(_a).addScaledVector(_ac, d2 / (d2 - d6));
+  const va = d3 * d6 - d5 * d4;
+  if (va <= 0 && (d4 - d3) >= 0 && (d5 - d6) >= 0) return out.copy(_b).addScaledVector(_c.clone().sub(_b), (d4 - d3) / ((d4 - d3) + (d5 - d6)));
+  const denom = 1 / (va + vb + vc);
+  return out.copy(_a).addScaledVector(_ab, vb * denom).addScaledVector(_ac, vc * denom);
+}
+let waterBox = null; // model-space AABB of the pool water surface
+const doorTrisDynamic = []; // rebuilt each frame from the door state
+
+// Closest point on a triangle projected to the XZ plane. Returns [x, z];
+// a point inside the projection returns itself (distance zero), which the
+// caller resolves along the triangle's horizontal normal.
+function closestOnTri2D(px, pz, tri) {
+  const ax = tri[0], az = tri[2], bx = tri[3], bz = tri[5], cx = tri[6], cz = tri[8];
+  const seg = (x1, z1, x2, z2) => {
+    const ex = x2 - x1, ez = z2 - z1;
+    const l2 = ex * ex + ez * ez;
+    let t = l2 ? ((px - x1) * ex + (pz - z1) * ez) / l2 : 0;
+    t = Math.max(0, Math.min(1, t));
+    return [x1 + ex * t, z1 + ez * t];
+  };
+  const d = (x1, z1, x2, z2) => (px - x1) * (z2 - z1) - (pz - z1) * (x2 - x1);
+  const d1 = d(ax, az, bx, bz), d2 = d(bx, bz, cx, cz), d3 = d(cx, cz, ax, az);
+  const inside = (d1 >= 0 && d2 >= 0 && d3 >= 0) || (d1 <= 0 && d2 <= 0 && d3 <= 0);
+  if (inside) return [px, pz];
+  let best = null, bd = Infinity;
+  for (const q of [seg(ax, az, bx, bz), seg(bx, bz, cx, cz), seg(cx, cz, ax, az)]) {
+    const dd = (px - q[0]) ** 2 + (pz - q[1]) ** 2;
+    if (dd < bd) { bd = dd; best = q; }
+  }
+  return best;
+}
+// Sphere push-out against the solid set, in model space. The sphere rides
+// at waist height (ground + 1.0 m) with radius 0.30 m; pushes are
+// horizontal, so the walker slides along walls instead of stopping dead.
+function collide(pos, dynTris) {
+  const R = 0.30;
+  const cy = pos.y + 1.0;
+  const near = gridNear(solidGrid, pos.x, pos.z);
+  const cand = dynTris && dynTris.length ? near.concat(dynTris) : near;
+  for (let pass = 0; pass < 3; pass++) {
+    let pushed = false;
+    for (const tri of cand) {
+      const minY = Math.min(tri[1], tri[4], tri[7]), maxY = Math.max(tri[1], tri[4], tri[7]);
+      if (maxY < cy - R || minY > cy + R) continue;
+      if (Math.abs(triNormalY(tri)) >= 0.9) continue;
+      const q = closestOnTri2D(pos.x, pos.z, tri);
+      let dx = pos.x - q[0], dz = pos.z - q[1];
+      const d2 = dx * dx + dz * dz;
+      if (d2 >= R * R) continue;
+      if (d2 < 1e-10) {
+        triNormalY(tri);
+        dx = _n.x; dz = _n.z;
+        const l = Math.hypot(dx, dz) || 1;
+        pos.x += (dx / l) * R; pos.z += (dz / l) * R;
+      } else {
+        const d = Math.sqrt(d2);
+        pos.x += (dx / d) * (R - d); pos.z += (dz / d) * (R - d);
+      }
+      pushed = true;
+    }
+    if (!pushed) break;
+  }
+}
+// Floor height at a model-space point: the highest walking surface whose
+// height sits in the step window around the current ground level.
+function floorHeight(x, z, refY) {
+  let best = null;
+  for (const tri of gridNear(floorGrid, x, z)) {
+    const ax = tri[0], ay = tri[1], az = tri[2], bx = tri[3], by = tri[4], bz = tri[5], cx = tri[6], cy = tri[7], cz = tri[8];
+    const d = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz);
+    if (Math.abs(d) < 1e-9) continue;
+    const w0 = ((bz - cz) * (x - cx) + (cx - bx) * (z - cz)) / d;
+    const w1 = ((cz - az) * (x - cx) + (ax - cx) * (z - cz)) / d;
+    const w2 = 1 - w0 - w1;
+    if (w0 < -0.01 || w1 < -0.01 || w2 < -0.01) continue;
+    const h = w0 * ay + w1 * by + w2 * cy;
+    if (h > refY + 0.55 || h < refY - 1.0) continue;
+    if (best === null || h > best) best = h;
+  }
+  return best;
+}
+// The pool water is a hard stop: the walk ends at the pool edge.
+function collideWater(pos) {
+  if (!waterBox) return;
+  const R = 0.30;
+  const b = waterBox;
+  if (pos.x > b.min.x - R && pos.x < b.max.x + R && pos.z > b.min.z - R && pos.z < b.max.z + R) {
+    const pens = [
+      { a: 'x', v: pos.x - (b.min.x - R), s: 1, to: b.min.x - R },
+      { a: 'x', v: (b.max.x + R) - pos.x, s: -1, to: b.max.x + R },
+      { a: 'z', v: pos.z - (b.min.z - R), s: 1, to: b.min.z - R },
+      { a: 'z', v: (b.max.z + R) - pos.z, s: -1, to: b.max.z + R }
+    ];
+    pens.sort((p, q) => p.v - q.v);
+    pos[pens[0].a] = pens[0].to;
+  }
+}
+
+// ------------------------------------------------------------ doors (this page only)
+// Front pair: the model's own static leaf geometry at the foyer entry,
+// lifted out of the shared meshes and rehung on pivots at the jambs.
+// Sliders: four framed glass panels on parallel tracks in the lounge /
+// lanai wall plane; the outer pair of tracks runs into the wall pockets.
+const frontDoors = { open: false, t: 0, west: null, east: null };
+const sliderDoors = { open: false, t: 0, panels: [] };
+const SLIDER_TRACKS = [-18.838, -18.806, -18.774, -18.742];
+const SLIDER_CLOSED = [9.0025, 9.9475, 10.8925, 11.8375];
+const SLIDER_OPEN = [7.5025, 8.0575, 12.7825, 13.3375];
+const SLIDER_W = 0.945, SLIDER_H = 3.01;
+const FRONT_SWING = THREE.MathUtils.degToRad(100);
+function ease(t) { return t * t * (3 - 2 * t); }
+function applyFront(e) {
+  if (frontDoors.west) frontDoors.west.rotation.y = e * FRONT_SWING;
+  if (frontDoors.east) frontDoors.east.rotation.y = -e * FRONT_SWING;
+}
+function applySliders(e) {
+  sliderDoors.panels.forEach((p, i) => { p.position.x = SLIDER_CLOSED[i] + (SLIDER_OPEN[i] - SLIDER_CLOSED[i]) * e; });
+}
+function updateDoors(dt) {
+  let animating = false;
+  for (const d of [frontDoors, sliderDoors]) {
+    const target = d.open ? 1 : 0;
+    if (d.t !== target) {
+      d.t = Math.min(1, Math.max(0, d.t + (d.open ? dt : -dt)));
+      animating = true;
+    }
+  }
+  applyFront(ease(frontDoors.t));
+  applySliders(ease(sliderDoors.t));
+  if (animating) renderer.shadowMap.needsUpdate = true;
+  rebuildDoorTris();
+}
+function boxTrisRotY(cx, cy, cz, hx, hy, hz, rotY, px, pz) {
+  const cos = Math.cos(rotY), sin = Math.sin(rotY);
+  const corners = [];
+  for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) {
+    const ex = cx + sx * hx, ez = cz + sz * hz;
+    corners.push([px + ex * cos + ez * sin, cy + sy * hy, pz - ex * sin + ez * cos]);
+  }
+  // corner index: (sx+1)/2*4 + (sy+1)/2*2 + (sz+1)/2
+  const F = (i, j, k) => [...corners[i], ...corners[j], ...corners[k]];
+  const c = (a, b, cc) => ((a + 1) / 2) * 4 + ((b + 1) / 2) * 2 + ((cc + 1) / 2);
+  return [
+    F(c(-1, -1, -1), c(1, -1, -1), c(1, 1, -1)), F(c(-1, -1, -1), c(1, 1, -1), c(-1, 1, -1)),
+    F(c(1, -1, 1), c(-1, -1, 1), c(-1, 1, 1)), F(c(1, -1, 1), c(-1, 1, 1), c(1, 1, 1)),
+    F(c(-1, -1, 1), c(-1, -1, -1), c(-1, 1, -1)), F(c(-1, -1, 1), c(-1, 1, -1), c(-1, 1, 1)),
+    F(c(1, -1, -1), c(1, -1, 1), c(1, 1, 1)), F(c(1, -1, -1), c(1, 1, 1), c(1, 1, -1)),
+    F(c(-1, -1, 1), c(1, -1, 1), c(1, -1, -1)), F(c(-1, -1, 1), c(1, -1, -1), c(-1, -1, -1)),
+    F(c(-1, 1, -1), c(1, 1, -1), c(1, 1, 1)), F(c(-1, 1, -1), c(1, 1, 1), c(-1, 1, 1))
+  ];
+}
+function rebuildDoorTris() {
+  doorTrisDynamic.length = 0;
+  if (frontDoors.west) {
+    const e = ease(frontDoors.t);
+    doorTrisDynamic.push(...boxTrisRotY(0.445, 1.21, 0, 0.445, 1.21, 0.035, e * FRONT_SWING, 10.21, -7.11));
+    doorTrisDynamic.push(...boxTrisRotY(-0.445, 1.21, 0, 0.445, 1.21, 0.035, -e * FRONT_SWING, 11.98, -7.11));
+  }
+  sliderDoors.panels.forEach((p, i) => {
+    doorTrisDynamic.push(...boxTris(p.position.x, 0.02 + SLIDER_H / 2, SLIDER_TRACKS[i], SLIDER_W / 2, SLIDER_H / 2, 0.02));
+  });
+}
+function wireDoorButton(id, doors, label) {
+  const btn = document.getElementById(id);
+  btn.addEventListener('click', () => {
+    doors.open = !doors.open;
+    btn.textContent = label + (doors.open ? ' · Open' : ' · Closed');
+    btn.setAttribute('aria-pressed', String(doors.open));
+    btn.blur();
+  });
+}
+wireDoorButton('doors-front', frontDoors, 'Front doors');
+wireDoorButton('doors-sliders', sliderDoors, 'Sliders');
+
+// ------------------------------------------------------------ the walker
+const EYE = 1.6, SPEED = 1.4;
+const mPos = new THREE.Vector3(); // model space; y is the ground level
+let yaw = 0, pitch = 0;
+let modelGroup = null, gltfScene = null;
+const _invModel = new THREE.Matrix4();
+const keys = new Set();
+const joyVec = { x: 0, y: 0 };
+const startModel = P(31, 21.5); // the Lounge anchor, as app.js ROOMS carries it
+const sliderCentre = new THREE.Vector3(10.415, 0, -18.81);
+function resetWalk() {
+  mPos.copy(startModel);
+  const h = floorHeight(mPos.x, mPos.z, 0);
+  if (h !== null) mPos.y = h;
+  faceModel(sliderCentre.x, sliderCentre.z);
+  pitch = 0;
+}
+function faceModel(x, z) {
+  if (!modelGroup) return;
+  const w = modelGroup.localToWorld(new THREE.Vector3(x, mPos.y, z));
+  const cw = modelGroup.localToWorld(mPos.clone());
+  yaw = Math.atan2(-(w.x - cw.x), -(w.z - cw.z));
+}
+function updateWalker(dt) {
+  let ix = 0, iz = 0;
+  if (keys.has('KeyW') || keys.has('ArrowUp')) iz += 1;
+  if (keys.has('KeyS') || keys.has('ArrowDown')) iz -= 1;
+  if (keys.has('KeyD') || keys.has('ArrowRight')) ix += 1;
+  if (keys.has('KeyA') || keys.has('ArrowLeft')) ix -= 1;
+  ix += joyVec.x; iz += joyVec.y;
+  const len = Math.hypot(ix, iz);
+  if (len > 0.001) {
+    const cl = Math.min(1, len);
+    const sin = Math.sin(yaw), cos = Math.cos(yaw);
+    const dirW = new THREE.Vector3(cos * ix - sin * iz, 0, -sin * ix - cos * iz).normalize();
+    const dirM = dirW.clone().transformDirection(_invModel);
+    const dist = SPEED * cl * dt;
+    const steps = Math.max(1, Math.ceil(dist / 0.06));
+    const step = dist / steps;
+    for (let s = 0; s < steps; s++) {
+      mPos.x += dirM.x * step;
+      mPos.z += dirM.z * step;
+      collide(mPos, doorTrisDynamic);
+      collideWater(mPos);
+      const h = floorHeight(mPos.x, mPos.z, mPos.y);
+      if (h !== null) mPos.y = h;
+    }
+  }
+  const w = modelGroup.localToWorld(mPos.clone());
+  camera.position.set(w.x, mPos.y + EYE, w.z);
+  camera.rotation.order = 'YXZ';
+  camera.rotation.y = yaw;
+  camera.rotation.x = pitch;
+  camera.rotation.z = 0;
+}
+
+// ------------------------------------------------------------ input
+addEventListener('keydown', (e) => {
+  const tag = document.activeElement && document.activeElement.tagName;
+  if (tag === 'INPUT' && document.activeElement.type !== 'range') return;
+  keys.add(e.code);
+  if (e.code.startsWith('Arrow')) e.preventDefault();
+});
+addEventListener('keyup', (e) => keys.delete(e.code));
+addEventListener('blur', () => keys.clear());
+let dragLook = null;
+canvas.addEventListener('pointerdown', (e) => {
+  if (document.pointerLockElement === canvas) return;
+  dragLook = { id: e.pointerId, x: e.clientX, y: e.clientY };
+  canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener('pointermove', (e) => {
+  if (!dragLook || e.pointerId !== dragLook.id) return;
+  yaw -= (e.clientX - dragLook.x) * 0.0026;
+  pitch = Math.max(-1.35, Math.min(1.35, pitch - (e.clientY - dragLook.y) * 0.0026));
+  dragLook.x = e.clientX; dragLook.y = e.clientY;
+});
+const endDrag = (e) => { if (dragLook && e.pointerId === dragLook.id) dragLook = null; };
+canvas.addEventListener('pointerup', endDrag);
+canvas.addEventListener('pointercancel', endDrag);
+document.addEventListener('mousemove', (e) => {
+  if (document.pointerLockElement !== canvas) return;
+  yaw -= e.movementX * 0.0022;
+  pitch = Math.max(-1.35, Math.min(1.35, pitch - e.movementY * 0.0022));
+});
+const plockBtn = document.getElementById('plock');
+plockBtn.addEventListener('click', () => {
+  if (document.pointerLockElement === canvas) document.exitPointerLock();
+  else canvas.requestPointerLock();
+  plockBtn.blur();
+});
+document.addEventListener('pointerlockchange', () => {
+  plockBtn.setAttribute('aria-pressed', String(document.pointerLockElement === canvas));
+  plockBtn.textContent = document.pointerLockElement === canvas ? 'Mouse lock · On' : 'Mouse lock';
+});
+const joy = document.getElementById('joy'), knob = document.getElementById('joyknob');
+let joyId = null;
+function joyMove(e) {
+  const r = joy.getBoundingClientRect();
+  let dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+  const l = Math.hypot(dx, dy), max = 40;
+  if (l > max) { dx *= max / l; dy *= max / l; }
+  knob.style.transform = `translate(${dx}px, ${dy}px)`;
+  joyVec.x = dx / max; joyVec.y = -dy / max;
+}
+joy.addEventListener('pointerdown', (e) => { joyId = e.pointerId; joy.setPointerCapture(joyId); joyMove(e); e.preventDefault(); });
+joy.addEventListener('pointermove', (e) => { if (e.pointerId === joyId) joyMove(e); });
+const joyEnd = (e) => { if (e.pointerId === joyId) { joyId = null; joyVec.x = 0; joyVec.y = 0; knob.style.transform = ''; } };
+joy.addEventListener('pointerup', joyEnd);
+joy.addEventListener('pointercancel', joyEnd);
+document.getElementById('reset').addEventListener('click', (e) => { resetWalk(); e.currentTarget.blur(); });
+document.getElementById('sun-toggle').addEventListener('click', (e) => e.currentTarget.blur());
+function resize() {
+  renderer.setSize(innerWidth, innerHeight, false);
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize);
+resize();
+
+// ------------------------------------------------------------ model load
+function findMeshes(root, name) {
+  const o = root.getObjectByName(name);
+  if (!o) return [];
+  if (o.isMesh) return [o];
+  const out = [];
+  o.traverse((c) => { if (c.isMesh) out.push(c); });
+  return out;
+}
+function buildPanel(frameMat, glassMat) {
+  const g = new THREE.Group();
+  const t = 0.028, w = SLIDER_W, h = SLIDER_H;
+  const rail = (bw, bh, x, y) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, t), frameMat);
+    m.position.set(x, y, 0); m.castShadow = true; m.receiveShadow = true; g.add(m);
+  };
+  rail(w, 0.10, 0, h - 0.05);
+  rail(w, 0.14, 0, 0.07);
+  rail(0.07, h, -w / 2 + 0.035, h / 2);
+  rail(0.07, h, w / 2 - 0.035, h / 2);
+  const pane = new THREE.Mesh(new THREE.BoxGeometry(w - 0.10, h - 0.20, 0.006), glassMat);
+  pane.position.set(0, h / 2, 0); pane.castShadow = false; pane.receiveShadow = false; pane.renderOrder = 2;
+  g.add(pane);
+  return g;
+}
+function loadModel() {
+  new GLTFLoader().load('/build/3d/model.glb?v=25', (gltf) => {
+    gltfScene = gltf.scene;
+    modelGroup = new THREE.Group();
+    modelGroup.rotation.y = THREE.MathUtils.degToRad(-15.8323);
+    modelGroup.position.set(-16.706, 0, 2.648);
+    modelGroup.add(gltfScene);
+    scene.add(modelGroup);
+    modelGroup.updateMatrixWorld(true);
+    _invModel.copy(modelGroup.matrixWorld).invert();
+    const maxAniso = renderer.capabilities.getMaxAnisotropy();
+    gltfScene.traverse((o) => {
+      if (!o.isMesh) return;
+      const name = (o.name || o.parent?.name || '');
+      const [, m] = name.split('__');
+      const mat = o.material;
+      if (mat.map) { mat.map.anisotropy = Math.min(8, maxAniso); mat.map.wrapS = mat.map.wrapT = THREE.RepeatWrapping; }
+      if (m === 'glass') {
+        mat.transparent = true; mat.depthWrite = false; mat.envMapIntensity = 2.2; mat.side = THREE.DoubleSide;
+        o.castShadow = false; o.receiveShadow = false; o.renderOrder = 2;
+      } else if (m === 'water' || m === 'screen') {
+        mat.transparent = true; mat.depthWrite = false; mat.side = THREE.DoubleSide;
+        if (m === 'water') mat.envMapIntensity = 2.4;
+        o.castShadow = false; o.receiveShadow = false; o.renderOrder = m === 'water' ? 1 : 3;
+      } else if (m === 'poolfin' || m === 'pooltile' || m === 'spatile') {
+        mat.side = THREE.FrontSide; mat.shadowSide = THREE.DoubleSide;
+        o.castShadow = m === 'spatile'; o.receiveShadow = true;
+      } else {
+        o.castShadow = m !== 'lawn' && m !== 'foam'; o.receiveShadow = true;
+        mat.side = THREE.DoubleSide; mat.shadowSide = THREE.DoubleSide;
+        const g = name.split('__')[0];
+        if (g === 'f1' || g === 'f2') { mat.polygonOffset = true; mat.polygonOffsetFactor = 1; mat.polygonOffsetUnits = 0; }
+      }
+    });
+    // --- viewer-side corrections (source model untouched), as app.js ---
+    const stuccoObj = gltfScene.getObjectByName('f1__stucco');
+    let stuccoMat = null;
+    if (stuccoObj) stuccoObj.traverse((o) => { if (!stuccoMat && o.isMesh) stuccoMat = o.material; });
+    if (stuccoMat) {
+      const wallPatch = new THREE.Mesh(new THREE.BoxGeometry(0.85 * FT, 11.333 * FT, 8.2 * FT), stuccoMat);
+      wallPatch.position.set((54 - 0.375) * FT, (11.333 * FT) / 2, (9.5 - 83) * FT);
+      wallPatch.castShadow = true; wallPatch.receiveShadow = true;
+      wallPatch.name = 'viewer__east_wall_patch';
+      gltfScene.add(wallPatch);
+    }
+    const CAGE_RAISE = 11.0 / 10.48;
+    for (const n of ['pool__cage', 'pool__screen']) {
+      const o = gltfScene.getObjectByName(n);
+      if (o) o.scale.y = CAGE_RAISE;
+    }
+    modelGroup.updateMatrixWorld(true);
+
+    // --- the front pair: lift the model's static leaves out of the
+    // shared meshes and rehang them on pivots at the jambs ---
+    const FRONT = (c) => c[0] > 10.05 && c[0] < 12.10 && c[1] > -0.10 && c[1] < 2.50 && c[2] > -7.30 && c[2] < -6.90;
+    const westByMat = new Map(), eastByMat = new Map();
+    for (const name of ['f1__blue', 'f1__blue2', 'f1__metal']) {
+      for (const mesh of findMeshes(gltfScene, name)) {
+        const taken = splitMesh(mesh, gltfScene, FRONT);
+        for (const tri of taken) {
+          const cx = (tri[0] + tri[3] + tri[6]) / 3;
+          // The handle plates are two separate boxes, one on each
+          // leaf's meeting stile (x 11.01..11.03 and 11.17..11.19), so
+          // the centroid split keeps each plate whole on its own leaf.
+          const bag = cx < 11.095 ? westByMat : eastByMat;
+          if (!bag.has(mesh.material)) bag.set(mesh.material, []);
+          bag.get(mesh.material).push(tri);
+        }
+      }
+    }
+    const mkPivot = (x, bag) => {
+      const pivot = new THREE.Group();
+      pivot.position.set(x, 0, -7.11);
+      for (const [mat, tris] of bag) pivot.add(meshFromTris(tris, mat, pivot.position));
+      modelGroup.add(pivot);
+      return pivot;
+    };
+    frontDoors.west = mkPivot(10.21, westByMat);
+    frontDoors.east = mkPivot(11.98, eastByMat);
+
+    // --- the sliders: clear the model's fixed glazing and its frame
+    // posts out of the opening, then hang four pocket panels ---
+    for (const mesh of findMeshes(gltfScene, 'f1__glass')) {
+      splitMesh(mesh, gltfScene, (c, va, vb, vc) => {
+        const zExt = Math.max(va.z, vb.z, vc.z) - Math.min(va.z, vb.z, vc.z);
+        return c[0] > 8.45 && c[0] < 12.38 && c[2] > -18.95 && c[2] < -18.65 && zExt < 0.1;
+      });
+    }
+    for (const mesh of findMeshes(gltfScene, 'f1__frame')) {
+      splitMesh(mesh, gltfScene, (c) => c[0] > 8.00 && c[0] < 12.38 && c[2] > -18.95 && c[2] < -18.60 && c[1] < 3.08);
+    }
+    const frameMat = (findMeshes(gltfScene, 'f1__frame')[0] || {}).material;
+    const glassSrc = (findMeshes(gltfScene, 'f1__glass')[0] || {}).material;
+    const glassMat = glassSrc ? glassSrc.clone() : new THREE.MeshStandardMaterial({ color: 0x9db8c4 });
+    sliderDoors.panels = SLIDER_CLOSED.map((cx, i) => {
+      const p = buildPanel(frameMat, glassMat);
+      p.position.set(cx, 0.02, SLIDER_TRACKS[i]);
+      modelGroup.add(p);
+      return p;
+    });
+    // The east pocket housing, mirroring the model's west pocket: two
+    // stucco leaves with the cavity between them, east of the opening.
+    if (stuccoMat) {
+      const mkLeaf = (w, h, d, x, y, z) => {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), stuccoMat);
+        m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true;
+        modelGroup.add(m);
+        return m;
+      };
+      mkLeaf(1.54, 3.45, 0.05, 13.19, 1.725, -18.875);
+      mkLeaf(1.54, 3.45, 0.05, 13.19, 1.725, -18.685);
+      mkLeaf(0.05, 3.45, 0.24, 13.935, 1.725, -18.78);
+      for (const t of [
+        ...boxTris(13.19, 1.725, -18.875, 0.77, 1.725, 0.025),
+        ...boxTris(13.19, 1.725, -18.685, 0.77, 1.725, 0.025),
+        ...boxTris(13.935, 1.725, -18.78, 0.025, 1.725, 0.12)
+      ]) gridAdd(solidGrid, t);
+    }
+
+    // --- collision and floor sets, from the geometry as it now stands ---
+    gltfScene.traverse((o) => {
+      if (!o.isMesh) return;
+      const name = (o.name || o.parent?.name || '');
+      const [, m] = name.split('__');
+      const tris = collectTris(o, gltfScene);
+      if (SOLID_MATS.has(m) || name === 'viewer__east_wall_patch') tris.forEach((t) => gridAdd(solidGrid, t));
+      if (FLOOR_MATS.has(m)) tris.forEach((t) => gridAdd(floorGrid, t));
+      if (name === 'pool__water' && tris.length) {
+        const min = new THREE.Vector3(Infinity, Infinity, Infinity), max = new THREE.Vector3(-Infinity, -Infinity, -Infinity);
+        for (const t of tris) for (let k = 0; k < 9; k += 3) {
+          min.x = Math.min(min.x, t[k]); min.y = Math.min(min.y, t[k + 1]); min.z = Math.min(min.z, t[k + 2]);
+          max.x = Math.max(max.x, t[k]); max.y = Math.max(max.y, t[k + 1]); max.z = Math.max(max.z, t[k + 2]);
+        }
+        waterBox = { min, max };
+      }
+    });
+
+    applySun();
+    resetWalk();
+    updateDoors(0);
+    document.getElementById('loading').classList.add('done');
+    window.__walk.ready = true;
+  }, undefined, () => {
+    document.getElementById('loading-text').textContent = 'The model could not be loaded.';
+  });
+}
+
+// ------------------------------------------------------------ test hook and loop
+window.__walk = {
+  ready: false,
+  pos: () => camera.position.toArray(),
+  modelPos: () => mPos.toArray(),
+  start: () => startModel.toArray(),
+  toWorld: (u, v) => { const p = P(u, v); const w = modelGroup.localToWorld(p.clone()); return w.toArray(); },
+  faceModel: (x, z) => faceModel(x, z),
+  setPitch: (p) => { pitch = p; },
+  key: (code, down) => { down ? keys.add(code) : keys.delete(code); },
+  keysClear: () => keys.clear(),
+  place: (x, z) => {
+    mPos.x = x; mPos.z = z;
+    let h = floorHeight(x, z, mPos.y);
+    if (h === null) h = floorHeight(x, z, 0);
+    if (h !== null) mPos.y = h;
+    collide(mPos, doorTrisDynamic);
+  },
+  groundY: () => mPos.y,
+  blockedAt: (x, z) => {
+    const probe = new THREE.Vector3(x, mPos.y, z);
+    const before = probe.x + ',' + probe.z;
+    collide(probe, doorTrisDynamic);
+    return (probe.x + ',' + probe.z) !== before;
+  },
+  sun: () => ({ ...sunState }),
+  setSun: (date, mins) => {
+    if (date) { sunDateEl.value = date; sunDateEl.dispatchEvent(new Event('change')); }
+    if (mins !== undefined && mins !== null) { sunTimeEl.value = mins; sunTimeEl.dispatchEvent(new Event('input')); }
+  },
+  play: () => playKind,
+  doors: () => ({
+    front: frontDoors.open ? 'open' : 'closed',
+    sliders: sliderDoors.open ? 'open' : 'closed',
+    frontT: frontDoors.t,
+    slidersT: sliderDoors.t,
+    frontLabel: document.getElementById('doors-front').textContent,
+    slidersLabel: document.getElementById('doors-sliders').textContent
+  }),
+  openSun: () => { if (sunPane.hidden) sunToggle.click(); }
+};
+loadModel();
+let lastT = performance.now();
+function loop(now) {
+  requestAnimationFrame(loop);
+  const dt = Math.min(0.1, (now - lastT) / 1000);
+  lastT = now;
+  if (playKind) stepPlay(now);
+  if (modelGroup) { updateDoors(dt); updateWalker(dt); }
+  renderer.render(scene, camera);
+}
+requestAnimationFrame(loop);

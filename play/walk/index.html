@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="author" content="MDS">
+<title>The Isle · Walkthrough</title>
+<meta property="og:title" content="The Isle · Walkthrough">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://1s1e.com/assets/the-isle-share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://1s1e.com/assets/the-isle-share.png">
+<meta name="description" content="Walk through The Isle: stand in the rooms, walk out to the terrace and the pool, and watch the sun move through the house.">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="512x512" href="/assets/favicon.png">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="mask-icon" href="/assets/safari-pinned-tab.svg" color="#1d2a3b">
+<meta name="theme-color" content="#1d2a3b">
+<meta name="msapplication-config" content="/browserconfig.xml">
+<link rel="stylesheet" href="/assets/the-isle-master.css">
+<script type="importmap">
+{ "imports": {
+    "three": "/build/3d/vendor/three.module.js",
+    "three/addons/": "/build/3d/vendor/addons/"
+} }
+</script>
+<style>
+  :root { --navy: #1d2a3b; --ivory: #f0e8d5; --silver: #C0C0C0; }
+  html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: var(--navy); touch-action: none; overscroll-behavior: none; }
+  body { font-family: var(--sans, "Source Sans 3", system-ui, sans-serif); color: var(--ivory); }
+  #stage { position: fixed; inset: 0; }
+  #view { display: block; width: 100%; height: 100%; touch-action: none; }
+  .chip { position: absolute; z-index: 5; background: rgba(29, 42, 59, 0.88); border: 1px solid rgba(192, 192, 192, 0.35); border-radius: 6px; backdrop-filter: blur(3px); }
+  #brand { top: calc(10px + env(safe-area-inset-top)); left: calc(10px + env(safe-area-inset-left)); padding: 8px 14px 9px; pointer-events: none; }
+  #brand .name { font-family: var(--serif, "Playfair Display", Georgia, serif); font-size: 17px; letter-spacing: 0.14em; color: var(--ivory); text-transform: uppercase; }
+  #brand .sub { font-size: 11px; letter-spacing: 0.22em; color: var(--silver); text-transform: uppercase; margin-top: 2px; }
+  #topbtns { top: calc(10px + env(safe-area-inset-top)); right: calc(10px + env(safe-area-inset-right)); display: flex; gap: 8px; padding: 6px; }
+  .wbtn { appearance: none; background: transparent; border: 1px solid rgba(192, 192, 192, 0.45); color: var(--ivory); border-radius: 4px; padding: 7px 12px; font: inherit; font-size: 12.5px; letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; }
+  .wbtn[aria-pressed="true"] { background: var(--ivory); color: var(--navy); }
+  #hint { position: absolute; z-index: 5; left: 50%; bottom: calc(12px + env(safe-area-inset-bottom)); transform: translateX(-50%); padding: 6px 14px; font-size: 12.5px; letter-spacing: 0.06em; color: var(--silver); white-space: nowrap; pointer-events: none; }
+  #sunpane { position: absolute; z-index: 6; top: calc(64px + env(safe-area-inset-top)); right: calc(10px + env(safe-area-inset-right)); width: min(318px, calc(100vw - 20px)); padding: 14px 16px 12px; }
+  #sunpane[hidden] { display: none; }
+  .sunrow { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .sunlab { flex: 0 0 74px; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--silver); }
+  .sunrow input[type="date"] { flex: 1; min-width: 0; background: rgba(240, 232, 213, 0.08); border: 1px solid rgba(192, 192, 192, 0.4); border-radius: 4px; color: var(--ivory); font: inherit; font-size: 14px; padding: 5px 8px; color-scheme: dark; }
+  .sunrow input[type="range"] { flex: 1; min-width: 0; accent-color: var(--silver); }
+  .sunclock { flex: 0 0 44px; text-align: right; font-size: 15px; color: var(--ivory); font-variant-numeric: tabular-nums; }
+  .sunbtns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 4px 0 10px; }
+  .sunbtns .wbtn { padding: 9px 6px; font-size: 12px; }
+  .sunfacts { border-top: 1px solid rgba(192, 192, 192, 0.25); padding-top: 8px; }
+  .sfrow { display: flex; justify-content: space-between; padding: 2.5px 0; font-size: 13.5px; }
+  .sfrow .k { color: var(--silver); letter-spacing: 0.08em; text-transform: uppercase; font-size: 12px; }
+  .sfrow .v { color: var(--ivory); font-variant-numeric: tabular-nums; }
+  #joy { position: absolute; z-index: 5; left: calc(18px + env(safe-area-inset-left)); bottom: calc(52px + env(safe-area-inset-bottom)); width: 116px; height: 116px; border-radius: 50%; border: 1px solid rgba(192, 192, 192, 0.45); background: rgba(29, 42, 59, 0.45); display: none; touch-action: none; }
+  #joyknob { position: absolute; left: 50%; top: 50%; width: 50px; height: 50px; margin: -25px 0 0 -25px; border-radius: 50%; background: rgba(240, 232, 213, 0.35); border: 1px solid rgba(192, 192, 192, 0.6); }
+  @media (pointer: coarse) { #joy { display: block; } #plock { display: none; } #hint { display: none; } }
+  @media (max-width: 700px) {
+    #topbtns { left: calc(10px + env(safe-area-inset-left)); right: auto; top: calc(66px + env(safe-area-inset-top)); flex-wrap: wrap; max-width: calc(100vw - 20px); }
+    #topbtns .wbtn { padding: 6px 9px; font-size: 11.5px; }
+    #sunpane { top: auto; bottom: calc(58px + env(safe-area-inset-bottom)); }
+  }
+  #loading { position: fixed; inset: 0; z-index: 20; background: var(--navy); display: flex; flex-direction: column; gap: 16px; align-items: center; justify-content: center; transition: opacity 0.5s ease; }
+  #loading.done { opacity: 0; pointer-events: none; }
+  #loading .spinner { width: 34px; height: 34px; border-radius: 50%; border: 3px solid rgba(192, 192, 192, 0.3); border-top-color: var(--silver); animation: spin 0.9s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  #loading-text { font-size: 14px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--silver); }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+</style>
+</head>
+<body>
+<main id="stage" aria-label="Walkthrough viewport">
+  <canvas id="view" aria-label="Walkthrough view of The Isle. Walk with the keys or the stick, drag to look around."></canvas>
+  <div class="chip" id="brand" aria-hidden="true"><div class="name">The Isle</div><div class="sub">Walkthrough</div></div>
+  <div class="chip" id="topbtns">
+    <button type="button" class="wbtn" id="sun-toggle" aria-pressed="false" aria-controls="sunpane">Sun</button>
+    <button type="button" class="wbtn" id="doors-front" aria-pressed="false">Front doors · Closed</button>
+    <button type="button" class="wbtn" id="doors-sliders" aria-pressed="false">Sliders · Closed</button>
+    <button type="button" class="wbtn" id="plock" aria-pressed="false">Mouse lock</button>
+    <button type="button" class="wbtn" id="reset">Start again</button>
+  </div>
+  <section class="chip" id="sunpane" hidden aria-label="Sun controls">
+    <div class="sunrow">
+      <label class="sunlab" for="sun-date">Date</label>
+      <input type="date" id="sun-date" value="2026-11-23" min="2025-01-01" max="2035-12-31">
+    </div>
+    <div class="sunrow">
+      <label class="sunlab" for="sun-time">Time of day</label>
+      <input type="range" id="sun-time" min="300" max="1260" step="1" value="690">
+      <span class="sunclock" id="sun-clock">11:30</span>
+    </div>
+    <div class="sunbtns">
+      <button type="button" class="wbtn" id="sun-shortest">Shortest day</button>
+      <button type="button" class="wbtn" id="sun-longest">Longest day</button>
+      <button type="button" class="wbtn" id="sun-rise">Sunrise</button>
+      <button type="button" class="wbtn" id="sun-set">Sunset</button>
+      <button type="button" class="wbtn" id="sun-noon">Solar noon</button>
+      <button type="button" class="wbtn" id="sun-playday">Play day</button>
+    </div>
+    <div class="sunfacts" id="sun-facts">
+      <div class="sfrow"><span class="k">Sunrise</span><span class="v" id="sf-rise"></span></div>
+      <div class="sfrow"><span class="k">Solar noon</span><span class="v" id="sf-noon"></span></div>
+      <div class="sfrow"><span class="k">Sunset</span><span class="v" id="sf-set"></span></div>
+      <div class="sfrow"><span class="k">Altitude</span><span class="v" id="sf-alt"></span></div>
+      <div class="sfrow"><span class="k">Azimuth</span><span class="v" id="sf-az"></span></div>
+    </div>
+  </section>
+  <div id="joy" aria-hidden="true"><div id="joyknob"></div></div>
+  <p class="chip" id="hint">WASD or arrow keys to walk · drag to look</p>
+  <div id="loading" role="status" aria-live="polite"><span class="spinner" aria-hidden="true"></span><span id="loading-text">Building model…</span></div>
+</main>
+<script>
+/* Safari zoom lock, as on the 3D page: iOS Safari ignores
+   user-scalable=no, so the page zoom gesture is stopped at its own
+   gesture events; the canvas keeps its own touches. */
+document.addEventListener('gesturestart', function (e) { e.preventDefault(); }, { passive: false });
+document.addEventListener('gesturechange', function (e) { e.preventDefault(); }, { passive: false });
+document.addEventListener('gestureend', function (e) { e.preventDefault(); }, { passive: false });
+</script>
+<script type="module" src="./walk.js"></script>
+</body>
+</html>
