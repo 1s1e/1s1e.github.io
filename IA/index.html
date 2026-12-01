@@ -14,6 +14,8 @@ header .sub{color:#a9bccb;font-size:12.5px;margin-top:3px;white-space:nowrap}
 .modewrap .lbl{font-size:12px;color:#a9bccb;letter-spacing:.6px}
 .lights{display:flex;flex-direction:column;gap:4px;align-items:flex-start;margin-right:10px}
 #hdr-time{font-size:12px;color:#a9bccb;white-space:nowrap}
+#refresh-btn{display:inline-flex;align-items:center;gap:6px}
+#refresh-btn svg{width:13px;height:13px;flex:none}
 .light{display:flex;gap:6px;align-items:center;font-size:12px;color:#a9bccb;letter-spacing:.6px;white-space:nowrap}
 .ldot{width:11px;height:11px;border-radius:50%;background:#e5484d;border:1px solid rgba(255,255,255,.4);flex:none}
 .switch{position:relative;width:118px;height:28px;background:#0a1826;border:1px solid #33506b;border-radius:14px;cursor:pointer;flex:none}
@@ -122,7 +124,7 @@ thead th{position:sticky;top:0;z-index:1}
 </style></head><body>
 <div class="topbar"><header>
 <div><h1 id="page-name">Consolidated Investment View</h1><div class="sub" id="hdr-sub">No data yet. Start on the Data Entry tab.</div></div>
-<div class="modewrap"><span class="lights"><span class="light"><span class="ldot" id="light-quotes"></span><span id="light-quotes-label">Live Quotes</span><span id="hdr-time"></span></span><span class="light"><span class="ldot" id="light-system"></span>System Data</span></span><button class="btn2" id="refresh-btn" type="button">Update Prices</button></div>
+<div class="modewrap"><span class="lights"><span class="light"><span class="ldot" id="light-quotes"></span><span id="light-quotes-label">Live Quotes</span><span id="hdr-time"></span></span><span class="light"><span class="ldot" id="light-system"></span>System Data</span></span><button class="btn2" id="refresh-btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>Update Prices</button></div>
 </header>
 <div class="samplebar">IA &middot; Testing &middot; Schwab accounts from the PDFs, plus a test account &middot; Pricing: live, previous close, or manual &middot; A missing price reads Not available</div>
 <nav class="tabs" id="tabs"></nav></div>
