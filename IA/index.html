@@ -60,6 +60,7 @@ input:focus,select:focus{outline:2px solid #8fb4d6;outline-offset:0}
 .btnrow{display:flex;flex-wrap:nowrap;gap:4px;justify-content:flex-end}
 .btnrow .btn2{width:68px;flex:none;padding:0 4px;text-align:center}
 .btnrow .mv{width:32px;padding:0}
+[data-downacct]{margin-right:12px}
 .btn2:disabled{opacity:.35;cursor:default}
 .cellbox{display:flex;align-items:center;height:34px;padding:6px 8px;border:1px solid transparent;border-radius:5px;width:100%;overflow:hidden;white-space:nowrap}
 .cellbox.num{justify-content:flex-end}
@@ -359,10 +360,10 @@ function renderData(){
   +'<td class="num">'+(ep==null?NA:px4(ep))+'</td><td class="num">'+(pv==null?NA:px4(pv))+'</td></tr>'; }).join("");
  const lHead='<!--W:17,10,13,12,12,18,18-->'+[["account","Account",0],["symbol","Symbol",0],["date","Purchased",0],["qty","Quantity",1],["price","Price / Share",1],["cost","Cost Basis",1]].map(([k,l,n])=>'<th data-lk="'+k+'"'+(n?' class="num"':"")+' style="cursor:pointer">'+l+(lSort===k?(lDir<0?" ↓":" ↑"):"")+'</th>').join("")+'<th></th>';
  el.innerHTML='<div class="panel" id="d-accts"><h2>Accounts</h2>'
- +'<div class="tblwrap"><table class="formtbl"><colgroup><col style="width:16%"><col style="width:33%"><col style="width:14%"><col style="width:37%"></colgroup><thead><tr><th>Account Name</th><th>Description</th><th>Type</th><th></th></tr></thead><tbody>'
+ +'<div class="tblwrap"><table class="formtbl"><colgroup><col style="width:16%"><col style="width:29%"><col style="width:14%"><col style="width:41%"></colgroup><thead><tr><th>Account Name</th><th>Description</th><th>Type</th><th></th></tr></thead><tbody>'
   +'<tr><td><input id="d-acct-name" type="text" placeholder="For example: Joint Account"></td><td><input id="d-acct-note" type="text" maxlength="80" placeholder="For example: Schwab joint brokerage"></td><td><select id="d-acct-type"><option value="" disabled selected>Select Type</option><option value="taxable">Taxable</option><option value="nontaxable">Non-Taxable</option></select></td><td><span class="btnrow"><button class="btn" id="d-acct-add">Add Account</button></span></td></tr></tbody></table></div>'
  +'<p class="warn" id="d-a-msg"></p>'
- +(acctRows?'<div class="tblwrap"><table class="formtbl"><colgroup><col style="width:16%"><col style="width:33%"><col style="width:14%"><col style="width:7%"><col style="width:30%"></colgroup><thead><tr><th>Account</th><th>Description</th><th>Type</th>'+thNum("Lots")+'<th></th></tr></thead><tbody>'+acctRows+'</tbody></table></div>':"")
+ +(acctRows?'<div class="tblwrap"><table class="formtbl"><colgroup><col style="width:16%"><col style="width:29%"><col style="width:14%"><col style="width:7%"><col style="width:34%"></colgroup><thead><tr><th>Account</th><th>Description</th><th>Type</th>'+thNum("Lots")+'<th></th></tr></thead><tbody>'+acctRows+'</tbody></table></div>':"")
  +'</div>'
  +'<div class="panel" id="d-lots"><h2>Lots</h2>'
  +'<div class="tblwrap"><table class="formtbl"><colgroup><col style="width:17%"><col style="width:10%"><col style="width:13%"><col style="width:12%"><col style="width:12%"><col style="width:18%"><col style="width:18%"></colgroup><thead><tr><th>Account</th><th>Symbol</th><th>Purchased</th><th class="num">Quantity</th><th class="num">Price / Share</th><th class="num">Cost Basis</th><th></th></tr></thead><tbody>'
