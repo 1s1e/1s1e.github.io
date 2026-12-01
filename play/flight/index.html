@@ -25,14 +25,15 @@
   /* column heads */
   #heads{display:flex;margin-top:64px;color:#7d8590}
   #heads .h{font-size:40px;letter-spacing:.30em;line-height:1;white-space:nowrap}
-  /* rows and tiles */
+  /* rows and tiles: tile parts carry the lifted engine's class names
+     (makeCell builds them); sizes are the flagship's settled geometry */
   #rows{margin-top:34px}
-  .row{display:flex;margin-top:7.1px;color:#ece7d9}
-  .row:first-child{margin-top:0}
-  .group{display:flex;gap:7.4px;flex:none}
+  .brow{display:flex;margin-top:7.1px;color:#ece7d9}
+  .brow:first-child{margin-top:0}
+  .cellset{display:flex;gap:7.4px;flex:none}
   .spacer{width:44.6px;flex:none}
-  .tile{width:74.32px;height:139.7px;flex:none;position:relative;border-radius:6px;
-        transform:rotate(var(--tilt,0deg));perspective:520px;color:#ece7d9}
+  .cell{width:74.32px;height:139.7px;flex:none;position:relative;border-radius:6px;
+        transform:rotate(var(--tilt,0deg));perspective:520px;color:inherit}
   .half{position:absolute;left:0;width:100%;height:50%;overflow:hidden;
         backface-visibility:hidden}
   .half .glyph{position:absolute;left:0;width:100%;height:200%;display:block;
@@ -41,25 +42,24 @@
         background:linear-gradient(180deg,#232427,#1e1f22);
         box-shadow:inset 0 1px 0 rgba(255,255,255,.055)}
   .half.top .glyph{top:0}
-  .half.bot{bottom:0;border-radius:0 0 6px 6px;
+  .half.bottom{bottom:0;border-radius:0 0 6px 6px;
         background:linear-gradient(180deg,#141518,#101114);
         box-shadow:inset 0 -1px 0 rgba(0,0,0,.65)}
-  .half.bot .glyph{top:-100%}
+  .half.bottom .glyph{top:-100%}
   .flap-fall{z-index:5;transform-origin:50% 100%;display:none;will-change:transform,filter}
   .flap-land{z-index:6;transform-origin:50% 0%;display:none;will-change:transform,filter;
         transform:rotateX(90deg)}
-  .tile-shadow{position:absolute;left:0;bottom:0;width:100%;height:50%;z-index:4;
+  .cell-shadow{position:absolute;left:0;bottom:0;width:100%;height:50%;z-index:4;
         pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.85),rgba(0,0,0,.15));
         opacity:0;border-radius:0 0 6px 6px}
   .hinge{position:absolute;left:0;top:50%;width:100%;height:2px;margin-top:-1px;z-index:7;
         pointer-events:none;background:#000;box-shadow:0 1px 0 rgba(255,255,255,.05)}
-  /* row status colours (B2's frozen values) */
-  .row.st-boarding{color:#7fb069}
-  .row.st-delayed,.row.st-cancelled{color:#c96a5e}
-  .row.st-final{color:#d9b36a}
-  .row.st-departed{color:#97938a}
-  .row .tile{color:inherit}
-  .row.msg{color:#d9b36a}
+  /* row status colours (the frozen values) */
+  .brow.st-boarding{color:#7fb069}
+  .brow.st-delayed,.brow.st-cancelled{color:#c96a5e}
+  .brow.st-final{color:#d9b36a}
+  .brow.st-departed{color:#97938a}
+  .brow.msgrow{color:#d9b36a}
   /* television line */
   #tvline{position:absolute;left:77px;top:1992px;width:3686px;display:flex;
           align-items:center;justify-content:space-between}
@@ -107,676 +107,806 @@
 <script>
 (function(){
 "use strict";
-/* =============== The drum: documented 40-position set, digits first (SPEC 5.1) =============== */
-var RING = " 0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ.-'";
-var RING_N = RING.length;
-function ringIdx(ch){ var i = RING.indexOf(ch); return i < 0 ? 0 : i; }
-function ringNext(ch){ return RING[(ringIdx(ch) + 1) % RING_N]; }
-function ringDist(from, to){ return (ringIdx(to) - ringIdx(from) + RING_N) % RING_N; }
-function hashN(n){ var x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
-function sleep(ms){ return new Promise(function(res){ setTimeout(res, ms); }); }
-function disp(ch){ return ch === " " ? "\u00A0" : ch; }
-var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        /* =============== The drum: F's settled 40-position set, digits first
+           (SPEC 5.1), carried in the lifted engine's DRUM naming (brief S1) =============== */
+        var DRUM = " 0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ.-'";
+        var DRUM_N = DRUM.length;
+        var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/* =============== Content: B's nine flights, frozen (SPEC 9.1) =============== */
-var SEED = [
-  { time:"08:05", destination:"THE ISLE",  flight:"IS 808",  gate:"7",  delayed:false },
-  { time:"08:20", destination:"MIAMI",     flight:"AA 2241", gate:"C3", delayed:false },
-  { time:"09:15", destination:"HONOLULU",  flight:"HA 51",   gate:"12", delayed:false },
-  { time:"10:40", destination:"BORA BORA", flight:"VT 442",  gate:"4",  delayed:false },
-  { time:"11:30", destination:"PHUKET",    flight:"TG 910",  gate:"9",  delayed:false },
-  { time:"12:05", destination:"SINGAPORE", flight:"SQ 25",   gate:"21", delayed:false },
-  { time:"13:45", destination:"LONDON",    flight:"BA 117",  gate:"15", delayed:true  },
-  { time:"15:10", destination:"TOKYO",     flight:"NH 105",  gate:"18", delayed:false },
-  { time:"16:25", destination:"SYDNEY",    flight:"QF 8",    gate:"11", delayed:false }
-];
-var MSG_LINES = [
-  { text:"WELCOME TO THE ISLE", start:12 },
-  { text:"PLEASE HAVE BOARDING PASSES READY", start:3 }
-];
-var msgIndex = 0;
+        /* =============== Content: B's nine flights, frozen (SPEC 9.1) =============== */
+        var SEED = [
+          { time:"08:05", destination:"THE ISLE",  flight:"IS 808",  gate:"7",  delayed:false },
+          { time:"08:20", destination:"MIAMI",     flight:"AA 2241", gate:"C3", delayed:false },
+          { time:"09:15", destination:"HONOLULU",  flight:"HA 51",   gate:"12", delayed:false },
+          { time:"10:40", destination:"BORA BORA", flight:"VT 442",  gate:"4",  delayed:false },
+          { time:"11:30", destination:"PHUKET",    flight:"TG 910",  gate:"9",  delayed:false },
+          { time:"12:05", destination:"SINGAPORE", flight:"SQ 25",   gate:"21", delayed:false },
+          { time:"13:45", destination:"LONDON",    flight:"BA 117",  gate:"15", delayed:true  },
+          { time:"15:10", destination:"TOKYO",     flight:"NH 105",  gate:"18", delayed:false },
+          { time:"16:25", destination:"SYDNEY",    flight:"QF 8",    gate:"11", delayed:false }
+        ];
+        var MSG_LINES = [
+          { text:"WELCOME TO THE ISLE", start:12 },
+          { text:"PLEASE HAVE BOARDING PASSES READY", start:3 }
+        ];
+        var msgIndex = 0;
 
-/* =============== One clock (SPEC 9.2): the simulation day, anchored at load ===============
-   The sample's reading of the open SPEC 9.1/9.2 mapping: at load the board's
-   clock stands at 07:38, 27 minutes before IS 808, and every consumer (title
-   clock, remark ladder, remark tick) reads this one source. */
-var anchor = new Date(); anchor.setHours(7, 38, 0, 0);
-var simOffset = anchor.getTime() - Date.now();
-function nowMs(){ return Date.now() + simOffset; }
-function nowDate(){ return new Date(nowMs()); }
-function remarkFor(f){
-  var parts = f.time.split(":");
-  var dep = new Date(nowMs()); dep.setHours(+parts[0], +parts[1], 0, 0);
-  var delta = (dep.getTime() - nowMs()) / 60000;
-  if (delta < -10) delta += 1440;               /* rolled to the next day */
-  if (delta > 40) return f.delayed ? "DELAYED" : "ON TIME";
-  if (delta > 15) return "BOARDING";
-  if (delta >= 0) return "FINAL CALL";
-  return "DEPARTED";
-}
-var STATUS_CLASS = {
-  "ON TIME":"", "BOARDING":"st-boarding", "FINAL CALL":"st-final",
-  "DELAYED":"st-delayed", "DEPARTED":"st-departed", "CANCELLED":"st-cancelled"
-};
-
-/* =============== Board construction (SPEC 3) =============== */
-var COLS = [
-  { key:"time",   len:5,  head:"TIME" },
-  { key:"dest",   len:14, head:"DESTINATION" },
-  { key:"flight", len:8,  head:"FLIGHT" },
-  { key:"status", len:12, head:"REMARKS" },
-  { key:"gate",   len:4,  head:"GATE" }
-];
-var TOTAL_COLS = 43, FLIGHT_ROWS = 9, TOTAL_ROWS = 11;
-var rowsEl = document.getElementById("rows");
-var headsEl = document.getElementById("heads");
-var grid = [];       /* [row][col] -> cell; rows 0..8 flights, 9 blank, 10 message */
-var rowEls = [];
-
-COLS.forEach(function(c, ci){
-  var h = document.createElement("div");
-  h.className = "h";
-  h.style.width = (c.len * 74.32 + (c.len - 1) * 7.4) + "px";
-  h.style.flex = "none";
-  h.textContent = c.head;
-  headsEl.appendChild(h);
-  if (ci < COLS.length - 1){
-    var sp = document.createElement("div");
-    sp.className = "spacer";
-    headsEl.appendChild(sp);
-  }
-});
-
-function makeCell(globalCol, rowIdx){
-  var el = document.createElement("div");
-  el.className = "tile";
-  var seed = rowIdx * 97 + globalCol * 13 + 7;
-  el.style.setProperty("--tilt", ((hashN(seed) - 0.5) * 0.5).toFixed(2) + "deg");
-  el.innerHTML =
-    '<div class="half top s-top"><span class="glyph"></span></div>' +
-    '<div class="half bot s-bot"><span class="glyph"></span></div>' +
-    '<div class="tile-shadow"></div>' +
-    '<div class="half top flap-fall"><span class="glyph"></span></div>' +
-    '<div class="half bot flap-land"><span class="glyph"></span></div>' +
-    '<div class="hinge"></div>';
-  var cell = {
-    el: el,
-    sTop: el.querySelector(".s-top .glyph"), sBot: el.querySelector(".s-bot .glyph"),
-    fFall: el.querySelector(".flap-fall"), fFallG: el.querySelector(".flap-fall .glyph"),
-    fLand: el.querySelector(".flap-land"), fLandG: el.querySelector(".flap-land .glyph"),
-    shadow: el.querySelector(".tile-shadow"),
-    current: " ", target: " ",
-    globalCol: globalCol, rowIdx: rowIdx,
-    rate: 0.96 + hashN(seed + 31) * 0.08,
-    jitter: Math.floor(hashN(seed + 57) * 21),
-    pan: -0.3675 + (0.7 / 40) * globalCol,
-    forceFull: false
-  };
-  setStatic(cell, " ");
-  return cell;
-}
-function setStatic(cell, ch){
-  cell.sTop.textContent = disp(ch);
-  cell.sBot.textContent = disp(ch);
-}
-function buildBoard(){
-  for (var r = 0; r < TOTAL_ROWS; r++){
-    var row = document.createElement("div");
-    row.className = "row" + (r === TOTAL_ROWS - 1 ? " msg" : "");
-    var cells = [], g = 0;
-    COLS.forEach(function(c, ci){
-      var grp = document.createElement("div");
-      grp.className = "group";
-      for (var i = 0; i < c.len; i++){
-        var cell = makeCell(g, r);
-        cells.push(cell); grp.appendChild(cell.el); g++;
-      }
-      row.appendChild(grp);
-      if (ci < COLS.length - 1){
-        var sp = document.createElement("div");
-        sp.className = "spacer";
-        row.appendChild(sp);
-      }
-    });
-    rowsEl.appendChild(row);
-    rowEls.push(row); grid.push(cells);
-  }
-}
-function padR(str, len){ str = String(str == null ? "" : str); while (str.length < len) str += " "; return str.slice(0, len); }
-function padL(str, len){ str = String(str == null ? "" : str); while (str.length < len) str = " " + str; return str.slice(str.length - len); }
-function flightRowString(f){
-  var t = f.time.split(":");
-  var time = t[0] + "." + t[1];
-  return time + padR(f.destination, 14) + padR(f.flight, 8) + padR(remarkFor(f), 12) + padL(f.gate, 4);
-}
-function messageRowString(){
-  var line = MSG_LINES[msgIndex];
-  var out = "";
-  for (var i = 0; i < TOTAL_COLS; i++) out += " ";
-  var chars = out.split("");
-  for (var j = 0; j < line.text.length && line.start + j < TOTAL_COLS; j++) chars[line.start + j] = line.text[j];
-  return chars.join("");
-}
-function targetsGrid(){
-  var out = [];
-  for (var r = 0; r < FLIGHT_ROWS; r++) out.push(flightRowString(SEED[r]));
-  out.push(padR("", TOTAL_COLS));
-  out.push(messageRowString());
-  return out;
-}
-function applyRowColours(){
-  for (var r = 0; r < FLIGHT_ROWS; r++){
-    rowEls[r].className = "row " + (STATUS_CLASS[remarkFor(SEED[r])] || "");
-  }
-}
-
-/* =============== Sound: B2's engine, read whole and implemented as read (brief section 2) =============== */
-var audioCtx = null, soundOn = false;
-var masterGain = null, compNode = null, limiterNode = null, clackBus = null;
-var activeVoices = 0, lastOnsetAt = 0, cascadeDrift = 1, flippingTiles = 0;
-var lastRunAt = 0, lastSettleAt = 0;
-var announcementsFired = 0, pendingAnnouncement = false, watchdogEngagements = 0;
-var S = { steps: [], flaps: [], run: null, signal: null, voice: null, ready: false };
-var STEP_FILES = ["step-00.mp3","step-03.mp3","step-06.mp3","step-09.mp3","step-12.mp3","step-15.mp3","step-18.mp3","step-21.mp3","step-24.mp3","step-27.mp3","step-30.mp3","step-33.mp3","step-36.mp3","step-39.mp3","step-42.mp3","step-45.mp3","step-48.mp3","step-51.mp3","step-54.mp3","step-57.mp3","step-60.mp3","step-63.mp3"];
-var FLAP_FILES = ["flap-00.mp3","flap-01.mp3","flap-02.mp3","flap-03.mp3"];
-var paIRBuf = null;
-
-function getPaIR(){
-  if (paIRBuf) return paIRBuf;
-  var irLen = Math.floor(audioCtx.sampleRate * 2.8);
-  paIRBuf = audioCtx.createBuffer(2, irLen, audioCtx.sampleRate);
-  for (var ch = 0; ch < 2; ch++){
-    var cd = paIRBuf.getChannelData(ch);
-    for (var s = 0; s < irLen; s++) cd[s] = (Math.random() * 2 - 1) * Math.pow(1 - s / irLen, 2.4);
-  }
-  return paIRBuf;
-}
-function ensureAudio(){
-  if (audioCtx){ if (audioCtx.state === "suspended" || audioCtx.state === "interrupted") audioCtx.resume(); return true; }
-  var AC = window.AudioContext || window.webkitAudioContext;
-  if (!AC) return false;
-  audioCtx = new AC();
-  /* Master chain: master gain, glue compressor, limiter, out (B2 as read). */
-  limiterNode = audioCtx.createDynamicsCompressor();
-  limiterNode.threshold.value = -1.5; limiterNode.ratio.value = 20;
-  limiterNode.attack.value = 0.001; limiterNode.release.value = 0.15;
-  limiterNode.connect(audioCtx.destination);
-  compNode = audioCtx.createDynamicsCompressor();
-  compNode.threshold.value = -18; compNode.ratio.value = 2;
-  compNode.attack.value = 0.003; compNode.release.value = 0.2;
-  compNode.connect(limiterNode);
-  masterGain = audioCtx.createGain();
-  masterGain.gain.value = 0.85;
-  masterGain.connect(compNode);
-  /* Clack bus: dry through the 75 Hz high-pass; a shared 0.35 s small-room
-     send tapped before the high-pass, wet at 0.07 through a 3.8 kHz low-pass. */
-  clackBus = audioCtx.createGain(); clackBus.gain.value = 1;
-  var clackHP = audioCtx.createBiquadFilter();
-  clackHP.type = "highpass"; clackHP.frequency.value = 75; clackHP.Q.value = 0.4;
-  clackBus.connect(clackHP); clackHP.connect(masterGain);
-  var conv = audioCtx.createConvolver();
-  var irLen = Math.floor(audioCtx.sampleRate * 0.35);
-  var ir = audioCtx.createBuffer(2, irLen, audioCtx.sampleRate);
-  for (var ch = 0; ch < 2; ch++){
-    var cd = ir.getChannelData(ch);
-    for (var s2 = 0; s2 < irLen; s2++) cd[s2] = (Math.random() * 2 - 1) * Math.pow(1 - s2 / irLen, 2.6);
-  }
-  conv.buffer = ir;
-  var wetLP = audioCtx.createBiquadFilter(); wetLP.type = "lowpass"; wetLP.frequency.value = 3800;
-  var wet = audioCtx.createGain(); wet.gain.value = 0.07;
-  clackBus.connect(conv); conv.connect(wetLP); wetLP.connect(wet); wet.connect(masterGain);
-  loadSamples();
-  return true;
-}
-function loadSamples(){
-  function grab(name){
-    return fetch("assets/audio/" + name)
-      .then(function(r){ if (!r.ok) throw new Error(name); return r.arrayBuffer(); })
-      .then(function(ab){ return audioCtx.decodeAudioData(ab); })
-      .catch(function(){ return null; });
-  }
-  STEP_FILES.forEach(function(name, i){ grab(name).then(function(buf){ if (buf){ S.steps[i] = buf; S.ready = true; } }); });
-  FLAP_FILES.forEach(function(name, i){ grab(name).then(function(buf){ if (buf) S.flaps[i] = buf; }); });
-  grab("run-matucha.mp3").then(function(b){ S.run = b; });
-  /* The held announcement fires when its assets land, not only on the
-     unlock timer: asset arrival is itself a fire trigger (T-99: held and
-     fired, never lost). fireAnnouncement re-checks every condition. */
-  grab("signal-bingbong.mp3").then(function(b){ if (b){ S.signal = b; maybeFirePending(); } });
-  grab("the-isle-boarding--isabella.mp3").then(function(b){ if (b){ S.voice = b; maybeFirePending(); } });
-}
-function voiceCap(){ return 10; }
-function jitterDb(db){ return Math.pow(10, ((Math.random() * 2 - 1) * db) / 20); }
-function gauss(){ return (Math.random() + Math.random() + Math.random()) / 1.5 - 1; }
-function makeBag(getArr){
-  return { queue: [], recent: [],
-    next: function(){
-      var arr = getArr(), idxs = [];
-      for (var i = 0; i < arr.length; i++) if (arr[i]) idxs.push(i);
-      if (!idxs.length) return null;
-      if (!this.queue.length){
-        var pool = idxs.slice();
-        for (var j = pool.length - 1; j > 0; j--){ var k = Math.floor(Math.random() * (j + 1)); var t = pool[j]; pool[j] = pool[k]; pool[k] = t; }
-        var guard = 0;
-        while (pool.length > 3 && this.recent.indexOf(pool[0]) >= 0 && guard++ < 12){ pool.push(pool.shift()); }
-        this.queue = pool;
-      }
-      var pick = this.queue.shift();
-      this.recent.push(pick);
-      if (this.recent.length > 3) this.recent.shift();
-      return pick;
-    } };
-}
-var stepBag = makeBag(function(){ return S.steps; });
-var flapBag = makeBag(function(){ return S.flaps; });
-function densityTrim(){
-  if (activeVoices <= 1) return 1;
-  var db = -0.9 * Math.log(activeVoices) / Math.LN2;
-  return Math.pow(10, Math.max(-9, db) / 20);
-}
-function playBuf(buf, opts){
-  if (!buf || !audioCtx || !soundOn) return false;
-  if (activeVoices >= voiceCap()) return false;
-  opts = opts || {};
-  var when = opts.when || audioCtx.currentTime;
-  if (!opts.free){
-    var earliest = lastOnsetAt + 0.025;
-    if (when < earliest){
-      if (earliest - when > 0.09) return false;
-      when = earliest;
-    }
-    lastOnsetAt = when;
-  }
-  activeVoices++;
-  var src = audioCtx.createBufferSource(); src.buffer = buf;
-  src.playbackRate.value = (opts.rate || 1) * cascadeDrift;
-  var g = audioCtx.createGain();
-  g.gain.value = (opts.gain != null ? opts.gain : 0.95) * (opts.trim === false ? 1 : densityTrim());
-  var node = g;
-  if (opts.lp || opts.hp){
-    var f = audioCtx.createBiquadFilter();
-    if (opts.hp){ f.type = "highpass"; f.frequency.value = opts.hp; }
-    else { f.type = "lowpass"; f.frequency.value = opts.lp; }
-    g.connect(f); node = f;
-  }
-  src.connect(g);
-  var out = clackBus || masterGain;
-  if (audioCtx.createStereoPanner && opts.pan){
-    var p = audioCtx.createStereoPanner(); p.pan.value = Math.max(-0.7, Math.min(0.7, opts.pan));
-    node.connect(p); p.connect(out);
-  } else node.connect(out);
-  var done = false;
-  function dec(){ if (!done){ done = true; activeVoices = Math.max(0, activeVoices - 1); } }
-  src.onended = dec;
-  setTimeout(dec, ((buf.duration / (opts.rate || 1)) + 0.4) * 1000);
-  try { src.start(when); } catch(e){ dec(); return false; }
-  return true;
-}
-function playStep(pan, delay, gain, vel){
-  var i = stepBag.next();
-  if (i == null) return;
-  var lp = 6000 + Math.random() * 8000;
-  if (vel === "soft") lp = Math.min(lp, 4200);
-  playBuf(S.steps[i], {
-    when: audioCtx.currentTime + (delay || 0),
-    pan: pan, gain: (gain != null ? gain : 0.95) * jitterDb(1.25) * (vel === "hard" ? 1.12 : vel === "soft" ? 0.72 : 1),
-    rate: 0.97 + Math.random() * 0.06, lp: lp * (0.9 + Math.random() * 0.2)
-  });
-}
-function playFlapSample(pan, delay, gain, vel){
-  var i = flapBag.next();
-  if (i == null) return;
-  var lp = 7000 + Math.random() * 7000;
-  if (vel === "soft") lp = Math.min(lp, 4500);
-  playBuf(S.flaps[i], {
-    when: audioCtx.currentTime + (delay || 0),
-    pan: pan, gain: (gain != null ? gain : 1) * jitterDb(1.25) * (vel === "hard" ? 1.12 : vel === "soft" ? 0.72 : 1),
-    rate: 0.97 + Math.random() * 0.06, lp: lp * (0.9 + Math.random() * 0.2)
-  });
-}
-function playLayeredFlap(pan, delay, gain, vel){
-  if (!audioCtx || !soundOn) return;
-  var t = audioCtx.currentTime + (delay || 0);
-  var ai = stepBag.next();
-  if (ai != null){
-    playBuf(S.steps[ai], { when: Math.max(audioCtx.currentTime, t - 0.003), pan: pan,
-      gain: 0.34 * (gain || 1), rate: 0.92 + Math.random() * 0.18, hp: 2600, free: true });
-  }
-  playFlapSample(pan, delay, gain, vel);
-  var ri = stepBag.next();
-  if (ri != null){
-    playBuf(S.steps[ri], { when: t + 0.055 + Math.random() * 0.03, pan: pan,
-      gain: 0.16 * (gain || 1), rate: 0.9 + Math.random() * 0.08, lp: 950, free: true });
-  }
-}
-function playRunSegment(pan){
-  var now = performance.now();
-  if (now - lastRunAt < 220 || !S.run) return;
-  lastRunAt = now;
-  playBuf(S.run, { pan: pan, gain: 0.5 * jitterDb(2), rate: 0.96 + Math.random() * 0.08 });
-}
-function playFlapEvent(pan, opts){
-  if (!audioCtx || !soundOn) return;
-  opts = opts || {};
-  var fallSec = (opts.fallMs || 45) / 1000;
-  var delay = Math.max(0, fallSec - 0.045 + gauss() * 0.006);
-  var vel = opts.vel || (opts.landing ? "hard" : undefined);
-  if (opts.kind === "flap" || opts.landing) playLayeredFlap(pan, delay, opts.landing ? 1 : 0.9, vel);
-  else {
-    if (flippingTiles > 22 && Math.random() < 0.6) return;
-    if (flippingTiles > 14 && Math.random() < 0.4) return;
-    playStep(pan, delay, 0.95, vel);
-  }
-}
-function playSettle(pan){
-  if (!audioCtx || !soundOn) return;
-  var now = performance.now();
-  if (now - lastSettleAt < 120) return;
-  lastSettleAt = now;
-  var n = 2 + Math.floor(Math.random() * 2), t = 0;
-  for (var i = 0; i < n; i++){ playStep(pan, t, 0.5); t += 0.03 + Math.random() * 0.03; }
-  playLayeredFlap(pan, t + 0.01, 0.5);
-}
-/* The one announcement: recorded bing-bong, a breath, Isabella through the
-   SPEC 8.5 treatment, live in the chain. Held entire while locked (T-99). */
-function fireAnnouncement(){
-  if (!audioCtx || audioCtx.state !== "running" || !soundOn || !S.signal || !S.voice){
-    pendingAnnouncement = true; return;
-  }
-  pendingAnnouncement = false;
-  var t0 = audioCtx.currentTime + 0.05;
-  var sig = audioCtx.createBufferSource(); sig.buffer = S.signal;
-  sig.connect(compNode);
-  sig.start(t0);
-  var voiceAt = t0 + S.signal.duration + 0.45;
-  var src = audioCtx.createBufferSource(); src.buffer = S.voice;
-  var hp = audioCtx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 280;
-  var lp = audioCtx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 3400;
-  var g = audioCtx.createGain(); g.gain.value = 1;
-  src.connect(hp); hp.connect(lp); lp.connect(g); g.connect(compNode);
-  var conv = audioCtx.createConvolver(); conv.buffer = getPaIR();
-  var wlp = audioCtx.createBiquadFilter(); wlp.type = "lowpass"; wlp.frequency.value = 2000;
-  var wet = audioCtx.createGain(); wet.gain.value = 0.22;
-  g.connect(conv); conv.connect(wlp); wlp.connect(wet); wet.connect(compNode);
-  src.start(voiceAt);
-  announcementsFired++;
-}
-function maybeFirePending(){
-  if (pendingAnnouncement && audioCtx && audioCtx.state === "running" && soundOn) fireAnnouncement();
-}
-
-/* =============== Motion: per-cell loops, WAAPI steps, text-only fast-forward =============== */
-var runId = 0;
-var cascadeActive = false, cascadeTotal = 0, cascadeLanded = 0;
-
-function flipStep(cell, next, isFinal, stepIdx, myRun, totalSteps){
-  var stepMs = 85 * cell.rate;
-  var fallMs = Math.round(stepMs * 0.53);
-  var landMs = Math.round(stepMs * 0.47) + (isFinal ? 130 : 0);
-  var shortTrip = totalSteps <= 2;
-  var shouldSound = shortTrip || isFinal || stepIdx % 2 === 0;
-  return (async function(){
-    if (stepIdx === 0) await sleep(8);                 /* hesitation */
-    if (myRun !== runId) return;
-    cell.sTop.textContent = disp(next);
-    cell.fFallG.textContent = disp(cell.current);
-    cell.fLandG.textContent = disp(next);
-    cell.fFall.style.display = "block";
-    cell.fFall.style.transform = "rotateX(0deg)";
-    cell.fLand.style.display = "block";
-    cell.fLand.style.transform = "rotateX(90deg)";
-    if (shouldSound && !reducedMotion){
-      playFlapEvent(cell.pan, { fallMs: fallMs, landing: isFinal,
-        kind: (shortTrip || isFinal) ? "flap" : "step", vel: stepIdx === 0 ? "hard" : undefined });
-    }
-    try {
-      var fallAnim = cell.fFall.animate(
-        [{ transform: "rotateX(0deg)", filter: "brightness(1)" },
-         { transform: "rotateX(-90deg)", filter: "brightness(0.5)" }],
-        { duration: fallMs, easing: "cubic-bezier(0.45, 0, 1, 1)", fill: "forwards" });
-      var shAnim = cell.shadow.animate(
-        [{ opacity: 0 }, { opacity: 0.38, offset: 0.8 }, { opacity: 0.3 }],
-        { duration: fallMs, easing: "ease-in", fill: "forwards" });
-      await fallAnim.finished;
-      if (myRun !== runId){ try { shAnim.cancel(); } catch(e){} return; }
-      cell.sBot.textContent = disp(next);
-      var frames = isFinal ?
-        [{ transform: "rotateX(90deg)", filter: "brightness(0.65)" },
-         { transform: "rotateX(-4deg)", filter: "brightness(1.06)", offset: 0.45 },
-         { transform: "rotateX(1.4deg)", filter: "brightness(1)", offset: 0.68 },
-         { transform: "rotateX(-0.6deg)", offset: 0.85 },
-         { transform: "rotateX(0deg)" }] :
-        [{ transform: "rotateX(90deg)", filter: "brightness(0.65)" },
-         { transform: "rotateX(-1deg)", filter: "brightness(1.02)", offset: 0.8 },
-         { transform: "rotateX(0deg)" }];
-      var landAnim = cell.fLand.animate(frames,
-        { duration: landMs, easing: isFinal ? "cubic-bezier(0, 0, 0.3, 1.35)" : "cubic-bezier(0, 0, 0.3, 1)", fill: "forwards" });
-      var sh2 = cell.shadow.animate([{ opacity: 0.3 }, { opacity: 0 }], { duration: landMs, fill: "forwards" });
-      await landAnim.finished;
-      try { shAnim.cancel(); sh2.cancel(); } catch(e){}
-    } catch(e){
-      /* animation machinery refused: complete the step statically */
-    }
-    if (myRun !== runId){
-      /* Superseded or watchdog-invalidated while this step was in flight:
-         the tile belongs to the newer run (or to the watchdog's forced
-         settle). Writing this step's character now would strand a stale
-         glyph whose logical current agrees with it, so no later cascade
-         would ever repair it. Hide the flaps and write nothing. */
-      cell.fFall.style.display = "none";
-      cell.fLand.style.display = "none";
-      cell.shadow.style.opacity = "0";
-      return;
-    }
-    cell.fFall.style.display = "none";
-    cell.fLand.style.display = "none";
-    cell.shadow.style.opacity = "0";
-    setStatic(cell, next);
-    cell.current = next;
-  })();
-}
-
-async function runCell(cell, myRun, startDelay, state){
-  var dist = cell.forceFull ? RING_N : ringDist(cell.current, cell.target);
-  if (!dist) return;
-  if (reducedMotion){
-    cell.current = cell.target; setStatic(cell, cell.target); cell.forceFull = false;
-    state.landed++;
-    if (state.landed >= state.total && myRun === runId) endCascade(cell.pan);
-    return;
-  }
-  await sleep(startDelay);
-  if (myRun !== runId) return;
-  flippingTiles++;
-  var steps = dist;
-  for (var s = 0; s < steps; s++){
-    if (myRun !== runId){ flippingTiles--; return; }
-    var next = ringNext(cell.current);
-    var isFinal = s === steps - 1;
-    var blur = steps > 24 && s < steps - 3;
-    if (blur){
-      setStatic(cell, next); cell.current = next;
-      if (s === 0) playRunSegment(cell.pan);
-      await sleep(Math.round(30 * cell.rate));
-    } else {
-      await flipStep(cell, next, isFinal, s, myRun, steps);
-      if (steps - s === 2) await sleep(12);            /* ease-out */
-    }
-  }
-  cell.forceFull = false;
-  flippingTiles--;
-  state.landed++;
-  if (state.landed >= state.total && myRun === runId) endCascade(cell.pan);
-}
-
-function endCascade(pan){
-  if (!cascadeActive) return;
-  cascadeActive = false;
-  lastOnsetAt = 0;
-  playSettle(pan || 0);
-}
-
-function animateBoard(){
-  runId++;
-  var myRun = runId;
-  var targets = targetsGrid();
-  var state = { total: 0, landed: 0 };
-  var jobs = [];
-  for (var r = 0; r < TOTAL_ROWS; r++){
-    for (var c = 0; c < TOTAL_COLS; c++){
-      var cell = grid[r][c];
-      cell.target = targets[r] ? targets[r][c] : " ";
-      var d = cell.forceFull ? RING_N : ringDist(cell.current, cell.target);
-      if (!d){
-        cell.fFall.style.display = "none"; cell.fLand.style.display = "none";
-        cell.shadow.style.opacity = "0";
-        continue;
-      }
-      state.total++;
-      var delay;
-      if (r === TOTAL_ROWS - 1){
-        delay = 30 * Math.min(c, 20) + 15 * FLIGHT_ROWS + cell.jitter + 120;
-      } else {
-        delay = 30 * c + 15 * r + cell.jitter;
-      }
-      jobs.push({ cell: cell, delay: delay });
-    }
-  }
-  cascadeTotal = state.total; cascadeLanded = 0;
-  if (!state.total) return;
-  cascadeActive = true;
-  cascadeDrift = 0.98 + Math.random() * 0.04;          /* one motor per cascade */
-  jobs.forEach(function(j){ runCell(j.cell, myRun, j.delay, state); });
-  /* Watchdog: counted and exposed, never silent. Expected: never on hardware. */
-  setTimeout(function(){
-    if (myRun === runId && cascadeActive && state.landed < state.total){
-      watchdogEngagements++;
-      runId++;                                   /* invalidate the stuck run */
-      for (var r = 0; r < TOTAL_ROWS; r++)
-        for (var c = 0; c < TOTAL_COLS; c++){
-          var cell = grid[r][c];
-          if (cell.current !== cell.target){ cell.current = cell.target; setStatic(cell, cell.target); cell.forceFull = false; }
-          cell.fFall.style.display = "none"; cell.fLand.style.display = "none";
-          cell.shadow.style.opacity = "0";
+        /* =============== One clock (SPEC 9.2): the simulation day, anchored at load.
+           The slice's standing reading of the open SPEC 9.1/9.2 mapping: at load
+           the board's clock stands at 07:38, 27 minutes before IS 808, and every
+           consumer (title clock, remark ladder, remark tick) reads this source. */
+        var anchor = new Date(); anchor.setHours(7, 38, 0, 0);
+        var simOffset = anchor.getTime() - Date.now();
+        function nowMs(){ return Date.now() + simOffset; }
+        function nowDate(){ return new Date(nowMs()); }
+        function remarkFor(f){
+          var parts = f.time.split(":");
+          var dep = new Date(nowMs()); dep.setHours(+parts[0], +parts[1], 0, 0);
+          var delta = (dep.getTime() - nowMs()) / 60000;
+          if (delta < -10) delta += 1440;               /* rolled to the next day */
+          if (delta > 40) return f.delayed ? "DELAYED" : "ON TIME";
+          if (delta > 15) return "BOARDING";
+          if (delta >= 0) return "FINAL CALL";
+          return "DEPARTED";
         }
-      state.landed = state.total;
-      endCascade(0);
-    }
-  }, 6600);
-}
+        var STATUS_CLASS = {
+          "ON TIME":"st-ontime", "BOARDING":"st-boarding", "FINAL CALL":"st-final",
+          "DELAYED":"st-delayed", "DEPARTED":"st-departed", "CANCELLED":"st-cancelled"
+        };
 
-/* =============== Clock and remark tick: one source =============== */
-var clockEl = document.getElementById("clock");
-function tickClock(){
-  var d = nowDate();
-  function p(n){ return (n < 10 ? "0" : "") + n; }
-  clockEl.textContent = p(d.getHours()) + ":" + p(d.getMinutes());
-}
-var lastRemarks = "";
-function remarkTick(){
-  var sig = SEED.map(function(f){ return remarkFor(f); }).join("|");
-  if (sig !== lastRemarks){
-    lastRemarks = sig;
-    applyRowColours();
-    animateBoard();
-  }
-}
+        /* =============== Board layout (SPEC 3.1): F's columns and rows =============== */
+        var COLS = [
+          { key:"time",   len:5,  head:"TIME" },
+          { key:"dest",   len:14, head:"DESTINATION" },
+          { key:"flight", len:8,  head:"FLIGHT" },
+          { key:"status", len:12, head:"REMARKS" },
+          { key:"gate",   len:4,  head:"GATE" }
+        ];
+        var TOTAL_COLS = 43, FLIGHT_ROWS = 9, TOTAL_ROWS = 11;
+        var rowsEl = document.getElementById("rows");
+        var headsEl = document.getElementById("heads");
+        var grid = [];       /* [row][globalCol] -> cell; rows 0..8 flights, 9 blank, 10 message */
+        var rowEls = [];
+        var runId = 0;
 
-/* =============== Controls =============== */
-var btnSound = document.getElementById("btnSound");
-function reflectSound(){ btnSound.setAttribute("aria-pressed", soundOn ? "true" : "false"); }
-function unlockSound(){
-  if (!ensureAudio()) return;
-  if (audioCtx.state === "suspended" || audioCtx.state === "interrupted") audioCtx.resume();
-  if (!soundOn){ soundOn = true; reflectSound(); }
-  setTimeout(maybeFirePending, 60);
-}
-btnSound.addEventListener("click", function(){
-  if (!audioCtx || !soundOn){ unlockSound(); return; }
-  soundOn = false; reflectSound();
-});
-document.addEventListener("pointerdown", function(e){
-  /* The sound button's own tap is exempt: pointerdown precedes click, so
-     unlocking here would make the button's click read the just-turned-on
-     state and mute on the very tap that should turn sound on. The button's
-     click handler owns its gesture; every other tap unlocks, as in B2. */
-  if (e.target === btnSound || btnSound.contains(e.target)) return;
-  if (!audioCtx) unlockSound();
-  else if (audioCtx.state !== "running") unlockSound();
-}, { passive: true });
-document.getElementById("btnReplay").addEventListener("click", function(){
-  runId++;                                   /* invalidate in-flight travels */
-  flippingTiles = 0; cascadeActive = false;
-  for (var r = 0; r < TOTAL_ROWS; r++)
-    for (var c = 0; c < TOTAL_COLS; c++){
-      var cell = grid[r][c];
-      cell.current = " "; cell.forceFull = false; setStatic(cell, " ");
-      cell.fFall.style.display = "none"; cell.fLand.style.display = "none";
-    }
-  applyRowColours();
-  animateBoard();
-});
-document.getElementById("btnRev").addEventListener("click", function(){
-  for (var r = 0; r < TOTAL_ROWS; r++)
-    for (var c = 0; c < TOTAL_COLS; c++){
-      var cell = grid[r][c];
-      if (cell.current !== " ") cell.forceFull = true;
-    }
-  animateBoard();
-});
-document.getElementById("btnFull").addEventListener("click", function(){
-  if (document.fullscreenElement) document.exitFullscreen().catch(function(){});
-  else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function(){});
-});
+        /* =============== Engine state: the lifted engine's variables, with its
+           names and initial values; F's layer holds gentle false throughout
+           the slice (brief S7) =============== */
+        var audioCtx = null, soundOn = false;
+        var masterGain = null, compNode = null;
+        var clackBus = null, limiterNode = null;
+        var lastOnsetAt = 0, cascadeDrift = 1;
+        var flippingTiles = 0, virtualModules = 0;
+        var gentle = false;
+        var activeVoices = 0;
+        var cascadeTotal = 0, cascadeLanded = 0;
+        var cascadeActive = false;
+        var lastRunAt = 0, lastSettleAt = 0;
+        var S = { steps: [], flaps: [], run: null, loading: false, ready: false };
+        var STEP_FILES = ["step-00.mp3","step-03.mp3","step-06.mp3","step-09.mp3","step-12.mp3","step-15.mp3","step-18.mp3","step-21.mp3","step-24.mp3","step-27.mp3","step-30.mp3","step-33.mp3","step-36.mp3","step-39.mp3","step-42.mp3","step-45.mp3","step-48.mp3","step-51.mp3","step-54.mp3","step-57.mp3","step-60.mp3","step-63.mp3"];
+        var FLAP_FILES = ["flap-00.mp3","flap-01.mp3","flap-02.mp3","flap-03.mp3"];
+        var paIRBuf = null;
 
-/* =============== Stage fit and boot =============== */
-var stage = document.getElementById("stage");
-function fit(){
-  var s = Math.min(window.innerWidth / 3840, window.innerHeight / 2160);
-  stage.style.transform = "translate(-50%,-50%) scale(" + s + ")";
-}
-window.addEventListener("resize", fit);
-buildBoard();
-applyRowColours();
-fit();
-tickClock();
-setInterval(tickClock, 250);
-lastRemarks = SEED.map(function(f){ return remarkFor(f); }).join("|");
-if (document.fonts && document.fonts.ready){
-  document.fonts.ready.then(function(){ setTimeout(function(){ animateBoard(); remarkTick(); }, 350); });
-} else {
-  setTimeout(function(){ animateBoard(); remarkTick(); }, 350);
-}
-setInterval(remarkTick, 5000);
-/* Message rotation: a turn every 12 s, a row flip under the same machinery. */
-setInterval(function(){
-  msgIndex = (msgIndex + 1) % MSG_LINES.length;
-  animateBoard();
-}, 12000);
-/* The one announcement: armed at 20 s, held entire while locked (T-99). */
-setTimeout(function(){
-  if (audioCtx && audioCtx.state === "running" && soundOn) fireAnnouncement();
-  else pendingAnnouncement = true;
-}, 20000);
+        /* =============== F's announcement layer state (brief section 3, N1) =============== */
+        var annSignal = null, annVoice = null;
+        var announcementsFired = 0, pendingAnnouncement = false, watchdogEngagements = 0;
 
-/* Harness probe: state read-outs for the verification gates. */
-window.__F = {
-  state: function(){
-    return {
-      ctxState: audioCtx ? audioCtx.state : "none",
-      soundOn: soundOn,
-      samplesReady: S.ready,
-      announcementsFired: announcementsFired,
-      pendingAnnouncement: pendingAnnouncement,
-      watchdogEngagements: watchdogEngagements,
-      activeVoices: activeVoices,
-      flippingTiles: flippingTiles,
-      cascadeActive: cascadeActive,
-      clockText: clockEl.textContent
-    };
-  },
-  ctx: function(){ return audioCtx; },
-  master: function(){ return masterGain; }
-};
+        /* LIFTED: utils (evidence/b2/index.html lines 644-652) */
+        function drumIdx(ch){
+          var i = DRUM.indexOf(ch);
+          return i < 0 ? 0 : i;
+        }
+        function drumNext(ch){ return DRUM[(drumIdx(ch) + 1) % DRUM_N]; }
+        function drumDist(from, to){ return (drumIdx(to) - drumIdx(from) + DRUM_N) % DRUM_N; }
+        function hashN(n){ var x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+        function sleep(ms){ return new Promise(function(res){ setTimeout(res, ms); }); }
+        function disp(ch){ return ch === " " ? "\u00A0" : ch; }
+        /* END LIFTED: utils */
+        /* LIFTED: ensureAudio (evidence/b2/index.html lines 766-826) */
+        function ensureAudio(){
+          if (audioCtx) { if (audioCtx.state === "suspended") audioCtx.resume(); return true; }
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return false;
+          audioCtx = new AC();
+          /* Master chain: glue compression, then a limiter near -1 dB so
+             cascade peaks stay broadcast-polite on a television. */
+          limiterNode = audioCtx.createDynamicsCompressor();
+          limiterNode.threshold.value = -1.5; limiterNode.ratio.value = 20;
+          limiterNode.attack.value = 0.001; limiterNode.release.value = 0.15;
+          limiterNode.connect(audioCtx.destination);
+          compNode = audioCtx.createDynamicsCompressor();
+          compNode.threshold.value = -18; compNode.ratio.value = 2;
+          compNode.attack.value = 0.003; compNode.release.value = 0.2;
+          compNode.connect(limiterNode);
+          masterGain = audioCtx.createGain();
+          masterGain.gain.value = gentle ? 0.55 : 0.85;
+          masterGain.connect(compNode);
+          /* Clack bus: every flap voice routes here — a gentle 75 Hz
+             high-pass (the sub-rumble goes, the sub-200 Hz thump stays),
+             then dry to the master plus a shared small-room convolution
+             send: a generated 0.35 s decaying-noise impulse at about
+             -23 dB wet, so all slices sit in one mechanism in one room.
+             Hall-scale space belongs to the airport-sounds track only. */
+          clackBus = audioCtx.createGain(); clackBus.gain.value = 1;
+          var clackHP = audioCtx.createBiquadFilter();
+          clackHP.type = "highpass"; clackHP.frequency.value = 75; clackHP.Q.value = 0.4;
+          clackBus.connect(clackHP); clackHP.connect(masterGain);
+          var conv = audioCtx.createConvolver();
+          var irLen = Math.floor(audioCtx.sampleRate * 0.35);
+          var ir = audioCtx.createBuffer(2, irLen, audioCtx.sampleRate);
+          for (var ch = 0; ch < 2; ch++){
+            var cd = ir.getChannelData(ch);
+            for (var s2 = 0; s2 < irLen; s2++){
+              cd[s2] = (Math.random() * 2 - 1) * Math.pow(1 - s2 / irLen, 2.6);
+            }
+          }
+          conv.buffer = ir;
+          var wet = audioCtx.createGain(); wet.gain.value = 0.07;
+          var wetLP = audioCtx.createBiquadFilter(); wetLP.type = "lowpass"; wetLP.frequency.value = 3800;
+          clackBus.connect(conv); conv.connect(wetLP); wetLP.connect(wet); wet.connect(masterGain);
+          /* SEAM S6: B2's ambience bus and lab noise buffer are not
+             created here; the ambience system is not carried (brief
+             section 3, N4). */
+          loadSamples();
+          return true;
+        }
+        /* END LIFTED: ensureAudio */
+        /* LIFTED: loadSamples (evidence/b2/index.html lines 829-850) */
+        function loadSamples(){
+          if (S.loading) return;
+          S.loading = true;
+          function grab(name){
+            return fetch("assets/audio/" + name)
+              .then(function(r){ if (!r.ok) throw new Error(name); return r.arrayBuffer(); })
+              .then(function(ab){ return audioCtx.decodeAudioData(ab); })
+              .catch(function(){ return null; });
+          }
+          STEP_FILES.forEach(function(name, i){
+            grab(name).then(function(buf){ if (buf) { S.steps[i] = buf; S.ready = true; } });
+          });
+          FLAP_FILES.forEach(function(name, i){
+            grab(name).then(function(buf){ if (buf) S.flaps[i] = buf; });
+          });
+          grab("run-matucha.mp3").then(function(b){ S.run = b; });
+          /* SEAM S6: B2's bed and PA grabs are not made; only the
+             engine's own files load here. F's signal and voice files
+             load in F's announcement layer. */
+        }
+        /* END LIFTED: loadSamples */
+        /* LIFTED: voiceCap_gauss (evidence/b2/index.html lines 851-853) */
+        function voiceCap(){ return gentle ? 6 : 10; }
+        function jitterDb(db){ return Math.pow(10, ((Math.random() * 2 - 1) * db) / 20); }
+        function gauss(){ return (Math.random() + Math.random() + Math.random()) / 1.5 - 1; } /* ~ -1..1, centre-weighted */
+        /* END LIFTED: voiceCap_gauss */
+        /* LIFTED: makeBag (evidence/b2/index.html lines 859-879) */
+        function makeBag(getArr){
+          return { queue: [], recent: [],
+            next: function(){
+              var arr = getArr(), idxs = [];
+              for (var i = 0; i < arr.length; i++) if (arr[i]) idxs.push(i);
+              if (!idxs.length) return null;
+              if (!this.queue.length){
+                var pool = idxs.slice();
+                for (var j = pool.length - 1; j > 0; j--){ var k = Math.floor(Math.random() * (j + 1)); var t = pool[j]; pool[j] = pool[k]; pool[k] = t; }
+                var guard = 0;
+                while (pool.length > 3 && this.recent.indexOf(pool[0]) >= 0 && guard++ < 12){ pool.push(pool.shift()); }
+                this.queue = pool;
+              }
+              var pick = this.queue.shift();
+              this.recent.push(pick);
+              if (this.recent.length > 3) this.recent.shift();
+              return pick;
+            } };
+        }
+        var stepBag = makeBag(function(){ return S.steps; });
+        var flapBag = makeBag(function(){ return S.flaps; });
+        /* END LIFTED: makeBag */
+        /* LIFTED: densityTrim (evidence/b2/index.html lines 883-887) */
+        function densityTrim(){
+          if (activeVoices <= 1) return 1;
+          var db = -0.9 * Math.log(activeVoices) / Math.LN2;
+          return Math.pow(10, Math.max(-9, db) / 20);
+        }
+        /* END LIFTED: densityTrim */
+        /* LIFTED: playBuf (evidence/b2/index.html lines 898-935) */
+        function playBuf(buf, opts){
+          if (!buf || !audioCtx || !soundOn) return false;
+          if (activeVoices >= voiceCap()) return false;
+          opts = opts || {};
+          var when = opts.when || audioCtx.currentTime;
+          if (!opts.free){
+            var earliest = lastOnsetAt + 0.025;
+            if (when < earliest){
+              if (earliest - when > 0.09) return false;
+              when = earliest;
+            }
+            lastOnsetAt = when;
+          }
+          activeVoices++;
+          var src = audioCtx.createBufferSource(); src.buffer = buf;
+          src.playbackRate.value = (opts.rate || 1) * cascadeDrift;
+          var g = audioCtx.createGain();
+          g.gain.value = (opts.gain != null ? opts.gain : 0.95) * (opts.trim === false ? 1 : densityTrim());
+          var node = g;
+          if (opts.lp || opts.hp){
+            var f = audioCtx.createBiquadFilter();
+            if (opts.hp){ f.type = "highpass"; f.frequency.value = opts.hp; }
+            else { f.type = "lowpass"; f.frequency.value = opts.lp; }
+            g.connect(f); node = f;
+          }
+          src.connect(g);
+          var out = clackBus || masterGain;
+          if (audioCtx.createStereoPanner && opts.pan){
+            var p = audioCtx.createStereoPanner(); p.pan.value = Math.max(-0.7, Math.min(0.7, opts.pan));
+            node.connect(p); p.connect(out);
+          } else node.connect(out);
+          var done = false;
+          function dec(){ if (!done){ done = true; activeVoices = Math.max(0, activeVoices - 1); } }
+          src.onended = dec;
+          setTimeout(dec, ((buf.duration / (opts.rate || 1)) + 0.4) * 1000);
+          try { src.start(when); } catch(e){ dec(); return false; }
+          return true;
+        }
+        /* END LIFTED: playBuf */
+        /* LIFTED: playStep (evidence/b2/index.html lines 939-949) */
+        function playStep(pan, delay, gain, vel){
+          var i = stepBag.next();
+          if (i == null) return;
+          var lp = 6000 + Math.random() * 8000;
+          if (vel === "soft") lp = Math.min(lp, 4200);
+          playBuf(S.steps[i], {
+            when: audioCtx.currentTime + (delay || 0),
+            pan: pan, gain: (gain != null ? gain : 0.95) * jitterDb(1.25) * (vel === "hard" ? 1.12 : vel === "soft" ? 0.72 : 1),
+            rate: 0.97 + Math.random() * 0.06, lp: lp * (0.9 + Math.random() * 0.2)
+          });
+        }
+        /* END LIFTED: playStep */
+        /* LIFTED: playFlapSample (evidence/b2/index.html lines 950-960) */
+        function playFlapSample(pan, delay, gain, vel){
+          var i = flapBag.next();
+          if (i == null) return;
+          var lp = 7000 + Math.random() * 7000;
+          if (vel === "soft") lp = Math.min(lp, 4500);
+          playBuf(S.flaps[i], {
+            when: audioCtx.currentTime + (delay || 0),
+            pan: pan, gain: (gain != null ? gain : 1) * jitterDb(1.25) * (vel === "hard" ? 1.12 : vel === "soft" ? 0.72 : 1),
+            rate: 0.97 + Math.random() * 0.06, lp: lp * (0.9 + Math.random() * 0.2)
+          });
+        }
+        /* END LIFTED: playFlapSample */
+        /* LIFTED: playLayeredFlap (evidence/b2/index.html lines 966-980) */
+        function playLayeredFlap(pan, delay, gain, vel){
+          if (!audioCtx || !soundOn) return;
+          var t = audioCtx.currentTime + (delay || 0);
+          var ai = stepBag.next();
+          if (ai != null){
+            playBuf(S.steps[ai], { when: Math.max(audioCtx.currentTime, t - 0.003), pan: pan,
+              gain: 0.34 * (gain || 1), rate: 0.92 + Math.random() * 0.18, hp: 2600, free: true });
+          }
+          playFlapSample(pan, delay, gain, vel);
+          var ri = stepBag.next();
+          if (ri != null){
+            playBuf(S.steps[ri], { when: t + 0.055 + Math.random() * 0.03, pan: pan,
+              gain: 0.16 * (gain || 1), rate: 0.9 + Math.random() * 0.08, lp: 950, free: true });
+          }
+        }
+        /* END LIFTED: playLayeredFlap */
+        /* LIFTED: playRunSegment (evidence/b2/index.html lines 983-988) */
+        function playRunSegment(pan){
+          var now = performance.now();
+          if (now - lastRunAt < 220 || !S.run) return;
+          lastRunAt = now;
+          playBuf(S.run, { pan: pan, gain: 0.5 * jitterDb(2), rate: 0.96 + Math.random() * 0.08 });
+        }
+        /* END LIFTED: playRunSegment */
+        /* LIFTED: playFlapEvent (evidence/b2/index.html lines 999-1012) */
+        function playFlapEvent(pan, opts){
+          if (!audioCtx || !soundOn) return;
+          opts = opts || {};
+          var fallSec = opts.exactFall ? (opts.fallMs || 45) / 1000
+                                      : ((opts.fallMs || 68) * (0.9 + Math.random() * 0.2)) / 1000;
+          var delay = Math.max(0, fallSec - 0.045 + gauss() * 0.006);
+          var vel = opts.vel || (opts.landing ? "hard" : undefined);
+          if (opts.kind === "flap" || opts.landing) playLayeredFlap(pan, delay, opts.landing ? 1 : 0.9, vel);
+          else {
+            if (flippingTiles > 22 && Math.random() < 0.6) return;
+            if (flippingTiles > 14 && Math.random() < 0.4) return;
+            playStep(pan, delay, 0.95, vel);
+          }
+        }
+        /* END LIFTED: playFlapEvent */
+        /* LIFTED: playTick (evidence/b2/index.html lines 1014-1019) */
+        function playTick(pan, isLanding, ghost){
+          if (!audioCtx || !soundOn) return;
+          if (ghost){ if (Math.random() < 0.35) playStep(pan, Math.random() * 0.02, 0.3); return; }
+          if (isLanding) playLayeredFlap(pan, 0, 1, "hard");
+          else playStep(pan, 0, 0.95);
+        }
+        /* END LIFTED: playTick */
+        /* LIFTED: playSettle (evidence/b2/index.html lines 1024-1037) */
+        function playSettle(pan){
+          if (!audioCtx || !soundOn) return;
+          var now = performance.now();
+          if (now - lastSettleAt < 120) return;
+          lastSettleAt = now;
+          var n = 2 + Math.floor(Math.random() * 2), t = 0;
+          for (var i = 0; i < n; i++){ playStep(pan, t, 0.5); t += 0.03 + Math.random() * 0.03; }
+          playLayeredFlap(pan, t + 0.01, 0.5);
+          /* Nothing is scheduled after this cluster. The build this
+             replaces added a low resonance-only tail voice 120–250 ms
+             after the settle — a soft wash hanging in the air after
+             the board had stopped, heard as ambient sound behind the
+             clack. A stopped board is now a silent board, full stop. */
+        }
+        /* END LIFTED: playSettle */
+        /* LIFTED: endCascade (evidence/b2/index.html lines 1099-1106) */
+        function endCascade(pan){
+          if (!cascadeActive) return;
+          cascadeActive = false;
+          /* SEAM S5: B2's stopBed, stopWash and updateRoom calls are
+             not carried; the ambience furniture is not in F (brief
+             section 3, N4). */
+          lastOnsetAt = 0;
+          playSettle(pan || 0);
+        }
+        /* END LIFTED: endCascade */
+        /* LIFTED: getPaIR (evidence/b2/index.html lines 1488-1497) */
+        function getPaIR(){
+          if (paIRBuf) return paIRBuf;
+          var irLen = Math.floor(audioCtx.sampleRate * 2.8);
+          paIRBuf = audioCtx.createBuffer(2, irLen, audioCtx.sampleRate);
+          for (var ch = 0; ch < 2; ch++){
+            var cd = paIRBuf.getChannelData(ch);
+            for (var s = 0; s < irLen; s++) cd[s] = (Math.random() * 2 - 1) * Math.pow(1 - s / irLen, 2.4);
+          }
+          return paIRBuf;
+        }
+        /* END LIFTED: getPaIR */
+        /* =============== F's announcement layer (brief section 3, N1, N2, N3, N8):
+           the lifted engine plays the call through the chain; the scheduling
+           and holding live here. Armed at 20 s, held entire while locked or
+           while its assets are missing, fired on unlock, and the fire check
+           re-runs when an asset lands: the call is never lost (T-99). =============== */
+        var annLoadStarted = false;
+        function loadAnnAssets(){
+          if (annLoadStarted || !audioCtx) return;
+          annLoadStarted = true;
+          function grab(name){
+            return fetch("assets/audio/" + name)
+              .then(function(r){ if (!r.ok) throw new Error(name); return r.arrayBuffer(); })
+              .then(function(ab){ return audioCtx.decodeAudioData(ab); })
+              .catch(function(){ return null; });
+          }
+          grab("signal-bingbong.mp3").then(function(b){ if (b){ annSignal = b; maybeFirePending(); } });
+          grab("the-isle-boarding--isabella.mp3").then(function(b){ if (b){ annVoice = b; maybeFirePending(); } });
+        }
+        function fireAnnouncement(){
+          if (!audioCtx || audioCtx.state !== "running" || !soundOn || !annSignal || !annVoice){
+            pendingAnnouncement = true; return;
+          }
+          pendingAnnouncement = false;
+          var t0 = audioCtx.currentTime + 0.05;
+          var sig = audioCtx.createBufferSource(); sig.buffer = annSignal;
+          sig.connect(compNode);
+          sig.start(t0);
+          /* The voice is scheduled on the audio clock at the signal file's
+             true end + the 0.45 s breath (N8), through the SPEC 8.5 treatment:
+             280 Hz high-pass, 3,400 Hz low-pass, and the hall send on the
+             lifted getPaIR impulse (2.8 s, decay 2.4, wet low-pass 2,000 Hz,
+             wet gain 0.22), all into the glue compressor's input. */
+          var voiceAt = t0 + annSignal.duration + 0.45;
+          var src = audioCtx.createBufferSource(); src.buffer = annVoice;
+          var hp = audioCtx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 280;
+          var lp = audioCtx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 3400;
+          var g = audioCtx.createGain(); g.gain.value = 1;
+          src.connect(hp); hp.connect(lp); lp.connect(g); g.connect(compNode);
+          var conv = audioCtx.createConvolver(); conv.buffer = getPaIR();
+          var wlp = audioCtx.createBiquadFilter(); wlp.type = "lowpass"; wlp.frequency.value = 2000;
+          var wet = audioCtx.createGain(); wet.gain.value = 0.22;
+          g.connect(conv); conv.connect(wlp); wlp.connect(wet); wet.connect(compNode);
+          src.start(voiceAt);
+          announcementsFired++;
+        }
+        function maybeFirePending(){
+          if (pendingAnnouncement && audioCtx && audioCtx.state === "running" && soundOn) fireAnnouncement();
+        }
+
+        /* LIFTED: makeCell (evidence/b2/index.html lines 1917-1944) */
+        function makeCell(globalCol, rowIdx, prevChar){
+          var el = document.createElement("div");
+          el.className = "cell";
+          var seed = rowIdx * 97 + globalCol * 13 + 7;
+          el.style.setProperty("--tilt", ((hashN(seed) - 0.5) * 0.5).toFixed(2) + "deg");
+          el.innerHTML =
+            '<div class="half top s-top"><span class="glyph"></span></div>' +
+            '<div class="half bottom s-bot"><span class="glyph"></span></div>' +
+            '<div class="cell-shadow"></div>' +
+            '<div class="half top flap-fall"><span class="glyph"></span></div>' +
+            '<div class="half bottom flap-land"><span class="glyph"></span></div>' +
+            '<div class="hinge"></div>';
+          var cell = {
+            el: el,
+            sTop: el.querySelector(".s-top .glyph"), sBot: el.querySelector(".s-bot .glyph"),
+            fFall: el.querySelector(".flap-fall"), fFallG: el.querySelector(".flap-fall .glyph"),
+            fLand: el.querySelector(".flap-land"), fLandG: el.querySelector(".flap-land .glyph"),
+            shadow: el.querySelector(".cell-shadow"),
+            current: prevChar || " ", target: prevChar || " ",
+            globalCol: globalCol, rowIdx: rowIdx,
+            rate: 0.96 + hashN(seed + 31) * 0.08,          /* fixed per tile: its own motor */
+            jitter: Math.floor(hashN(seed + 57) * 21),     /* 0–20 ms, stable per tile */
+            pan: -0.3675 + (0.7 / 40) * globalCol,   /* SEAM S2: F's settled pan mapping (SPEC 7.3) */
+            forceFull: false
+          };
+          setStatic(cell, cell.current);
+          return cell;
+        }
+        /* END LIFTED: makeCell */
+        /* LIFTED: setStatic (evidence/b2/index.html lines 1945-1948) */
+        function setStatic(cell, ch){
+          cell.sTop.textContent = disp(ch);
+          cell.sBot.textContent = disp(ch);
+        }
+        /* END LIFTED: setStatic */
+        /* LIFTED: flipStep (evidence/b2/index.html lines 1991-2046) */
+        function flipStep(cell, next, isFinal, stepIdx, myRun, totalSteps){
+          var stepMs = (gentle ? 120 : 85) * cell.rate;
+          var fallMs = Math.round(stepMs * 0.53);
+          var landMs = Math.round(stepMs * 0.47) + (isFinal ? 130 : 0);
+          var shortTrip = (totalSteps || 99) <= 2;
+          var shouldSound = shortTrip || isFinal || stepIdx % 2 === 0;
+          return (async function(){
+            if (stepIdx === 0) await sleep(8); /* hesitation: let go just past vertical */
+            if (myRun !== runId) return;
+            cell.sTop.textContent = disp(next);            /* static top already shows next */
+            cell.fFallG.textContent = disp(cell.current);
+            cell.fLandG.textContent = disp(next);
+            cell.fFall.style.display = "block";
+            cell.fFall.style.transform = "rotateX(0deg)";
+            cell.fLand.style.display = "block";
+            cell.fLand.style.transform = "rotateX(90deg)";
+            if (shouldSound && !reducedMotion){
+              /* The event starts with the fall: release and air now, the
+                 impact scheduled at fallMs — the end of the fall, where
+                 the slap physically is, locked to the visual landing. */
+              playFlapEvent(cell.pan, { fallMs: fallMs, landing: isFinal, exactFall: true, kind: (shortTrip || isFinal) ? "flap" : "step", vel: stepIdx === 0 ? "hard" : undefined });
+            }
+            try {
+              var fallAnim = cell.fFall.animate(
+                [{ transform: "rotateX(0deg)", filter: "brightness(1)" },
+                 { transform: "rotateX(-90deg)", filter: "brightness(0.5)" }],
+                { duration: fallMs, easing: "cubic-bezier(0.45, 0, 1, 1)", fill: "forwards" });
+              var shAnim = cell.shadow.animate(
+                [{ opacity: 0 }, { opacity: 0.38, offset: 0.8 }, { opacity: 0.3 }],
+                { duration: fallMs, easing: "ease-in", fill: "forwards" });
+              await fallAnim.finished;
+              if (myRun !== runId){
+                /* SEAM S4, second write point: a step superseded during
+                   its fall must not make the mid-fall swap either; the
+                   watchdog or the newer run owns this tile's halves. */
+                try { shAnim.cancel(); } catch(e){}
+                cell.fFall.style.display = "none";
+                cell.fLand.style.display = "none";
+                cell.shadow.style.opacity = "0";
+                return;
+              }
+              cell.sBot.textContent = disp(next);          /* bottom swaps mid-fall, behind the flap */
+              var frames = isFinal ?
+                [{ transform: "rotateX(90deg)", filter: "brightness(0.65)" },
+                 { transform: "rotateX(-4deg)", filter: "brightness(1.06)", offset: 0.45 },
+                 { transform: "rotateX(1.4deg)", filter: "brightness(1)", offset: 0.68 },
+                 { transform: "rotateX(-0.6deg)", offset: 0.85 },
+                 { transform: "rotateX(0deg)" }] :
+                [{ transform: "rotateX(90deg)", filter: "brightness(0.65)" },
+                 { transform: "rotateX(-1deg)", filter: "brightness(1.02)", offset: 0.8 },
+                 { transform: "rotateX(0deg)" }];
+              var landAnim = cell.fLand.animate(frames,
+                { duration: landMs, easing: isFinal ? "cubic-bezier(0, 0, 0.3, 1.35)" : "cubic-bezier(0, 0, 0.3, 1)", fill: "forwards" });
+              var sh2 = cell.shadow.animate([{ opacity: 0.3 }, { opacity: 0 }], { duration: landMs, fill: "forwards" });
+              await landAnim.finished;
+              try { shAnim.cancel(); sh2.cancel(); } catch(e){}
+            } catch(e){
+              if (shouldSound) playTick(cell.pan, isFinal);
+            }
+            if (myRun !== runId){
+              /* SEAM S4: a step superseded mid-flight writes nothing;
+                 the tile belongs to the newer run (round three's
+                 verified stale-write fix, kept at the seam). */
+              cell.fFall.style.display = "none";
+              cell.fLand.style.display = "none";
+              cell.shadow.style.opacity = "0";
+              return;
+            }
+            cell.fFall.style.display = "none";
+            cell.fLand.style.display = "none";
+            cell.shadow.style.opacity = "0";
+            setStatic(cell, next);
+            cell.current = next;
+          })();
+        }
+        /* END LIFTED: flipStep */
+        /* LIFTED: runCell (evidence/b2/index.html lines 2048-2076) */
+        async function runCell(cell, myRun, startDelay, rowState){
+          var dist = cell.forceFull ? DRUM_N : drumDist(cell.current, cell.target);
+          if (!dist){ rowState.done++; return; }
+          if (reducedMotion){ cell.current = cell.target; setStatic(cell, cell.target); rowState.done++; cascadeLanded++; if (cascadeLanded >= cascadeTotal && myRun === runId) endCascade(cell.pan); return; }
+          await sleep(startDelay);
+          flippingTiles++;
+          var steps = dist;
+          for (var s = 0; s < steps; s++){
+            if (myRun !== runId){ flippingTiles--; return; }
+            var next = drumNext(cell.current);
+            var isFinal = s === steps - 1;
+            var blur = steps > 24 && s < steps - 3;
+            if (blur){
+              setStatic(cell, next); cell.current = next;
+              if (s === 0) playRunSegment(cell.pan);
+              await sleep(Math.round(30 * cell.rate));
+            } else {
+              await flipStep(cell, next, isFinal, s, myRun, steps);
+              if (steps - s === 2) await sleep(12);   /* drum eases into its stop */
+              if (steps - s === 1) await sleep(0);
+            }
+          }
+          cell.forceFull = false;
+          flippingTiles--;
+          if (flippingTiles <= 0 && virtualModules <= 0){ flippingTiles = 0; }   /* SEAM S8: the wash stub call is dropped */
+          cascadeLanded++;
+          rowState.done++;
+          if (cascadeLanded >= cascadeTotal && myRun === runId) endCascade(cell.pan);
+        }
+        /* END LIFTED: runCell */
+        /* LIFTED: animateBoard (evidence/b2/index.html lines 2078-2121) */
+        function animateBoard(){
+          ensureAudio();
+          runId++;
+          var myRun = runId;
+          var targets = targetsGrid();
+          var jobs = [];
+          cascadeTotal = 0; cascadeLanded = 0;
+          var rowStates = [];
+          grid.forEach(function(cells, r){
+            var st = { total: cells.length, done: 0 };
+            cells.forEach(function(cell, i){
+              cell.target = targets[r] ? targets[r][i] : " ";
+              var d = cell.forceFull ? DRUM_N : drumDist(cell.current, cell.target);
+              if (d) { cascadeTotal++; }
+              var delay;
+              if (r === TOTAL_ROWS - 1){
+                /* SEAM S3: the message row takes B2's message formula
+                   (its msgCells loop in B2), on F's grid row. */
+                delay = (gentle ? 60 : 30) * Math.min(i, 20) + 15 * FLIGHT_ROWS + cell.jitter + 120;
+              } else {
+                var colDelay = (gentle ? 60 : 30) * cell.globalCol;
+                var rowDelay = 15 * r;
+                delay = colDelay + rowDelay + cell.jitter;
+              }
+              jobs.push({ cell: cell, delay: delay, st: st });
+              if (!d) st.done++;
+            });
+            if (!st.total) st.done = 1;
+            rowStates.push(st);
+          });
+          /* SEAM S3: B2's separate msgCells loop is folded into the
+             grid loop above; F's targetsGrid carries the message row. */
+          if (!cascadeTotal){ return; }
+          cascadeActive = true;
+          cascadeDrift = 0.98 + Math.random() * 0.04; /* one motor, slightly loaded, per cascade */
+          jobs.forEach(function(j){ runCell(j.cell, myRun, j.delay, j.st); });
+          /* SEAM S5: B2's backstop timers are not carried (the trace
+             showed them pre-empting the counted end and eating the
+             settle). F's watchdog stands behind the counted end:
+             counted and exposed, never silent. It force-completes an
+             unfinished run to its targets, then runs the counted end
+             so the settle still plays. */
+          setTimeout(function(){
+            if (myRun === runId && cascadeActive && cascadeLanded < cascadeTotal){
+              watchdogEngagements++;
+              runId++;                                   /* invalidate the stuck run */
+              grid.forEach(function(cells){
+                cells.forEach(function(cell){
+                  if (cell.current !== cell.target){ cell.current = cell.target; setStatic(cell, cell.target); }
+                  cell.forceFull = false;
+                  cell.fFall.style.display = "none"; cell.fLand.style.display = "none";
+                  cell.shadow.style.opacity = "0";
+                });
+              });
+              flippingTiles = 0;
+              cascadeLanded = cascadeTotal;
+              endCascade(0);
+            }
+          }, 6600);
+        }
+        /* END LIFTED: animateBoard */
+        /* =============== F's board construction and targets (SPEC 3, 9) =============== */
+        COLS.forEach(function(c, ci){
+          var h = document.createElement("div");
+          h.className = "h";
+          h.style.width = (c.len * 74.32 + (c.len - 1) * 7.4) + "px";
+          h.style.flex = "none";
+          h.textContent = c.head;
+          headsEl.appendChild(h);
+          if (ci < COLS.length - 1){
+            var sp = document.createElement("div");
+            sp.className = "spacer";
+            headsEl.appendChild(sp);
+          }
+        });
+        function buildBoardDOM(){
+          grid = []; rowEls = [];
+          rowsEl.innerHTML = "";
+          for (var r = 0; r < TOTAL_ROWS; r++){
+            var row = document.createElement("div");
+            row.className = "brow" + (r === TOTAL_ROWS - 1 ? " msgrow" : "");
+            var cells = [], g = 0;
+            COLS.forEach(function(c, ci){
+              var set = document.createElement("div");
+              set.className = "cellset"; set.setAttribute("data-key", c.key);
+              for (var i = 0; i < c.len; i++){
+                var cell = makeCell(g, r, " ");
+                cells.push(cell); set.appendChild(cell.el); g++;
+              }
+              row.appendChild(set);
+              if (ci < COLS.length - 1){
+                var sp = document.createElement("div");
+                sp.className = "spacer";
+                row.appendChild(sp);
+              }
+            });
+            rowsEl.appendChild(row);
+            rowEls.push(row); grid.push(cells);
+          }
+        }
+        function padR(str, len){ str = String(str == null ? "" : str); while (str.length < len) str += " "; return str.slice(0, len); }
+        function padL(str, len){ str = String(str == null ? "" : str); while (str.length < len) str = " " + str; return str.slice(str.length - len); }
+        function flightRowString(f){
+          var t = f.time.split(":");
+          var time = t[0] + "." + t[1];           /* the low dot on its own tile (SPEC 5.1) */
+          return time + padR(f.destination, 14) + padR(f.flight, 8) + padR(remarkFor(f), 12) + padL(f.gate, 4);
+        }
+        function messageRowString(){
+          var line = MSG_LINES[msgIndex];
+          var chars = [];
+          for (var i = 0; i < TOTAL_COLS; i++) chars.push(" ");
+          for (var j = 0; j < line.text.length && line.start + j < TOTAL_COLS; j++) chars[line.start + j] = line.text[j];
+          return chars.join("");
+        }
+        function targetsGrid(){
+          var out = [];
+          for (var r = 0; r < FLIGHT_ROWS; r++) out.push(flightRowString(SEED[r]));
+          out.push(padR("", TOTAL_COLS));
+          out.push(messageRowString());
+          return out;
+        }
+        function applyRowColours(){
+          for (var r = 0; r < FLIGHT_ROWS; r++){
+            rowEls[r].className = "brow " + (STATUS_CLASS[remarkFor(SEED[r])] || "");
+          }
+        }
+
+        /* =============== Controls (the slice's four, on the television line) =============== */
+        var btnSound = document.getElementById("btnSound");
+        function reflectSound(){ btnSound.setAttribute("aria-pressed", soundOn ? "true" : "false"); }
+        function unlockSound(){
+          if (!ensureAudio()) return;
+          if (audioCtx.state === "suspended" || audioCtx.state === "interrupted") audioCtx.resume();
+          loadAnnAssets();
+          if (!soundOn){ soundOn = true; reflectSound(); }
+          /* The held call must survive a slow resume: a single 60 ms retry
+             races the context's asynchronous start and can strand the call
+             pending forever (found by the T-99 gate, round four). Retry on
+             an interval until the call fires or the window closes. */
+          setTimeout(maybeFirePending, 60);
+          var annTries = 0;
+          var annIv = setInterval(function(){
+            annTries++;
+            maybeFirePending();
+            if (!pendingAnnouncement || annTries >= 24) clearInterval(annIv);
+          }, 250);
+        }
+        btnSound.addEventListener("click", function(){
+          /* The button's click owns its gesture: a first tap unlocks and turns
+             sound on; it never mutes on that tap. */
+          if (!audioCtx || !soundOn){ unlockSound(); return; }
+          soundOn = false; reflectSound();
+        });
+        document.addEventListener("pointerdown", function(e){
+          /* The sound button's own tap is exempt from the document unlock:
+             pointerdown precedes click, so unlocking here would make the
+             button's click read the just-turned-on state and mute. Every
+             other tap unlocks, as in B2. */
+          if (e.target === btnSound || btnSound.contains(e.target)) return;
+          if (!audioCtx) unlockSound();
+          else if (audioCtx.state !== "running") unlockSound();
+        }, { passive: true });
+        document.getElementById("btnReplay").addEventListener("click", function(){
+          runId++;                                   /* invalidate in-flight travels */
+          flippingTiles = 0; cascadeActive = false;
+          for (var r = 0; r < TOTAL_ROWS; r++)
+            for (var c = 0; c < TOTAL_COLS; c++){
+              var cell = grid[r][c];
+              cell.current = " "; cell.forceFull = false; setStatic(cell, " ");
+              cell.fFall.style.display = "none"; cell.fLand.style.display = "none";
+              cell.shadow.style.opacity = "0";
+            }
+          applyRowColours();
+          animateBoard();
+        });
+        document.getElementById("btnRev").addEventListener("click", function(){
+          for (var r = 0; r < TOTAL_ROWS; r++)
+            for (var c = 0; c < TOTAL_COLS; c++){
+              var cell = grid[r][c];
+              if (cell.current !== " ") cell.forceFull = true;
+            }
+          animateBoard();
+        });
+        document.getElementById("btnFull").addEventListener("click", function(){
+          if (document.fullscreenElement) document.exitFullscreen().catch(function(){});
+          else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function(){});
+        });
+
+        /* =============== Clock and ticks: one source =============== */
+        var clockEl = document.getElementById("clock");
+        function tickClock(){
+          var d = nowDate();
+          function p(n){ return (n < 10 ? "0" : "") + n; }
+          clockEl.textContent = p(d.getHours()) + ":" + p(d.getMinutes());
+        }
+        var lastRemarks = "";
+        function remarkTick(){
+          var sig = SEED.map(function(f){ return remarkFor(f); }).join("|");
+          if (sig !== lastRemarks){
+            lastRemarks = sig;
+            applyRowColours();
+            animateBoard();
+          }
+        }
+
+        /* =============== Stage fit and boot =============== */
+        var stage = document.getElementById("stage");
+        function fit(){
+          var s = Math.min(window.innerWidth / 3840, window.innerHeight / 2160);
+          stage.style.transform = "translate(-50%,-50%) scale(" + s + ")";
+        }
+        window.addEventListener("resize", fit);
+        buildBoardDOM();
+        applyRowColours();
+        fit();
+        tickClock();
+        setInterval(tickClock, 250);
+        lastRemarks = SEED.map(function(f){ return remarkFor(f); }).join("|");
+        if (document.fonts && document.fonts.ready){
+          document.fonts.ready.then(function(){ setTimeout(function(){ animateBoard(); loadAnnAssets(); }, 350); });
+        } else {
+          setTimeout(function(){ animateBoard(); loadAnnAssets(); }, 350);
+        }
+        setInterval(remarkTick, 5000);
+        /* Message rotation: a turn every 12 s, a row flip under the same machinery. */
+        setInterval(function(){
+          msgIndex = (msgIndex + 1) % MSG_LINES.length;
+          animateBoard();
+        }, 12000);
+        /* The one announcement: armed at 20 s, held entire while locked (T-99). */
+        setTimeout(function(){ loadAnnAssets(); fireAnnouncement(); }, 20000);
+
+        /* Harness probe: state read-outs for the verification gates. */
+        window.__F = {
+          state: function(){
+            return {
+              ctxState: audioCtx ? audioCtx.state : "none",
+              soundOn: soundOn,
+              samplesReady: S.ready,
+              announcementsFired: announcementsFired,
+              pendingAnnouncement: pendingAnnouncement,
+              watchdogEngagements: watchdogEngagements,
+              activeVoices: activeVoices,
+              flippingTiles: flippingTiles,
+              cascadeActive: cascadeActive,
+              clockText: clockEl.textContent
+            };
+          },
+          ctx: function(){ return audioCtx; },
+          master: function(){ return masterGain; }
+        };
 })();
 </script>
 </body>
