@@ -296,9 +296,11 @@ function renderOverview(){
   '<tr class="total"><td>Total</td><td></td><td class="num">'+C.totals.lots+'</td><td class="num">'+fmt(C.totals.cost)+'</td><td class="num">'+mNA(C.totals.market)+'</td><td class="num">'+nNA(C.totals.gain)+'</td><td></td></tr>');
  if(C.unpriced.length) h+='<p class="note">No price in the active basis for '+esc(C.unpriced.join(", "))+': these holdings read Not available and sit outside the totals.</p>';
  h+='</div>';
- const top=C.holdings.slice(0,5), worst=[...C.holdings].filter(x=>x.gain!=null).sort((a,b)=>a.gain-b.gain).slice(0,5);
+ const top=C.holdings.slice(0,5), worst=[...C.holdings].filter(x=>x.gain!=null).sort((a,b)=>a.gain-b.gain).slice(0,5), best=[...C.holdings].filter(x=>x.gain!=null).sort((a,b)=>b.gain-a.gain).slice(0,5);
  h+='<div class="panel"><h2>Largest Holdings</h2>'+tbl('<!--W:9,20,16,15,9,15,16--><th>Symbol</th><th>Name</th><th>Sector</th>'+thNum("Market Value")+thNum("Share")+thNum("Gain / Loss")+thNum("Day Change"),
   top.map(x=>'<tr><td><b>'+esc(x.symbol)+'</b></td><td>'+esc(x.name)+'</td><td>'+esc(x.sector)+'</td><td class="num">'+mNA(x.market)+'</td><td class="num">'+pNA(x.pct)+'</td><td class="num">'+nNA(x.gain)+'</td><td class="num">'+nNA(x.day)+'</td></tr>').join(""))+'</div>';
+ h+='<div class="panel"><h2>Largest Unrealized Gains</h2>'+tbl('<!--W:12,38,25,25--><th>Symbol</th><th>Name</th>'+thNum("Market Value")+thNum("Gain / Loss"),
+  best.map(x=>'<tr><td><b>'+esc(x.symbol)+'</b></td><td>'+esc(x.name)+'</td><td class="num">'+mNA(x.market)+'</td><td class="num">'+nNA(x.gain)+'</td></tr>').join(""))+'</div>';
  h+='<div class="panel"><h2>Largest Unrealized Losses</h2>'+tbl('<!--W:12,38,25,25--><th>Symbol</th><th>Name</th>'+thNum("Market Value")+thNum("Gain / Loss"),
   worst.map(x=>'<tr><td><b>'+esc(x.symbol)+'</b></td><td>'+esc(x.name)+'</td><td class="num">'+mNA(x.market)+'</td><td class="num">'+nNA(x.gain)+'</td></tr>').join(""))+'</div>';
  el.innerHTML=h;
