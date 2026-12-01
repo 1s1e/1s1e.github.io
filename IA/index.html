@@ -51,8 +51,12 @@ input,select{font-size:13px;height:34px;padding:6px 8px;border:1px solid #aeb9c4
 table td input[type=text],table td input[type=number],table td input[type=date],table td input[type=password],table td select{width:100%}
 .formtbl{table-layout:fixed;width:100%}
 .fixtbl{table-layout:fixed}
+.fixtbl th,.fixtbl td{max-width:0}
+.clip{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+input[type=date]{-webkit-appearance:none;appearance:none}
+input:focus,select:focus{outline:2px solid #8fb4d6;outline-offset:0}
 @media (max-width:900px){ table{font-size:12px} th,td{padding:6px 7px} }
-.btnrow{display:flex;flex-wrap:wrap;gap:4px}
+.btnrow{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end}
 input[type=radio]{height:auto}
 .srcrow{margin:6px 0 2px}
 .src-opt{display:inline-flex;align-items:center;gap:6px;margin-right:20px;font-size:13.5px;cursor:pointer}
@@ -319,8 +323,8 @@ function renderData(){
  const el=document.getElementById("tab-data");
  const symsUsed=[...new Set(S.lots.map(l=>l.symbol))].sort();
  const acctRows=S.accounts.map(a=>{ const n=S.lots.filter(l=>l.acct===a.id).length;
-  if(editAcctId===a.id) return '<tr><td><input id="ed-name-'+a.id+'" type="text" value="'+esc(a.name)+'"></td><td><input id="ed-note-'+a.id+'" type="text" value="'+esc(a.note||"")+'"></td><td class="num">'+n+'</td><td><span class=\"btnrow\"><button class="btn2" data-saveacct="'+a.id+'">Save</button> <button class="btn2" data-canceledit="1">Cancel</button> <button class="btn2" data-delacct="'+a.id+'">Remove</button></span></td></tr>';
-  return '<tr><td><b>'+esc(a.name)+'</b></td><td>'+esc(a.note||"")+'</td><td class="num">'+n+'</td><td><button class="btn2" data-editacct="'+a.id+'">Edit</button></td></tr>'; }).join("");
+  if(editAcctId===a.id) return '<tr><td><input id="ed-name-'+a.id+'" type="text" value="'+esc(a.name)+'"></td><td><input id="ed-note-'+a.id+'" type="text" maxlength="80" value="'+esc(a.note||"")+'"></td><td class="num">'+n+'</td><td><span class=\"btnrow\"><button class="btn2" data-saveacct="'+a.id+'">Save</button> <button class="btn2" data-canceledit="1">Cancel</button> </span></td></tr>';
+  return '<tr><td><span class="clip"><b>'+esc(a.name)+'</b></span></td><td><span class="clip">'+esc(a.note||"")+'</span></td><td class="num">'+n+'</td><td><span class="btnrow"><button class="btn2" data-editacct="'+a.id+'">Edit</button><button class="btn2" data-delacct="'+a.id+'">Remove</button></span></td></tr>'; }).join("");
  const lotRows=[...S.lots].sort((a,b)=>a.date<b.date?-1:1).map(l=>'<tr><td>'+esc(C.acctName(l.acct))+'</td><td><b>'+esc(l.symbol)+'</b></td><td>'+fmtDate(l.date)+'</td><td class="num">'+qty4(l.qty)+'</td><td class="num">'+px4(l.price)+'</td><td class="num">'+fmt(l.qty*l.price)+'</td><td><button class="btn2" data-dellot="'+l.id+'">Remove</button></td></tr>').join("");
  const priceRows=symsUsed.map(s=>{ const si=symInfo(s); const ep=effPrice(s), pv=effPrev(s);
   return '<tr><td><b>'+esc(s)+'</b></td><td><input data-symname="'+esc(s)+'" type="text" value="'+esc(si.name||"")+'" placeholder="Name"></td>'
@@ -331,9 +335,9 @@ function renderData(){
   +'<td><input data-symprev="'+esc(s)+'" type="number" step="any" value="'+(si.manualPrev!=null?si.manualPrev:"")+'" placeholder="Prev close"></td>'
   +'<td class="num">'+(ep==null?NA:px4(ep))+'</td><td class="num">'+(pv==null?NA:px4(pv))+'</td></tr>'; }).join("");
  el.innerHTML='<div class="panel"><h2>Accounts</h2>'
- +'<div class="tblwrap"><table class="formtbl"><colgroup><col style="width:26%"><col style="width:50%"><col style="width:24%"></colgroup><thead><tr><th>Account Name</th><th>Description</th><th></th></tr></thead><tbody>'
-  +'<tr><td><input id="d-acct-name" type="text" placeholder="For example: Joint Account"></td><td><input id="d-acct-note" type="text" placeholder="For example: Schwab joint brokerage"></td><td><button class="btn" id="d-acct-add">Add Account</button></td></tr></tbody></table></div>'
- +(acctRows?'<div class="tblwrap"><table class="formtbl"><colgroup><col style="width:17%"><col style="width:51%"><col style="width:7%"><col style="width:25%"></colgroup><thead><tr><th>Account</th><th>Description</th>'+thNum("Lots")+'<th></th></tr></thead><tbody>'+acctRows+'</tbody></table></div>':"")
+ +'<div class="tblwrap"><table class="formtbl"><colgroup><col style="width:17%"><col style="width:52%"><col style="width:31%"></colgroup><thead><tr><th>Account Name</th><th>Description</th><th></th></tr></thead><tbody>'
+  +'<tr><td><input id="d-acct-name" type="text" placeholder="For example: Joint Account"></td><td><input id="d-acct-note" type="text" maxlength="80" placeholder="For example: Schwab joint brokerage"></td><td><button class="btn" id="d-acct-add">Add Account</button></td></tr></tbody></table></div>'
+ +(acctRows?'<div class="tblwrap"><table class="formtbl"><colgroup><col style="width:17%"><col style="width:52%"><col style="width:7%"><col style="width:24%"></colgroup><thead><tr><th>Account</th><th>Description</th>'+thNum("Lots")+'<th></th></tr></thead><tbody>'+acctRows+'</tbody></table></div>':"")
  +'</div>'
  +'<div class="panel"><h2>Enter a Lot</h2>'
  +'<div class="tblwrap"><table class="formtbl"><colgroup><col style="width:18%"><col style="width:12%"><col style="width:20%"><col style="width:16%"><col style="width:16%"><col style="width:18%"></colgroup><thead><tr><th>Account</th><th>Symbol</th><th>Date Purchased</th><th>Quantity</th><th>Price Per Share</th><th></th></tr></thead><tbody>'
