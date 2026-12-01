@@ -875,7 +875,152 @@ function buildPoolSunSamples() {
   // exact figure lands at the settle.
   const stride = Math.max(1, Math.round(pts.length / 10));
   poolSunLightPts = pts.filter((_, i) => i % stride === 0);
+  buildPoolGpuProbe(waters);
 }
+// ----------------------------------------------------------------
+// The rendered-shadow figure (this sample's motion path).
+//
+// Construction: a small private scene holding clones of the page's own
+// water meshes and shadow casters, lit by a twin of the sun (same
+// position, target, shadow camera, bias and map size, so its shadow is
+// the shadow the page renders), and a top-down orthographic camera
+// fitted to the water's extent. The water clones carry ShadowMaterial:
+// over a white ground each of their pixels comes out as the rendered
+// shadow mask itself, 1 where the sun reaches the water and 0 where it
+// does not, fractional across the soft edge. The figure is the
+// mask-weighted mean of that value over the water's own pixels:
+//
+//   figure = round(100 * sum(mask * shadowed / reference) / sum(mask))
+//
+// where mask is the water's coverage, rendered once (the water does
+// not move), shadowed is the render with the twin casting, and
+// reference is the same render with the twin not casting, which reads
+// the ground's own level at every pixel and so calibrates the ratio.
+// Edge softness is counted fractionally by construction: a pixel the
+// soft shadow half covers counts as half lit. The casters stand on the
+// probe camera's own layer with materials that write neither colour
+// nor depth, so they are never drawn yet still cast: this three build
+// tests a caster's layers against the rendering camera, not the
+// shadow camera, so a private caster layer would silently cast
+// nothing (measured: the figure read a shadowless 100). For the one
+// mask render, where an override material would draw them, the
+// casters are hidden instead. The probe feeds the readout only; the
+// page's own rendering is never touched, apart from the renderer's
+// target and shadow-refresh flag, both restored.
+let poolGpu = null;
+let poolGpuBufA = null, poolGpuBufB = null;
+let poolGpuLastCost = 0;   // ms the last probe computation took (the cost record reads it)
+
+function buildPoolGpuProbe(waters) {
+  poolGpu = null;
+  if (!waters.length || !poolOccluders.length) return;
+  const bb = new THREE.Box3();
+  for (const w of waters) bb.union(new THREE.Box3().setFromObject(w));
+  if (bb.isEmpty()) return;
+  const size = new THREE.Vector3(); bb.getSize(size);
+  const cx = (bb.min.x + bb.max.x) / 2, cz = (bb.min.z + bb.max.z) / 2;
+  const hx = size.x / 2 + 1, hz = size.z / 2 + 1;
+  const px = 512 / (2 * Math.max(hx, hz));
+  const W = Math.max(32, Math.round(2 * hx * px)), H = Math.max(32, Math.round(2 * hz * px));
+  const pscene = new THREE.Scene();
+  const light = new THREE.DirectionalLight(0xffffff, 1);
+  light.castShadow = true;
+  light.shadow.mapSize.set(sun.shadow.mapSize.x, sun.shadow.mapSize.y);
+  Object.assign(light.shadow.camera, { left: -55, right: 55, top: 55, bottom: -55, near: 1, far: 400 });
+  light.shadow.camera.updateProjectionMatrix();
+  light.shadow.bias = sun.shadow.bias;
+  light.shadow.normalBias = sun.shadow.normalBias;
+  light.shadow.radius = sun.shadow.radius;
+  light.shadow.intensity = sun.shadow.intensity;
+  light.target.position.copy(CENTRE);
+  pscene.add(light, light.target);
+  const waterMat = new THREE.ShadowMaterial({ opacity: 1 });
+  for (const w of waters) {
+    const c = new THREE.Mesh(w.geometry, waterMat);
+    c.matrixAutoUpdate = false; c.matrix.copy(w.matrixWorld);
+    c.receiveShadow = true; c.frustumCulled = false;
+    pscene.add(c);
+  }
+  const castClones = [];
+  for (const o of poolOccluders) {
+    const om = Array.isArray(o.material) ? o.material[0] : o.material;
+    const m = new THREE.MeshBasicMaterial();
+    m.colorWrite = false; m.depthWrite = false;
+    if (om) {
+      m.side = om.side; m.shadowSide = om.shadowSide;
+      m.alphaTest = om.alphaTest || 0;
+      if (om.map) m.map = om.map;
+      if (om.alphaMap) m.alphaMap = om.alphaMap;
+    }
+    const c = new THREE.Mesh(o.geometry, m);
+    c.matrixAutoUpdate = false; c.matrix.copy(o.matrixWorld);
+    c.castShadow = true; c.frustumCulled = false;
+    castClones.push(c);
+    pscene.add(c);
+  }
+  const cam = new THREE.OrthographicCamera(-hx, hx, hz, -hz, 1, 400);
+  cam.position.set(cx, 200, cz);
+  cam.up.set(0, 0, -1);
+  cam.lookAt(cx, 0, cz);
+  cam.updateMatrixWorld(true);
+  const rt = new THREE.WebGLRenderTarget(W, H);
+  poolGpu = { scene: pscene, light, cam, rt, W, H, mask: null, maskSum: 0 };
+  poolGpuBufA = new Uint8Array(W * H * 4);
+  poolGpuBufB = new Uint8Array(W * H * 4);
+  // The mask: the water's coverage, white water on a black ground, no
+  // light and no shadows. The water never moves, so this renders once.
+  pscene.background = new THREE.Color(0x000000);
+  light.castShadow = false;
+  for (const c of castClones) c.visible = false;
+  pscene.overrideMaterial = new THREE.MeshBasicMaterial({ color: 0xffffff });
+  const prev = renderer.getRenderTarget();
+  renderer.setRenderTarget(rt);
+  renderer.render(pscene, cam);
+  renderer.readRenderTargetPixels(rt, 0, 0, W, H, poolGpuBufA);
+  renderer.setRenderTarget(prev);
+  pscene.overrideMaterial = null;
+  for (const c of castClones) c.visible = true;
+  const mask = new Float32Array(W * H);
+  let sum = 0;
+  for (let i = 0; i < W * H; i++) { const v = poolGpuBufA[i * 4] / 255; mask[i] = v; sum += v; }
+  poolGpu.mask = mask; poolGpu.maskSum = sum;
+  pscene.background = new THREE.Color(0xffffff);
+  if (!sum) poolGpu = null;
+}
+
+function poolGpuFigure(dir) {
+  if (!poolGpu) return null;
+  const t0 = performance.now();
+  const g = poolGpu;
+  g.light.position.copy(CENTRE).addScaledVector(dir, 170);
+  g.light.target.position.copy(CENTRE);
+  g.light.target.updateMatrixWorld();
+  if (g.light.shadow.mapSize.x !== sun.shadow.mapSize.x || g.light.shadow.mapSize.y !== sun.shadow.mapSize.y) {
+    g.light.shadow.mapSize.set(sun.shadow.mapSize.x, sun.shadow.mapSize.y);
+    if (g.light.shadow.map) { g.light.shadow.map.dispose(); g.light.shadow.map = null; }
+  }
+  const prev = renderer.getRenderTarget();
+  renderer.setRenderTarget(g.rt);
+  g.light.castShadow = true;
+  renderer.shadowMap.needsUpdate = true;
+  renderer.render(g.scene, g.cam);
+  renderer.readRenderTargetPixels(g.rt, 0, 0, g.W, g.H, poolGpuBufA);
+  g.light.castShadow = false;
+  renderer.render(g.scene, g.cam);
+  renderer.readRenderTargetPixels(g.rt, 0, 0, g.W, g.H, poolGpuBufB);
+  renderer.setRenderTarget(prev);
+  let num = 0;
+  const mask = g.mask;
+  for (let i = 0; i < mask.length; i++) {
+    const m = mask[i];
+    if (!m) continue;
+    const ref = poolGpuBufB[i * 4];
+    num += m * (ref > 0 ? Math.min(1, poolGpuBufA[i * 4] / ref) : 0);
+  }
+  poolGpuLastCost = performance.now() - t0;
+  return Math.round(100 * num / g.maskSum);
+}
+
 function poolSunFigure(pts, dir) {
   poolSunRc.far = 400;
   let lit = 0;
@@ -920,16 +1065,19 @@ function updatePoolSun(alt, az, dir) {
   if (alt <= 0) { poolSunKey = 'night'; poolSunLightKey = 'night'; setPoolFigure(0, false); return; }
   const key = Math.round(alt * 2) + '/' + Math.round(az * 2);
   // While the sun is in motion (Play running, or the time slider being
-  // dragged) the full sweep never runs. The readout instead tracks live
-  // from the light sample, a fixed coarsening of the grid on the retired
-  // /shadow page's fixed-point precedent (sized in buildPoolSunSamples),
-  // recomputed as the key changes, so
-  // the figure climbs and falls as the shadow crosses the water. The
-  // sample feeds this readout only: it never touches the rendered
-  // shadows, which come from the shadow map alone. When the motion
-  // settles, the full sweep below replaces the light figure with the
-  // exact one (see schedulePoolSettle).
+  // dragged) the full sweep never runs. In this sample the readout
+  // instead tracks live from the rendered shadow itself (see
+  // poolGpuFigure), recomputed on every call against the sun's current
+  // position and set at once, so the figure moves the way the shadow
+  // moves and the easing stays out of the motion path. The probe feeds
+  // this readout only: it never touches the rendered shadows, which
+  // come from the shadow map alone. If the probe is unavailable the
+  // standing light sample below still runs, so the readout never
+  // breaks. When the motion settles, the full sweep below replaces the
+  // motion figure with the exact one (see schedulePoolSettle).
   if (playKind || sunDragging) {
+    const fig = poolGpuFigure(dir);
+    if (fig !== null) { poolSunLightKey = key; setPoolFigure(fig, false); return; }
     if (key === poolSunLightKey || !poolSunLightPts.length) return;
     poolSunLightKey = key;
     setPoolFigure(poolSunFigure(poolSunLightPts, dir), true);
