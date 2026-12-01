@@ -318,14 +318,15 @@ function renderVerify(){
  el.innerHTML=h;
 }
 const SECTORS=["Semiconductors","Semiconductor Equipment","Information Technology","Communication Services","Health Care","Financials","Industrials","Consumer Discretionary","Consumer Staples","Energy","Materials","Utilities","Real Estate","Cash & Money Funds","Diversified ETF","Unclassified"];
-let priceStatus="", editAcctId=null;
+let priceStatus="", editAcctId=null, editLotId=null;
 function renderData(){
  const el=document.getElementById("tab-data");
  const symsUsed=[...new Set(S.lots.map(l=>l.symbol))].sort();
  const acctRows=S.accounts.map(a=>{ const n=S.lots.filter(l=>l.acct===a.id).length;
   if(editAcctId===a.id) return '<tr><td><input id="ed-name-'+a.id+'" type="text" value="'+esc(a.name)+'"></td><td><input id="ed-note-'+a.id+'" type="text" maxlength="80" value="'+esc(a.note||"")+'"></td><td class="num">'+n+'</td><td><span class=\"btnrow\"><button class="btn2" data-saveacct="'+a.id+'">Save</button> <button class="btn2" data-canceledit="1">Cancel</button> </span></td></tr>';
   return '<tr><td><span class="clip"><b>'+esc(a.name)+'</b></span></td><td><span class="clip">'+esc(a.note||"")+'</span></td><td class="num">'+n+'</td><td><span class="btnrow"><button class="btn2" data-editacct="'+a.id+'">Edit</button><button class="btn2" data-delacct="'+a.id+'">Remove</button></span></td></tr>'; }).join("");
- const lotRows=[...S.lots].sort((a,b)=>a.date<b.date?-1:1).map(l=>'<tr><td>'+esc(C.acctName(l.acct))+'</td><td><b>'+esc(l.symbol)+'</b></td><td>'+fmtDate(l.date)+'</td><td class="num">'+qty4(l.qty)+'</td><td class="num">'+px4(l.price)+'</td><td class="num">'+fmt(l.qty*l.price)+'</td><td><button class="btn2" data-dellot="'+l.id+'">Remove</button></td></tr>').join("");
+ const lotRows=[...S.lots].sort((a,b)=>a.date<b.date?-1:1).map(l=>{ if(editLotId===l.id) return '<tr><td><select id="edl-acct-'+l.id+'">'+S.accounts.map(a=>'<option value="'+a.id+'"'+(a.id===l.acct?" selected":"")+'>'+esc(a.name)+'</option>').join("")+'</select></td><td><input id="edl-symbol-'+l.id+'" type="text" value="'+esc(l.symbol)+'"></td><td><input id="edl-date-'+l.id+'" type="date" value="'+l.date+'"></td><td><input id="edl-qty-'+l.id+'" type="number" step="any" value="'+l.qty+'"></td><td><input id="edl-price-'+l.id+'" type="number" step="any" value="'+l.price+'"></td><td class="num" id="edl-cost-'+l.id+'">'+fmt(l.qty*l.price)+'</td><td><span class="btnrow"><button class="btn2" data-savelot="'+l.id+'">Save</button><button class="btn2" data-cancellot="1">Cancel</button></span></td></tr>';
+  return '<tr><td><span class="clip">'+esc(C.acctName(l.acct))+'</span></td><td><b>'+esc(l.symbol)+'</b></td><td>'+fmtDate(l.date)+'</td><td class="num">'+qty4(l.qty)+'</td><td class="num">'+px4(l.price)+'</td><td class="num">'+fmt(l.qty*l.price)+'</td><td><span class="btnrow"><button class="btn2" data-editlot="'+l.id+'">Edit</button><button class="btn2" data-dellot="'+l.id+'">Remove</button></span></td></tr>'; }).join("");
  const priceRows=symsUsed.map(s=>{ const si=symInfo(s); const ep=effPrice(s), pv=effPrev(s);
   return '<tr><td><b>'+esc(s)+'</b></td><td><input data-symname="'+esc(s)+'" type="text" value="'+esc(si.name||"")+'" placeholder="Name"></td>'
   +'<td><select data-symsector="'+esc(s)+'">'+SECTORS.map(x=>'<option '+(si.sector===x?"selected":"")+'>'+x+'</option>').join("")+'</select></td>'
@@ -339,12 +340,12 @@ function renderData(){
   +'<tr><td><input id="d-acct-name" type="text" placeholder="For example: Joint Account"></td><td><input id="d-acct-note" type="text" maxlength="80" placeholder="For example: Schwab joint brokerage"></td><td><button class="btn" id="d-acct-add">Add Account</button></td></tr></tbody></table></div>'
  +(acctRows?'<div class="tblwrap"><table class="formtbl"><colgroup><col style="width:17%"><col style="width:52%"><col style="width:7%"><col style="width:24%"></colgroup><thead><tr><th>Account</th><th>Description</th>'+thNum("Lots")+'<th></th></tr></thead><tbody>'+acctRows+'</tbody></table></div>':"")
  +'</div>'
- +'<div class="panel"><h2>Enter a Lot</h2>'
- +'<div class="tblwrap"><table class="formtbl"><colgroup><col style="width:18%"><col style="width:12%"><col style="width:20%"><col style="width:16%"><col style="width:16%"><col style="width:18%"></colgroup><thead><tr><th>Account</th><th>Symbol</th><th>Date Purchased</th><th>Quantity</th><th>Price Per Share</th><th></th></tr></thead><tbody>'
+ +'<div class="panel"><h2>Lots</h2>'
+ +'<div class="tblwrap"><table class="formtbl"><colgroup><col style="width:17%"><col style="width:10%"><col style="width:13%"><col style="width:12%"><col style="width:12%"><col style="width:36%"></colgroup><thead><tr><th>Account</th><th>Symbol</th><th>Purchased</th><th>Quantity</th><th>Price / Share</th><th></th></tr></thead><tbody>'
   +'<tr><td><select id="d-l-acct">'+S.accounts.map(a=>'<option value="'+a.id+'">'+esc(a.name)+'</option>').join("")+'</select></td>'
  +'<td><input id="d-l-symbol" type="text" placeholder="VTI"></td><td><input id="d-l-date" type="date"></td><td><input id="d-l-qty" type="number" step="any"></td><td><input id="d-l-price" type="number" step="any"></td><td><button class="btn" id="d-l-add">Save Lot</button></td></tr></tbody></table></div>'
  +'<p class="note" id="d-l-msg"></p>'
- +(lotRows?'<h3>Lots Entered</h3>'+tbl('<!--W:20,10,14,13,13,18,12--><th>Account</th><th>Symbol</th><th>Purchased</th>'+thNum("Quantity")+thNum("Price / Share")+thNum("Cost Basis")+'<th></th>',lotRows):"")
+ +(lotRows?tbl('<!--W:17,10,13,12,12,18,18--><th>Account</th><th>Symbol</th><th>Purchased</th>'+thNum("Quantity")+thNum("Price / Share")+thNum("Cost Basis")+'<th></th>',lotRows):"")
  +'</div>'
  +'<div class="panel"><h2>Prices</h2><div class="controls"><button class="btn" id="d-prices-update">Update Live Prices</button><span class="note" id="d-prices-status" style="margin:0">'+esc(priceStatus)+'</span></div>'
  +(priceRows?'<div class="tblwrap"><table class="formtbl"><colgroup><col style="width:8%"><col style="width:19%"><col style="width:16%"><col style="width:9%"><col style="width:11%"><col style="width:10%"><col style="width:12%"><col style="width:8%"><col style="width:7%"></colgroup><thead><tr><th>Symbol</th><th>Name</th><th>Sector</th>'+thNum("Live")+thNum("Live Prev Close")+'<th>Manual</th><th>Manual Prev Close</th>'+thNum("Price in Use")+thNum("Prev Close in Use")+'</tr></thead><tbody>'+priceRows+'</tbody></table></div>':'<p class="note">No symbols yet. Symbols appear here as lots are entered.</p>')
@@ -366,7 +367,15 @@ function renderData(){
   if(miss.length){ el.querySelector("#d-l-msg").textContent="This lot still needs "+miss.join(", ")+". Nothing was saved."; return; }
   S.lots.push({id:nid(),acct:+sel.value,symbol:symbol,date:date,qty:qty,price:price}); symInfo(symbol); save(); renderAll("data");
  };
- el.querySelectorAll("[data-dellot]").forEach(b=>b.onclick=()=>{ const id=+b.dataset.dellot; const l=S.lots.find(x=>x.id===id); if(!confirm("Remove this lot: "+(l?l.symbol+" "+l.qty+" shares, bought "+fmtDate(l.date):"")+"? This cannot be undone.")) return; S.lots=S.lots.filter(x=>x.id!==id); save(); renderAll("data"); });
+ el.querySelectorAll("[data-editlot]").forEach(b=>b.onclick=()=>{ editLotId=+b.dataset.editlot; renderData(); });
+ el.querySelectorAll("[data-cancellot]").forEach(b=>b.onclick=()=>{ editLotId=null; renderData(); });
+ el.querySelectorAll("[data-savelot]").forEach(b=>b.onclick=()=>{ const id=+b.dataset.savelot; const l=S.lots.find(x=>x.id===id); if(!l) return;
+  const sym=el.querySelector("#edl-symbol-"+id).value.trim().toUpperCase(), dt=el.querySelector("#edl-date-"+id).value, q=parseFloat(el.querySelector("#edl-qty-"+id).value), pr=parseFloat(el.querySelector("#edl-price-"+id).value);
+  const needs=[]; if(!sym)needs.push("a symbol"); if(!dt)needs.push("a purchase date"); if(!(q>0))needs.push("a quantity above zero"); if(!(pr>=0))needs.push("a price per share");
+  if(needs.length){ el.querySelector("#d-l-msg").textContent="This lot still needs "+needs.join(", ")+". Nothing was saved."; return; }
+  l.acct=+el.querySelector("#edl-acct-"+id).value; l.symbol=sym; l.date=dt; l.qty=q; l.price=pr; symInfo(sym); editLotId=null; save(); renderAll("data"); });
+ if(editLotId!=null){ const qi=el.querySelector("#edl-qty-"+editLotId), pi=el.querySelector("#edl-price-"+editLotId), ci=el.querySelector("#edl-cost-"+editLotId); if(qi&&pi&&ci){ const upd=()=>{ const q=parseFloat(qi.value), p=parseFloat(pi.value); ci.textContent=(q>0&&p>=0)?fmt(q*p):ci.textContent; }; qi.oninput=upd; pi.oninput=upd; } }
+ el.querySelectorAll("[data-dellot]").forEach(b=>b.onclick=()=>{ const id=+b.dataset.dellot; const l=S.lots.find(x=>x.id===id); if(!confirm("Remove this lot: "+(l?l.symbol+" "+l.qty+" shares, bought "+fmtDate(l.date):"")+"? This cannot be undone.")) return; S.lots=S.lots.filter(x=>x.id!==id); if(editLotId===id)editLotId=null; save(); renderAll("data"); });
  el.querySelectorAll("[data-symname]").forEach(i=>i.onchange=()=>{ symInfo(i.dataset.symname).name=i.value.trim(); save(); renderAll("data"); });
  el.querySelectorAll("[data-symsector]").forEach(i=>i.onchange=()=>{ symInfo(i.dataset.symsector).sector=i.value; save(); renderAll("data"); });
  el.querySelectorAll("[data-symmanual]").forEach(i=>i.onchange=()=>{ const v=parseFloat(i.value); symInfo(i.dataset.symmanual).manual=isNaN(v)?null:v; save(); renderAll("data"); });
