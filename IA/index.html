@@ -13,6 +13,7 @@ header .sub{color:#a9bccb;font-size:12.5px;margin-top:3px;white-space:nowrap}
 .modewrap{display:flex;align-items:center;gap:10px}
 .modewrap .lbl{font-size:12px;color:#a9bccb;letter-spacing:.6px}
 .lights{display:flex;flex-direction:column;gap:4px;align-items:flex-start;margin-right:10px}
+#hdr-time{font-size:12px;color:#a9bccb;white-space:nowrap}
 .light{display:flex;gap:6px;align-items:center;font-size:12px;color:#a9bccb;letter-spacing:.6px;white-space:nowrap}
 .ldot{width:11px;height:11px;border-radius:50%;background:#e5484d;border:1px solid rgba(255,255,255,.4);flex:none}
 .switch{position:relative;width:118px;height:28px;background:#0a1826;border:1px solid #33506b;border-radius:14px;cursor:pointer;flex:none}
@@ -121,7 +122,7 @@ thead th{position:sticky;top:0;z-index:1}
 </style></head><body>
 <div class="topbar"><header>
 <div><h1 id="page-name">Consolidated Investment View</h1><div class="sub" id="hdr-sub">No data yet. Start on the Data tab.</div></div>
-<div class="modewrap"><span class="lights"><span class="light"><span class="ldot" id="light-quotes"></span><span id="light-quotes-label">Live Quotes</span></span><span class="light"><span class="ldot" id="light-system"></span>System Data</span></span><button class="btn2" id="refresh-btn" type="button">Update Prices</button></div>
+<div class="modewrap"><span class="lights"><span class="light"><span class="ldot" id="light-quotes"></span><span id="light-quotes-label">Live Quotes</span></span><span class="light"><span class="ldot" id="light-system"></span>System Data</span></span><span id="hdr-time"></span><button class="btn2" id="refresh-btn" type="button">Update Prices</button></div>
 </header>
 <div class="samplebar">IA &middot; Testing &middot; Schwab accounts from the PDFs, plus a test account &middot; Pricing: live price, previous close, or manual &middot; A missing price reads Not available</div>
 <nav class="tabs" id="tabs"></nav></div>
@@ -563,6 +564,8 @@ function renderLights(){
 function renderMode(){
  const psel=document.getElementById("pricing-sel"); if(psel) psel.value=S.priceMode;
  renderLights();
+ const te=document.getElementById("hdr-time");
+ if(te){ const lastLive=Math.max(0,...Object.values(S.symbols).map(si=>si.liveAt||0)); te.textContent=(S.priceMode==="manual"||!lastLive)?"":new Date(lastLive).toLocaleTimeString(); }
  const lab=document.getElementById("light-quotes-label");
  if(lab){ const srcs={}; Object.values(S.symbols).forEach(si=>{ if(si.liveSrc) srcs[si.liveSrc]=(srcs[si.liveSrc]||0)+1; }); const srcName=Object.keys(srcs).sort((a,b)=>srcs[b]-srcs[a])[0]||((S.source==="alpaca")?"Alpaca":"CNBC"); lab.textContent=(S.priceMode==="prevclose"?"Previous Close ":"Live ")+srcName; }
 }
