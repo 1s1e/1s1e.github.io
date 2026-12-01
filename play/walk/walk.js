@@ -6,9 +6,10 @@
 // the model handling follow build/3d/app.js exactly; the pool-in-sun
 // figure and the Shadow Study recipe are not part of this sample.
 // Doors built on this page only (the shared model is untouched): the
-// front pair at the foyer, hinged and swinging in, and the pocket
-// sliders on the long wall between the Lounge and the Lanai, which slide
-// into wall pockets at both ends of the opening.
+// front pair at the foyer, hinged and swinging in, and the corner pocket
+// sliders between the Lounge and the Lanai: four panels on the long wall
+// pocketing west, two on the corner return stacking at its far end, and
+// no post at the corner, as the plans draw it.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -414,13 +415,18 @@ function collideWater(pos) {
 // ------------------------------------------------------------ doors (this page only)
 // Front pair: the model's own static leaf geometry at the foyer entry,
 // lifted out of the shared meshes and rehung on pivots at the jambs.
-// Sliders: four framed glass panels on parallel tracks in the lounge /
-// lanai wall plane; the outer pair of tracks runs into the wall pockets.
+// Sliders: a corner system on one button. Four framed glass panels on
+// parallel tracks in the lounge / lanai wall plane, all pocketing west
+// into the model's west pocket; two more on the corner return, stacking
+// at the return's far end against the wall stub.
 const frontDoors = { open: false, t: 0, west: null, east: null };
-const sliderDoors = { open: false, t: 0, panels: [] };
+const sliderDoors = { open: false, t: 0, panels: [], returnPanels: [] };
 const SLIDER_TRACKS = [-18.838, -18.806, -18.774, -18.742];
 const SLIDER_CLOSED = [9.0025, 9.9475, 10.8925, 11.8375];
-const SLIDER_OPEN = [7.5025, 8.0575, 12.7825, 13.3375];
+const SLIDER_OPEN = [7.5025, 7.5025, 7.5025, 7.5025];
+const RETURN_TRACKS = [12.254, 12.286];
+const RETURN_CLOSED = [-19.2775, -20.2225];
+const RETURN_OPEN = [-20.2225, -20.2225];
 const SLIDER_W = 0.945, SLIDER_H = 3.01;
 const FRONT_SWING = THREE.MathUtils.degToRad(100);
 function ease(t) { return t * t * (3 - 2 * t); }
@@ -430,6 +436,7 @@ function applyFront(e) {
 }
 function applySliders(e) {
   sliderDoors.panels.forEach((p, i) => { p.position.x = SLIDER_CLOSED[i] + (SLIDER_OPEN[i] - SLIDER_CLOSED[i]) * e; });
+  sliderDoors.returnPanels.forEach((p, i) => { p.position.z = RETURN_CLOSED[i] + (RETURN_OPEN[i] - RETURN_CLOSED[i]) * e; });
 }
 function updateDoors(dt) {
   let animating = false;
@@ -473,6 +480,9 @@ function rebuildDoorTris() {
   }
   sliderDoors.panels.forEach((p, i) => {
     doorTrisDynamic.push(...boxTris(p.position.x, 0.02 + SLIDER_H / 2, SLIDER_TRACKS[i], SLIDER_W / 2, SLIDER_H / 2, 0.02));
+  });
+  sliderDoors.returnPanels.forEach((p, i) => {
+    doorTrisDynamic.push(...boxTris(RETURN_TRACKS[i], 0.02 + SLIDER_H / 2, p.position.z, 0.02, SLIDER_H / 2, SLIDER_W / 2));
   });
 }
 function wireDoorButton(id, doors, label) {
@@ -712,16 +722,32 @@ function loadModel() {
     frontDoors.west = mkPivot(10.21, westByMat);
     frontDoors.east = mkPivot(11.98, eastByMat);
 
-    // --- the sliders: clear the model's fixed glazing and its frame
-    // posts out of the opening, then hang four pocket panels ---
+    // --- the sliders: a corner system. Clear the model's fixed glazing
+    // and frame out of the long opening and the corner return, take the
+    // stucco corner pier out below the header band, then hang four
+    // pocket panels on the long wall and two on the return ---
     for (const mesh of findMeshes(gltfScene, 'f1__glass')) {
       splitMesh(mesh, gltfScene, (c, va, vb, vc) => {
         const zExt = Math.max(va.z, vb.z, vc.z) - Math.min(va.z, vb.z, vc.z);
         return c[0] > 8.45 && c[0] < 12.38 && c[2] > -18.95 && c[2] < -18.65 && zExt < 0.1;
       });
+      // the return's fixed glass sheet (x about 12.27, z -18.805 to -20.707)
+      splitMesh(mesh, gltfScene, (c, va, vb, vc) => {
+        const xExt = Math.max(va.x, vb.x, vc.x) - Math.min(va.x, vb.x, vc.x);
+        return c[0] > 12.15 && c[0] < 12.40 && c[2] > -20.80 && c[2] < -18.70 && xExt < 0.1;
+      });
     }
     for (const mesh of findMeshes(gltfScene, 'f1__frame')) {
       splitMesh(mesh, gltfScene, (c) => c[0] > 8.00 && c[0] < 12.38 && c[2] > -18.95 && c[2] < -18.60 && c[1] < 3.08);
+      // the return's frame: jambs, mullions and rails along the return
+      splitMesh(mesh, gltfScene, (c) => c[0] > 12.05 && c[0] < 12.45 && c[2] > -20.85 && c[2] < -18.60 && c[1] < 3.10);
+    }
+    // The stucco corner pier (x 12.305 to 12.421, z -18.785 to -18.669,
+    // full height): the plans draw no post at the corner, so it comes out
+    // below the header band. The band (y 3.048 to 3.454) spans the corner
+    // as it spans the whole opening, and stands.
+    for (const mesh of findMeshes(gltfScene, 'f1__stucco')) {
+      splitMesh(mesh, gltfScene, (c) => c[0] > 12.29 && c[0] < 12.44 && c[2] > -18.80 && c[2] < -18.64 && c[1] < 3.02);
     }
     const frameMat = (findMeshes(gltfScene, 'f1__frame')[0] || {}).material;
     const glassSrc = (findMeshes(gltfScene, 'f1__glass')[0] || {}).material;
@@ -732,24 +758,13 @@ function loadModel() {
       modelGroup.add(p);
       return p;
     });
-    // The east pocket housing, mirroring the model's west pocket: two
-    // stucco leaves with the cavity between them, east of the opening.
-    if (stuccoMat) {
-      const mkLeaf = (w, h, d, x, y, z) => {
-        const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), stuccoMat);
-        m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true;
-        modelGroup.add(m);
-        return m;
-      };
-      mkLeaf(1.54, 3.45, 0.05, 13.19, 1.725, -18.875);
-      mkLeaf(1.54, 3.45, 0.05, 13.19, 1.725, -18.685);
-      mkLeaf(0.05, 3.45, 0.24, 13.935, 1.725, -18.78);
-      for (const t of [
-        ...boxTris(13.19, 1.725, -18.875, 0.77, 1.725, 0.025),
-        ...boxTris(13.19, 1.725, -18.685, 0.77, 1.725, 0.025),
-        ...boxTris(13.935, 1.725, -18.78, 0.025, 1.725, 0.12)
-      ]) gridAdd(solidGrid, t);
-    }
+    sliderDoors.returnPanels = RETURN_CLOSED.map((cz, i) => {
+      const p = buildPanel(frameMat, glassMat);
+      p.rotation.y = Math.PI / 2;
+      p.position.set(RETURN_TRACKS[i], 0.02, cz);
+      modelGroup.add(p);
+      return p;
+    });
 
     // --- collision and floor sets, from the geometry as it now stands ---
     gltfScene.traverse((o) => {
@@ -816,7 +831,9 @@ window.__walk = {
     frontT: frontDoors.t,
     slidersT: sliderDoors.t,
     frontLabel: document.getElementById('doors-front').textContent,
-    slidersLabel: document.getElementById('doors-sliders').textContent
+    slidersLabel: document.getElementById('doors-sliders').textContent,
+    panelCentres: sliderDoors.panels.map((p) => +p.position.x.toFixed(3)),
+    returnCentres: sliderDoors.returnPanels.map((p) => +p.position.z.toFixed(3))
   }),
   openSun: () => { if (sunPane.hidden) sunToggle.click(); }
 };
