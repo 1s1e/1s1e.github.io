@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en" class="pg-3d">
+<head>
+<meta charset="utf-8">
+<script>try{var t=localStorage.getItem('isle-theme');if(t!=='light'&&t!=='dark'){t='dark';}document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='dark';}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <meta name="author" content="MDS" />
+<title>The Isle · 3D Model</title>
+<meta property="og:title" content="The Isle · 3D Model">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://1s1e.com/assets/the-isle-share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://1s1e.com/assets/the-isle-share.png">
+<meta name="description" content="Interactive 3D model of The Isle, built to the dimensions in the construction drawings.">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="512x512" href="/assets/favicon.png">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="mask-icon" href="/assets/safari-pinned-tab.svg" color="#1d2a3b">
+<meta name="theme-color" content="#1d2a3b">
+<meta name="msapplication-config" content="/browserconfig.xml">
+<link rel="stylesheet" href="/assets/the-isle-master.css">
+<script type="importmap">
+{ "imports": {
+    "three": "./vendor/three.module.js",
+    "three/addons/": "./vendor/addons/"
+} }
+</script>
+</head>
+<body>
+<a class="sr-only" href="#controls">Skip to view controls</a>
+<aside id="panel">
+  <div class="panel-head">
+    <a class="btn home-btn" href="/build/" aria-label="Project Home"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.8V21h14V9.8"/></svg></a>
+    <button id="menu-hide" type="button" class="glyphctl" aria-label="Hide Menu"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+  </div>
+  <nav id="menutabs" aria-label="Menu groups"><button type="button" data-pane="house" class="on" aria-current="true">The Isle</button><button type="button" data-pane="sun">Sun</button><button type="button" data-pane="ground">Ground</button><button type="button" data-pane="layers">Layers</button></nav>
+  <section class="controls" id="controls" aria-label="View controls">
+    <div class="pane" id="pane-house"><div class="grp "><div class="group">
+      
+      <div class="segmented" role="radiogroup" aria-labelledby="lvl-label">
+        <button role="radio" aria-checked="true" data-mode="exterior">Exterior</button>
+        <button role="radio" aria-checked="false" data-mode="upper">Upper floor</button>
+        <button role="radio" aria-checked="false" data-mode="main">Main floor</button>
+      </div>
+    </div>
+<div class="group">
+      
+      <div class="chips" role="group" aria-labelledby="cam-label">
+        <button data-view="pool">Pool</button>
+        <button data-view="hero">3/4</button>
+        <button data-view="bird">Bird</button>
+        <button data-view="top">Top</button>
+        <button data-view="front">Front</button>
+        <button data-view="left">Left</button>
+        <button data-view="right">Right</button>
+        <button data-view="rear">Rear</button>
+      </div>
+    </div>
+<div class="laysec">Show</div><div class="group toggles toggrid">
+      <label class="toggle"><input type="checkbox" id="t-house" checked><span class="track" aria-hidden="true"></span><span>The Isle</span></label>
+      <label class="toggle"><input type="checkbox" id="t-pool" checked><span class="track" aria-hidden="true"></span><span>Pool &amp; cage</span></label>
+      <label class="toggle"><input type="checkbox" id="t-lawn" checked><span class="track" aria-hidden="true"></span><span>Lawn</span></label>
+      <label class="toggle"><input type="checkbox" id="t-labels" checked><span class="track" aria-hidden="true"></span><span>Room labels</span></label>
+      <label class="toggle"><input type="checkbox" id="t-spin"><span class="track" aria-hidden="true"></span><span>Turntable</span></label>
+    </div>
+<div class="laysec">Measure</div><div class="group toggles toggrid">
+      <label class="toggle"><input type="checkbox" id="t-dims"><span class="track" aria-hidden="true"></span><span>Dimensions</span></label>
+      <label class="toggle"><input type="checkbox" id="t-elev"><span class="track" aria-hidden="true"></span><span>True elevations</span></label>
+    </div>
+<div class="group actions actgrid">
+      <button class="btn" id="photo" type="button">Photo</button>
+      <button class="btn" id="full" type="button">Full screen</button>
+      <button class="btn" id="download" type="button">Download<span class="ext"> .glb</span></button>
+    </div></div></div><div class="pane" id="pane-sun" hidden><div class="grp "><div class="sunctl">
+      
+      <div class="sunrow drow">
+        <label class="sunlab" for="sun-date">Date</label>
+        <input type="date" id="sun-date" value="2026-11-23" min="2025-01-01" max="2035-12-31">
+        
+      </div>
+      <div class="sunrow srow">
+        <label class="sunlab" for="sun-time">Time of day</label>
+        <input type="range" id="sun-time" min="300" max="1260" step="1" value="690">
+      <span class="sunclock" id="sun-clock">11:30</span></div>
+<div class="sunrow srow"><span class="sunlab">Shadow</span><input type="range" id="shadow-range" min="0" max="100" step="1" value="50" aria-label="Shadow depth"><span class="sunclock" id="shadow-val">50%</span></div>
+      <div class="sunbtns">
+        <button type="button" class="btn" id="sun-shortest">Shortest day</button>
+        <button type="button" class="btn" id="sun-longest">Longest day</button>
+        <button type="button" class="btn" id="sun-rise">Sunrise</button>
+        <button type="button" class="btn" id="sun-set">Sunset</button>
+        <button type="button" class="btn" id="sun-playyear">Play year</button>
+        <button type="button" class="btn" id="sun-noon">Solar noon</button>
+        <button type="button" class="btn" id="sun-study" aria-pressed="false">Shadow Study</button>
+        <button type="button" class="btn" id="sun-playday">Play day</button>
+      </div>
+      <div class="sunfacts" id="sun-facts"><div class="sfrow"><span class="k">Sunrise</span><span class="v" id="sf-rise"></span></div><div class="sfrow"><span class="k">Solar noon</span><span class="v" id="sf-noon"></span></div><div class="sfrow"><span class="k">Sunset</span><span class="v" id="sf-set"></span></div><div class="sfrow"><span class="k">Altitude</span><span class="v" id="sf-alt"></span></div><div class="sfrow"><span class="k">Azimuth</span><span class="v" id="sf-az"></span></div><div class="sfrow"><span class="k">Pool in sun</span><span class="v" id="sf-pool"></span></div></div>
+    </div></div></div><div class="pane" id="pane-ground" hidden><div class="grp "><div class="satrow">
+        <label class="toggle"><input type="checkbox" id="t-sat" checked><span class="track" aria-hidden="true"></span><span>Image</span></label>
+      </div>
+      <div class="satrow">
+        <div class="sunbtns" id="seg-variant" role="group" aria-label="Ground image">
+          <button type="button" class="btn" data-v="master">Neighborhood</button><button type="button" class="btn" data-v="cleaned">Neighbors</button><button type="button" class="btn on" data-v="render">Empty</button><button type="button" class="btn" data-v="shadow">Shadow study</button><button type="button" class="btn" data-v="shadownat">Shadow natural</button>
+        </div>
+      </div>
+</div></div><div class="pane" id="pane-layers" hidden><div class="grp "><div class="bulkrow"><div class="satrow laybtns">
+        <button type="button" class="btn" id="layers-all">Show all layers</button>
+        <button type="button" class="btn" id="layers-none">Hide all layers</button>
+       <button type="button" class="btn" id="layers-reset">Reset to defaults</button></div></div>
+    <div class="laysec"><span class="laysec-name">The Isle</span><button type="button" class="sec-all" data-grp="0" data-act="show">Show</button><button type="button" class="sec-all" data-grp="0" data-act="hide">Hide</button></div><div class="laygrid">
+        <div class="laycell" data-cell="floor1"><label class="toggle"><input type="checkbox" id="t-ov-floor1" checked><span class="track" aria-hidden="true"></span><span>Floor 1</span></label><div class="oprow"><input type="range" class="oprange" data-key="floor1" min="0" max="100" step="1" value="100" aria-label="Opacity of Floor 1"><span class="pct" data-pct="floor1">100%</span></div></div>
+        <div class="laycell" data-cell="floor2"><label class="toggle"><input type="checkbox" id="t-ov-floor2"><span class="track" aria-hidden="true"></span><span>Floor 2</span></label><div class="oprow"><input type="range" class="oprange" data-key="floor2" min="0" max="100" step="1" value="100" aria-label="Opacity of Floor 2"><span class="pct" data-pct="floor2">100%</span></div></div>
+      </div><div class="laysec"><span class="laysec-name">Property Data</span><button type="button" class="sec-all" data-grp="1" data-act="show">Show</button><button type="button" class="sec-all" data-grp="1" data-act="hide">Hide</button></div><div class="laygrid">
+        <div class="laycell" data-cell="property"><label class="toggle"><input type="checkbox" id="t-ov-property" checked><span class="track" aria-hidden="true"></span><span>Property lines</span></label><div class="oprow"><input type="range" class="oprange" data-key="property" min="0" max="100" step="1" value="100" aria-label="Opacity of Property lines"><span class="pct" data-pct="property">100%</span></div></div>
+        <div class="laycell" data-cell="surveylines"><label class="toggle"><input type="checkbox" id="t-ov-surveylines"><span class="track" aria-hidden="true"></span><span>Survey lines</span></label><div class="oprow"><input type="range" class="oprange" data-key="surveylines" min="0" max="100" step="1" value="100" aria-label="Opacity of Survey lines"><span class="pct" data-pct="surveylines">100%</span></div></div>
+        <div class="laycell" data-cell="surveydata"><label class="toggle"><input type="checkbox" id="t-ov-surveydata"><span class="track" aria-hidden="true"></span><span>Survey data</span></label><div class="oprow"><input type="range" class="oprange" data-key="surveydata" min="0" max="100" step="1" value="100" aria-label="Opacity of Survey data"><span class="pct" data-pct="surveydata">100%</span></div></div>
+      </div><div class="laysec"><span class="laysec-name">FEMA Data</span><button type="button" class="sec-all" data-grp="2" data-act="show">Show</button><button type="button" class="sec-all" data-grp="2" data-act="hide">Hide</button></div><div class="laygrid">
+        <div class="laycell" data-cell="flood"><label class="toggle"><input type="checkbox" id="t-ov-flood"><span class="track" aria-hidden="true"></span><span>Flood lines</span></label><div class="oprow"><input type="range" class="oprange" data-key="flood" min="0" max="100" step="1" value="100" aria-label="Opacity of Flood lines"><span class="pct" data-pct="flood">100%</span></div></div>
+        <div class="laycell" data-cell="floodmap"><label class="toggle"><input type="checkbox" id="t-ov-floodmap"><span class="track" aria-hidden="true"></span><span>Flood map</span></label><div class="oprow"><input type="range" class="oprange" data-key="floodmap" min="0" max="100" step="1" value="100" aria-label="Opacity of Flood map"><span class="pct" data-pct="floodmap">100%</span></div></div>
+        <div class="laycell" data-cell="floodold"><label class="toggle"><input type="checkbox" id="t-ov-floodold"><span class="track" aria-hidden="true"></span><span>Flood lines (old)</span></label><div class="oprow"><input type="range" class="oprange" data-key="floodold" min="0" max="100" step="1" value="100" aria-label="Opacity of Flood lines (old)"><span class="pct" data-pct="floodold">100%</span></div></div>
+        <div class="laycell" data-cell="floodmapold"><label class="toggle"><input type="checkbox" id="t-ov-floodmapold"><span class="track" aria-hidden="true"></span><span>Flood map (old)</span></label><div class="oprow"><input type="range" class="oprange" data-key="floodmapold" min="0" max="100" step="1" value="100" aria-label="Opacity of Flood map (old)"><span class="pct" data-pct="floodmapold">100%</span></div></div>
+      </div><div class="laysec"><span class="laysec-name">Measurements</span><button type="button" class="sec-all" data-grp="3" data-act="show">Show</button><button type="button" class="sec-all" data-grp="3" data-act="hide">Hide</button></div><div class="laygrid">
+        <div class="laycell" data-cell="mhside"><label class="toggle"><input type="checkbox" id="t-ov-mhside"><span class="track" aria-hidden="true"></span><span>Side</span></label><div class="oprow"><input type="range" class="oprange" data-key="mhside" min="0" max="100" step="1" value="100" aria-label="Opacity of Side"><span class="pct" data-pct="mhside">100%</span></div></div>
+        <div class="laycell" data-cell="mhback"><label class="toggle"><input type="checkbox" id="t-ov-mhback"><span class="track" aria-hidden="true"></span><span>Back</span></label><div class="oprow"><input type="range" class="oprange" data-key="mhback" min="0" max="100" step="1" value="100" aria-label="Opacity of Back"><span class="pct" data-pct="mhback">100%</span></div></div>
+        <div class="laycell" data-cell="mhfront"><label class="toggle"><input type="checkbox" id="t-ov-mhfront"><span class="track" aria-hidden="true"></span><span>Front</span></label><div class="oprow"><input type="range" class="oprange" data-key="mhfront" min="0" max="100" step="1" value="100" aria-label="Opacity of Front"><span class="pct" data-pct="mhfront">100%</span></div></div>
+        <div class="laycell span2" data-cell="mhcorner"><label class="toggle"><input type="checkbox" id="t-ov-mhcorner"><span class="track" aria-hidden="true"></span><span>Corner to corner</span></label><div class="oprow"><input type="range" class="oprange" data-key="mhcorner" min="0" max="100" step="1" value="100" aria-label="Opacity of Corner to corner"><span class="pct" data-pct="mhcorner">100%</span></div></div>
+        <div class="laycell" data-cell="meside"><label class="toggle"><input type="checkbox" id="t-ov-meside"><span class="track" aria-hidden="true"></span><span>Enclosure side</span></label><div class="oprow"><input type="range" class="oprange" data-key="meside" min="0" max="100" step="1" value="100" aria-label="Opacity of Enclosure side"><span class="pct" data-pct="meside">100%</span></div></div>
+        <div class="laycell" data-cell="meback"><label class="toggle"><input type="checkbox" id="t-ov-meback"><span class="track" aria-hidden="true"></span><span>Enclosure back</span></label><div class="oprow"><input type="range" class="oprange" data-key="meback" min="0" max="100" step="1" value="100" aria-label="Opacity of Enclosure back"><span class="pct" data-pct="meback">100%</span></div></div>
+        <div class="laycell span2" data-cell="mecorner"><label class="toggle"><input type="checkbox" id="t-ov-mecorner"><span class="track" aria-hidden="true"></span><span>Enclosure corner to corner</span></label><div class="oprow"><input type="range" class="oprange" data-key="mecorner" min="0" max="100" step="1" value="100" aria-label="Opacity of Enclosure corner to corner"><span class="pct" data-pct="mecorner">100%</span></div></div>
+      </div><div class="laysec"><span class="laysec-name">Miscellaneous</span><button type="button" class="sec-all" data-grp="4" data-act="show">Show</button><button type="button" class="sec-all" data-grp="4" data-act="hide">Hide</button></div><div class="laygrid">
+        <div class="laycell" data-cell="street"><label class="toggle"><input type="checkbox" id="t-ov-street"><span class="track" aria-hidden="true"></span><span>Street map</span></label><div class="oprow"><input type="range" class="oprange" data-key="street" min="0" max="100" step="1" value="100" aria-label="Opacity of Street map"><span class="pct" data-pct="street">100%</span></div></div>
+        <div class="laycell" data-cell="highlight"><label class="toggle"><input type="checkbox" id="t-ov-highlight"><span class="track" aria-hidden="true"></span><span>Lot highlight</span></label><div class="oprow"><input type="range" class="oprange" data-key="highlight" min="0" max="100" step="1" value="100" aria-label="Opacity of Lot highlight"><span class="pct" data-pct="highlight">100%</span></div></div>
+      </div></div></div></section>
+  <div class="panel-foot"><div id="themesw"><button type="button" class="switch" id="themeToggle" role="switch" aria-checked="true" aria-label="Dark mode" data-mode="dark"><span class="glyph sun" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.1"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5 5l1.8 1.8M17.2 17.2L19 19M19 5l-1.8 1.8M6.8 17.2L5 19"/></svg></span><span class="glyph moon" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span><span class="knob" aria-hidden="true"><span class="knob-glyph k-sun"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.1"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5 5l1.8 1.8M17.2 17.2L19 19M19 5l-1.8 1.8M6.8 17.2L5 19"/></svg></span><span class="knob-glyph k-moon"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span></span></button></div><button type="button" class="factslink" id="facts-link" aria-expanded="false" aria-controls="facts-pop">Facts</button></div>
+<div class="factspop" id="facts-pop" hidden><div class="factspop-head"><span>Lot Facts</span><button type="button" class="factspop-x" id="facts-x" aria-label="Close facts">×</button></div><p>Lot area 11,635 sq ft</p><p>Flood: Zone X (minimal hazard). A Zone AE sliver (3.9 sq m) touches the far eastern end of the rear line.</p><p>Finished floor 72.60 ft, base flood elevation 67.8 ft</p><p>Current flood map: FIRM panel 12101C0461F as revised by LOMR 26-04-1287P, effective November 5, 2026</p></div>
+</aside>
+<main id="stage" aria-label="3D model viewport">
+  <canvas id="view" aria-label="Interactive 3D model of The Isle. Drag to orbit, scroll to zoom."></canvas>
+  <div id="labels" aria-hidden="true"></div>
+  <button id="menu-show" type="button" class="btn" aria-label="Menu"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+  <div class="loading" id="loading" role="status" aria-live="polite">
+    <span class="spinner" aria-hidden="true"></span><span id="loading-text">Building model…</span>
+  </div>
+  <p class="hint" id="hint">Drag to orbit · scroll or pinch to zoom · right-drag to pan</p>
+</main>
+<script>
+/* Safari zoom lock: iOS Safari ignores user-scalable=no, so the page zoom
+   gesture is stopped at its own gesture events. Single finger scrolling
+   in the panel never fires these, and the canvas keeps its own pinch
+   through touch events with touch-action: none. */
+document.addEventListener('gesturestart', function (e) { e.preventDefault(); }, { passive: false });
+document.addEventListener('gesturechange', function (e) { e.preventDefault(); }, { passive: false });
+document.addEventListener('gestureend', function (e) { e.preventDefault(); }, { passive: false });
+document.addEventListener('dblclick', function (e) { e.preventDefault(); }, { passive: false });
+</script>
+<script>
+/* Lot Facts pop-up: the foot row link toggles a small text card above the
+   foot. Closes on its own button, on a tap outside it, or on Escape. */
+(function () {
+  var link = document.getElementById('facts-link');
+  var pop = document.getElementById('facts-pop');
+  var x = document.getElementById('facts-x');
+  function setOpen(open) {
+    pop.hidden = !open;
+    link.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  link.addEventListener('click', function () { setOpen(pop.hidden); });
+  x.addEventListener('click', function () { setOpen(false); });
+  document.addEventListener('click', function (e) {
+    if (!pop.hidden && !pop.contains(e.target) && e.target !== link) setOpen(false);
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
+})();
+</script>
+<script type="module" src="./app.js"></script>
+<script>
+(function () {
+  var root = document.documentElement;
+  var btn = document.getElementById('themeToggle');
+  function sync() { var t = root.dataset.theme || 'dark'; var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', t === 'light' ? '#f0e8d5' : '#1d2a3b'); if (btn) { btn.setAttribute('data-mode', t); btn.setAttribute('aria-checked', t === 'dark' ? 'true' : 'false'); } }
+  if (btn) btn.addEventListener('click', function () { root.dataset.theme = (root.dataset.theme === 'dark') ? 'light' : 'dark'; try { localStorage.setItem('isle-theme', root.dataset.theme); } catch (e) {} sync(); });
+  sync();
+})();
+</script>
+<script>
+(function(){
+  var tabs = document.getElementById('menutabs');
+  var controls = document.getElementById('controls');
+  tabs.querySelectorAll('button').forEach(function(b){
+    b.addEventListener('click', function(){
+      tabs.querySelectorAll('button').forEach(function(x){
+        var on = (x === b);
+        x.classList.toggle('on', on);
+        if (on) { x.setAttribute('aria-current', 'true'); } else { x.removeAttribute('aria-current'); }
+      });
+      document.querySelectorAll('.pane').forEach(function(p){ p.hidden = (p.id !== 'pane-' + b.dataset.pane); });
+      controls.scrollTop = 0;
+    });
+  });
+})();
+</script>
+</body>
+</html>
