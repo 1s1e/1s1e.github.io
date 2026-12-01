@@ -47,7 +47,9 @@ tr.total td{font-weight:650;background:#eef2f6;border-top:2px solid #cbd5e1}
 .controls button.active{background:#10222f;color:#fff}
 .controls button.btn{background:#10222f;color:#fff;border-color:#10222f}
 .controls input{padding:6px 10px;border:1px solid #aeb9c4;border-radius:5px;font-size:13px;min-width:230px}
-input,select{font-size:13px;padding:6px 8px;border:1px solid #aeb9c4;border-radius:5px;background:#fff;color:#1c2733}
+input,select{font-size:13px;padding:6px 8px;border:1px solid #aeb9c4;border-radius:5px;background:#fff;color:#1c2733;max-width:100%}
+table td input[type=text],table td input[type=number],table td input[type=date],table td input[type=password],table td select{width:100%}
+.formtbl{table-layout:fixed;width:100%}
 .btn{padding:7px 14px;font-size:13px;cursor:pointer;background:#10222f;color:#fff;border:none;border-radius:5px;white-space:nowrap}
 .btn2{padding:5px 11px;font-size:12.5px;cursor:pointer;background:#fff;border:1px solid #aeb9c4;border-radius:5px;white-space:nowrap;color:#24313d}
 .subtabs{display:flex;flex-wrap:nowrap;gap:2px;margin:0 0 12px;border-bottom:2px solid #10222f;padding:0 4px;overflow-x:auto}
@@ -101,15 +103,15 @@ thead th{position:sticky;top:0;z-index:1}
 <p>2. Long term means held more than one year. A holding period of exactly one year is short term.</p>
 <p>3. Wash sales are not tracked by this page. A loss shown here may be disallowed in whole or in part under the wash sale rules.</p>
 <p>4. Figures on this page are for analysis only and are not tax advice. Verify all figures against custodian records and Form 1099-B before filing.</p>
-<p>5. Live prices and previous closes are fetched from Nasdaq. A value the active pricing basis does not hold reads Not available and is left out of market value and gain totals, and the page names it as left out.</p>
+<p>5. Live prices and previous closes come from the source chosen in Settings: CNBC, read directly by this page; Yahoo, read from a prices file on this site that a scheduled job keeps current; or Alpaca, read with your own key from the IEX feed. A value the active pricing basis does not hold reads Not available and is left out of market value and gain totals, and the page names it as left out.</p>
 </footer>
 <script type="application/json" id="bakedState">{"accounts": [{"id": 101, "name": "*365", "note": "From Schwab PDF Account_x365.pdf, report as of Nov 27, 2026."}, {"id": 102, "name": "*245*", "note": "From Schwab PDF Account_x245.pdf, report as of Nov 27, 2026. The account number printed inside the PDF reads *365; the label follows the filename."}, {"id": 103, "name": "*943", "note": "From Schwab PDF Account_x943.pdf, report as of Nov 30, 2026."}, {"id": 104, "name": "*323", "note": "From Schwab PDF Account_x323.pdf, report as of Nov 30, 2026."}, {"id": 105, "name": "*488", "note": "From Schwab PDF Account_x488.pdf, report as of Nov 30, 2026."}, {"id": 106, "name": "Test Account", "note": "Test account with sample holdings, added Dec 1, 2026. Delete any time."}], "lots": [{"id": 1001, "acct": 104, "symbol": "MU", "date": "2025-12-30", "qty": 27.0, "price": 295.63}, {"id": 1002, "acct": 104, "symbol": "MU", "date": "2026-04-15", "qty": 0.009, "price": 450.0}, {"id": 1003, "acct": 104, "symbol": "MU", "date": "2026-06-25", "qty": 6.2077, "price": 1227.4997}, {"id": 1004, "acct": 104, "symbol": "MU", "date": "2026-07-21", "qty": 0.0053, "price": 939.6226}, {"id": 1005, "acct": 104, "symbol": "MU", "date": "2026-10-29", "qty": 0.0053, "price": 939.6226}, {"id": 1006, "acct": 104, "symbol": "NVDA", "date": "2024-06-17", "qty": 60.0, "price": 131.85}, {"id": 1007, "acct": 102, "symbol": "AMAT", "date": "2026-10-07", "qty": 384.7832, "price": 519.7731}, {"id": 1008, "acct": 102, "symbol": "AMAT", "date": "2026-10-21", "qty": 244.8879, "price": 408.35}, {"id": 1009, "acct": 102, "symbol": "AMAT", "date": "2026-11-11", "qty": 247.7879, "price": 403.5708}, {"id": 1010, "acct": 102, "symbol": "LLY", "date": "2026-11-13", "qty": 138.9183, "price": 1439.695}, {"id": 1011, "acct": 102, "symbol": "MU", "date": "2026-11-05", "qty": 706.2294, "price": 759.5205}, {"id": 1012, "acct": 102, "symbol": "MU", "date": "2026-11-06", "qty": 71.8441, "price": 695.951}, {"id": 1013, "acct": 102, "symbol": "MU", "date": "2026-11-09", "qty": 135.2565, "price": 739.336}, {"id": 1014, "acct": 102, "symbol": "MU", "date": "2026-11-11", "qty": 258.2344, "price": 774.4899}, {"id": 1015, "acct": 102, "symbol": "MU", "date": "2026-11-11", "qty": 247.4742, "price": 808.165}, {"id": 1016, "acct": 102, "symbol": "SOFI", "date": "2025-10-28", "qty": 2000.0, "price": 29.795}, {"id": 1017, "acct": 102, "symbol": "SOFI", "date": "2026-10-14", "qty": 1417.6755, "price": 14.1076}, {"id": 1018, "acct": 102, "symbol": "SWOXX", "date": "2026-10-09", "qty": 60909.67, "price": 1.0}, {"id": 1019, "acct": 102, "symbol": "SWOXX", "date": "2026-10-30", "qty": 4171.83, "price": 1.0}, {"id": 1020, "acct": 102, "symbol": "SWOXX", "date": "2026-10-30", "qty": 567.76, "price": 1.0}, {"id": 1021, "acct": 102, "symbol": "SWOXX", "date": "2026-10-30", "qty": 673000.0, "price": 1.0}, {"id": 1022, "acct": 102, "symbol": "SWOXX", "date": "2026-11-05", "qty": 4800000.0, "price": 1.0}, {"id": 1023, "acct": 102, "symbol": "SWOXX", "date": "2026-11-10", "qty": 338000.0, "price": 1.0}, {"id": 1024, "acct": 102, "symbol": "SWOXX", "date": "2026-11-24", "qty": 820000.0, "price": 1.0}, {"id": 1025, "acct": 102, "symbol": "VRTX", "date": "2026-11-16", "qty": 367.3195, "price": 544.485}, {"id": 1026, "acct": 103, "symbol": "MU", "date": "2026-06-02", "qty": 105.7443, "price": 1040.2451}, {"id": 1027, "acct": 103, "symbol": "MU", "date": "2026-07-21", "qty": 0.0169, "price": 938.4615}, {"id": 1028, "acct": 103, "symbol": "MU", "date": "2026-10-29", "qty": 0.0167, "price": 949.7006}, {"id": 1029, "acct": 105, "symbol": "DRAM", "date": "2026-06-02", "qty": 298.049, "price": 68.7806}, {"id": 1030, "acct": 101, "symbol": "ALAB", "date": "2026-05-28", "qty": 431.1956, "price": 347.8699}, {"id": 1031, "acct": 101, "symbol": "ALAB", "date": "2026-11-06", "qty": 526.0405, "price": 190.0994}, {"id": 1032, "acct": 101, "symbol": "ALAB", "date": "2026-11-09", "qty": 227.5623, "price": 219.72}, {"id": 1033, "acct": 101, "symbol": "GEV", "date": "2026-07-13", "qty": 19.1763, "price": 1042.9525}, {"id": 1034, "acct": 101, "symbol": "GEV", "date": "2026-11-04", "qty": 60.4446, "price": 827.2028}, {"id": 1035, "acct": 101, "symbol": "GEV", "date": "2026-11-24", "qty": 0.0133, "price": 721.0526}, {"id": 1036, "acct": 101, "symbol": "GOOGL", "date": "2026-10-29", "qty": 355.8802, "price": 280.9934}, {"id": 1037, "acct": 101, "symbol": "GOOGL", "date": "2026-10-29", "qty": 700.1853, "price": 285.6387}, {"id": 1038, "acct": 101, "symbol": "KLAC", "date": "2026-07-13", "qty": 90.592, "price": 220.77}, {"id": 1039, "acct": 101, "symbol": "KLAC", "date": "2026-09-01", "qty": 0.1234, "price": 168.8817}, {"id": 1040, "acct": 101, "symbol": "MRVL", "date": "2026-11-12", "qty": 600.5414, "price": 166.5164}, {"id": 1041, "acct": 101, "symbol": "NVDA", "date": "2026-09-03", "qty": 879.7581, "price": 227.3352}, {"id": 1042, "acct": 101, "symbol": "NVDA", "date": "2026-10-01", "qty": 0.9529, "price": 230.8112}, {"id": 1043, "acct": 101, "symbol": "NVDA", "date": "2026-11-06", "qty": 519.3321, "price": 192.555}, {"id": 1044, "acct": 101, "symbol": "NVDA", "date": "2026-11-12", "qty": 1214.6978, "price": 164.65}, {"id": 1045, "acct": 101, "symbol": "ONTO", "date": "2026-07-13", "qty": 31.746, "price": 315.0}, {"id": 1046, "acct": 101, "symbol": "SNAXX", "date": "2026-04-30", "qty": 1.0, "price": 1.0}, {"id": 1047, "acct": 101, "symbol": "SNAXX", "date": "2026-05-29", "qty": 5283.72, "price": 1.0}, {"id": 1048, "acct": 101, "symbol": "SNAXX", "date": "2026-06-30", "qty": 15.76, "price": 1.0}, {"id": 1049, "acct": 101, "symbol": "SNAXX", "date": "2026-07-31", "qty": 17.43, "price": 1.0}, {"id": 1050, "acct": 101, "symbol": "SNAXX", "date": "2026-08-31", "qty": 15.45, "price": 1.0}, {"id": 1051, "acct": 101, "symbol": "SNAXX", "date": "2026-09-30", "qty": 16.46, "price": 1.0}, {"id": 1052, "acct": 101, "symbol": "SNAXX", "date": "2026-10-30", "qty": 18.18, "price": 1.0}, {"id": 1053, "acct": 101, "symbol": "SWOXX", "date": "2026-10-14", "qty": 1182675.05, "price": 1.0}, {"id": 1054, "acct": 101, "symbol": "SWOXX", "date": "2026-10-30", "qty": 10803.56, "price": 1.0}, {"id": 1055, "acct": 101, "symbol": "SWOXX", "date": "2026-10-30", "qty": 2458.66, "price": 1.0}, {"id": 1056, "acct": 101, "symbol": "SWOXX", "date": "2026-10-30", "qty": 296000.0, "price": 1.0}, {"id": 1057, "acct": 101, "symbol": "SWOXX", "date": "2026-11-05", "qty": 2900000.0, "price": 1.0}, {"id": 1058, "acct": 101, "symbol": "SWOXX", "date": "2026-11-10", "qty": 550000.0, "price": 1.0}, {"id": 1059, "acct": 101, "symbol": "SWOXX", "date": "2026-11-17", "qty": 1199000.0, "price": 1.0}, {"id": 1060, "acct": 101, "symbol": "SWOXX", "date": "2026-11-24", "qty": 605000.0, "price": 1.0}, {"id": 1061, "acct": 101, "symbol": "TSM", "date": "2026-11-10", "qty": 507.421, "price": 394.15}, {"id": 1062, "acct": 101, "symbol": "VOO", "date": "2026-03-10", "qty": 322.1148, "price": 626.6299}, {"id": 1063, "acct": 101, "symbol": "VOO", "date": "2026-04-17", "qty": 766.0, "price": 652.6134}, {"id": 1064, "acct": 101, "symbol": "VOO", "date": "2026-08-07", "qty": 228.2151, "price": 709.8565}, {"id": 1065, "acct": 101, "symbol": "VOO", "date": "2026-11-03", "qty": 288.811, "price": 692.4943}, {"id": 1066, "acct": 101, "symbol": "VOO", "date": "2026-11-04", "qty": 426.7183, "price": 703.0399}, {"id": 1067, "acct": 101, "symbol": "VOO", "date": "2026-11-04", "qty": 708.4352, "price": 705.7808}, {"id": 1068, "acct": 101, "symbol": "VOO", "date": "2026-11-04", "qty": 2839.9572, "price": 704.2359}, {"id": 1069, "acct": 101, "symbol": "VOO", "date": "2026-11-05", "qty": 433.4257, "price": 692.16}, {"id": 1070, "acct": 101, "symbol": "VOO", "date": "2026-11-05", "qty": 728.4817, "price": 686.359}, {"id": 1071, "acct": 101, "symbol": "VOO", "date": "2026-11-06", "qty": 739.459, "price": 676.17}, {"id": 1072, "acct": 101, "symbol": "VOO", "date": "2026-11-06", "qty": 338.0314, "price": 680.41}, {"id": 1073, "acct": 101, "symbol": "VOO", "date": "2026-11-06", "qty": 733.8803, "price": 681.31}, {"id": 1074, "acct": 101, "symbol": "VOO", "date": "2026-11-11", "qty": 714.5715, "price": 699.72}, {"id": 1075, "acct": 101, "symbol": "VOO", "date": "2026-11-17", "qty": 447.3606, "price": 670.5999}, {"id": 1076, "acct": 101, "symbol": "VOO", "date": "2026-11-20", "qty": 307.7325, "price": 649.915}, {"id": 1077, "acct": 106, "symbol": "AAPL", "date": "2024-03-12", "qty": 40, "price": 182.4}, {"id": 1078, "acct": 106, "symbol": "MSFT", "date": "2025-01-21", "qty": 25, "price": 388.1}, {"id": 1079, "acct": 106, "symbol": "AMZN", "date": "2023-08-03", "qty": 60, "price": 141.25}, {"id": 1080, "acct": 106, "symbol": "JPM", "date": "2024-06-17", "qty": 80, "price": 158.9}, {"id": 1081, "acct": 106, "symbol": "XOM", "date": "2022-11-29", "qty": 120, "price": 104.55}, {"id": 1082, "acct": 106, "symbol": "COST", "date": "2025-09-08", "qty": 15, "price": 692.3}], "symbols": {"MU": {"name": "Micron Technology Inc", "sector": "Semiconductors", "live": null, "liveAt": 0, "liveSrc": "", "manual": 690.46}, "NVDA": {"name": "NVIDIA Corporation", "sector": "Semiconductors", "live": null, "liveAt": 0, "liveSrc": "", "manual": 152.55}, "AMAT": {"name": "Applied Materials Inc", "sector": "Semiconductor Equipment", "live": null, "liveAt": 0, "liveSrc": "", "manual": 316.475}, "LLY": {"name": "Eli Lilly & Co", "sector": "Health Care", "live": null, "liveAt": 0, "liveSrc": "", "manual": 1392.335}, "SOFI": {"name": "SoFi Technologies Inc", "sector": "Financials", "live": null, "liveAt": 0, "liveSrc": "", "manual": 13.41}, "SWOXX": {"name": "Schwab Municipal Money Fund", "sector": "Cash & Money Funds", "live": null, "liveAt": 0, "liveSrc": "", "manual": 1.0}, "VRTX": {"name": "Vertex Pharmaceuticals Inc", "sector": "Health Care", "live": null, "liveAt": 0, "liveSrc": "", "manual": 533.65}, "DRAM": {"name": "Roundhill Memory ETF", "sector": "Information Technology", "live": null, "liveAt": 0, "liveSrc": "", "manual": 40.93}, "ALAB": {"name": "Astera Labs Inc", "sector": "Semiconductors", "live": null, "liveAt": 0, "liveSrc": "", "manual": 201.6}, "GEV": {"name": "GE Vernova LLC", "sector": "Industrials", "live": null, "liveAt": 0, "liveSrc": "", "manual": 735.885}, "GOOGL": {"name": "Alphabet Inc - Class A", "sector": "Communication Services", "live": null, "liveAt": 0, "liveSrc": "", "manual": 273.24}, "KLAC": {"name": "KLA Corporation", "sector": "Semiconductor Equipment", "live": null, "liveAt": 0, "liveSrc": "", "manual": 136.82}, "MRVL": {"name": "Marvell Technology Inc", "sector": "Semiconductors", "live": null, "liveAt": 0, "liveSrc": "", "manual": 137.02}, "ONTO": {"name": "Onto Innovation Inc", "sector": "Semiconductor Equipment", "live": null, "liveAt": 0, "liveSrc": "", "manual": 174.785}, "SNAXX": {"name": "Schwab Prime Advantage Money Fund", "sector": "Cash & Money Funds", "live": null, "liveAt": 0, "liveSrc": "", "manual": 1.0}, "TSM": {"name": "Taiwan Semiconductor Manufacturing", "sector": "Semiconductors", "live": null, "liveAt": 0, "liveSrc": "", "manual": 352.27}, "VOO": {"name": "Vanguard S&P 500 ETF", "sector": "Diversified ETF", "live": null, "liveAt": 0, "liveSrc": "", "manual": 667.63}, "AAPL": {"name": "Apple Inc", "sector": "Information Technology", "live": null, "liveAt": 0, "liveSrc": "", "manual": 268.5}, "MSFT": {"name": "Microsoft Corp", "sector": "Information Technology", "live": null, "liveAt": 0, "liveSrc": "", "manual": 512.75}, "AMZN": {"name": "Amazon.com Inc", "sector": "Consumer Discretionary", "live": null, "liveAt": 0, "liveSrc": "", "manual": 228.4}, "JPM": {"name": "JPMorgan Chase & Co", "sector": "Financials", "live": null, "liveAt": 0, "liveSrc": "", "manual": 271.3}, "XOM": {"name": "Exxon Mobil Corp", "sector": "Energy", "live": null, "liveAt": 0, "liveSrc": "", "manual": 118.65}, "COST": {"name": "Costco Wholesale Corp", "sector": "Consumer Staples", "live": null, "liveAt": 0, "liveSrc": "", "manual": 913.2}}, "priceMode": "prevclose"}</script>
 <script>
 const TABS=[["overview","Overview"],["holdings","Holdings"],["lots","Tax Lots"],["accounts","Accounts"],["allocation","Allocation"],["gains","Gains & Losses"],["verify","Data Verification"],["data","Data"],["settings","Settings"]];
-let S={accounts:[],lots:[],symbols:{},priceMode:"prevclose"};
+let S={accounts:[],lots:[],symbols:{},priceMode:"prevclose",source:"cnbc"};
 try{ const b=JSON.parse(document.getElementById("bakedState").textContent||"{}"); if(b&&typeof b==="object") S=Object.assign(S,b); }catch(e){}
 try{ const st=JSON.parse(localStorage.getItem("ia_system_v3")||"null"); if(st&&typeof st==="object"&&Array.isArray(st.accounts)) S=Object.assign(S,st); }catch(e){}
-if(!Array.isArray(S.accounts))S.accounts=[]; if(!Array.isArray(S.lots))S.lots=[]; if(!S.symbols||typeof S.symbols!=="object")S.symbols={}; if(!["live","prevclose","manual"].includes(S.priceMode))S.priceMode="prevclose";
+if(!Array.isArray(S.accounts))S.accounts=[]; if(!Array.isArray(S.lots))S.lots=[]; if(!S.symbols||typeof S.symbols!=="object")S.symbols={}; if(!["live","prevclose","manual"].includes(S.priceMode))S.priceMode="prevclose"; if(!["cnbc","yahoo","alpaca"].includes(S.source))S.source="cnbc";
 function save(){ try{ localStorage.setItem("ia_system_v3",JSON.stringify(S)); }catch(e){} }
 let _seq=1; function nid(){ return Date.now()*1000+(_seq++); }
 const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
@@ -310,32 +312,32 @@ function renderData(){
  const el=document.getElementById("tab-data");
  const symsUsed=[...new Set(S.lots.map(l=>l.symbol))].sort();
  const acctRows=S.accounts.map(a=>{ const n=S.lots.filter(l=>l.acct===a.id).length;
-  if(editAcctId===a.id) return '<tr><td><input id="ed-name-'+a.id+'" type="text" value="'+esc(a.name)+'" style="width:170px"></td><td><input id="ed-note-'+a.id+'" type="text" value="'+esc(a.note||"")+'" style="width:420px"></td><td class="num">'+n+'</td><td><button class="btn2" data-saveacct="'+a.id+'">Save</button> <button class="btn2" data-canceledit="1">Cancel</button> <button class="btn2" data-delacct="'+a.id+'">Remove account</button></td></tr>';
+  if(editAcctId===a.id) return '<tr><td><input id="ed-name-'+a.id+'" type="text" value="'+esc(a.name)+'"></td><td><input id="ed-note-'+a.id+'" type="text" value="'+esc(a.note||"")+'"></td><td class="num">'+n+'</td><td><button class="btn2" data-saveacct="'+a.id+'">Save</button> <button class="btn2" data-canceledit="1">Cancel</button> <button class="btn2" data-delacct="'+a.id+'">Remove account</button></td></tr>';
   return '<tr><td><b>'+esc(a.name)+'</b></td><td>'+esc(a.note||"")+'</td><td class="num">'+n+'</td><td><button class="btn2" data-editacct="'+a.id+'">Edit</button></td></tr>'; }).join("");
  const lotRows=[...S.lots].sort((a,b)=>a.date<b.date?-1:1).map(l=>'<tr><td>'+esc(C.acctName(l.acct))+'</td><td><b>'+esc(l.symbol)+'</b></td><td>'+fmtDate(l.date)+'</td><td class="num">'+qty4(l.qty)+'</td><td class="num">'+px4(l.price)+'</td><td class="num">'+fmt(l.qty*l.price)+'</td><td><button class="btn2" data-dellot="'+l.id+'">Remove</button></td></tr>').join("");
  const priceRows=symsUsed.map(s=>{ const si=symInfo(s); const ep=effPrice(s), pv=effPrev(s);
-  return '<tr><td><b>'+esc(s)+'</b></td><td><input data-symname="'+esc(s)+'" type="text" value="'+esc(si.name||"")+'" placeholder="Name" style="width:180px"></td>'
+  return '<tr><td><b>'+esc(s)+'</b></td><td><input data-symname="'+esc(s)+'" type="text" value="'+esc(si.name||"")+'" placeholder="Name"></td>'
   +'<td><select data-symsector="'+esc(s)+'">'+SECTORS.map(x=>'<option '+(si.sector===x?"selected":"")+'>'+x+'</option>').join("")+'</select></td>'
   +'<td class="num">'+(si.live!=null?px4(si.live):NA)+'</td>'
   +'<td class="num">'+(si.livePrev!=null?px4(si.livePrev):NA)+'</td>'
-  +'<td><input data-symmanual="'+esc(s)+'" type="number" step="any" value="'+(si.manual!=null?si.manual:"")+'" placeholder="Price" style="width:110px"></td>'
-  +'<td><input data-symprev="'+esc(s)+'" type="number" step="any" value="'+(si.manualPrev!=null?si.manualPrev:"")+'" placeholder="Prev close" style="width:110px"></td>'
+  +'<td><input data-symmanual="'+esc(s)+'" type="number" step="any" value="'+(si.manual!=null?si.manual:"")+'" placeholder="Price"></td>'
+  +'<td><input data-symprev="'+esc(s)+'" type="number" step="any" value="'+(si.manualPrev!=null?si.manualPrev:"")+'" placeholder="Prev close"></td>'
   +'<td class="num">'+(ep==null?NA:px4(ep))+'</td><td class="num">'+(pv==null?NA:px4(pv))+'</td></tr>'; }).join("");
  el.innerHTML='<div class="panel"><h2>Accounts</h2>'
- +tbl('<th>Account name</th><th>Description</th><th></th>',
-  '<tr><td><input id="d-acct-name" type="text" placeholder="For example: Joint Account" style="width:230px"></td><td><input id="d-acct-note" type="text" placeholder="For example: Schwab joint brokerage" style="width:340px"></td><td><button class="btn" id="d-acct-add">Add Account</button></td></tr>')
+ +'<div class="tblwrap"><table class="formtbl"><colgroup><col style="width:26%"><col style="width:50%"><col style="width:24%"></colgroup><thead><tr><th>Account name</th><th>Description</th><th></th></tr></thead><tbody>'
+  +'<tr><td><input id="d-acct-name" type="text" placeholder="For example: Joint Account"></td><td><input id="d-acct-note" type="text" placeholder="For example: Schwab joint brokerage"></td><td><button class="btn" id="d-acct-add">Add Account</button></td></tr></tbody></table></div>'
  +(acctRows?tbl('<th>Account</th><th>Description</th>'+thNum("Lots")+'<th></th>',acctRows):"")
  +'</div>'
  +'<div class="panel"><h2>Enter a lot</h2>'
- +tbl('<th>Account</th><th>Symbol</th><th>Date purchased</th><th>Quantity</th><th>Price per share</th><th></th>',
-  '<tr><td><select id="d-l-acct">'+S.accounts.map(a=>'<option value="'+a.id+'">'+esc(a.name)+'</option>').join("")+'</select></td>'
- +'<td><input id="d-l-symbol" type="text" placeholder="VTI" style="width:90px"></td><td><input id="d-l-date" type="date"></td><td><input id="d-l-qty" type="number" step="any" style="width:120px"></td><td><input id="d-l-price" type="number" step="any" style="width:120px"></td><td><button class="btn" id="d-l-add">Save Lot</button></td></tr>')
+ +'<div class="tblwrap"><table class="formtbl"><colgroup><col style="width:17%"><col style="width:11%"><col style="width:19%"><col style="width:16%"><col style="width:16%"><col style="width:21%"></colgroup><thead><tr><th>Account</th><th>Symbol</th><th>Date purchased</th><th>Quantity</th><th>Price per share</th><th></th></tr></thead><tbody>'
+  +'<tr><td><select id="d-l-acct">'+S.accounts.map(a=>'<option value="'+a.id+'">'+esc(a.name)+'</option>').join("")+'</select></td>'
+ +'<td><input id="d-l-symbol" type="text" placeholder="VTI"></td><td><input id="d-l-date" type="date"></td><td><input id="d-l-qty" type="number" step="any"></td><td><input id="d-l-price" type="number" step="any"></td><td><button class="btn" id="d-l-add">Save Lot</button></td></tr></tbody></table></div>'
  +'<p class="note" id="d-l-msg"></p>'
  +(lotRows?'<h3>Lots entered</h3>'+tbl('<th>Account</th><th>Symbol</th><th>Purchased</th>'+thNum("Quantity")+thNum("Price / share")+thNum("Cost basis")+'<th></th>',lotRows):"")
  +'</div>'
  +'<div class="panel"><h2>Prices</h2><div class="controls"><button class="btn" id="d-prices-update">Update Live Prices</button><span class="note" id="d-prices-status" style="margin:0">'+esc(priceStatus)+'</span></div>'
  +(priceRows?tbl('<th>Symbol</th><th>Name</th><th>Sector</th>'+thNum("Live")+thNum("Live prev close")+'<th>Manual</th><th>Manual prev close</th>'+thNum("Price in use")+thNum("Prev close in use"),priceRows):'<p class="note">No symbols yet. Symbols appear here as lots are entered.</p>')
- +'<p class="note">The Pricing menu at the top of the page sets the valuation basis: live price, previous close, or manual. The sets never stand in for each other. What the active set does not have reads Not available.</p></div>';
+ +'<p class="note">The Pricing menu at the top of the page sets the valuation basis: live price, previous close, or manual. The sets never stand in for each other. What the active set does not have reads Not available. Live prices come from the source chosen in Settings.</p></div>';
  el.querySelector("#d-acct-add").onclick=()=>{
   const name=el.querySelector("#d-acct-name").value.trim(); const note=el.querySelector("#d-acct-note").value.trim();
   if(!name){ alert("Give the account a name first."); return; }
@@ -365,49 +367,67 @@ async function fetchJSON(u,ms){
  try{ const r=await fetch(u,{signal:ctl.signal}); clearTimeout(t); if(!r.ok) throw new Error("HTTP "+r.status); return await r.json(); }
  catch(e){ clearTimeout(t); throw e; }
 }
-function wrapUrls(path,wrap){
- const direct="https://api.nasdaq.com/api/quote/"+path;
- if(!wrap) return [direct];
- if(wrap==="allorigins") return ["https://api.allorigins.win/raw?url="+encodeURIComponent(direct)];
- return ["https://api.codetabs.com/v1/proxy?quest="+direct];
-}
-async function nasdaqQuote(sym,wrap){
- for(const ac of ["stocks","etf"]) for(const u of wrapUrls(sym+"/info?assetclass="+ac,wrap)){
-  try{ const j=await fetchJSON(u,9000); const d=j&&j.data; if(d&&d.primaryData&&d.primaryData.lastSalePrice){ const p=parseFloat(String(d.primaryData.lastSalePrice).replace(/[$,]/g,"")); const nc=parseFloat(String(d.primaryData.netChange||"").replace(/[$,]/g,"")); if(p>0) return {price:p,prev:(isNaN(nc)?null:Math.round((p-nc)*10000)/10000),name:d.companyName||"",src:wrap?("Nasdaq via "+(wrap==="allorigins"?"AllOrigins":"CodeTabs")):"Nasdaq"}; } }catch(e){}
+function alpacaKeys(){ try{ const k=JSON.parse(localStorage.getItem("ia_alpaca_keys")||"null"); if(k&&k.id&&k.secret) return k; }catch(e){} return null; }
+async function fetchCNBC(syms){
+ const out={};
+ for(let i=0;i<syms.length;i+=10){
+  const chunk=syms.slice(i,i+10);
+  try{ const j=await fetchJSON("https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols="+chunk.map(encodeURIComponent).join("%7C")+"&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json",12000);
+   const qs=(j&&j.FormattedQuoteResult&&j.FormattedQuoteResult.FormattedQuote)||[];
+   qs.forEach(q=>{ if(q.code===0||q.code==="0"){ const p=parseFloat(String(q.last||"").replace(/[$,]/g,"")); const pv=parseFloat(String(q.previous_day_closing||"").replace(/[$,]/g,"")); if(p>0) out[q.symbol]={price:p,prev:(pv>0?pv:null),name:q.name||""}; } });
+  }catch(e){}
  }
- return null;
+ return out;
 }
-async function nasdaqPrevClose(sym,wrap){
- for(const ac of ["stocks","etf"]) for(const u of wrapUrls(sym+"/historical?assetclass="+ac+"&limit=5",wrap)){
-  try{ const j=await fetchJSON(u,9000); const rows=j&&j.data&&j.data.tradesTable&&j.data.tradesTable.rows; if(rows&&rows.length){ const p=parseFloat(String(rows[0].close).replace(/[$,]/g,"")); if(p>0) return p; } }catch(e){}
- }
- return null;
+async function fetchYahoo(){
+ const j=await fetchJSON("prices.json?x="+Date.now(),9000);
+ if(!j||!j.symbols) throw new Error("prices file unreadable");
+ const out={}; Object.entries(j.symbols).forEach(([s,v])=>{ if(v&&v.price) out[s]={price:+v.price,prev:(v.prev!=null?+v.prev:null)}; });
+ return {map:out,asof:j.asof||Date.now()};
+}
+async function fetchAlpaca(syms,keys){
+ const r=await fetch("https://data.alpaca.markets/v2/stocks/snapshots?feed=iex&symbols="+syms.map(encodeURIComponent).join(","),{headers:{"APCA-API-KEY-ID":keys.id,"APCA-API-SECRET-KEY":keys.secret}});
+ if(!r.ok) throw new Error("HTTP "+r.status);
+ const j=await r.json(); const snaps=j.snapshots||j; const out={};
+ Object.entries(snaps).forEach(([s,v])=>{ const p=v&&v.latestTrade&&v.latestTrade.p; const pv=v&&v.prevDailyBar&&v.prevDailyBar.c; if(p>0) out[s]={price:+p,prev:(pv>0?+pv:null)}; });
+ return out;
 }
 async function updateLivePrices(full){
  const syms=[...new Set(S.lots.map(l=>l.symbol))];
  if(!syms.length){ priceStatus="No symbols to update yet."; renderData(); return; }
- priceStatus="Updating live prices..."; const st=document.getElementById("d-prices-status"); if(st)st.textContent=priceStatus;
+ const src=S.source||"cnbc";
+ const srcName=src==="cnbc"?"CNBC":(src==="yahoo"?"Yahoo":"Alpaca");
+ priceStatus="Updating prices from "+srcName+"..."; const st=document.getElementById("d-prices-status"); if(st)st.textContent=priceStatus;
+ let map=null, asof=Date.now();
+ try{
+  if(src==="cnbc") map=await fetchCNBC(syms);
+  else if(src==="yahoo"){ const y=await fetchYahoo(); map=y.map; asof=y.asof; }
+  else { const keys=alpacaKeys(); if(!keys){ priceStatus="Alpaca is the chosen source, but no Alpaca key is saved on this device. Add one in Settings."; renderAll(); return; } map=await fetchAlpaca(syms,keys); }
+ }catch(e){ map=null; }
+ if(!map){ priceStatus=srcName+" could not be reached. Prices already held were left unchanged."; renderAll(); return; }
  let ok=0; const failed=[];
- for(const s of syms){
-  let r=await nasdaqQuote(s,null);
-  if(!r&&full) r=await nasdaqQuote(s,"allorigins");
-  if(!r&&full) r=await nasdaqQuote(s,"codetabs");
-  if(r){ const si=symInfo(s); si.live=r.price; si.liveAt=Date.now(); si.liveSrc=r.src; if(r.prev!=null) si.livePrev=r.prev; if(!si.name&&r.name) si.name=r.name.replace(/ Common Stock$/,"").replace(/, Inc\.?$/,""); ok++; }
-  else failed.push(s);
- }
- let corrected=0;
- for(const s of syms){ const si=symInfo(s); let pv=await nasdaqPrevClose(s,null); if(pv==null&&full) pv=await nasdaqPrevClose(s,"allorigins"); if(pv==null&&full) pv=await nasdaqPrevClose(s,"codetabs");
-  if(pv!=null){ if(si.livePrev!=null&&Math.abs(si.livePrev-pv)>0.01) corrected++; si.livePrev=pv; } }
- priceStatus="Live prices updated for "+ok+" of "+syms.length+" symbols at "+new Date().toLocaleTimeString()+(corrected?". Previous close corrected to the historical table on "+corrected+" symbol"+(corrected===1?"":"s")+".":"")+(failed.length?" No live price for: "+failed.join(", ")+".":"");
- save(); renderAll("data");
+ syms.forEach(s=>{ const r=map[s]; if(r){ const si=symInfo(s); si.live=r.price; if(r.prev!=null) si.livePrev=r.prev; si.liveAt=asof; si.liveSrc=srcName; if(!si.name&&r.name) si.name=r.name.replace(/ Common Stock$/,"").replace(/, Inc\.?$/,""); ok++; } else failed.push(s); });
+ priceStatus=srcName+" prices updated for "+ok+" of "+syms.length+" symbols at "+new Date(asof).toLocaleTimeString()+(failed.length?(" No price for: "+failed.join(", ")+"."):"");
+ save(); renderAll();
 }
 function renderSettings(){
  const el=document.getElementById("tab-settings");
  el.innerHTML='<div class="panel"><h2>Settings</h2>'
+ +'<h3>Price source</h3><p class="note">Where live prices and previous closes come from. CNBC needs nothing. Yahoo reads a prices file on this site, kept current by a scheduled job. Alpaca reads with your own key, from the IEX feed.</p>'
+ +'<p><select id="ia-source"><option value="cnbc">CNBC</option><option value="yahoo">Yahoo</option><option value="alpaca">Alpaca</option></select></p>'
+ +'<h3>Alpaca key</h3><p class="note" id="ia-ak-status"></p>'
+ +'<div class="tblwrap"><table class="formtbl"><colgroup><col style="width:34%"><col style="width:34%"><col style="width:32%"></colgroup><tbody><tr><td><input id="ia-ak-id" type="text" placeholder="Key ID" autocomplete="off"></td><td><input id="ia-ak-secret" type="password" placeholder="Secret key" autocomplete="off"></td><td><button class="btn2" id="ia-ak-save">Save Key</button> <button class="btn2" id="ia-ak-del">Delete Key</button></td></tr></tbody></table></div>'
+ +'<p class="note">The key is stored only in this browser, on this device. It is never written into this file, and a downloaded copy never carries it. Delete the key before passing this page to anyone else.</p>'
  +'<h3>Download updated copy</h3><p class="note">A fresh copy of this page with your accounts, lots and prices baked into the file. On an iPad: tap the button, tap Download when Safari asks, and the copy lands in the Files app, in Downloads.</p>'
  +'<p><button class="btn" id="ia-download">Download Updated Copy</button></p>'
  +'<h3>Start over</h3><p class="note">Removes every account, lot and price on this device and returns the page to empty.</p>'
  +'<p><button class="btn2" id="ia-reset">Remove All Data</button></p></div>';
+ el.querySelector("#ia-source").value=S.source||"cnbc";
+ el.querySelector("#ia-source").onchange=e=>{ S.source=e.target.value; save(); if(S.source!=="alpaca"||alpacaKeys()) updateLivePrices(false); else { priceStatus="Alpaca is the chosen source, but no Alpaca key is saved on this device. Add one below."; renderAll("settings"); } };
+ const akStatus=()=>{ el.querySelector("#ia-ak-status").textContent=alpacaKeys()?"A key is saved on this device.":"No key is saved on this device."; };
+ akStatus();
+ el.querySelector("#ia-ak-save").onclick=()=>{ const id=el.querySelector("#ia-ak-id").value.trim(), sec=el.querySelector("#ia-ak-secret").value.trim(); if(!id||!sec){ alert("Enter both the key ID and the secret key."); return; } try{ localStorage.setItem("ia_alpaca_keys",JSON.stringify({id:id,secret:sec})); }catch(e){} el.querySelector("#ia-ak-id").value=""; el.querySelector("#ia-ak-secret").value=""; akStatus(); if(S.source==="alpaca") updateLivePrices(false); };
+ el.querySelector("#ia-ak-del").onclick=()=>{ if(!alpacaKeys()){ akStatus(); return; } if(!confirm("Delete the Alpaca key saved on this device? Alpaca prices will read Not available until a key is saved again.")) return; try{ localStorage.removeItem("ia_alpaca_keys"); }catch(e){} akStatus(); };
  el.querySelector("#ia-download").onclick=()=>{
   const clone=document.documentElement.cloneNode(true);
   clone.querySelector("#bakedState").textContent=JSON.stringify(S);
@@ -418,7 +438,7 @@ function renderSettings(){
   const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="Investment_Analysis_Updated.html"; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),4000);
  };
- el.querySelector("#ia-reset").onclick=()=>{ if(confirm("Remove all accounts, lots and prices from this page on this device?")){ S={accounts:[],lots:[],symbols:{},priceMode:S.priceMode}; save(); renderAll("overview"); } };
+ el.querySelector("#ia-reset").onclick=()=>{ if(confirm("Remove all accounts, lots and prices from this page on this device?")){ S={accounts:[],lots:[],symbols:{},priceMode:S.priceMode,source:S.source}; save(); renderAll("overview"); } };
 }
 function renderMode(){
  document.getElementById("pricing-sel").value=S.priceMode;
@@ -427,7 +447,8 @@ function renderMode(){
  const lastLive=Math.max(0,...Object.values(S.symbols).map(s=>s.liveAt||0));
  const note=document.getElementById("mode-note");
  if(S.priceMode==="manual"||!lastLive) note.textContent="";
- else note.textContent=(S.priceMode==="prevclose"?"Previous close · Nasdaq · Fetched ":"Live · Nasdaq · Updated ")+new Date(lastLive).toLocaleTimeString();
+ else { const srcs={}; Object.values(S.symbols).forEach(s=>{ if(s.liveSrc) srcs[s.liveSrc]=(srcs[s.liveSrc]||0)+1; }); const srcName=Object.keys(srcs).sort((a,b)=>srcs[b]-srcs[a])[0]||"";
+  note.textContent=(S.priceMode==="prevclose"?"Previous close · ":"Live · ")+srcName+" · "+new Date(lastLive).toLocaleTimeString(); }
 }
 function renderHeader(){
  const hs=document.getElementById("hdr-sub");
