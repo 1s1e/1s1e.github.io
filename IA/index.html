@@ -401,7 +401,7 @@ let lastQuote=null, qSym="";
 function quoteRow(q){
  const chg=(q.price!=null&&q.prev!=null)? q.price-q.prev : null;
  const pctv=(chg!=null&&q.prev)? chg/q.prev*100 : null;
- return '<tr><td><b>'+esc(q.symbol)+'</b></td><td>'+esc(q.name||"")+'</td><td class="num">'+(q.price!=null?pxF4(q.price):NA)+'</td><td class="num">'+(q.prev!=null?pxF4(q.prev):NA)+'</td><td class="num">'+(chg!=null?num(chg):NA)+'</td><td class="num">'+(pctv!=null?((pctv>=0?"+":"")+pctv.toFixed(2)+"%"):NA)+'</td></tr>';
+ return '<tr><td><b>'+esc(q.symbol)+'</b></td><td>'+esc(q.name||"")+'</td><td class="num">'+(q.price!=null?fmt(q.price):NA)+'</td><td class="num">'+(q.prev!=null?fmt(q.prev):NA)+'</td><td class="num">'+(chg!=null?num(chg):NA)+'</td><td class="num">'+(pctv!=null?((pctv>=0?"+":"")+pctv.toFixed(2)+"%"):NA)+'</td></tr>';
 }
 function renderQuotes(){
  const el=document.getElementById("tab-quotes");
