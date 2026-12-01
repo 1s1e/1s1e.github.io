@@ -5,732 +5,779 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Isle · Departures</title>
 <style>
-@font-face { font-family: "Pathway Gothic One"; src: url(assets/PathwayGothicOne-Regular.ttf) format("truetype"); }
-* { margin:0; padding:0; box-sizing:border-box; }
-html, body { width:100%; height:100%; background:#000; overflow:hidden; }
-body { font-family:"Pathway Gothic One", sans-serif; }
-#stage { position:absolute; left:50%; top:50%; width:3840px; height:2160px;
-  transform:translate(-50%,-50%); transform-origin:center center; background:#000; }
-#frame { position:absolute; left:76.8px; top:54px; width:3686.4px; height:2052px; background:#060708; }
-#title { display:flex; justify-content:space-between; align-items:baseline;
-  color:#C0C0C0; font-size:96px; letter-spacing:.3em; padding:6px 8px 0 8px; height:118px; }
-#heads { display:flex; color:#7d8590; font-size:40px; letter-spacing:.3em; margin-top:26px; height:58px; }
-#heads .hgroup { flex:none; }
-#rows { margin-top:30px; perspective:840px; }
-.row { display:flex; margin-bottom:18px; }
-.row:last-child { margin-bottom:0; }
-.tile { width:74px; height:140px; margin-right:8px; flex:none; position:relative;
-  border-radius:7px; background:#0b0c10; }
-.tile:last-child { margin-right:0; }
-.spacer { width:42px; flex:none; }
-.half { position:absolute; left:0; width:74px; height:70px; overflow:hidden; backface-visibility:hidden; }
-.half.top { top:0; background:linear-gradient(180deg,#1a1d23,#14161b); border-radius:7px 7px 0 0; }
-.half.bottom { top:70px; background:linear-gradient(180deg,#101216,#0b0c10); border-radius:0 0 7px 7px; }
-.glyph { position:absolute; left:0; top:0; width:74px; height:140px; display:block;
-  text-align:center; font-size:109.8px; line-height:140px; }
-.half.bottom .glyph, .flap.land .glyph { transform:translateY(-70px); }
-.dotmark { position:absolute; left:50%; top:103px; width:11px; height:11px; margin-left:-5.5px; border-radius:50%; background:currentColor; }
-.flap { position:absolute; left:0; width:74px; height:70px; overflow:hidden; display:none; z-index:3; backface-visibility:hidden; }
-.flap.fall { top:0; transform-origin:center bottom; background:linear-gradient(180deg,#1a1d23,#14161b); border-radius:7px 7px 0 0; }
-.flap.land { top:70px; transform-origin:center top; background:linear-gradient(180deg,#101216,#0b0c10); border-radius:0 0 7px 7px; }
-.shadow { position:absolute; left:0; top:0; width:74px; height:140px; background:#000; opacity:0; z-index:2; pointer-events:none; }
-.hinge { position:absolute; left:0; top:69px; width:74px; height:2px; background:#000; z-index:4; }
-#tvline { display:flex; justify-content:space-between; align-items:center; margin-top:28px; height:72px; padding:0 8px; }
-#live { display:flex; align-items:center; gap:18px; color:#C0C0C0; font-size:44px; letter-spacing:.25em; }
-#live .dotlive { width:20px; height:20px; border-radius:50%; background:#d9534f; }
-#boardname { color:#7d8590; font-size:44px; letter-spacing:.25em; margin-left:34px; }
-#controls { display:flex; gap:20px; }
-#controls button { width:84px; height:84px; min-width:44px; min-height:44px; border-radius:12px;
-  border:2px solid #3a3f46; background:#101216; cursor:pointer; display:flex; align-items:center; justify-content:center; }
-#controls button:focus-visible { outline:3px solid #c9ab72; }
-#controls button svg { width:46px; height:46px; }
-#controls button.off svg { opacity:.35; }
+  @font-face{
+    font-family:"Pathway Gothic One";
+    src:url("assets/PathwayGothicOne-Regular.ttf") format("truetype");
+    font-weight:400;font-style:normal;font-display:swap;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%}
+  body{background:#000;overflow:hidden;font-family:"Pathway Gothic One",sans-serif;
+       -webkit-user-select:none;user-select:none}
+  #stage{position:absolute;left:50%;top:50%;width:3840px;height:2160px;
+         transform:translate(-50%,-50%);transform-origin:center center;background:#000}
+  #frame{position:absolute;left:77px;top:54px;width:3686px}
+  /* title line */
+  #title{display:flex;justify-content:space-between;align-items:baseline;
+         color:#C0C0C0;padding:6px 4px 0 4px}
+  #title .name{font-size:88px;letter-spacing:.34em;line-height:1}
+  #title .clock{font-size:88px;letter-spacing:.18em;line-height:1}
+  /* column heads */
+  #heads{display:flex;margin-top:64px;color:#7d8590}
+  #heads .h{font-size:40px;letter-spacing:.30em;line-height:1;white-space:nowrap}
+  /* rows and tiles */
+  #rows{margin-top:34px}
+  .row{display:flex;margin-top:7.1px;color:#ece7d9}
+  .row:first-child{margin-top:0}
+  .group{display:flex;gap:7.4px;flex:none}
+  .spacer{width:44.6px;flex:none}
+  .tile{width:74.32px;height:139.7px;flex:none;position:relative;border-radius:6px;
+        transform:rotate(var(--tilt,0deg));perspective:520px;color:#ece7d9}
+  .half{position:absolute;left:0;width:100%;height:50%;overflow:hidden;
+        backface-visibility:hidden}
+  .half .glyph{position:absolute;left:0;width:100%;height:200%;display:block;
+        font-size:110px;line-height:139.7px;text-align:center;font-weight:400}
+  .half.top{top:0;border-radius:6px 6px 0 0;
+        background:linear-gradient(180deg,#232427,#1e1f22);
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.055)}
+  .half.top .glyph{top:0}
+  .half.bot{bottom:0;border-radius:0 0 6px 6px;
+        background:linear-gradient(180deg,#141518,#101114);
+        box-shadow:inset 0 -1px 0 rgba(0,0,0,.65)}
+  .half.bot .glyph{top:-100%}
+  .flap-fall{z-index:5;transform-origin:50% 100%;display:none;will-change:transform,filter}
+  .flap-land{z-index:6;transform-origin:50% 0%;display:none;will-change:transform,filter;
+        transform:rotateX(90deg)}
+  .tile-shadow{position:absolute;left:0;bottom:0;width:100%;height:50%;z-index:4;
+        pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.85),rgba(0,0,0,.15));
+        opacity:0;border-radius:0 0 6px 6px}
+  .hinge{position:absolute;left:0;top:50%;width:100%;height:2px;margin-top:-1px;z-index:7;
+        pointer-events:none;background:#000;box-shadow:0 1px 0 rgba(255,255,255,.05)}
+  /* row status colours (B2's frozen values) */
+  .row.st-boarding{color:#7fb069}
+  .row.st-delayed,.row.st-cancelled{color:#c96a5e}
+  .row.st-final{color:#d9b36a}
+  .row.st-departed{color:#97938a}
+  .row .tile{color:inherit}
+  .row.msg{color:#d9b36a}
+  /* television line */
+  #tvline{position:absolute;left:77px;top:1992px;width:3686px;display:flex;
+          align-items:center;justify-content:space-between}
+  #tvline .left{display:flex;align-items:center;gap:26px;color:#8a877e;
+          font-size:37px;letter-spacing:.30em}
+  #tvline .dot{width:17px;height:17px;border-radius:50%;background:#c0392b;flex:none}
+  #tvline .controls{display:flex;gap:22px}
+  #tvline button{width:84px;height:84px;border-radius:12px;border:2px solid #2e2e32;
+          background:#101114;color:#b9b3a4;cursor:pointer;display:flex;
+          align-items:center;justify-content:center;padding:0}
+  #tvline button svg{width:42px;height:42px;fill:none;stroke:currentColor;stroke-width:2;
+          stroke-linecap:round;stroke-linejoin:round}
+  #tvline button[aria-pressed="true"]{color:#ece7d9;border-color:#4a4a50;background:#17181c}
+  #tvline button:focus-visible{outline:3px solid #d9b36a;outline-offset:3px}
 </style>
 </head>
 <body>
 <div id="stage">
   <div id="frame">
-    <div id="title"><div>THE ISLE &middot; DEPARTURES</div><div id="clock">--:--</div></div>
+    <div id="title">
+      <div class="name">THE ISLE &middot; DEPARTURES</div>
+      <div class="clock" id="clock">07:38</div>
+    </div>
     <div id="heads"></div>
     <div id="rows"></div>
-    <div id="tvline">
-      <div style="display:flex; align-items:center;">
-        <div id="live"><div class="dotlive"></div><div>LIVE</div></div>
-        <div id="boardname">THE ISLE &middot; DEPARTURES</div>
-      </div>
-      <div id="controls">
-        <button id="btnReplay" type="button" aria-label="Replay" title="Replay">
-          <svg viewBox="0 0 24 24" fill="none" stroke="#C0C0C0" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
-        </button>
-        <button id="btnRev" type="button" aria-label="Full Revolution" title="Full Revolution">
-          <svg viewBox="0 0 24 24" fill="none" stroke="#C0C0C0" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/><circle cx="12" cy="12" r="1.6" fill="#C0C0C0"/></svg>
-        </button>
-        <button id="btnFs" type="button" aria-label="Fullscreen" title="Fullscreen">
-          <svg viewBox="0 0 24 24" fill="none" stroke="#C0C0C0" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
-        </button>
-        <button id="btnSound" type="button" aria-label="Sound" title="Sound" aria-pressed="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="#C0C0C0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="#C0C0C0"/><path d="M16 9c1.2 1 1.2 5 0 6M18.5 6.5c2.4 2.4 2.4 8.6 0 11"/></svg>
-        </button>
-      </div>
+  </div>
+  <div id="tvline">
+    <div class="left"><span class="dot"></span><span>LIVE&nbsp;&nbsp;THE ISLE &middot; DEPARTURES</span></div>
+    <div class="controls">
+      <button id="btnReplay" type="button" aria-label="Replay">
+        <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+      </button>
+      <button id="btnRev" type="button" aria-label="Full revolution">
+        <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v5h-5"/></svg>
+      </button>
+      <button id="btnFull" type="button" aria-label="Fullscreen">
+        <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+      </button>
+      <button id="btnSound" type="button" aria-label="Sound" aria-pressed="false">
+        <svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9c1.2 1.6 1.2 4.4 0 6M18.5 6.5c2.4 3.2 2.4 7.8 0 11"/></svg>
+      </button>
     </div>
   </div>
 </div>
 <script>
+(function(){
 "use strict";
-/* Flight (F), Step 8 sample, second build. Written fresh from SPEC.md as
-   amended Nov 30, 2026, DECISIONS.md and TESTS.md. B2's frozen code in the
-   evidence pack was read for mechanical guidance (scheduling and unlock
-   discipline); no code is copied from any predecessor. The round-one sample
-   is a rejected base and contributes nothing to this file. */
+/* =============== The drum: documented 40-position set, digits first (SPEC 5.1) =============== */
+var RING = " 0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ.-'";
+var RING_N = RING.length;
+function ringIdx(ch){ var i = RING.indexOf(ch); return i < 0 ? 0 : i; }
+function ringNext(ch){ return RING[(ringIdx(ch) + 1) % RING_N]; }
+function ringDist(from, to){ return (ringIdx(to) - ringIdx(from) + RING_N) % RING_N; }
+function hashN(n){ var x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+function sleep(ms){ return new Promise(function(res){ setTimeout(res, ms); }); }
+function disp(ch){ return ch === " " ? "\u00A0" : ch; }
+var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/* Ring (SPEC 5.1): blank, digits first (single-source order, flagged in the
-   spec), letters, full stop, hyphen, apostrophe. 40 positions. */
-const RING = [" ",
-  "0","1","2","3","4","5","6","7","8","9",
-  "A","B","C","D","E","F","G","H","I","J","K","L","M",
-  "N","O","P","Q","R","S","T","U","V","W","X","Y","Z",
-  ".", "-", "'"];
-const DOT = "\u0001"; /* sentinel for the low-dot separator tile (SPEC 5.1) */
-const COLW = [5, 14, 8, 12, 4];
-const HEADS = ["TIME", "DESTINATION", "FLIGHT", "REMARKS", "GATE"];
-const ROW_COLORS = { "ON TIME":"#f0e8d5", "BOARDING":"#46936a", "DELAYED":"#d9534f",
-  "CANCELLED":"#d9534f", "FINAL CALL":"#c9ab72", "DEPARTED":"#97938a",
-  "EXPECTED":"#f0e8d5", "LANDED":"#97938a" };
-const MSG_COLOR = "#c9ab72";
-const REDUCED = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-
-/* Seed (SPEC 9.1): B's nine flights as they stand in B's frozen code
-   (nineFlights, evidence pack), headed by IS 808 to THE ISLE at gate 7.
-   The seed's clock times are the simulation day's schedule; remarks are
-   computed from the viewing clock by the ladder (SPEC 9.2) and stored data
-   is never rewritten. LONDON carries the seed's DELAYED as its flag. */
-const SEED = [
-  { time:"08:05", dest:"THE ISLE",  flight:"IS 808",  gate:"7",  delayed:false },
-  { time:"08:20", dest:"MIAMI",     flight:"AA 2241", gate:"C3", delayed:false },
-  { time:"09:15", dest:"HONOLULU",  flight:"HA 51",   gate:"12", delayed:false },
-  { time:"10:40", dest:"BORA BORA", flight:"VT 442",  gate:"4",  delayed:false },
-  { time:"11:30", dest:"PHUKET",    flight:"TG 910",  gate:"9",  delayed:false },
-  { time:"12:05", dest:"SINGAPORE", flight:"SQ 25",   gate:"21", delayed:false },
-  { time:"13:45", dest:"LONDON",    flight:"BA 117",  gate:"15", delayed:true  },
-  { time:"15:10", dest:"TOKYO",     flight:"NH 105",  gate:"18", delayed:false },
-  { time:"16:25", dest:"SYDNEY",    flight:"QF 8",    gate:"11", delayed:false }
+/* =============== Content: B's nine flights, frozen (SPEC 9.1) =============== */
+var SEED = [
+  { time:"08:05", destination:"THE ISLE",  flight:"IS 808",  gate:"7",  delayed:false },
+  { time:"08:20", destination:"MIAMI",     flight:"AA 2241", gate:"C3", delayed:false },
+  { time:"09:15", destination:"HONOLULU",  flight:"HA 51",   gate:"12", delayed:false },
+  { time:"10:40", destination:"BORA BORA", flight:"VT 442",  gate:"4",  delayed:false },
+  { time:"11:30", destination:"PHUKET",    flight:"TG 910",  gate:"9",  delayed:false },
+  { time:"12:05", destination:"SINGAPORE", flight:"SQ 25",   gate:"21", delayed:false },
+  { time:"13:45", destination:"LONDON",    flight:"BA 117",  gate:"15", delayed:true  },
+  { time:"15:10", destination:"TOKYO",     flight:"NH 105",  gate:"18", delayed:false },
+  { time:"16:25", destination:"SYDNEY",    flight:"QF 8",    gate:"11", delayed:false }
 ];
-function seedDepToday(timeStr){
-  const parts = timeStr.split(":");
-  const d = new Date();
-  d.setHours(parseInt(parts[0], 10), parseInt(parts[1], 10), 0, 0);
-  return d.getTime();
-}
-const flights = SEED.map(s => ({ dest:s.dest, flight:s.flight, gate:s.gate,
-  delayed:s.delayed, dep: seedDepToday(s.time), remark:"" }));
-
-const MESSAGES = [
-  { start: 12, text: "WELCOME TO THE ISLE" },
-  { start: 3,  text: "PLEASE HAVE BOARDING PASSES READY" }
+var MSG_LINES = [
+  { text:"WELCOME TO THE ISLE", start:12 },
+  { text:"PLEASE HAVE BOARDING PASSES READY", start:3 }
 ];
-let msgIndex = 0;
+var msgIndex = 0;
 
-/* ---------- tile construction (SPEC 3.3: six parts) ----------
-   Glyphs are single elements whose textContent is the only thing a step
-   ever changes; colour rides on the row through currentColor. */
-function hash01(n){ const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
-function disp(ch){ return ch === "'" ? "\u2019" : ch; }
-function makeGlyph(){
-  const s = document.createElement("span");
-  s.className = "glyph";
-  return s;
+/* =============== One clock (SPEC 9.2): the simulation day, anchored at load ===============
+   The sample's reading of the open SPEC 9.1/9.2 mapping: at load the board's
+   clock stands at 07:38, 27 minutes before IS 808, and every consumer (title
+   clock, remark ladder, remark tick) reads this one source. */
+var anchor = new Date(); anchor.setHours(7, 38, 0, 0);
+var simOffset = anchor.getTime() - Date.now();
+function nowMs(){ return Date.now() + simOffset; }
+function nowDate(){ return new Date(nowMs()); }
+function remarkFor(f){
+  var parts = f.time.split(":");
+  var dep = new Date(nowMs()); dep.setHours(+parts[0], +parts[1], 0, 0);
+  var delta = (dep.getTime() - nowMs()) / 60000;
+  if (delta < -10) delta += 1440;               /* rolled to the next day */
+  if (delta > 40) return f.delayed ? "DELAYED" : "ON TIME";
+  if (delta > 15) return "BOARDING";
+  if (delta >= 0) return "FINAL CALL";
+  return "DEPARTED";
 }
-function paintGlyph(g, ch){
-  if (ch === DOT){
-    g.textContent = "";
-    const d = document.createElement("div");
-    d.className = "dotmark";
-    g.appendChild(d);
-  } else {
-    g.textContent = ch === " " ? "" : disp(ch);
-  }
-}
-class Cell {
-  constructor(row, col){
-    this.row = row; this.col = col;
-    this.current = " "; this.target = " ";
-    const seed = row * 97 + col * 13 + 7;                  /* SPEC 3.3 tilt seed */
-    this.tilt = (hash01(seed) - 0.5) * 0.5;
-    this.rate = 0.96 + hash01(seed + 31) * 0.08;          /* SPEC 6.2 */
-    this.jitter = Math.floor(hash01(seed + 57) * 21);     /* SPEC 6.2 */
-    this.pan = -0.3675 + (0.7 / 40) * col;                /* SPEC 7.3 as amended */
-    this.forceFull = false;
-    const el = document.createElement("div");
-    el.className = "tile";
-    el.style.transform = "rotate(" + this.tilt.toFixed(3) + "deg)";
-    this.topHalf = document.createElement("div"); this.topHalf.className = "half top";
-    this.botHalf = document.createElement("div"); this.botHalf.className = "half bottom";
-    this.topGlyph = makeGlyph(); this.botGlyph = makeGlyph();
-    this.topHalf.appendChild(this.topGlyph); this.botHalf.appendChild(this.botGlyph);
-    this.fallEl = document.createElement("div"); this.fallEl.className = "flap fall";
-    this.landEl = document.createElement("div"); this.landEl.className = "flap land";
-    this.fallGlyph = makeGlyph(); this.landGlyph = makeGlyph();
-    this.fallEl.appendChild(this.fallGlyph); this.landEl.appendChild(this.landGlyph);
-    this.shadowEl = document.createElement("div"); this.shadowEl.className = "shadow";
-    const hinge = document.createElement("div"); hinge.className = "hinge";
-    el.append(this.topHalf, this.botHalf, this.shadowEl, this.fallEl, this.landEl, hinge);
-    this.el = el;
-  }
-  setStatic(ch){
-    /* the dot lives in the lower half only; the top half rests blank */
-    paintGlyph(this.topGlyph, ch === DOT ? " " : ch);
-    paintGlyph(this.botGlyph, ch);
-    this.current = ch;
-  }
-}
-const rowsEl = document.getElementById("rows");
-const headsEl = document.getElementById("heads");
-COLW.forEach((w, i) => {
-  const h = document.createElement("div"); h.className = "hgroup";
-  h.style.width = (w * 74 + (w - 1) * 8) + "px"; h.textContent = HEADS[i];
-  headsEl.appendChild(h);
-  if (i < COLW.length - 1){ const s = document.createElement("div"); s.className = "spacer"; headsEl.appendChild(s); }
-});
-const board = []; /* 11 rows x 43 cells */
-for (let r = 0; r < 11; r++){
-  const rowEl = document.createElement("div"); rowEl.className = "row";
-  rowEl.style.color = "#f0e8d5";
-  const cells = [];
-  let c = 0;
-  COLW.forEach((w, gi) => {
-    for (let k = 0; k < w; k++){ const cell = new Cell(r, c++); cells.push(cell); rowEl.appendChild(cell.el); }
-    if (gi < COLW.length - 1){ const s = document.createElement("div"); s.className = "spacer"; rowEl.appendChild(s); }
-  });
-  board.push(cells); rowsEl.appendChild(rowEl);
-}
-function setRowColor(r, color){ rowsEl.children[r].style.color = color; }
-
-/* ---------- measurement probe (verification only) ---------- */
-const probe = { travelling: 0, motionAt: null, settleAt: null, backstops: 0, expectedMs: null,
-  reset(){ this.motionAt = null; this.settleAt = null; } };
-function boardState(){
-  return board.map(row => row.map(c => c.current === DOT ? "\u00b7" : c.current).join(""));
-}
-
-/* ---------- sound (SPEC 7 in miniature; SPEC 8.5 treatment) ----------
-   Discipline (SPEC 7.5, 12.1): the context is created lazily, never at a
-   moment that strands it; no source is started unless the context is
-   running; voices release twice (onended and a timed backstop) so the
-   pool cannot pin; the display never waits on any of this. */
-const AC = {
-  ctx: null, master: null, clackBus: null, analyser: null,
-  buffers: {}, landed: 0, total: 0, active: 0, lastOnset: 0,
-  starts: 0, unlocked: false, lastAnnouncementAt: null
+var STATUS_CLASS = {
+  "ON TIME":"", "BOARDING":"st-boarding", "FINAL CALL":"st-final",
+  "DELAYED":"st-delayed", "DEPARTED":"st-departed", "CANCELLED":"st-cancelled"
 };
-let soundOn = true;
-function jitterDb(db){ return Math.pow(10, ((Math.random() * 2 - 1) * db) / 20); }
-function makeBag(keys){
-  return { queue: [], recent: [],
-    next(){
-      const avail = keys.filter(k => AC.buffers[k]);
-      if (!avail.length) return null;
-      if (!this.queue.length){
-        const pool = avail.slice();
-        for (let j = pool.length - 1; j > 0; j--){ const k = Math.floor(Math.random() * (j + 1)); const t = pool[j]; pool[j] = pool[k]; pool[k] = t; }
-        let guard = 0;
-        while (pool.length > 3 && this.recent.indexOf(pool[0]) >= 0 && guard++ < 12) pool.push(pool.shift());
-        this.queue = pool;
+
+/* =============== Board construction (SPEC 3) =============== */
+var COLS = [
+  { key:"time",   len:5,  head:"TIME" },
+  { key:"dest",   len:14, head:"DESTINATION" },
+  { key:"flight", len:8,  head:"FLIGHT" },
+  { key:"status", len:12, head:"REMARKS" },
+  { key:"gate",   len:4,  head:"GATE" }
+];
+var TOTAL_COLS = 43, FLIGHT_ROWS = 9, TOTAL_ROWS = 11;
+var rowsEl = document.getElementById("rows");
+var headsEl = document.getElementById("heads");
+var grid = [];       /* [row][col] -> cell; rows 0..8 flights, 9 blank, 10 message */
+var rowEls = [];
+
+COLS.forEach(function(c, ci){
+  var h = document.createElement("div");
+  h.className = "h";
+  h.style.width = (c.len * 74.32 + (c.len - 1) * 7.4) + "px";
+  h.style.flex = "none";
+  h.textContent = c.head;
+  headsEl.appendChild(h);
+  if (ci < COLS.length - 1){
+    var sp = document.createElement("div");
+    sp.className = "spacer";
+    headsEl.appendChild(sp);
+  }
+});
+
+function makeCell(globalCol, rowIdx){
+  var el = document.createElement("div");
+  el.className = "tile";
+  var seed = rowIdx * 97 + globalCol * 13 + 7;
+  el.style.setProperty("--tilt", ((hashN(seed) - 0.5) * 0.5).toFixed(2) + "deg");
+  el.innerHTML =
+    '<div class="half top s-top"><span class="glyph"></span></div>' +
+    '<div class="half bot s-bot"><span class="glyph"></span></div>' +
+    '<div class="tile-shadow"></div>' +
+    '<div class="half top flap-fall"><span class="glyph"></span></div>' +
+    '<div class="half bot flap-land"><span class="glyph"></span></div>' +
+    '<div class="hinge"></div>';
+  var cell = {
+    el: el,
+    sTop: el.querySelector(".s-top .glyph"), sBot: el.querySelector(".s-bot .glyph"),
+    fFall: el.querySelector(".flap-fall"), fFallG: el.querySelector(".flap-fall .glyph"),
+    fLand: el.querySelector(".flap-land"), fLandG: el.querySelector(".flap-land .glyph"),
+    shadow: el.querySelector(".tile-shadow"),
+    current: " ", target: " ",
+    globalCol: globalCol, rowIdx: rowIdx,
+    rate: 0.96 + hashN(seed + 31) * 0.08,
+    jitter: Math.floor(hashN(seed + 57) * 21),
+    pan: -0.3675 + (0.7 / 40) * globalCol,
+    forceFull: false
+  };
+  setStatic(cell, " ");
+  return cell;
+}
+function setStatic(cell, ch){
+  cell.sTop.textContent = disp(ch);
+  cell.sBot.textContent = disp(ch);
+}
+function buildBoard(){
+  for (var r = 0; r < TOTAL_ROWS; r++){
+    var row = document.createElement("div");
+    row.className = "row" + (r === TOTAL_ROWS - 1 ? " msg" : "");
+    var cells = [], g = 0;
+    COLS.forEach(function(c, ci){
+      var grp = document.createElement("div");
+      grp.className = "group";
+      for (var i = 0; i < c.len; i++){
+        var cell = makeCell(g, r);
+        cells.push(cell); grp.appendChild(cell.el); g++;
       }
-      const key = this.queue.shift();
-      this.recent.push(key); if (this.recent.length > 3) this.recent.shift();
-      return key;
-    } };
+      row.appendChild(grp);
+      if (ci < COLS.length - 1){
+        var sp = document.createElement("div");
+        sp.className = "spacer";
+        row.appendChild(sp);
+      }
+    });
+    rowsEl.appendChild(row);
+    rowEls.push(row); grid.push(cells);
+  }
 }
-const STEP_KEYS = [], FLAP_KEYS = [];
-for (let i = 0; i <= 63; i += 3) STEP_KEYS.push("step-" + String(i).padStart(2, "0"));
-for (let i = 0; i < 4; i++) FLAP_KEYS.push("flap-0" + i);
-const stepBag = makeBag(STEP_KEYS), flapBag = makeBag(FLAP_KEYS);
-function makeIR(seconds, exponent){
-  const ctx = AC.ctx, len = Math.floor(ctx.sampleRate * seconds);
-  const buf = ctx.createBuffer(2, len, ctx.sampleRate);
-  for (let ch = 0; ch < 2; ch++){ const d = buf.getChannelData(ch);
-    for (let s = 0; s < len; s++) d[s] = (Math.random() * 2 - 1) * Math.pow(1 - s / len, exponent); }
-  return buf;
+function padR(str, len){ str = String(str == null ? "" : str); while (str.length < len) str += " "; return str.slice(0, len); }
+function padL(str, len){ str = String(str == null ? "" : str); while (str.length < len) str = " " + str; return str.slice(str.length - len); }
+function flightRowString(f){
+  var t = f.time.split(":");
+  var time = t[0] + "." + t[1];
+  return time + padR(f.destination, 14) + padR(f.flight, 8) + padR(remarkFor(f), 12) + padL(f.gate, 4);
 }
-function loadFile(url, key){
-  AC.total++;
-  fetch(url).then(r => { if (!r.ok) throw new Error(url); return r.arrayBuffer(); })
-    .then(ab => AC.ctx.decodeAudioData(ab))
-    .then(b => { AC.buffers[key] = b; AC.landed++; tryFireAnnouncement(); })
-    .catch(() => {});
+function messageRowString(){
+  var line = MSG_LINES[msgIndex];
+  var out = "";
+  for (var i = 0; i < TOTAL_COLS; i++) out += " ";
+  var chars = out.split("");
+  for (var j = 0; j < line.text.length && line.start + j < TOTAL_COLS; j++) chars[line.start + j] = line.text[j];
+  return chars.join("");
+}
+function targetsGrid(){
+  var out = [];
+  for (var r = 0; r < FLIGHT_ROWS; r++) out.push(flightRowString(SEED[r]));
+  out.push(padR("", TOTAL_COLS));
+  out.push(messageRowString());
+  return out;
+}
+function applyRowColours(){
+  for (var r = 0; r < FLIGHT_ROWS; r++){
+    rowEls[r].className = "row " + (STATUS_CLASS[remarkFor(SEED[r])] || "");
+  }
+}
+
+/* =============== Sound: B2's engine, read whole and implemented as read (brief section 2) =============== */
+var audioCtx = null, soundOn = false;
+var masterGain = null, compNode = null, limiterNode = null, clackBus = null;
+var activeVoices = 0, lastOnsetAt = 0, cascadeDrift = 1, flippingTiles = 0;
+var lastRunAt = 0, lastSettleAt = 0;
+var announcementsFired = 0, pendingAnnouncement = false, watchdogEngagements = 0;
+var S = { steps: [], flaps: [], run: null, signal: null, voice: null, ready: false };
+var STEP_FILES = ["step-00.mp3","step-03.mp3","step-06.mp3","step-09.mp3","step-12.mp3","step-15.mp3","step-18.mp3","step-21.mp3","step-24.mp3","step-27.mp3","step-30.mp3","step-33.mp3","step-36.mp3","step-39.mp3","step-42.mp3","step-45.mp3","step-48.mp3","step-51.mp3","step-54.mp3","step-57.mp3","step-60.mp3","step-63.mp3"];
+var FLAP_FILES = ["flap-00.mp3","flap-01.mp3","flap-02.mp3","flap-03.mp3"];
+var paIRBuf = null;
+
+function getPaIR(){
+  if (paIRBuf) return paIRBuf;
+  var irLen = Math.floor(audioCtx.sampleRate * 2.8);
+  paIRBuf = audioCtx.createBuffer(2, irLen, audioCtx.sampleRate);
+  for (var ch = 0; ch < 2; ch++){
+    var cd = paIRBuf.getChannelData(ch);
+    for (var s = 0; s < irLen; s++) cd[s] = (Math.random() * 2 - 1) * Math.pow(1 - s / irLen, 2.4);
+  }
+  return paIRBuf;
 }
 function ensureAudio(){
-  if (AC.ctx){
-    if (AC.ctx.state !== "running") AC.ctx.resume();   /* WebKit parks a pre-gesture context in "interrupted", not only "suspended": resume is the recovery from both */
-    return true;
+  if (audioCtx){ if (audioCtx.state === "suspended" || audioCtx.state === "interrupted") audioCtx.resume(); return true; }
+  var AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return false;
+  audioCtx = new AC();
+  /* Master chain: master gain, glue compressor, limiter, out (B2 as read). */
+  limiterNode = audioCtx.createDynamicsCompressor();
+  limiterNode.threshold.value = -1.5; limiterNode.ratio.value = 20;
+  limiterNode.attack.value = 0.001; limiterNode.release.value = 0.15;
+  limiterNode.connect(audioCtx.destination);
+  compNode = audioCtx.createDynamicsCompressor();
+  compNode.threshold.value = -18; compNode.ratio.value = 2;
+  compNode.attack.value = 0.003; compNode.release.value = 0.2;
+  compNode.connect(limiterNode);
+  masterGain = audioCtx.createGain();
+  masterGain.gain.value = 0.85;
+  masterGain.connect(compNode);
+  /* Clack bus: dry through the 75 Hz high-pass; a shared 0.35 s small-room
+     send tapped before the high-pass, wet at 0.07 through a 3.8 kHz low-pass. */
+  clackBus = audioCtx.createGain(); clackBus.gain.value = 1;
+  var clackHP = audioCtx.createBiquadFilter();
+  clackHP.type = "highpass"; clackHP.frequency.value = 75; clackHP.Q.value = 0.4;
+  clackBus.connect(clackHP); clackHP.connect(masterGain);
+  var conv = audioCtx.createConvolver();
+  var irLen = Math.floor(audioCtx.sampleRate * 0.35);
+  var ir = audioCtx.createBuffer(2, irLen, audioCtx.sampleRate);
+  for (var ch = 0; ch < 2; ch++){
+    var cd = ir.getChannelData(ch);
+    for (var s2 = 0; s2 < irLen; s2++) cd[s2] = (Math.random() * 2 - 1) * Math.pow(1 - s2 / irLen, 2.6);
   }
-  const Ctor = window.AudioContext || window.webkitAudioContext;
-  if (!Ctor) return false;
-  const ctx = new Ctor();
-  AC.ctx = ctx;
-  AC.master = ctx.createGain(); AC.master.gain.value = 1;   /* master gain: SPEC 17.9, deferred to Step 13; unity here */
-  const glue = ctx.createDynamicsCompressor();
-  glue.threshold.value = -18; glue.ratio.value = 2; glue.knee.value = 12;
-  const limiter = ctx.createDynamicsCompressor();
-  limiter.threshold.value = -1.5; limiter.ratio.value = 20; limiter.attack.value = 0.002; limiter.release.value = 0.1;
-  AC.master.connect(glue); glue.connect(limiter); limiter.connect(ctx.destination);
-  AC.analyser = ctx.createAnalyser(); AC.analyser.fftSize = 2048;
-  AC.master.connect(AC.analyser);                            /* measurement tap (T-99) */
-  AC.clackBus = ctx.createGain();
-  const hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 75; hp.Q.value = 0.4;
-  AC.clackBus.connect(hp); hp.connect(AC.master);
-  const conv = ctx.createConvolver(); conv.buffer = makeIR(0.35, 2.6);   /* SPEC 7.1 small room */
-  const wetLP = ctx.createBiquadFilter(); wetLP.type = "lowpass"; wetLP.frequency.value = 3800;
-  const wet = ctx.createGain(); wet.gain.value = 0.07;                    /* about -23 dB */
-  AC.clackBus.connect(conv); conv.connect(wetLP); wetLP.connect(wet); wet.connect(AC.master);
-  ctx.addEventListener("statechange", () => {
-    if (ctx.state === "running"){ AC.unlocked = true; tryFireAnnouncement(); }
-  });
-  if (ctx.state === "running") AC.unlocked = true;
-  STEP_KEYS.forEach(k => loadFile("assets/audio/pragotron/" + k + ".mp3", k));
-  FLAP_KEYS.forEach(k => loadFile("assets/audio/pragotron/" + k + ".mp3", k));
-  loadFile("assets/audio/pragotron/run.mp3", "run");
-  loadFile("assets/audio/signal-bingbong.mp3", "signal");
-  loadFile("assets/audio/the-isle-boarding--isabella.mp3", "isabella");
+  conv.buffer = ir;
+  var wetLP = audioCtx.createBiquadFilter(); wetLP.type = "lowpass"; wetLP.frequency.value = 3800;
+  var wet = audioCtx.createGain(); wet.gain.value = 0.07;
+  clackBus.connect(conv); conv.connect(wetLP); wetLP.connect(wet); wet.connect(masterGain);
+  loadSamples();
   return true;
 }
-function playBuf(buf, o){
-  if (!buf || !AC.ctx || !soundOn || AC.ctx.state !== "running") return false;
-  if (AC.active >= 10) return false;                                   /* SPEC 7.5 cap */
-  const ctx = AC.ctx;
-  let when = (o.when != null) ? o.when : ctx.currentTime;
-  if (!o.free){
-    const earliest = AC.lastOnset + 0.025;                             /* SPEC 7.5 spacing */
-    if (when < earliest){ if (earliest - when > 0.09) return false; when = earliest; }
-    AC.lastOnset = when;
+function loadSamples(){
+  function grab(name){
+    return fetch("assets/audio/" + name)
+      .then(function(r){ if (!r.ok) throw new Error(name); return r.arrayBuffer(); })
+      .then(function(ab){ return audioCtx.decodeAudioData(ab); })
+      .catch(function(){ return null; });
   }
-  AC.active++;
-  const src = ctx.createBufferSource(); src.buffer = buf;
-  src.playbackRate.value = o.rate || 1;
-  const g = ctx.createGain(); g.gain.value = (o.gain != null) ? o.gain : 0.95;
-  let node = g;
-  if (o.lp || o.hp){
-    const f = ctx.createBiquadFilter();
-    if (o.hp){ f.type = "highpass"; f.frequency.value = o.hp; }
-    else { f.type = "lowpass"; f.frequency.value = o.lp; }
+  STEP_FILES.forEach(function(name, i){ grab(name).then(function(buf){ if (buf){ S.steps[i] = buf; S.ready = true; } }); });
+  FLAP_FILES.forEach(function(name, i){ grab(name).then(function(buf){ if (buf) S.flaps[i] = buf; }); });
+  grab("run-matucha.mp3").then(function(b){ S.run = b; });
+  /* The held announcement fires when its assets land, not only on the
+     unlock timer: asset arrival is itself a fire trigger (T-99: held and
+     fired, never lost). fireAnnouncement re-checks every condition. */
+  grab("signal-bingbong.mp3").then(function(b){ if (b){ S.signal = b; maybeFirePending(); } });
+  grab("the-isle-boarding--isabella.mp3").then(function(b){ if (b){ S.voice = b; maybeFirePending(); } });
+}
+function voiceCap(){ return 10; }
+function jitterDb(db){ return Math.pow(10, ((Math.random() * 2 - 1) * db) / 20); }
+function gauss(){ return (Math.random() + Math.random() + Math.random()) / 1.5 - 1; }
+function makeBag(getArr){
+  return { queue: [], recent: [],
+    next: function(){
+      var arr = getArr(), idxs = [];
+      for (var i = 0; i < arr.length; i++) if (arr[i]) idxs.push(i);
+      if (!idxs.length) return null;
+      if (!this.queue.length){
+        var pool = idxs.slice();
+        for (var j = pool.length - 1; j > 0; j--){ var k = Math.floor(Math.random() * (j + 1)); var t = pool[j]; pool[j] = pool[k]; pool[k] = t; }
+        var guard = 0;
+        while (pool.length > 3 && this.recent.indexOf(pool[0]) >= 0 && guard++ < 12){ pool.push(pool.shift()); }
+        this.queue = pool;
+      }
+      var pick = this.queue.shift();
+      this.recent.push(pick);
+      if (this.recent.length > 3) this.recent.shift();
+      return pick;
+    } };
+}
+var stepBag = makeBag(function(){ return S.steps; });
+var flapBag = makeBag(function(){ return S.flaps; });
+function densityTrim(){
+  if (activeVoices <= 1) return 1;
+  var db = -0.9 * Math.log(activeVoices) / Math.LN2;
+  return Math.pow(10, Math.max(-9, db) / 20);
+}
+function playBuf(buf, opts){
+  if (!buf || !audioCtx || !soundOn) return false;
+  if (activeVoices >= voiceCap()) return false;
+  opts = opts || {};
+  var when = opts.when || audioCtx.currentTime;
+  if (!opts.free){
+    var earliest = lastOnsetAt + 0.025;
+    if (when < earliest){
+      if (earliest - when > 0.09) return false;
+      when = earliest;
+    }
+    lastOnsetAt = when;
+  }
+  activeVoices++;
+  var src = audioCtx.createBufferSource(); src.buffer = buf;
+  src.playbackRate.value = (opts.rate || 1) * cascadeDrift;
+  var g = audioCtx.createGain();
+  g.gain.value = (opts.gain != null ? opts.gain : 0.95) * (opts.trim === false ? 1 : densityTrim());
+  var node = g;
+  if (opts.lp || opts.hp){
+    var f = audioCtx.createBiquadFilter();
+    if (opts.hp){ f.type = "highpass"; f.frequency.value = opts.hp; }
+    else { f.type = "lowpass"; f.frequency.value = opts.lp; }
     g.connect(f); node = f;
   }
   src.connect(g);
-  if (ctx.createStereoPanner){
-    const p = ctx.createStereoPanner();
-    p.pan.value = Math.max(-0.7, Math.min(0.7, o.pan || 0));
-    node.connect(p); p.connect(AC.clackBus);
-  } else node.connect(AC.clackBus);
-  let done = false;
-  const release = () => { if (!done){ done = true; AC.active = Math.max(0, AC.active - 1); } };
-  src.onended = release;
-  setTimeout(release, ((buf.duration / (o.rate || 1)) + 0.4) * 1000);  /* dual release */
-  AC.starts++;
-  try { src.start(when); } catch(e){ release(); return false; }
+  var out = clackBus || masterGain;
+  if (audioCtx.createStereoPanner && opts.pan){
+    var p = audioCtx.createStereoPanner(); p.pan.value = Math.max(-0.7, Math.min(0.7, opts.pan));
+    node.connect(p); p.connect(out);
+  } else node.connect(out);
+  var done = false;
+  function dec(){ if (!done){ done = true; activeVoices = Math.max(0, activeVoices - 1); } }
+  src.onended = dec;
+  setTimeout(dec, ((buf.duration / (opts.rate || 1)) + 0.4) * 1000);
+  try { src.start(when); } catch(e){ dec(); return false; }
   return true;
 }
-function stepSound(pan, impactAt){
-  const key = stepBag.next(); if (!key) return;
-  const lp = (6000 + Math.random() * 8000) * (0.9 + Math.random() * 0.2);  /* wandering low-pass */
-  playBuf(AC.buffers[key], { when: impactAt, pan: pan, gain: 0.95 * jitterDb(1.25),
-    rate: 0.97 + Math.random() * 0.06, lp: lp });
+function playStep(pan, delay, gain, vel){
+  var i = stepBag.next();
+  if (i == null) return;
+  var lp = 6000 + Math.random() * 8000;
+  if (vel === "soft") lp = Math.min(lp, 4200);
+  playBuf(S.steps[i], {
+    when: audioCtx.currentTime + (delay || 0),
+    pan: pan, gain: (gain != null ? gain : 0.95) * jitterDb(1.25) * (vel === "hard" ? 1.12 : vel === "soft" ? 0.72 : 1),
+    rate: 0.97 + Math.random() * 0.06, lp: lp * (0.9 + Math.random() * 0.2)
+  });
 }
-function landingSound(pan, impactAt){
-  const a = stepBag.next();
-  if (a) playBuf(AC.buffers[a], { when: Math.max(AC.ctx.currentTime, impactAt - 0.003), pan: pan,
-    gain: 0.34, rate: 0.92 + Math.random() * 0.18, hp: 2600, free: true });       /* attack */
-  const b = flapBag.next();
-  if (b) playBuf(AC.buffers[b], { when: impactAt, pan: pan, gain: 1.0 * jitterDb(1.25),
-    rate: 0.97 + Math.random() * 0.06, lp: (7000 + Math.random() * 7000) * (0.9 + Math.random() * 0.2) }); /* body */
-  const r = stepBag.next();
-  if (r) playBuf(AC.buffers[r], { when: impactAt + 0.055 + Math.random() * 0.03, pan: pan,
-    gain: 0.16, rate: 0.9 + Math.random() * 0.08, lp: 950, free: true });          /* resonance */
+function playFlapSample(pan, delay, gain, vel){
+  var i = flapBag.next();
+  if (i == null) return;
+  var lp = 7000 + Math.random() * 7000;
+  if (vel === "soft") lp = Math.min(lp, 4500);
+  playBuf(S.flaps[i], {
+    when: audioCtx.currentTime + (delay || 0),
+    pan: pan, gain: (gain != null ? gain : 1) * jitterDb(1.25) * (vel === "hard" ? 1.12 : vel === "soft" ? 0.72 : 1),
+    rate: 0.97 + Math.random() * 0.06, lp: lp * (0.9 + Math.random() * 0.2)
+  });
 }
-function runSound(pan){
-  playBuf(AC.buffers["run"], { pan: pan, gain: 0.5, rate: 1, lp: 6000 });
+function playLayeredFlap(pan, delay, gain, vel){
+  if (!audioCtx || !soundOn) return;
+  var t = audioCtx.currentTime + (delay || 0);
+  var ai = stepBag.next();
+  if (ai != null){
+    playBuf(S.steps[ai], { when: Math.max(audioCtx.currentTime, t - 0.003), pan: pan,
+      gain: 0.34 * (gain || 1), rate: 0.92 + Math.random() * 0.18, hp: 2600, free: true });
+  }
+  playFlapSample(pan, delay, gain, vel);
+  var ri = stepBag.next();
+  if (ri != null){
+    playBuf(S.steps[ri], { when: t + 0.055 + Math.random() * 0.03, pan: pan,
+      gain: 0.16 * (gain || 1), rate: 0.9 + Math.random() * 0.08, lp: 950, free: true });
+  }
 }
-
-/* ---------- announcement (sample slice of SPEC 8.3, 8.4, 8.5) ----------
-   Armed 20 s after opening (inside the settled 20 to 120 s arm). If the
-   audio is not live when the arm falls, the announcement is HELD and
-   fired on unlock: it is never started into a suspended context and
-   never dropped. */
-let annArmed = false, annFired = false;
+function playRunSegment(pan){
+  var now = performance.now();
+  if (now - lastRunAt < 220 || !S.run) return;
+  lastRunAt = now;
+  playBuf(S.run, { pan: pan, gain: 0.5 * jitterDb(2), rate: 0.96 + Math.random() * 0.08 });
+}
+function playFlapEvent(pan, opts){
+  if (!audioCtx || !soundOn) return;
+  opts = opts || {};
+  var fallSec = (opts.fallMs || 45) / 1000;
+  var delay = Math.max(0, fallSec - 0.045 + gauss() * 0.006);
+  var vel = opts.vel || (opts.landing ? "hard" : undefined);
+  if (opts.kind === "flap" || opts.landing) playLayeredFlap(pan, delay, opts.landing ? 1 : 0.9, vel);
+  else {
+    if (flippingTiles > 22 && Math.random() < 0.6) return;
+    if (flippingTiles > 14 && Math.random() < 0.4) return;
+    playStep(pan, delay, 0.95, vel);
+  }
+}
+function playSettle(pan){
+  if (!audioCtx || !soundOn) return;
+  var now = performance.now();
+  if (now - lastSettleAt < 120) return;
+  lastSettleAt = now;
+  var n = 2 + Math.floor(Math.random() * 2), t = 0;
+  for (var i = 0; i < n; i++){ playStep(pan, t, 0.5); t += 0.03 + Math.random() * 0.03; }
+  playLayeredFlap(pan, t + 0.01, 0.5);
+}
+/* The one announcement: recorded bing-bong, a breath, Isabella through the
+   SPEC 8.5 treatment, live in the chain. Held entire while locked (T-99). */
 function fireAnnouncement(){
-  annFired = true;
-  AC.lastAnnouncementAt = performance.now();
-  const ctx = AC.ctx, t0 = ctx.currentTime + 0.05;
-  const sig = ctx.createBufferSource(); sig.buffer = AC.buffers["signal"];
-  const sg = ctx.createGain(); sg.gain.value = 0.9;
-  sig.connect(sg); sg.connect(AC.master);
-  AC.starts++;
+  if (!audioCtx || audioCtx.state !== "running" || !soundOn || !S.signal || !S.voice){
+    pendingAnnouncement = true; return;
+  }
+  pendingAnnouncement = false;
+  var t0 = audioCtx.currentTime + 0.05;
+  var sig = audioCtx.createBufferSource(); sig.buffer = S.signal;
+  sig.connect(compNode);
   sig.start(t0);
-  const voiceAt = t0 + AC.buffers["signal"].duration + 0.45;   /* the breath */
-  const src = ctx.createBufferSource(); src.buffer = AC.buffers["isabella"];
-  const hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 280;   /* SPEC 8.5 */
-  const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 3400;
-  const dry = ctx.createGain(); dry.gain.value = 1;
-  src.connect(hp); hp.connect(lp); lp.connect(dry); dry.connect(AC.master);
-  const conv = ctx.createConvolver(); conv.buffer = makeIR(2.8, 2.4);                    /* SPEC 8.5 hall */
-  const wlp = ctx.createBiquadFilter(); wlp.type = "lowpass"; wlp.frequency.value = 2000;
-  const wet = ctx.createGain(); wet.gain.value = 0.22;
-  lp.connect(conv); conv.connect(wlp); wlp.connect(wet); wet.connect(AC.master);
-  AC.starts++;
+  var voiceAt = t0 + S.signal.duration + 0.45;
+  var src = audioCtx.createBufferSource(); src.buffer = S.voice;
+  var hp = audioCtx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 280;
+  var lp = audioCtx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 3400;
+  var g = audioCtx.createGain(); g.gain.value = 1;
+  src.connect(hp); hp.connect(lp); lp.connect(g); g.connect(compNode);
+  var conv = audioCtx.createConvolver(); conv.buffer = getPaIR();
+  var wlp = audioCtx.createBiquadFilter(); wlp.type = "lowpass"; wlp.frequency.value = 2000;
+  var wet = audioCtx.createGain(); wet.gain.value = 0.22;
+  g.connect(conv); conv.connect(wlp); wlp.connect(wet); wet.connect(compNode);
   src.start(voiceAt);
-  /* No bed is part of the sample, so no ducking applies (SPEC 8.6 not engaged). */
+  announcementsFired++;
 }
-function tryFireAnnouncement(){
-  if (!annArmed || annFired) return;
-  if (AC.ctx && AC.ctx.state === "running" && AC.buffers["signal"] && AC.buffers["isabella"])
-    fireAnnouncement();
-}
-setTimeout(() => { annArmed = true; tryFireAnnouncement(); }, 20000);
-
-/* ---------- flip machinery (SPEC 5 and 6) ---------- */
-const sleep = ms => new Promise(r => setTimeout(r, ms));
-const ringPos = ch => RING.indexOf(ch);
-function nextAfter(ch){ return RING[(ringPos(ch) + 1) % RING.length]; }
-function travelPlan(cell, target){
-  /* the list of characters the drum steps through, target last */
-  const plan = [];
-  if (cell.forceFull){
-    let ch = cell.current === DOT ? " " : cell.current;
-    for (let i = 0; i < RING.length; i++){ ch = nextAfter(ch); plan.push(ch); }
-    if (cell.target === DOT){ plan.push(DOT); return plan; }
-    let guard2 = 0;
-    while (ch !== cell.target && guard2++ < RING.length){ ch = nextAfter(ch); plan.push(ch); }
-    return plan;
-  }
-  if (target === DOT) return cell.current === DOT ? [] : [DOT];
-  let cur = cell.current === DOT ? " " : cell.current;
-  if (cell.current === DOT && target === " ") return [" "];
-  let guard = 0;
-  while (cur !== target && guard++ < RING.length){ cur = nextAfter(cur); plan.push(cur); }
-  return plan;
-}
-let tagSeq = 0;
-const activeCells = new Map();   /* cell -> the tag of the travel that owns it */
-const idleWaiters = [];
-function noteMotion(){ if (probe.motionAt === null) probe.motionAt = performance.now(); }
-function cellDone(cell, tag){
-  if (activeCells.get(cell) !== tag) return;   /* a newer travel owns this cell */
-  activeCells.delete(cell);
-  if (activeCells.size === 0){
-    probe.settleAt = performance.now();
-    while (idleWaiters.length) idleWaiters.shift()();
-  }
-}
-function whenIdle(cb){ if (activeCells.size === 0) cb(); else idleWaiters.push(cb); }
-
-async function flipStep(cell, fromCh, toCh, isFinal, stepIdx, totalSteps, tag){
-  const stepMs = 85 * cell.rate;                                  /* SPEC 6.6, 6.2 */
-  const fallMs = Math.round(stepMs * 0.53);
-  const landMs = Math.round(stepMs * 0.47) + (isFinal ? 130 : 0); /* SPEC 6.1 */
-  if (stepIdx === 0) await sleep(8);                              /* SPEC 6.3 hesitation */
-  if (tag !== undefined && cell.runTag !== tag) return;           /* superseded while hesitating: paint nothing */
-  noteMotion();
-  paintGlyph(cell.topGlyph, toCh === DOT ? " " : toCh);           /* static top already shows next */
-  paintGlyph(cell.fallGlyph, fromCh === DOT ? " " : fromCh);
-  paintGlyph(cell.landGlyph, toCh);
-  cell.fallEl.style.display = "block";
-  cell.fallEl.style.transform = "rotateX(0deg)";
-  cell.landEl.style.display = "block";
-  cell.landEl.style.transform = "rotateX(90deg)";
-  /* sound: the event is scheduled on the audio clock at the fall's start,
-     its impact at the end of the fall, where the slap physically is
-     (SPEC 7.4). Visual jank cannot smear it. */
-  const shortTrip = totalSteps <= 2;
-  if (!REDUCED && (shortTrip || isFinal || stepIdx % 2 === 0) && AC.ctx && AC.ctx.state === "running"){
-    const impactAt = AC.ctx.currentTime + fallMs / 1000;
-    if (isFinal) landingSound(cell.pan, impactAt); else stepSound(cell.pan, impactAt);
-  }
-  if (REDUCED){ if (cell.runTag === tag) cell.setStatic(toCh); return; }
-  let fallAnim = null, landAnim = null, shAnim = null;
-  try {
-    fallAnim = cell.fallEl.animate(
-      [{ transform: "rotateX(0deg)", filter: "brightness(1)" },
-       { transform: "rotateX(-90deg)", filter: "brightness(0.5)" }],
-      { duration: fallMs, easing: "cubic-bezier(0.45, 0, 1, 1)", fill: "forwards" });
-    /* one shadow animation per step: peaks at 0.38 as the fall completes,
-       gone as the landing settles (SPEC 6.1) */
-    shAnim = cell.shadowEl.animate(
-      [{ opacity: 0 }, { opacity: 0.38, offset: 0.42 }, { opacity: 0.3, offset: 0.53 }, { opacity: 0 }],
-      { duration: fallMs + landMs, easing: "ease-in-out", fill: "forwards" });
-    cell.anims = [fallAnim, shAnim];
-    await fallAnim.finished;
-    if (cell.runTag === tag) paintGlyph(cell.botGlyph, toCh);     /* bottom swaps behind the landing flap; a superseded travel paints nothing */
-    const frames = isFinal ?
-      [{ transform: "rotateX(90deg)" },
-       { transform: "rotateX(-4deg)", offset: 0.45 },
-       { transform: "rotateX(1.4deg)", offset: 0.68 },
-       { transform: "rotateX(-0.6deg)", offset: 0.85 },
-       { transform: "rotateX(0deg)" }] :
-      [{ transform: "rotateX(90deg)" },
-       { transform: "rotateX(0deg)" }];
-    landAnim = cell.landEl.animate(frames,
-      { duration: landMs, easing: isFinal ? "cubic-bezier(0, 0, 0.3, 1.35)" : "cubic-bezier(0, 0, 0.3, 1)", fill: "forwards" });
-    cell.anims = [fallAnim, landAnim, shAnim];
-    await landAnim.finished;
-  } catch(e){ /* an animation failure never strands the drum: the static swap below settles the tile */ }
-  try { if (shAnim) shAnim.cancel(); } catch(e){}
-  cell.anims = null;
-  cell.fallEl.style.display = "none";
-  cell.landEl.style.display = "none";
-  cell.shadowEl.style.opacity = "0";
-  if (cell.runTag === tag) cell.setStatic(toCh);   /* a superseding settle (the backstop) owns the tile now */
+function maybeFirePending(){
+  if (pendingAnnouncement && audioCtx && audioCtx.state === "running" && soundOn) fireAnnouncement();
 }
 
-async function travelCell(cell, tag, startDelay, plan){
-  if (!plan.length){ cellDone(cell, tag); return; }
-  if (REDUCED){ cell.setStatic(cell.target); cell.forceFull = false; cellDone(cell, tag); return; }
+/* =============== Motion: per-cell loops, WAAPI steps, text-only fast-forward =============== */
+var runId = 0;
+var cascadeActive = false, cascadeTotal = 0, cascadeLanded = 0;
+
+function flipStep(cell, next, isFinal, stepIdx, myRun, totalSteps){
+  var stepMs = 85 * cell.rate;
+  var fallMs = Math.round(stepMs * 0.53);
+  var landMs = Math.round(stepMs * 0.47) + (isFinal ? 130 : 0);
+  var shortTrip = totalSteps <= 2;
+  var shouldSound = shortTrip || isFinal || stepIdx % 2 === 0;
+  return (async function(){
+    if (stepIdx === 0) await sleep(8);                 /* hesitation */
+    if (myRun !== runId) return;
+    cell.sTop.textContent = disp(next);
+    cell.fFallG.textContent = disp(cell.current);
+    cell.fLandG.textContent = disp(next);
+    cell.fFall.style.display = "block";
+    cell.fFall.style.transform = "rotateX(0deg)";
+    cell.fLand.style.display = "block";
+    cell.fLand.style.transform = "rotateX(90deg)";
+    if (shouldSound && !reducedMotion){
+      playFlapEvent(cell.pan, { fallMs: fallMs, landing: isFinal,
+        kind: (shortTrip || isFinal) ? "flap" : "step", vel: stepIdx === 0 ? "hard" : undefined });
+    }
+    try {
+      var fallAnim = cell.fFall.animate(
+        [{ transform: "rotateX(0deg)", filter: "brightness(1)" },
+         { transform: "rotateX(-90deg)", filter: "brightness(0.5)" }],
+        { duration: fallMs, easing: "cubic-bezier(0.45, 0, 1, 1)", fill: "forwards" });
+      var shAnim = cell.shadow.animate(
+        [{ opacity: 0 }, { opacity: 0.38, offset: 0.8 }, { opacity: 0.3 }],
+        { duration: fallMs, easing: "ease-in", fill: "forwards" });
+      await fallAnim.finished;
+      if (myRun !== runId){ try { shAnim.cancel(); } catch(e){} return; }
+      cell.sBot.textContent = disp(next);
+      var frames = isFinal ?
+        [{ transform: "rotateX(90deg)", filter: "brightness(0.65)" },
+         { transform: "rotateX(-4deg)", filter: "brightness(1.06)", offset: 0.45 },
+         { transform: "rotateX(1.4deg)", filter: "brightness(1)", offset: 0.68 },
+         { transform: "rotateX(-0.6deg)", offset: 0.85 },
+         { transform: "rotateX(0deg)" }] :
+        [{ transform: "rotateX(90deg)", filter: "brightness(0.65)" },
+         { transform: "rotateX(-1deg)", filter: "brightness(1.02)", offset: 0.8 },
+         { transform: "rotateX(0deg)" }];
+      var landAnim = cell.fLand.animate(frames,
+        { duration: landMs, easing: isFinal ? "cubic-bezier(0, 0, 0.3, 1.35)" : "cubic-bezier(0, 0, 0.3, 1)", fill: "forwards" });
+      var sh2 = cell.shadow.animate([{ opacity: 0.3 }, { opacity: 0 }], { duration: landMs, fill: "forwards" });
+      await landAnim.finished;
+      try { shAnim.cancel(); sh2.cancel(); } catch(e){}
+    } catch(e){
+      /* animation machinery refused: complete the step statically */
+    }
+    if (myRun !== runId){
+      /* Superseded or watchdog-invalidated while this step was in flight:
+         the tile belongs to the newer run (or to the watchdog's forced
+         settle). Writing this step's character now would strand a stale
+         glyph whose logical current agrees with it, so no later cascade
+         would ever repair it. Hide the flaps and write nothing. */
+      cell.fFall.style.display = "none";
+      cell.fLand.style.display = "none";
+      cell.shadow.style.opacity = "0";
+      return;
+    }
+    cell.fFall.style.display = "none";
+    cell.fLand.style.display = "none";
+    cell.shadow.style.opacity = "0";
+    setStatic(cell, next);
+    cell.current = next;
+  })();
+}
+
+async function runCell(cell, myRun, startDelay, state){
+  var dist = cell.forceFull ? RING_N : ringDist(cell.current, cell.target);
+  if (!dist) return;
+  if (reducedMotion){
+    cell.current = cell.target; setStatic(cell, cell.target); cell.forceFull = false;
+    state.landed++;
+    if (state.landed >= state.total && myRun === runId) endCascade(cell.pan);
+    return;
+  }
   await sleep(startDelay);
-  if (cell.runTag !== tag){ cellDone(cell, tag); return; }
-  const blur = plan.length > 24;                                  /* SPEC 6.4 */
-  let cur = cell.current;
-  try {
-    for (let i = 0; i < plan.length; i++){
-      if (cell.runTag !== tag) return;
-      const toCh = plan[i];
-      const isFinal = i === plan.length - 1;
-      if (blur && i < plan.length - 3){
-        noteMotion();
-        cell.setStatic(toCh);
-        if (i === 0) runSound(cell.pan);
-        cur = toCh;
-        await sleep(Math.round(30 * cell.rate));
+  if (myRun !== runId) return;
+  flippingTiles++;
+  var steps = dist;
+  for (var s = 0; s < steps; s++){
+    if (myRun !== runId){ flippingTiles--; return; }
+    var next = ringNext(cell.current);
+    var isFinal = s === steps - 1;
+    var blur = steps > 24 && s < steps - 3;
+    if (blur){
+      setStatic(cell, next); cell.current = next;
+      if (s === 0) playRunSegment(cell.pan);
+      await sleep(Math.round(30 * cell.rate));
+    } else {
+      await flipStep(cell, next, isFinal, s, myRun, steps);
+      if (steps - s === 2) await sleep(12);            /* ease-out */
+    }
+  }
+  cell.forceFull = false;
+  flippingTiles--;
+  state.landed++;
+  if (state.landed >= state.total && myRun === runId) endCascade(cell.pan);
+}
+
+function endCascade(pan){
+  if (!cascadeActive) return;
+  cascadeActive = false;
+  lastOnsetAt = 0;
+  playSettle(pan || 0);
+}
+
+function animateBoard(){
+  runId++;
+  var myRun = runId;
+  var targets = targetsGrid();
+  var state = { total: 0, landed: 0 };
+  var jobs = [];
+  for (var r = 0; r < TOTAL_ROWS; r++){
+    for (var c = 0; c < TOTAL_COLS; c++){
+      var cell = grid[r][c];
+      cell.target = targets[r] ? targets[r][c] : " ";
+      var d = cell.forceFull ? RING_N : ringDist(cell.current, cell.target);
+      if (!d){
+        cell.fFall.style.display = "none"; cell.fLand.style.display = "none";
+        cell.shadow.style.opacity = "0";
         continue;
       }
-      await flipStep(cell, cur, toCh, isFinal, i, plan.length, tag);
-      cur = toCh;
-      if (plan.length - i === 2) await sleep(12);                 /* SPEC 6.3 ease-out */
-    }
-    cell.forceFull = false;
-  } finally {
-    cellDone(cell, tag);
-  }
-}
-function launchCell(cell, delay){
-  const tag = ++tagSeq;
-  cell.runTag = tag;
-  activeCells.set(cell, tag);
-  const plan = travelPlan(cell, cell.target);
-  travelCell(cell, tag, delay, plan);
-  return { cell: cell, tag: tag, delay: delay, plan: plan };
-}
-function nominalMs(cell, plan){
-  /* the travel's duration at the spec's constants, engine keeping up */
-  if (!plan.length || REDUCED) return 0;
-  if (plan.length > 24)
-    return 8 + (plan.length - 3) * 30 * cell.rate + 3 * 85 * cell.rate + 130 + 12;
-  return 8 + plan.length * 85 * cell.rate + 130 + (plan.length >= 2 ? 12 : 0);
-}
-function sweepDelay(cell, isMsg){
-  return 30 * cell.col + 15 * cell.row + cell.jitter + (isMsg ? 120 : 0);   /* SPEC 6.5 */
-}
-/* Completion backstop (B2's evidenced discipline, SPEC 12 in kind): every
-   run's expected span is computed from the actual plans at the spec's
-   constants; if the engine falls genuinely behind, tiles still travelling
-   at the deadline settle statically to their targets so a run always
-   lands. Engagements are counted and exposed, never silent. Every run is
-   bounded: cascades, message turns and remark changes alike. */
-const backstopTimers = new Set();
-function armBackstop(jobs){
-  if (!jobs.length) return;
-  const expected = jobs.reduce((m, j) => Math.max(m, j.delay + nominalMs(j.cell, j.plan)), 0);
-  probe.expectedMs = Math.round(expected);
-  const timer = setTimeout(() => {
-    backstopTimers.delete(timer);
-    jobs.forEach(j => {
-      if (activeCells.get(j.cell) === j.tag){
-        probe.backstops++;
-        if (j.cell.anims) j.cell.anims.forEach(a => { try { a.cancel(); } catch(e){} });
-        j.cell.setStatic(j.cell.target);
-        j.cell.forceFull = false;
-        j.cell.runTag = ++tagSeq;      /* the sleeping loop wakes and exits */
-        cellDone(j.cell, j.tag);
+      state.total++;
+      var delay;
+      if (r === TOTAL_ROWS - 1){
+        delay = 30 * Math.min(c, 20) + 15 * FLIGHT_ROWS + cell.jitter + 120;
+      } else {
+        delay = 30 * c + 15 * r + cell.jitter;
       }
-    });
-  }, Math.round(expected * 1.3) + 300);
-  backstopTimers.add(timer);
-  whenIdle(() => { clearTimeout(timer); backstopTimers.delete(timer); });
-}
-function animateBoard(targets, sweep){
-  const jobs = [];
-  for (let r = 0; r < 11; r++){
-    setRowColor(r, targets.colors[r]);
-    board[r].forEach((cell, c) => {
-      cell.target = targets.rows[r][c];
-      jobs.push(launchCell(cell, sweep ? sweepDelay(cell, r === 10) : cell.jitter));
-    });
-  }
-  armBackstop(jobs);
-}
-
-/* ---------- content: ladder and rows (SPEC 9.2) ---------- */
-/* One time source drives the title clock and the ladder alike. */
-function nowMs(){ return Date.now(); }
-function ladderRemark(f, now){
-  if (f.cancelled) return "CANCELLED";
-  let mins = (f.dep - now) / 60000;
-  if (mins < -10) mins += 1440;                    /* rolled to the next day */
-  if (mins <= 0) return "DEPARTED";
-  if (mins <= 15) return "FINAL CALL";
-  if (mins <= 40) return "BOARDING";
-  return f.delayed ? "DELAYED" : "ON TIME";
-}
-function timeChars(dep){
-  const d = new Date(dep);
-  const hh = String(d.getHours()).padStart(2, "0"), mm = String(d.getMinutes()).padStart(2, "0");
-  return [hh[0], hh[1], DOT, mm[0], mm[1]];
-}
-function flightCells(f){
-  const cells = [];
-  cells.push(...timeChars(f.dep));
-  cells.push(...f.dest.padEnd(14, " ").split(""));
-  cells.push(...f.flight.padEnd(8, " ").split(""));
-  cells.push(...f.remark.padEnd(12, " ").split(""));
-  cells.push(...f.gate.padEnd(4, " ").split(""));
-  return cells;
-}
-function messageCells(){
-  const cells = new Array(43).fill(" ");
-  const m = MESSAGES[msgIndex];
-  for (let k = 0; k < m.text.length && m.start + k < 43; k++) cells[m.start + k] = m.text[k];
-  return cells;
-}
-function boardTargets(){
-  const rows = [], colors = [];
-  for (let i = 0; i < 9; i++){
-    flights[i].remark = ladderRemark(flights[i], nowMs());
-    rows.push(flightCells(flights[i]));
-    colors.push(ROW_COLORS[flights[i].remark] || "#f0e8d5");
-  }
-  rows.push(new Array(43).fill(" ")); colors.push("#f0e8d5");
-  rows.push(messageCells()); colors.push(MSG_COLOR);
-  return { rows: rows, colors: colors };
-}
-function blankTargets(){
-  const rows = [], colors = [];
-  for (let r = 0; r < 11; r++){ rows.push(new Array(43).fill(" ")); colors.push(board[r][0] ? currentRowColor(r) : "#f0e8d5"); }
-  return { rows: rows, colors: colors };
-}
-function currentRowColor(r){ return rowsEl.children[r].style.color || "#f0e8d5"; }
-
-/* remark tick: remarks computed on the tick, stored data never rewritten.
-   A changed remark re-flips its segment only, jitter-started: a row-local
-   change is governed by the ordinary-change figure (SPEC 14), not by the
-   cascade sweep, which belongs to cascades (SPEC 6.5). */
-setInterval(() => {
-  flights.forEach((f, i) => {
-    const r = ladderRemark(f, nowMs());
-    if (r !== f.remark){
-      f.remark = r;
-      setRowColor(i, ROW_COLORS[r] || "#f0e8d5");
-      const cells = flightCells(f);
-      const jobs = [];
-      board[i].forEach((cell, c) => {
-        if (c >= 27 && c <= 38){ cell.target = cells[c]; jobs.push(launchCell(cell, cell.jitter)); }
-      });
-      armBackstop(jobs);
+      jobs.push({ cell: cell, delay: delay });
     }
-  });
+  }
+  cascadeTotal = state.total; cascadeLanded = 0;
+  if (!state.total) return;
+  cascadeActive = true;
+  cascadeDrift = 0.98 + Math.random() * 0.04;          /* one motor per cascade */
+  jobs.forEach(function(j){ runCell(j.cell, myRun, j.delay, state); });
+  /* Watchdog: counted and exposed, never silent. Expected: never on hardware. */
+  setTimeout(function(){
+    if (myRun === runId && cascadeActive && state.landed < state.total){
+      watchdogEngagements++;
+      runId++;                                   /* invalidate the stuck run */
+      for (var r = 0; r < TOTAL_ROWS; r++)
+        for (var c = 0; c < TOTAL_COLS; c++){
+          var cell = grid[r][c];
+          if (cell.current !== cell.target){ cell.current = cell.target; setStatic(cell, cell.target); cell.forceFull = false; }
+          cell.fFall.style.display = "none"; cell.fLand.style.display = "none";
+          cell.shadow.style.opacity = "0";
+        }
+      state.landed = state.total;
+      endCascade(0);
+    }
+  }, 6600);
+}
+
+/* =============== Clock and remark tick: one source =============== */
+var clockEl = document.getElementById("clock");
+function tickClock(){
+  var d = nowDate();
+  function p(n){ return (n < 10 ? "0" : "") + n; }
+  clockEl.textContent = p(d.getHours()) + ":" + p(d.getMinutes());
+}
+var lastRemarks = "";
+function remarkTick(){
+  var sig = SEED.map(function(f){ return remarkFor(f); }).join("|");
+  if (sig !== lastRemarks){
+    lastRemarks = sig;
+    applyRowColours();
+    animateBoard();
+  }
+}
+
+/* =============== Controls =============== */
+var btnSound = document.getElementById("btnSound");
+function reflectSound(){ btnSound.setAttribute("aria-pressed", soundOn ? "true" : "false"); }
+function unlockSound(){
+  if (!ensureAudio()) return;
+  if (audioCtx.state === "suspended" || audioCtx.state === "interrupted") audioCtx.resume();
+  if (!soundOn){ soundOn = true; reflectSound(); }
+  setTimeout(maybeFirePending, 60);
+}
+btnSound.addEventListener("click", function(){
+  if (!audioCtx || !soundOn){ unlockSound(); return; }
+  soundOn = false; reflectSound();
+});
+document.addEventListener("pointerdown", function(e){
+  /* The sound button's own tap is exempt: pointerdown precedes click, so
+     unlocking here would make the button's click read the just-turned-on
+     state and mute on the very tap that should turn sound on. The button's
+     click handler owns its gesture; every other tap unlocks, as in B2. */
+  if (e.target === btnSound || btnSound.contains(e.target)) return;
+  if (!audioCtx) unlockSound();
+  else if (audioCtx.state !== "running") unlockSound();
+}, { passive: true });
+document.getElementById("btnReplay").addEventListener("click", function(){
+  runId++;                                   /* invalidate in-flight travels */
+  flippingTiles = 0; cascadeActive = false;
+  for (var r = 0; r < TOTAL_ROWS; r++)
+    for (var c = 0; c < TOTAL_COLS; c++){
+      var cell = grid[r][c];
+      cell.current = " "; cell.forceFull = false; setStatic(cell, " ");
+      cell.fFall.style.display = "none"; cell.fLand.style.display = "none";
+    }
+  applyRowColours();
+  animateBoard();
+});
+document.getElementById("btnRev").addEventListener("click", function(){
+  for (var r = 0; r < TOTAL_ROWS; r++)
+    for (var c = 0; c < TOTAL_COLS; c++){
+      var cell = grid[r][c];
+      if (cell.current !== " ") cell.forceFull = true;
+    }
+  animateBoard();
+});
+document.getElementById("btnFull").addEventListener("click", function(){
+  if (document.fullscreenElement) document.exitFullscreen().catch(function(){});
+  else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function(){});
+});
+
+/* =============== Stage fit and boot =============== */
+var stage = document.getElementById("stage");
+function fit(){
+  var s = Math.min(window.innerWidth / 3840, window.innerHeight / 2160);
+  stage.style.transform = "translate(-50%,-50%) scale(" + s + ")";
+}
+window.addEventListener("resize", fit);
+buildBoard();
+applyRowColours();
+fit();
+tickClock();
+setInterval(tickClock, 250);
+lastRemarks = SEED.map(function(f){ return remarkFor(f); }).join("|");
+if (document.fonts && document.fonts.ready){
+  document.fonts.ready.then(function(){ setTimeout(function(){ animateBoard(); remarkTick(); }, 350); });
+} else {
+  setTimeout(function(){ animateBoard(); remarkTick(); }, 350);
+}
+setInterval(remarkTick, 5000);
+/* Message rotation: a turn every 12 s, a row flip under the same machinery. */
+setInterval(function(){
+  msgIndex = (msgIndex + 1) % MSG_LINES.length;
+  animateBoard();
+}, 12000);
+/* The one announcement: armed at 20 s, held entire while locked (T-99). */
+setTimeout(function(){
+  if (audioCtx && audioCtx.state === "running" && soundOn) fireAnnouncement();
+  else pendingAnnouncement = true;
 }, 20000);
 
-/* clock (SPEC 3.5): printed colon, typeset text */
-function tickClock(){
-  const d = new Date(nowMs());
-  document.getElementById("clock").textContent =
-    String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
-}
-tickClock(); setInterval(tickClock, 1000);
-
-/* message rotation (SPEC 3.6): in order, wrapping, 12 s in the sample.
-   A turn is never launched over a turn still running. */
-setInterval(() => {
-  if (board[10].some(c => activeCells.has(c))) return;
-  msgIndex = (msgIndex + 1) % MESSAGES.length;
-  const cells = messageCells();
-  const jobs = [];
-  board[10].forEach((cell, c) => { cell.target = cells[c]; jobs.push(launchCell(cell, cell.jitter)); });
-  armBackstop(jobs);
-}, 12000);
-
-/* ---------- television line controls (SPEC 3.5, 6.9) ---------- */
-document.getElementById("btnReplay").addEventListener("click", () => {
-  ensureAudio();
-  probe.reset();
-  animateBoard(blankTargets(), true);
-  whenIdle(() => { probe.reset(); animateBoard(boardTargets(), true); });
-});
-document.getElementById("btnRev").addEventListener("click", () => {
-  ensureAudio();
-  probe.reset();
-  /* B2's evidenced discipline: a tile resting at blank takes no part in
-     the turn (its settled state is blank; there is nothing to revolve). */
-  board.forEach(row => row.forEach(cell => { if (cell.current !== " ") cell.forceFull = true; }));
-  animateBoard(boardTargets(), true);
-});
-document.getElementById("btnFs").addEventListener("click", () => {
-  if (document.fullscreenElement) document.exitFullscreen();
-  else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
-});
-const btnSound = document.getElementById("btnSound");
-btnSound.addEventListener("click", () => {
-  /* The first tap's work is to unlock: it turns sound on, never off.
-     Only once audio has been live does the button toggle mute. */
-  if (!AC.unlocked){
-    ensureAudio();
-    if (AC.ctx && AC.ctx.state !== "running") AC.ctx.resume();
-    soundOn = true;
-  } else {
-    ensureAudio();
-    soundOn = !soundOn;
-    if (AC.master) AC.master.gain.value = soundOn ? 1 : 0;
-  }
-  btnSound.classList.toggle("off", !soundOn);
-  btnSound.setAttribute("aria-pressed", String(soundOn));
-});
-window.addEventListener("pointerdown", () => {
-  ensureAudio();
-  if (AC.ctx && AC.ctx.state !== "running") AC.ctx.resume();
-}, { passive: true });
-
-/* ---------- stage scaling: fixed canvas, fit on black, never reflow (SPEC 2) ---------- */
-function fit(){
-  const s = Math.min(window.innerWidth / 3840, window.innerHeight / 2160);
-  document.getElementById("stage").style.transform = "translate(-50%,-50%) scale(" + s + ")";
-}
-window.addEventListener("resize", fit); fit();
-
-/* ---------- verification handle (T-98, T-99, tripwire) ---------- */
-window.__flight = {
-  probe: probe,
-  boardState: boardState,
-  audioState(){
-    let rms = null;
-    if (AC.analyser){
-      const a = new Float32Array(AC.analyser.fftSize);
-      AC.analyser.getFloatTimeDomainData(a);
-      let sum = 0; for (let i = 0; i < a.length; i++) sum += a[i] * a[i];
-      rms = Math.sqrt(sum / a.length);
-    }
-    return { state: AC.ctx ? AC.ctx.state : "none", unlocked: AC.unlocked,
-      landed: AC.landed, total: AC.total, activeVoices: AC.active,
-      starts: AC.starts, analyserRMS: rms, lastAnnouncementAt: AC.lastAnnouncementAt,
-      annArmed: annArmed, annFired: annFired, soundOn: soundOn };
-  }
+/* Harness probe: state read-outs for the verification gates. */
+window.__F = {
+  state: function(){
+    return {
+      ctxState: audioCtx ? audioCtx.state : "none",
+      soundOn: soundOn,
+      samplesReady: S.ready,
+      announcementsFired: announcementsFired,
+      pendingAnnouncement: pendingAnnouncement,
+      watchdogEngagements: watchdogEngagements,
+      activeVoices: activeVoices,
+      flippingTiles: flippingTiles,
+      cascadeActive: cascadeActive,
+      clockText: clockEl.textContent
+    };
+  },
+  ctx: function(){ return audioCtx; },
+  master: function(){ return masterGain; }
 };
-
-/* ---------- opening ---------- */
-ensureAudio();
-let opened = false;
-function openBoard(){
-  if (opened) return; opened = true;
-  probe.reset();
-  animateBoard(boardTargets(), true);
-}
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => setTimeout(openBoard, 60));
-else setTimeout(openBoard, 60);
+})();
 </script>
 </body>
 </html>
