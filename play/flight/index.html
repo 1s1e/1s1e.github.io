@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Isle · Departures</title>
+<style>
+@font-face { font-family: "Pathway Gothic One"; src: url(assets/PathwayGothicOne-Regular.ttf) format("truetype"); }
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { width:100%; height:100%; background:#000; overflow:hidden; }
+body { font-family:"Pathway Gothic One", sans-serif; }
+#stage { position:absolute; left:50%; top:50%; width:3840px; height:2160px;
+  transform:translate(-50%,-50%); transform-origin:center center; background:#000; }
+#frame { position:absolute; left:76.8px; top:54px; width:3686.4px; height:2052px; background:#060708; }
+#title { display:flex; justify-content:space-between; align-items:baseline;
+  color:#C0C0C0; font-size:96px; letter-spacing:.3em; padding:6px 8px 0 8px; height:118px; }
+#heads { display:flex; color:#7d8590; font-size:40px; letter-spacing:.3em; margin-top:26px; height:58px; }
+#heads .hgroup { flex:none; }
+#rows { margin-top:30px; }
+.row { display:flex; margin-bottom:18px; }
+.row:last-child { margin-bottom:0; }
+.tile { width:74px; height:140px; margin-right:8px; flex:none; position:relative;
+  border-radius:7px; background:#0b0c10; perspective:500px; }
+.tile:last-child { margin-right:0; }
+.spacer { width:42px; flex:none; }
+.half { position:absolute; left:0; width:74px; height:70px; overflow:hidden; }
+.half.top { top:0; background:linear-gradient(180deg,#1a1d23,#14161b); border-radius:7px 7px 0 0; }
+.half.bottom { top:70px; background:linear-gradient(180deg,#101216,#0b0c10); border-radius:0 0 7px 7px; }
+.glyphwrap { width:74px; height:140px; display:flex; align-items:center; justify-content:center; }
+.half.bottom .glyphwrap { transform:translateY(-70px); }
+.glyphwrap span { font-size:109.8px; line-height:1; display:block; }
+.dot { width:11px; height:11px; border-radius:50%; background:currentColor; }
+.flap { position:absolute; left:0; width:74px; height:70px; overflow:hidden; display:none; z-index:3; }
+.flap.fall { top:0; transform-origin:center bottom; background:linear-gradient(180deg,#1a1d23,#14161b); border-radius:7px 7px 0 0; }
+.flap.land { top:70px; transform-origin:center top; background:linear-gradient(180deg,#101216,#0b0c10); border-radius:0 0 7px 7px; }
+.flap.land .glyphwrap { transform:translateY(-70px); }
+.shadow { position:absolute; left:0; top:0; width:74px; height:140px; background:#000; opacity:0; z-index:2; pointer-events:none; }
+.hinge { position:absolute; left:0; top:69px; width:74px; height:2px; background:#000; z-index:4; }
+#tvline { display:flex; justify-content:space-between; align-items:center; margin-top:28px; height:72px; padding:0 8px; }
+#live { display:flex; align-items:center; gap:18px; color:#C0C0C0; font-size:44px; letter-spacing:.25em; }
+#live .dotlive { width:20px; height:20px; border-radius:50%; background:#d9534f; }
+#boardname { color:#7d8590; font-size:44px; letter-spacing:.25em; margin-left:34px; }
+#controls { display:flex; gap:20px; }
+#controls button { width:84px; height:84px; min-width:44px; min-height:44px; border-radius:12px;
+  border:2px solid #3a3f46; background:#101216; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+#controls button:focus-visible { outline:3px solid #c9ab72; }
+#controls button svg { width:46px; height:46px; }
+#controls button.off svg { opacity:.35; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="frame">
+    <div id="title"><div>THE ISLE &middot; DEPARTURES</div><div id="clock">--:--</div></div>
+    <div id="heads"></div>
+    <div id="rows"></div>
+    <div id="tvline">
+      <div style="display:flex; align-items:center;">
+        <div id="live"><div class="dotlive"></div><div>LIVE</div></div>
+        <div id="boardname">THE ISLE &middot; DEPARTURES</div>
+      </div>
+      <div id="controls">
+        <button id="btnReplay" type="button" aria-label="Replay" title="Replay">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#C0C0C0" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+        </button>
+        <button id="btnRev" type="button" aria-label="Full Revolution" title="Full Revolution">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#C0C0C0" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/><circle cx="12" cy="12" r="1.6" fill="#C0C0C0"/></svg>
+        </button>
+        <button id="btnFs" type="button" aria-label="Fullscreen" title="Fullscreen">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#C0C0C0" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+        </button>
+        <button id="btnSound" type="button" aria-label="Sound" title="Sound" aria-pressed="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#C0C0C0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="#C0C0C0"/><path d="M16 9c1.2 1 1.2 5 0 6M18.5 6.5c2.4 2.4 2.4 8.6 0 11"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+"use strict";
+/* Flight (F) Step 8 sample. Machinery re-implemented from SPEC.md.
+   Ring (SPEC 5.1): blank, digits first (single-source order, flagged), letters, full stop, hyphen, apostrophe. */
+const RING = [" ", "0","1","2","3","4","5","6","7","8","9",
+  "A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z",
+  ".", "-", "'"];
+const DOT = "\u0001"; /* sentinel: the low-dot separator tile (SPEC 5.1) */
+const COLS = [5, 14, 8, 12, 4];
+const HEADS = ["TIME", "DESTINATION", "FLIGHT", "REMARKS", "GATE"];
+const ROW_COLORS = { "ON TIME":"#f0e8d5", "BOARDING":"#46936a", "DELAYED":"#d9534f",
+  "CANCELLED":"#d9534f", "FINAL CALL":"#c9ab72", "DEPARTED":"#97938a",
+  "EXPECTED":"#f0e8d5", "LANDED":"#97938a" };
+const MSG_COLOR = "#c9ab72";
+const REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* Seed (SPEC 9.1): B's nine flights, headed by IS 808 to THE ISLE at gate 7.
+   Destinations, flight numbers and gates are the seed's exactly. How the
+   simulation day maps the seed's clock times onto a viewing day is not
+   settled in the spec; for the sample the flights are anchored to the
+   viewing clock at offsets chosen so the ladder (SPEC 9.2) shows its
+   states (BOARDING, FINAL CALL, DEPARTED, DELAYED, ON TIME). */
+const now0 = Date.now();
+const SEED = [
+  { off:  25, dest:"THE ISLE",  flight:"IS 808",  gate:"7"  },
+  { off:  10, dest:"MIAMI",     flight:"AA 2241", gate:"C3" },
+  { off:  -5, dest:"HONOLULU",  flight:"HA 51",   gate:"12" },
+  { off:  95, dest:"BORA BORA", flight:"VT 442",  gate:"4"  },
+  { off: 150, dest:"PHUKET",    flight:"TG 910",  gate:"9"  },
+  { off: 210, dest:"SINGAPORE", flight:"SQ 25",   gate:"21" },
+  { off: 130, dest:"LONDON",    flight:"BA 117",  gate:"15", delayed:true },
+  { off: 300, dest:"TOKYO",     flight:"NH 105",  gate:"18" },
+  { off: 390, dest:"SYDNEY",    flight:"QF 8",    gate:"11" }
+];
+const flights = SEED.map(s => ({ dest:s.dest, flight:s.flight, gate:s.gate,
+  delayed:!!s.delayed, dep: now0 + s.off*60000, remark:"" }));
+
+const MESSAGES = [
+  { start: 12, text: "WELCOME TO THE ISLE" },
+  { start: 3,  text: "PLEASE HAVE BOARDING PASSES READY" }
+];
+let msgIndex = 0;
+
+/* ---------- tile construction (SPEC 3.3: six parts) ---------- */
+function hash01(n){ const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+function glyphHTML(ch, color){
+  if (ch === DOT) return '<div class="dot" style="color:' + color + '; transform:translateY(38px)"></div>';
+  if (ch === " ") return "<span></span>";
+  return '<span style="color:' + color + '">' + (ch === "'" ? "&#8217;" : ch) + "</span>";
+}
+function halfEl(kind, ch, color){
+  const d = document.createElement("div");
+  d.className = "half " + kind;
+  d.innerHTML = '<div class="glyphwrap">' + glyphHTML(ch, color) + "</div>";
+  if (kind === "top") { /* dot lives in the lower half only */
+    if (ch === DOT) d.querySelector(".glyphwrap").innerHTML = "<span></span>";
+  }
+  return d;
+}
+class Tile {
+  constructor(row, col){
+    this.row = row; this.col = col; this.cur = " ";
+    const seed = row * 97 + col * 13 + 7;                 /* SPEC 3.3 tilt seed */
+    this.tilt = (hash01(seed) - 0.5) * 0.5;
+    this.rate = 0.96 + hash01(seed + 1000) * 0.08;        /* SPEC 6.2 */
+    this.jitter = Math.floor(hash01(seed + 2000) * 21);   /* SPEC 6.2 */
+    this.busy = false;
+    const el = document.createElement("div");
+    el.className = "tile";
+    el.style.transform = "rotate(" + this.tilt.toFixed(3) + "deg)";
+    this.topHalf = halfEl("top", " ", "#f0e8d5");
+    this.botHalf = halfEl("bottom", " ", "#f0e8d5");
+    this.flapFall = document.createElement("div"); this.flapFall.className = "flap fall";
+    this.flapLand = document.createElement("div"); this.flapLand.className = "flap land";
+    this.shadow = document.createElement("div"); this.shadow.className = "shadow";
+    const hinge = document.createElement("div"); hinge.className = "hinge";
+    el.append(this.topHalf, this.botHalf, this.shadow, this.flapFall, this.flapLand, hinge);
+    this.el = el; this.color = "#f0e8d5";
+  }
+  setHalves(ch, color){
+    this.color = color;
+    this.topHalf.innerHTML = '<div class="glyphwrap">' + glyphHTML(ch === DOT ? " " : ch, color) + "</div>";
+    this.botHalf.innerHTML = '<div class="glyphwrap">' + glyphHTML(ch, color) + "</div>";
+    this.cur = ch;
+  }
+  setInstant(ch, color){ this.setHalves(ch, color); }
+}
+const rowsEl = document.getElementById("rows");
+const headsEl = document.getElementById("heads");
+COLS.forEach((w, i) => {
+  const h = document.createElement("div"); h.className = "hgroup";
+  h.style.width = (w * 74 + (w - 1) * 8) + "px"; h.textContent = HEADS[i];
+  headsEl.appendChild(h);
+  if (i < COLS.length - 1){ const s = document.createElement("div"); s.className = "spacer"; headsEl.appendChild(s); }
+});
+const board = []; /* 11 rows x 43 tiles */
+for (let r = 0; r < 11; r++){
+  const rowEl = document.createElement("div"); rowEl.className = "row";
+  const tiles = [];
+  let c = 0;
+  COLS.forEach((w, gi) => {
+    for (let k = 0; k < w; k++){ const t = new Tile(r, c++); tiles.push(t); rowEl.appendChild(t.el); }
+    if (gi < COLS.length - 1){ const s = document.createElement("div"); s.className = "spacer"; rowEl.appendChild(s); }
+  });
+  board.push(tiles); rowsEl.appendChild(rowEl);
+}
+
+/* ---------- probe for measurement (VM verification only) ---------- */
+const probe = { active: 0, motionAt: null, settleAt: null,
+  reset(){ this.motionAt = null; this.settleAt = null; } };
+window.__probe = probe;
+window.__boardState = function(){
+  return board.map(row => row.map(t => t.cur === DOT ? "·" : t.cur).join(""));
+};
+
+/* ---------- sound (SPEC 7, in miniature) ---------- */
+const Sound = {
+  ctx: null, master: null, clackBus: null, muted: false, ready: false,
+  buffers: {}, activeVoices: 0, lastOnset: 0,
+  STEP_FILES: [], FLAP_FILES: [],
+  init(){
+    if (this.ctx) return;
+    try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); }
+    catch(e){ return; }
+    const ctx = this.ctx;
+    this.master = ctx.createGain(); this.master.gain.value = 1;
+    const glue = ctx.createDynamicsCompressor();          /* SPEC 7.1 glue compressor */
+    glue.threshold.value = -18; glue.ratio.value = 2; glue.knee.value = 12;
+    const limiter = ctx.createDynamicsCompressor();       /* SPEC 7.1 limiter, -1.5 dB class */
+    limiter.threshold.value = -1.5; limiter.ratio.value = 20; limiter.attack.value = 0.002; limiter.release.value = 0.1;
+    this.master.connect(glue); glue.connect(limiter); limiter.connect(ctx.destination);
+    this.clackBus = ctx.createGain();
+    const hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 75; hp.Q.value = 0.4;
+    this.clackBus.connect(hp); hp.connect(this.master);
+    const conv = ctx.createConvolver(); conv.buffer = this.makeIR(0.35, 2.6);   /* SPEC 7.1 small room */
+    const wet = ctx.createGain(); wet.gain.value = Math.pow(10, -23 / 20);      /* about -23 dB */
+    const wetLP = ctx.createBiquadFilter(); wetLP.type = "lowpass"; wetLP.frequency.value = 3800;
+    this.clackBus.connect(conv); conv.connect(wetLP); wetLP.connect(wet); wet.connect(this.master);
+    for (let i = 0; i <= 63; i += 3) this.STEP_FILES.push("step-" + String(i).padStart(2, "0"));
+    for (let i = 0; i < 4; i++) this.FLAP_FILES.push("flap-0" + i);
+    const loads = [];
+    this.STEP_FILES.forEach(n => loads.push(this.load("assets/audio/pragotron/" + n + ".mp3", n)));
+    this.FLAP_FILES.forEach(n => loads.push(this.load("assets/audio/pragotron/" + n + ".mp3", n)));
+    loads.push(this.load("assets/audio/pragotron/run.mp3", "run"));
+    loads.push(this.load("assets/audio/signal-bingbong.mp3", "signal"));
+    loads.push(this.load("assets/audio/the-isle-boarding--isabella.mp3", "isabella"));
+    Promise.all(loads).then(() => { this.ready = true; });
+  },
+  makeIR(seconds, exponent){
+    const ctx = this.ctx, len = Math.floor(ctx.sampleRate * seconds);
+    const buf = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let ch = 0; ch < 2; ch++){ const d = buf.getChannelData(ch);
+      for (let s = 0; s < len; s++) d[s] = (Math.random() * 2 - 1) * Math.pow(1 - s / len, exponent); }
+    return buf;
+  },
+  load(url, key){
+    return fetch(url).then(r => r.arrayBuffer()).then(ab => this.ctx.decodeAudioData(ab))
+      .then(b => { this.buffers[key] = b; }).catch(() => {});
+  },
+  panFor(col){ return -0.3675 + (0.7 / 40) * col; },       /* SPEC 7.3 as amended */
+  voice(col, buffer, when, gain, lpFreq, rate){
+    if (!buffer || !this.ctx) return null;
+    const ctx = this.ctx, t = Math.max(when, ctx.currentTime);
+    const src = ctx.createBufferSource(); src.buffer = buffer; src.playbackRate.value = rate || 1;
+    const lp = ctx.createBiquadFilter(); lp.type = "lowpass";   /* wandering per-voice low-pass */
+    lp.frequency.setValueAtTime(lpFreq || (2500 + Math.random() * 3000), t);
+    lp.frequency.linearRampToValueAtTime(1800 + Math.random() * 2200, t + 0.09);
+    const g = ctx.createGain(); g.gain.value = gain;
+    const pan = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+    src.connect(lp); lp.connect(g);
+    if (pan){ pan.pan.value = this.panFor(col); g.connect(pan); pan.connect(this.clackBus); }
+    else g.connect(this.clackBus);
+    this.activeVoices++;
+    src.onended = () => { this.activeVoices--; };
+    src.start(t);
+    return src;
+  },
+  onsetOK(){
+    if (!this.ctx || this.ctx.state !== "running" || this.muted || REDUCED) return false;
+    if (this.activeVoices >= 10) return false;                       /* SPEC 7.5 cap */
+    const now = performance.now();
+    if (now - this.lastOnset < 25) return false;                     /* SPEC 7.5 spacing */
+    this.lastOnset = now; return true;
+  },
+  stepSound(col){
+    if (!this.onsetOK() || !this.ready) return;
+    const name = this.STEP_FILES[Math.floor(Math.random() * this.STEP_FILES.length)];
+    this.voice(col, this.buffers[name], this.ctx.currentTime, 0.5 + Math.random() * 0.2, 0, 0.97 + Math.random() * 0.06);
+  },
+  landingSound(col){                                                 /* SPEC 7.4 three layers */
+    if (!this.onsetOK() || !this.ready) return;
+    const ctx = this.ctx, t = ctx.currentTime;
+    const flap = this.FLAP_FILES[Math.floor(Math.random() * this.FLAP_FILES.length)];
+    const stepA = this.STEP_FILES[Math.floor(Math.random() * this.STEP_FILES.length)];
+    const stepB = this.STEP_FILES[Math.floor(Math.random() * this.STEP_FILES.length)];
+    this.voice(col, this.buffers[flap], t, 0.85, 5200, 1);            /* attack */
+    this.voice(col, this.buffers[stepA], t + 0.008, 0.6, 3600, 1);    /* body */
+    this.voice(col, this.buffers[stepB], t + 0.03, 0.26, 1000, 1);    /* resonance */
+  },
+  runSound(col){
+    if (!this.ctx || this.ctx.state !== "running" || this.muted || !this.ready) return null;
+    if (this.activeVoices >= 10) return null;
+    const src = this.voice(col, this.buffers["run"], this.ctx.currentTime, 0.3, 3000, 1);
+    return src;
+  },
+  announcement(){
+    if (!this.ctx || !this.ready) return;
+    const ctx = this.ctx;
+    if (ctx.state !== "running"){ ctx.resume(); }
+    const sig = ctx.createBufferSource(); sig.buffer = this.buffers["signal"];
+    const sg = ctx.createGain(); sg.gain.value = 0.9;
+    sig.connect(sg); sg.connect(this.master);
+    const t0 = ctx.currentTime + 0.05;
+    sig.start(t0);
+    const voiceAt = t0 + (this.buffers["signal"] ? this.buffers["signal"].duration : 2.16) + 0.45;
+    const src = ctx.createBufferSource(); src.buffer = this.buffers["isabella"];
+    const hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 280;   /* SPEC 8.5 */
+    const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 3400;
+    const dry = ctx.createGain(); dry.gain.value = 1;
+    src.connect(hp); hp.connect(lp); lp.connect(dry); dry.connect(this.master);
+    const conv = ctx.createConvolver(); conv.buffer = this.makeIR(2.8, 2.4);               /* SPEC 8.5 hall */
+    const wlp = ctx.createBiquadFilter(); wlp.type = "lowpass"; wlp.frequency.value = 2000;
+    const wet = ctx.createGain(); wet.gain.value = 0.22;
+    lp.connect(conv); conv.connect(wlp); wlp.connect(wet); wet.connect(this.master);
+    src.start(voiceAt);
+    /* No bed is part of the sample, so no ducking applies (SPEC 8.6 not engaged). */
+  }
+};
+
+/* ---------- flip machinery (SPEC 5 and 6) ---------- */
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function ringIdx(ch){ return RING.indexOf(ch); }
+function stepDistance(from, to){
+  if (to === DOT) return from === DOT ? 0 : 1;
+  if (from === DOT) from = " ";
+  let d = (ringIdx(to) - ringIdx(from)) % RING.length;
+  if (d < 0) d += RING.length;
+  return d;
+}
+function nextChar(ch){ return RING[(ringIdx(ch) + 1) % RING.length]; }
+
+async function flipStep(tile, newCh, isFinal, color){
+  const stepMs = 85 / tile.rate;                       /* SPEC 6.6, per-tile rate 6.2 */
+  const oldCh = tile.cur;
+  if (REDUCED){ tile.setInstant(newCh, color); return; }
+  const fall = tile.flapFall, land = tile.flapLand;
+  fall.innerHTML = '<div class="glyphwrap">' + glyphHTML(oldCh === DOT ? " " : oldCh, color) + "</div>";
+  fall.style.display = "block";
+  tile.topHalf.innerHTML = '<div class="glyphwrap">' + glyphHTML(newCh === DOT ? " " : newCh, color) + "</div>";
+  const p1 = stepMs * 0.53, p2 = stepMs * 0.47 + (isFinal ? 130 : 0);   /* SPEC 6.1, 5.3 */
+  const a1 = fall.animate([
+    { transform: "rotateX(0deg)", filter: "brightness(1)" },
+    { transform: "rotateX(-90deg)", filter: "brightness(0.5)" }
+  ], { duration: p1, easing: "cubic-bezier(0.45,0,1,1)", fill: "forwards" });
+  tile.shadow.animate([
+    { opacity: 0 }, { opacity: 0.38, offset: 0.5 }, { opacity: 0 }
+  ], { duration: p1 + p2, easing: "ease-in-out" });
+  try { await a1.finished; } catch(e){}
+  fall.style.display = "none"; a1.cancel();
+  land.innerHTML = '<div class="glyphwrap">' + glyphHTML(newCh, color) + "</div>";
+  land.style.display = "block";
+  const frames = isFinal ? [
+    { transform: "rotateX(90deg)" },
+    { transform: "rotateX(-4deg)", offset: 0.55 },
+    { transform: "rotateX(1.4deg)", offset: 0.75 },
+    { transform: "rotateX(-0.6deg)", offset: 0.9 },
+    { transform: "rotateX(0deg)" }
+  ] : [
+    { transform: "rotateX(90deg)" },
+    { transform: "rotateX(0deg)" }
+  ];
+  const a2 = land.animate(frames, { duration: p2, easing: isFinal ? "ease-out" : "cubic-bezier(0.3,0.7,0.4,1)", fill: "forwards" });
+  try { await a2.finished; } catch(e){}
+  land.style.display = "none"; a2.cancel();
+  tile.setHalves(newCh, color);
+}
+
+async function travel(tile, target, color, opts){
+  opts = opts || {};
+  if (tile.busy){ tile.pending = { target, color, opts }; return; }
+  tile.busy = true; probe.active++;
+  if (probe.motionAt === null) probe.motionAt = performance.now();
+  let runSrc = null;
+  try {
+    if (tile.cur === DOT && target !== DOT) tile.cur = " ";   /* separator tile rests as blank off the ring */
+    let dist = (opts.forceDist != null) ? opts.forceDist : stepDistance(tile.cur, target);
+    if (dist === 0){ if (color !== tile.color) tile.setHalves(target, color); return; }
+    if (!REDUCED) await sleep(8);                             /* SPEC 6.3 hesitation */
+    const fast = dist > 24;                                   /* SPEC 6.4 */
+    if (fast) runSrc = Sound.runSound(tile.col);
+    let remaining = dist, stepNo = 0;
+    while (remaining > 0){
+      const isFinal = remaining === 1;
+      if (fast && remaining > 3 && !REDUCED){
+        tile.setHalves(nextChar(tile.cur), color);            /* static swap, 30 ms x rate */
+        remaining--; stepNo++;
+        await sleep(30 * tile.rate);
+        continue;
+      }
+      const nc = (target === DOT) ? DOT : nextChar(tile.cur);
+      if (isFinal) Sound.landingSound(tile.col);
+      else if (dist <= 6 || stepNo % 2 === 0) Sound.stepSound(tile.col);  /* SPEC 7.4 thinning */
+      await flipStep(tile, nc, isFinal, color);
+      remaining--; stepNo++;
+      if (remaining === 2 && !REDUCED) await sleep(12);       /* SPEC 6.3 ease-out */
+    }
+    if (runSrc){ try { runSrc.stop(); } catch(e){} }
+  } finally {
+    tile.busy = false; probe.active--; probe.settleAt = performance.now();
+    if (tile.pending){ const p = tile.pending; tile.pending = null; travel(tile, p.target, p.color, p.opts); }
+  }
+}
+
+function launchTile(tile, target, color, sweep){
+  const delay = sweep ? (30 * tile.col + 15 * tile.row + tile.jitter + (tile.row === 10 ? 120 : 0)) : tile.jitter;
+  if (REDUCED || delay <= 0) travel(tile, target, color);
+  else setTimeout(() => travel(tile, target, color), delay);
+}
+function setRow(rowIdx, chars, color, sweep){
+  board[rowIdx].forEach((tile, c) => launchTile(tile, chars[c], color, sweep));
+}
+
+/* ---------- content: ladder and rows (SPEC 9.2) ---------- */
+function ladderRemark(f, now){
+  if (f.cancelled) return "CANCELLED";
+  let mins = (f.dep - now) / 60000;
+  if (mins < -10) mins += 1440;                    /* rolls to the next day */
+  if (mins <= 0) return "DEPARTED";
+  if (mins <= 15) return "FINAL CALL";
+  if (mins <= 40) return "BOARDING";
+  return f.delayed ? "DELAYED" : "ON TIME";
+}
+function timeChars(dep){
+  const d = new Date(dep);
+  const hh = String(d.getHours()).padStart(2, "0"), mm = String(d.getMinutes()).padStart(2, "0");
+  return [hh[0], hh[1], DOT, mm[0], mm[1]];
+}
+function flightCells(f){
+  const cells = [];
+  cells.push(...timeChars(f.dep));
+  cells.push(...f.dest.padEnd(14, " ").split(""));
+  cells.push(...f.flight.padEnd(8, " ").split(""));
+  cells.push(...f.remark.padEnd(12, " ").split(""));
+  cells.push(...f.gate.padEnd(4, " ").split(""));
+  return cells;
+}
+function renderFlightRow(i, sweep){
+  const f = flights[i];
+  f.remark = ladderRemark(f, Date.now());
+  setRow(i, flightCells(f), ROW_COLORS[f.remark] || "#f0e8d5", sweep);
+}
+function messageCells(){
+  const cells = new Array(43).fill(" ");
+  const m = MESSAGES[msgIndex];
+  for (let k = 0; k < m.text.length && m.start + k < 43; k++) cells[m.start + k] = m.text[k];
+  return cells;
+}
+function renderBoard(sweep){
+  for (let i = 0; i < 9; i++) renderFlightRow(i, sweep);
+  setRow(9, new Array(43).fill(" "), "#f0e8d5", sweep);
+  setRow(10, messageCells(), MSG_COLOR, sweep);
+}
+
+/* remark tick: remarks computed on the tick, stored data never rewritten (SPEC 9.2) */
+setInterval(() => {
+  flights.forEach((f, i) => {
+    const r = ladderRemark(f, Date.now());
+    if (r !== f.remark){
+      f.remark = r;
+      const color = ROW_COLORS[r] || "#f0e8d5";
+      const cells = flightCells(f);
+      board[i].forEach((tile, c) => {
+        if (c >= 27 && c <= 38) launchTile(tile, cells[c], color, true);
+        else if (!tile.busy) tile.setHalves(tile.cur, color);
+      });
+    }
+  });
+}, 20000);
+
+/* clock (SPEC 3.5): printed colon, typeset text */
+function tickClock(){
+  const d = new Date();
+  document.getElementById("clock").textContent =
+    String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+}
+tickClock(); setInterval(tickClock, 1000);
+
+/* message rotation (SPEC 3.6): in order, wrapping, 12 s in the sample.
+   A turn is not launched over a turn still running: the row settles on each
+   line before the next turn begins, on any hardware. */
+setInterval(() => {
+  if (board[10].some(t => t.busy)) return;
+  msgIndex = (msgIndex + 1) % MESSAGES.length;
+  setRow(10, messageCells(), MSG_COLOR, true);
+}, 12000);
+
+/* ---------- television line controls (SPEC 3.5, 6.9) ---------- */
+function whenIdle(cb){
+  const iv = setInterval(() => { if (probe.active === 0){ clearInterval(iv); cb(); } }, 60);
+}
+document.getElementById("btnReplay").addEventListener("click", () => {
+  probe.reset();
+  for (let r = 0; r < 11; r++) setRow(r, new Array(43).fill(" "), board[r][0].color, true);
+  whenIdle(() => renderBoard(true));
+});
+document.getElementById("btnRev").addEventListener("click", () => {
+  probe.reset();
+  board.forEach(row => row.forEach(tile => {
+    setTimeout(() => travel(tile, tile.cur, tile.color, { forceDist: RING.length }), tile.jitter);
+  }));
+});
+document.getElementById("btnFs").addEventListener("click", () => {
+  if (document.fullscreenElement) document.exitFullscreen();
+  else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+});
+const btnSound = document.getElementById("btnSound");
+btnSound.addEventListener("click", () => {
+  Sound.init();
+  if (Sound.ctx && Sound.ctx.state === "suspended") Sound.ctx.resume();
+  Sound.muted = !Sound.muted;
+  if (Sound.master) Sound.master.gain.value = Sound.muted ? 0 : 1;
+  btnSound.classList.toggle("off", Sound.muted);
+  btnSound.setAttribute("aria-pressed", String(!Sound.muted));
+});
+
+/* ---------- stage scaling: fixed canvas, fit on black, never reflow (SPEC 2) ---------- */
+function fit(){
+  const s = Math.min(window.innerWidth / 3840, window.innerHeight / 2160);
+  document.getElementById("stage").style.transform = "translate(-50%,-50%) scale(" + s + ")";
+}
+window.addEventListener("resize", fit); fit();
+
+/* ---------- opening ---------- */
+Sound.init();
+window.addEventListener("pointerdown", () => {
+  if (Sound.ctx && Sound.ctx.state === "suspended") Sound.ctx.resume();
+}, { passive: true });
+let cascaded = false;
+function openBoard(){
+  if (cascaded) return; cascaded = true;
+  probe.reset();
+  renderBoard(true);
+}
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => setTimeout(openBoard, 60));
+else setTimeout(openBoard, 60);
+
+/* one announcement, about 20 s after load (sample slice of SPEC 8) */
+let announced = false;
+function fireAnnouncement(){
+  if (announced) return;
+  if (Sound.ctx && Sound.ctx.state === "running" && Sound.ready){
+    announced = true; Sound.announcement();
+  } else {
+    const iv = setInterval(() => {
+      if (Sound.ctx && Sound.ctx.state === "running" && Sound.ready){
+        clearInterval(iv); if (!announced){ announced = true; Sound.announcement(); }
+      }
+    }, 500);
+    setTimeout(() => clearInterval(iv), 120000);
+  }
+}
+setTimeout(fireAnnouncement, 20000);
+</script>
+</body>
+</html>
