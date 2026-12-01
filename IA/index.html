@@ -21,7 +21,6 @@ header .sub{color:#a9bccb;font-size:12.5px;margin-top:3px;white-space:nowrap}
 .switch .t1,.switch .t2{position:absolute;top:5px;font-size:11px;font-weight:700;color:#8fa6ba;width:57px;text-align:center}
 .switch .t1{left:0}.switch .t2{right:0}
 .switch .on{color:#10222f;z-index:2}
-#mode-note{font-size:12px;color:#a9bccb;white-space:nowrap;line-height:1.4}
 nav.tabs{display:flex;flex-wrap:nowrap;gap:2px;background:#d7dee5;padding:7px 12px 0;border-bottom:2px solid #10222f;overflow-x:auto}
 nav.tabs button{border:1px solid #b4c0cb;border-bottom:none;background:#f4f6f8;padding:8px 13px;font-size:13.5px;cursor:pointer;border-radius:6px 6px 0 0;white-space:nowrap;color:#24313d}
 nav.tabs button.active{background:#fff;font-weight:650;color:#10222f}
@@ -122,7 +121,7 @@ thead th{position:sticky;top:0;z-index:1}
 </style></head><body>
 <div class="topbar"><header>
 <div><h1 id="page-name">Consolidated Investment View</h1><div class="sub" id="hdr-sub">No data yet. Start on the Data tab.</div></div>
-<div class="modewrap"><span class="lights"><span class="light"><span class="ldot" id="light-quotes"></span>Live Quotes</span><span class="light"><span class="ldot" id="light-system"></span>System Data</span></span><span id="mode-note"></span><button class="btn2" id="refresh-btn" type="button">Update Prices</button></div>
+<div class="modewrap"><span class="lights"><span class="light"><span class="ldot" id="light-quotes"></span><span id="light-quotes-label">Live Quotes</span></span><span class="light"><span class="ldot" id="light-system"></span>System Data</span></span><button class="btn2" id="refresh-btn" type="button">Update Prices</button></div>
 </header>
 <div class="samplebar">IA &middot; Testing &middot; Schwab accounts from the PDFs, plus a test account &middot; Pricing: live price, previous close, or manual &middot; A missing price reads Not available</div>
 <nav class="tabs" id="tabs"></nav></div>
@@ -564,11 +563,8 @@ function renderLights(){
 function renderMode(){
  const psel=document.getElementById("pricing-sel"); if(psel) psel.value=S.priceMode;
  renderLights();
- const lastLive=Math.max(0,...Object.values(S.symbols).map(s=>s.liveAt||0));
- const note=document.getElementById("mode-note");
- if(S.priceMode==="manual"||!lastLive) note.textContent="";
- else { const srcs={}; Object.values(S.symbols).forEach(s=>{ if(s.liveSrc) srcs[s.liveSrc]=(srcs[s.liveSrc]||0)+1; }); const srcName=Object.keys(srcs).sort((a,b)=>srcs[b]-srcs[a])[0]||"";
-  note.innerHTML=(S.priceMode==="prevclose"?"Previous Close ":"Live ")+srcName+"<br>"+new Date(lastLive).toLocaleTimeString(); }
+ const lab=document.getElementById("light-quotes-label");
+ if(lab){ const srcs={}; Object.values(S.symbols).forEach(si=>{ if(si.liveSrc) srcs[si.liveSrc]=(srcs[si.liveSrc]||0)+1; }); const srcName=Object.keys(srcs).sort((a,b)=>srcs[b]-srcs[a])[0]||((S.source==="alpaca")?"Alpaca":"CNBC"); lab.textContent=(S.priceMode==="prevclose"?"Previous Close ":"Live ")+srcName; }
 }
 function applyName(){ const n=(S.pageName||"").trim(); document.getElementById("page-name").textContent=n||"Consolidated Investment View"; document.title=n||"Consolidated Investment View"; }
 function renderHeader(){ applyName();
@@ -581,7 +577,7 @@ function renderAll(tab){
  renderOverview(); renderHoldings(); renderLots(); renderAccounts(); renderAllocation(); renderGains(); renderVerify(); renderData(); renderSettings();
  if(tab){ const b=[...document.querySelectorAll("nav.tabs button")].find(x=>x.textContent===TABS.find(t=>t[0]===tab)[1]); if(b)show(tab,b); }
 }
-document.getElementById("refresh-btn").onclick=()=>{ const n=document.getElementById("mode-note"); if(n) n.textContent="Updating prices..."; updateLivePrices(true); };
+document.getElementById("refresh-btn").onclick=()=>{ updateLivePrices(true); };
 renderAll();
 setInterval(renderLights,30000);
 try{ const t=localStorage.getItem("ia_active_tab"); if(t&&t!=="overview"&&TABS.some(x=>x[0]===t)){ const b=[...document.querySelectorAll("nav.tabs button")].find(x=>x.textContent===TABS.find(x=>x[0]===t)[1]); if(b)show(t,b); } }catch(e){}
