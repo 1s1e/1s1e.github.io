@@ -381,10 +381,10 @@ function renderGains(){
  let h='<div class="cards"><div class="card"><div class="k">Short Term</div><div class="v">'+gNA(C.totals.st)+'</div><div class="s">Held one year or less</div></div>'
  +'<div class="card"><div class="k">Long Term</div><div class="v">'+gNA(C.totals.lt)+'</div><div class="s">Held more than one year</div></div>'
  +'<div class="card"><div class="k">Total</div><div class="v">'+gNA(C.totals.gain)+'</div><div class="s">Computed lot by lot</div></div></div>';
- h+='<div class="panel"><h2>By Holding</h2>'+tbl('<!--W:10,24,22,22,22--><th>Symbol</th><th>Name</th>'+thNum("Short Term")+thNum("Long Term")+thNum("Total"),
-  C.holdings.map(x=>'<tr><td><b>'+esc(x.symbol)+'</b></td><td>'+esc(x.name)+'</td><td class="num">'+gNA(x.st)+'</td><td class="num">'+gNA(x.lt)+'</td><td class="num">'+gNA(x.gain)+'</td></tr>').join(""))+'</div>';
  h+='<div class="panel"><h2>By Account</h2>'+tbl('<!--W:34,22,22,22--><th>Account</th>'+thNum("Short Term")+thNum("Long Term")+thNum("Total"),
   C.byAcct.map(a=>'<tr><td><b>'+esc(a.name)+'</b></td><td class="num">'+gNA(a.st)+'</td><td class="num">'+gNA(a.lt)+'</td><td class="num">'+gNA(a.gain)+'</td></tr>').join(""))+'</div>';
+ h+='<div class="panel"><h2>By Holding</h2>'+tbl('<!--W:10,24,22,22,22--><th>Symbol</th><th>Name</th>'+thNum("Short Term")+thNum("Long Term")+thNum("Total"),
+  C.holdings.map(x=>'<tr><td><b>'+esc(x.symbol)+'</b></td><td>'+esc(x.name)+'</td><td class="num">'+gNA(x.st)+'</td><td class="num">'+gNA(x.lt)+'</td><td class="num">'+gNA(x.gain)+'</td></tr>').join(""))+'</div>';
  el.innerHTML=h;
 }
 function notRecognized(){ if(!S.lastMiss||S.lastMiss.src!==(S.source||"cnbc")) return []; const used=new Set(S.lots.map(l=>l.symbol)); return (S.lastMiss.syms||[]).filter(s=>used.has(s)); }
