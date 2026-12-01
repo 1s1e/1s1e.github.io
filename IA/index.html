@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Investment Analysis</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:#1c2733;background:#eceff2;font-size:14px}
+header{background:#10222f;color:#fff;padding:14px 22px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+header h1{margin:0;font-size:19px;font-weight:650;letter-spacing:.2px;white-space:nowrap}
+header .sub{color:#a9bccb;font-size:12.5px;margin-top:3px;white-space:nowrap}
+.samplebar{background:#f2c230;color:#241d00;padding:7px 22px;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.modewrap{display:flex;align-items:center;gap:10px}
+.modewrap .lbl{font-size:12px;color:#a9bccb;text-transform:uppercase;letter-spacing:.6px}
+.switch{position:relative;width:118px;height:28px;background:#0a1826;border:1px solid #33506b;border-radius:14px;cursor:pointer;flex:none}
+.switch .knob{position:absolute;top:2px;left:2px;width:55px;height:22px;background:#f2c230;border-radius:11px;transition:left .15s}
+.switch.manual .knob{left:59px}
+.switch .t1,.switch .t2{position:absolute;top:5px;font-size:11px;font-weight:700;color:#8fa6ba;width:57px;text-align:center}
+.switch .t1{left:0}.switch .t2{right:0}
+.switch .on{color:#10222f;z-index:2}
+#mode-note{font-size:12px;color:#a9bccb;white-space:nowrap}
+nav.tabs{display:flex;flex-wrap:nowrap;gap:2px;background:#d7dee5;padding:7px 12px 0;border-bottom:2px solid #10222f;overflow-x:auto}
+nav.tabs button{border:1px solid #b4c0cb;border-bottom:none;background:#f4f6f8;padding:8px 13px;font-size:13.5px;cursor:pointer;border-radius:6px 6px 0 0;white-space:nowrap;color:#24313d}
+nav.tabs button.active{background:#fff;font-weight:650;color:#10222f}
+main{padding:16px 20px 40px;max-width:1320px;margin:0 auto}
+section{display:none} section.active{display:block}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:12px 0}
+.card{background:#fff;border:1px solid #ccd5dc;border-radius:6px;padding:12px 14px}
+.card .k{font-size:11px;text-transform:uppercase;color:#64748b;letter-spacing:.6px;white-space:nowrap}
+.card .v{font-size:21px;font-weight:650;margin-top:4px;white-space:nowrap}
+.card .s{font-size:12px;color:#64748b;margin-top:2px;white-space:nowrap}
+.neg{color:#b42318}.pos{color:#137547}.na{color:#94a3b8}
+.panel{background:#fff;border:1px solid #ccd5dc;border-radius:6px;padding:14px 16px;margin:12px 0}
+.panel h2{margin:0 0 10px;font-size:15.5px;font-weight:650}
+.panel h3{margin:16px 0 8px;font-size:13.5px;font-weight:650}
+.tblwrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border-bottom:1px solid #e2e8f0;padding:6px 10px;white-space:nowrap;text-align:left;vertical-align:middle}
+thead th{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:#52657a;background:#f1f5f9;border-bottom:1px solid #cbd5e1}
+tbody tr:nth-child(even){background:#fafbfc}
+tbody tr:hover{background:#f1f5f9}
+td.num,th.num{text-align:right}
+td.num{font-variant-numeric:tabular-nums}
+tr.total td{font-weight:650;background:#eef2f6;border-top:2px solid #cbd5e1}
+.note{font-size:12.5px;color:#64748b;margin:8px 0 0}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px;align-items:center}
+.controls button{padding:6px 12px;border:1px solid #aeb9c4;background:#fff;border-radius:5px;cursor:pointer;font-size:13px;white-space:nowrap}
+.controls button.active{background:#10222f;color:#fff}
+.controls button.btn{background:#10222f;color:#fff;border-color:#10222f}
+.controls input{padding:6px 10px;border:1px solid #aeb9c4;border-radius:5px;font-size:13px;min-width:230px}
+input,select{font-size:13px;padding:6px 8px;border:1px solid #aeb9c4;border-radius:5px;background:#fff;color:#1c2733}
+.btn{padding:7px 14px;font-size:13px;cursor:pointer;background:#10222f;color:#fff;border:none;border-radius:5px;white-space:nowrap}
+.btn2{padding:5px 11px;font-size:12.5px;cursor:pointer;background:#fff;border:1px solid #aeb9c4;border-radius:5px;white-space:nowrap;color:#24313d}
+.subtabs{display:flex;flex-wrap:nowrap;gap:2px;margin:0 0 12px;border-bottom:2px solid #10222f;padding:0 4px;overflow-x:auto}
+.subtabs button{border:1px solid #b4c0cb;border-bottom:none;background:#eef2f6;padding:7px 14px;font-size:13.5px;cursor:pointer;border-radius:6px 6px 0 0;white-space:nowrap}
+.subtabs button.active{background:#10222f;color:#fff;font-weight:650}
+.pies{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:12px}
+canvas{max-width:100%;height:auto;display:block;margin:0 auto}
+.bars{margin:2px 0 6px}
+.brow{display:flex;align-items:center;gap:10px;padding:3px 0}
+.brow .bl{flex:0 0 150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px}
+.brow .bt{flex:1;background:#eef2f6;border-radius:3px;height:14px;overflow:hidden}
+.brow .bf{height:100%;background:#2e5a7d}
+.brow .bv{flex:0 0 118px;text-align:right;font-variant-numeric:tabular-nums;font-size:12.5px;white-space:nowrap}
+#asof-note{font-size:12px;color:#a9bccb;white-space:nowrap}
+.tblwrap{overflow:auto;max-height:64vh}
+thead th{position:sticky;top:0;z-index:1}
+.footnotes{max-width:1320px;margin:0 auto;padding:0 20px 34px;color:#52657a;font-size:12px;line-height:1.55}
+.footnotes p{margin:3px 0}
+.footnotes .fh{font-weight:650;color:#24313d;margin-bottom:5px}
+@media print{
+ header,nav.tabs,.samplebar,.controls,.subtabs{display:none}
+ main{padding:0;max-width:none}
+ section{display:none} section.active{display:block}
+ .tblwrap{max-height:none;overflow:visible}
+ thead{display:table-header-group}
+ .panel,.card{border-color:#999;break-inside:avoid}
+ body{background:#fff}
+ @page{margin:14mm;@bottom-center{content:"Page " counter(page) " of " counter(pages);font-size:10px;color:#666}}
+}
+.dot{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:7px;vertical-align:-1px}
+</style></head><body>
+<header>
+<div><h1>Consolidated Investment View</h1><div class="sub" id="hdr-sub">No data yet. Start on the Data tab.</div></div>
+<div class="modewrap"><label class="lbl" for="pricing-sel">Pricing</label><select id="pricing-sel"><option value="live">Live price</option><option value="prevclose">Previous close</option><option value="manual">Manual</option></select><span id="mode-note"></span><span id="asof-note"></span></div>
+</header>
+<div class="samplebar">IA &middot; TESTING &middot; Schwab accounts from the PDFs, plus a test account &middot; Pricing: live price, previous close, or manual &middot; A missing price reads Not available</div>
+<nav class="tabs" id="tabs"></nav>
+<main>
+<section id="tab-overview" class="active"></section>
+<section id="tab-holdings"></section>
+<section id="tab-lots"></section>
+<section id="tab-accounts"></section>
+<section id="tab-allocation"></section>
+<section id="tab-gains"></section>
+<section id="tab-verify"></section>
+<section id="tab-data"></section>
+<section id="tab-settings"></section>
+</main>
+<footer class="footnotes"><p class="fh">Notes</p>
+<p>1. Cost basis is quantity times purchase price, computed lot by lot from the lots entered on the Data tab. Totals are computed from unrounded values.</p>
+<p>2. Long term means held more than one year. A holding period of exactly one year is short term.</p>
+<p>3. Wash sales are not tracked by this page. A loss shown here may be disallowed in whole or in part under the wash sale rules.</p>
+<p>4. Figures on this page are for analysis only and are not tax advice. Verify all figures against custodian records and Form 1099-B before filing.</p>
+<p>5. Live prices and previous closes are fetched from Nasdaq. A value the active pricing basis does not hold reads Not available and is left out of market value and gain totals, and the page names it as left out.</p>
+</footer>
+<script type="application/json" id="bakedState">{"accounts": [{"id": 101, "name": "*365", "note": "From Schwab PDF Account_x365.pdf, report as of Nov 27, 2026."}, {"id": 102, "name": "*245*", "note": "From Schwab PDF Account_x245.pdf, report as of Nov 27, 2026. The account number printed inside the PDF reads *365; the label follows the filename."}, {"id": 103, "name": "*943", "note": "From Schwab PDF Account_x943.pdf, report as of Nov 30, 2026."}, {"id": 104, "name": "*323", "note": "From Schwab PDF Account_x323.pdf, report as of Nov 30, 2026."}, {"id": 105, "name": "*488", "note": "From Schwab PDF Account_x488.pdf, report as of Nov 30, 2026."}, {"id": 106, "name": "Test Account", "note": "Test account with sample holdings, added Dec 1, 2026. Delete any time."}], "lots": [{"id": 1001, "acct": 104, "symbol": "MU", "date": "2025-12-30", "qty": 27.0, "price": 295.63}, {"id": 1002, "acct": 104, "symbol": "MU", "date": "2026-04-15", "qty": 0.009, "price": 450.0}, {"id": 1003, "acct": 104, "symbol": "MU", "date": "2026-06-25", "qty": 6.2077, "price": 1227.4997}, {"id": 1004, "acct": 104, "symbol": "MU", "date": "2026-07-21", "qty": 0.0053, "price": 939.6226}, {"id": 1005, "acct": 104, "symbol": "MU", "date": "2026-10-29", "qty": 0.0053, "price": 939.6226}, {"id": 1006, "acct": 104, "symbol": "NVDA", "date": "2024-06-17", "qty": 60.0, "price": 131.85}, {"id": 1007, "acct": 102, "symbol": "AMAT", "date": "2026-10-07", "qty": 384.7832, "price": 519.7731}, {"id": 1008, "acct": 102, "symbol": "AMAT", "date": "2026-10-21", "qty": 244.8879, "price": 408.35}, {"id": 1009, "acct": 102, "symbol": "AMAT", "date": "2026-11-11", "qty": 247.7879, "price": 403.5708}, {"id": 1010, "acct": 102, "symbol": "LLY", "date": "2026-11-13", "qty": 138.9183, "price": 1439.695}, {"id": 1011, "acct": 102, "symbol": "MU", "date": "2026-11-05", "qty": 706.2294, "price": 759.5205}, {"id": 1012, "acct": 102, "symbol": "MU", "date": "2026-11-06", "qty": 71.8441, "price": 695.951}, {"id": 1013, "acct": 102, "symbol": "MU", "date": "2026-11-09", "qty": 135.2565, "price": 739.336}, {"id": 1014, "acct": 102, "symbol": "MU", "date": "2026-11-11", "qty": 258.2344, "price": 774.4899}, {"id": 1015, "acct": 102, "symbol": "MU", "date": "2026-11-11", "qty": 247.4742, "price": 808.165}, {"id": 1016, "acct": 102, "symbol": "SOFI", "date": "2025-10-28", "qty": 2000.0, "price": 29.795}, {"id": 1017, "acct": 102, "symbol": "SOFI", "date": "2026-10-14", "qty": 1417.6755, "price": 14.1076}, {"id": 1018, "acct": 102, "symbol": "SWOXX", "date": "2026-10-09", "qty": 60909.67, "price": 1.0}, {"id": 1019, "acct": 102, "symbol": "SWOXX", "date": "2026-10-30", "qty": 4171.83, "price": 1.0}, {"id": 1020, "acct": 102, "symbol": "SWOXX", "date": "2026-10-30", "qty": 567.76, "price": 1.0}, {"id": 1021, "acct": 102, "symbol": "SWOXX", "date": "2026-10-30", "qty": 673000.0, "price": 1.0}, {"id": 1022, "acct": 102, "symbol": "SWOXX", "date": "2026-11-05", "qty": 4800000.0, "price": 1.0}, {"id": 1023, "acct": 102, "symbol": "SWOXX", "date": "2026-11-10", "qty": 338000.0, "price": 1.0}, {"id": 1024, "acct": 102, "symbol": "SWOXX", "date": "2026-11-24", "qty": 820000.0, "price": 1.0}, {"id": 1025, "acct": 102, "symbol": "VRTX", "date": "2026-11-16", "qty": 367.3195, "price": 544.485}, {"id": 1026, "acct": 103, "symbol": "MU", "date": "2026-06-02", "qty": 105.7443, "price": 1040.2451}, {"id": 1027, "acct": 103, "symbol": "MU", "date": "2026-07-21", "qty": 0.0169, "price": 938.4615}, {"id": 1028, "acct": 103, "symbol": "MU", "date": "2026-10-29", "qty": 0.0167, "price": 949.7006}, {"id": 1029, "acct": 105, "symbol": "DRAM", "date": "2026-06-02", "qty": 298.049, "price": 68.7806}, {"id": 1030, "acct": 101, "symbol": "ALAB", "date": "2026-05-28", "qty": 431.1956, "price": 347.8699}, {"id": 1031, "acct": 101, "symbol": "ALAB", "date": "2026-11-06", "qty": 526.0405, "price": 190.0994}, {"id": 1032, "acct": 101, "symbol": "ALAB", "date": "2026-11-09", "qty": 227.5623, "price": 219.72}, {"id": 1033, "acct": 101, "symbol": "GEV", "date": "2026-07-13", "qty": 19.1763, "price": 1042.9525}, {"id": 1034, "acct": 101, "symbol": "GEV", "date": "2026-11-04", "qty": 60.4446, "price": 827.2028}, {"id": 1035, "acct": 101, "symbol": "GEV", "date": "2026-11-24", "qty": 0.0133, "price": 721.0526}, {"id": 1036, "acct": 101, "symbol": "GOOGL", "date": "2026-10-29", "qty": 355.8802, "price": 280.9934}, {"id": 1037, "acct": 101, "symbol": "GOOGL", "date": "2026-10-29", "qty": 700.1853, "price": 285.6387}, {"id": 1038, "acct": 101, "symbol": "KLAC", "date": "2026-07-13", "qty": 90.592, "price": 220.77}, {"id": 1039, "acct": 101, "symbol": "KLAC", "date": "2026-09-01", "qty": 0.1234, "price": 168.8817}, {"id": 1040, "acct": 101, "symbol": "MRVL", "date": "2026-11-12", "qty": 600.5414, "price": 166.5164}, {"id": 1041, "acct": 101, "symbol": "NVDA", "date": "2026-09-03", "qty": 879.7581, "price": 227.3352}, {"id": 1042, "acct": 101, "symbol": "NVDA", "date": "2026-10-01", "qty": 0.9529, "price": 230.8112}, {"id": 1043, "acct": 101, "symbol": "NVDA", "date": "2026-11-06", "qty": 519.3321, "price": 192.555}, {"id": 1044, "acct": 101, "symbol": "NVDA", "date": "2026-11-12", "qty": 1214.6978, "price": 164.65}, {"id": 1045, "acct": 101, "symbol": "ONTO", "date": "2026-07-13", "qty": 31.746, "price": 315.0}, {"id": 1046, "acct": 101, "symbol": "SNAXX", "date": "2026-04-30", "qty": 1.0, "price": 1.0}, {"id": 1047, "acct": 101, "symbol": "SNAXX", "date": "2026-05-29", "qty": 5283.72, "price": 1.0}, {"id": 1048, "acct": 101, "symbol": "SNAXX", "date": "2026-06-30", "qty": 15.76, "price": 1.0}, {"id": 1049, "acct": 101, "symbol": "SNAXX", "date": "2026-07-31", "qty": 17.43, "price": 1.0}, {"id": 1050, "acct": 101, "symbol": "SNAXX", "date": "2026-08-31", "qty": 15.45, "price": 1.0}, {"id": 1051, "acct": 101, "symbol": "SNAXX", "date": "2026-09-30", "qty": 16.46, "price": 1.0}, {"id": 1052, "acct": 101, "symbol": "SNAXX", "date": "2026-10-30", "qty": 18.18, "price": 1.0}, {"id": 1053, "acct": 101, "symbol": "SWOXX", "date": "2026-10-14", "qty": 1182675.05, "price": 1.0}, {"id": 1054, "acct": 101, "symbol": "SWOXX", "date": "2026-10-30", "qty": 10803.56, "price": 1.0}, {"id": 1055, "acct": 101, "symbol": "SWOXX", "date": "2026-10-30", "qty": 2458.66, "price": 1.0}, {"id": 1056, "acct": 101, "symbol": "SWOXX", "date": "2026-10-30", "qty": 296000.0, "price": 1.0}, {"id": 1057, "acct": 101, "symbol": "SWOXX", "date": "2026-11-05", "qty": 2900000.0, "price": 1.0}, {"id": 1058, "acct": 101, "symbol": "SWOXX", "date": "2026-11-10", "qty": 550000.0, "price": 1.0}, {"id": 1059, "acct": 101, "symbol": "SWOXX", "date": "2026-11-17", "qty": 1199000.0, "price": 1.0}, {"id": 1060, "acct": 101, "symbol": "SWOXX", "date": "2026-11-24", "qty": 605000.0, "price": 1.0}, {"id": 1061, "acct": 101, "symbol": "TSM", "date": "2026-11-10", "qty": 507.421, "price": 394.15}, {"id": 1062, "acct": 101, "symbol": "VOO", "date": "2026-03-10", "qty": 322.1148, "price": 626.6299}, {"id": 1063, "acct": 101, "symbol": "VOO", "date": "2026-04-17", "qty": 766.0, "price": 652.6134}, {"id": 1064, "acct": 101, "symbol": "VOO", "date": "2026-08-07", "qty": 228.2151, "price": 709.8565}, {"id": 1065, "acct": 101, "symbol": "VOO", "date": "2026-11-03", "qty": 288.811, "price": 692.4943}, {"id": 1066, "acct": 101, "symbol": "VOO", "date": "2026-11-04", "qty": 426.7183, "price": 703.0399}, {"id": 1067, "acct": 101, "symbol": "VOO", "date": "2026-11-04", "qty": 708.4352, "price": 705.7808}, {"id": 1068, "acct": 101, "symbol": "VOO", "date": "2026-11-04", "qty": 2839.9572, "price": 704.2359}, {"id": 1069, "acct": 101, "symbol": "VOO", "date": "2026-11-05", "qty": 433.4257, "price": 692.16}, {"id": 1070, "acct": 101, "symbol": "VOO", "date": "2026-11-05", "qty": 728.4817, "price": 686.359}, {"id": 1071, "acct": 101, "symbol": "VOO", "date": "2026-11-06", "qty": 739.459, "price": 676.17}, {"id": 1072, "acct": 101, "symbol": "VOO", "date": "2026-11-06", "qty": 338.0314, "price": 680.41}, {"id": 1073, "acct": 101, "symbol": "VOO", "date": "2026-11-06", "qty": 733.8803, "price": 681.31}, {"id": 1074, "acct": 101, "symbol": "VOO", "date": "2026-11-11", "qty": 714.5715, "price": 699.72}, {"id": 1075, "acct": 101, "symbol": "VOO", "date": "2026-11-17", "qty": 447.3606, "price": 670.5999}, {"id": 1076, "acct": 101, "symbol": "VOO", "date": "2026-11-20", "qty": 307.7325, "price": 649.915}, {"id": 1077, "acct": 106, "symbol": "AAPL", "date": "2024-03-12", "qty": 40, "price": 182.4}, {"id": 1078, "acct": 106, "symbol": "MSFT", "date": "2025-01-21", "qty": 25, "price": 388.1}, {"id": 1079, "acct": 106, "symbol": "AMZN", "date": "2023-08-03", "qty": 60, "price": 141.25}, {"id": 1080, "acct": 106, "symbol": "JPM", "date": "2024-06-17", "qty": 80, "price": 158.9}, {"id": 1081, "acct": 106, "symbol": "XOM", "date": "2022-11-29", "qty": 120, "price": 104.55}, {"id": 1082, "acct": 106, "symbol": "COST", "date": "2025-09-08", "qty": 15, "price": 692.3}], "symbols": {"MU": {"name": "Micron Technology Inc", "sector": "Semiconductors", "live": null, "liveAt": 0, "liveSrc": "", "manual": 690.46}, "NVDA": {"name": "NVIDIA Corporation", "sector": "Semiconductors", "live": null, "liveAt": 0, "liveSrc": "", "manual": 152.55}, "AMAT": {"name": "Applied Materials Inc", "sector": "Semiconductor Equipment", "live": null, "liveAt": 0, "liveSrc": "", "manual": 316.475}, "LLY": {"name": "Eli Lilly & Co", "sector": "Health Care", "live": null, "liveAt": 0, "liveSrc": "", "manual": 1392.335}, "SOFI": {"name": "SoFi Technologies Inc", "sector": "Financials", "live": null, "liveAt": 0, "liveSrc": "", "manual": 13.41}, "SWOXX": {"name": "Schwab Municipal Money Fund", "sector": "Cash & Money Funds", "live": null, "liveAt": 0, "liveSrc": "", "manual": 1.0}, "VRTX": {"name": "Vertex Pharmaceuticals Inc", "sector": "Health Care", "live": null, "liveAt": 0, "liveSrc": "", "manual": 533.65}, "DRAM": {"name": "Roundhill Memory ETF", "sector": "Information Technology", "live": null, "liveAt": 0, "liveSrc": "", "manual": 40.93}, "ALAB": {"name": "Astera Labs Inc", "sector": "Semiconductors", "live": null, "liveAt": 0, "liveSrc": "", "manual": 201.6}, "GEV": {"name": "GE Vernova LLC", "sector": "Industrials", "live": null, "liveAt": 0, "liveSrc": "", "manual": 735.885}, "GOOGL": {"name": "Alphabet Inc - Class A", "sector": "Communication Services", "live": null, "liveAt": 0, "liveSrc": "", "manual": 273.24}, "KLAC": {"name": "KLA Corporation", "sector": "Semiconductor Equipment", "live": null, "liveAt": 0, "liveSrc": "", "manual": 136.82}, "MRVL": {"name": "Marvell Technology Inc", "sector": "Semiconductors", "live": null, "liveAt": 0, "liveSrc": "", "manual": 137.02}, "ONTO": {"name": "Onto Innovation Inc", "sector": "Semiconductor Equipment", "live": null, "liveAt": 0, "liveSrc": "", "manual": 174.785}, "SNAXX": {"name": "Schwab Prime Advantage Money Fund", "sector": "Cash & Money Funds", "live": null, "liveAt": 0, "liveSrc": "", "manual": 1.0}, "TSM": {"name": "Taiwan Semiconductor Manufacturing", "sector": "Semiconductors", "live": null, "liveAt": 0, "liveSrc": "", "manual": 352.27}, "VOO": {"name": "Vanguard S&P 500 ETF", "sector": "Diversified ETF", "live": null, "liveAt": 0, "liveSrc": "", "manual": 667.63}, "AAPL": {"name": "Apple Inc", "sector": "Information Technology", "live": null, "liveAt": 0, "liveSrc": "", "manual": 268.5}, "MSFT": {"name": "Microsoft Corp", "sector": "Information Technology", "live": null, "liveAt": 0, "liveSrc": "", "manual": 512.75}, "AMZN": {"name": "Amazon.com Inc", "sector": "Consumer Discretionary", "live": null, "liveAt": 0, "liveSrc": "", "manual": 228.4}, "JPM": {"name": "JPMorgan Chase & Co", "sector": "Financials", "live": null, "liveAt": 0, "liveSrc": "", "manual": 271.3}, "XOM": {"name": "Exxon Mobil Corp", "sector": "Energy", "live": null, "liveAt": 0, "liveSrc": "", "manual": 118.65}, "COST": {"name": "Costco Wholesale Corp", "sector": "Consumer Staples", "live": null, "liveAt": 0, "liveSrc": "", "manual": 913.2}}, "priceMode": "prevclose"}</script>
+<script>
+const TABS=[["overview","Overview"],["holdings","Holdings"],["lots","Tax Lots"],["accounts","Accounts"],["allocation","Allocation"],["gains","Gains & Losses"],["verify","Data Verification"],["data","Data"],["settings","Settings"]];
+let S={accounts:[],lots:[],symbols:{},priceMode:"prevclose"};
+try{ const b=JSON.parse(document.getElementById("bakedState").textContent||"{}"); if(b&&typeof b==="object") S=Object.assign(S,b); }catch(e){}
+try{ const st=JSON.parse(localStorage.getItem("ia_system_v3")||"null"); if(st&&typeof st==="object"&&Array.isArray(st.accounts)) S=Object.assign(S,st); }catch(e){}
+if(!Array.isArray(S.accounts))S.accounts=[]; if(!Array.isArray(S.lots))S.lots=[]; if(!S.symbols||typeof S.symbols!=="object")S.symbols={}; if(!["live","prevclose","manual"].includes(S.priceMode))S.priceMode="prevclose";
+function save(){ try{ localStorage.setItem("ia_system_v3",JSON.stringify(S)); }catch(e){} }
+let _seq=1; function nid(){ return Date.now()*1000+(_seq++); }
+const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
+const fmt=n=>(n<0?"-$":"$")+Math.abs(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const num=n=>'<span class="'+(n<0?'neg':(n>0?'pos':''))+'">'+(n>0?"+":"")+fmt(n)+'</span>';
+const NA='<span class="na">Not available</span>';
+const mNA=v=>v==null?NA:fmt(v);
+const nNA=v=>v==null?NA:num(v);
+const pct=n=>n.toFixed(2)+"%";
+const pNA=v=>v==null?NA:pct(v);
+const qty4=n=>(+n).toLocaleString("en-US",{minimumFractionDigits:4,maximumFractionDigits:4});
+const px4=n=>"$"+(+n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:4});
+const DAY=86400000;
+function pDate(s){ const q=String(s).split("-"); return new Date(+q[0],+q[1]-1,+q[2]); }
+function fmtDate(s){ if(!s)return ""; const q=String(s).split("-"); if(q.length<3)return s; return ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][+q[1]-1]+" "+(+q[2])+", "+q[0]; }
+function todayD(){ const t=new Date(); return new Date(t.getFullYear(),t.getMonth(),t.getDate()); }
+function ltDateOf(s){ const d=pDate(s); const a=new Date(d.getFullYear()+1,d.getMonth(),d.getDate()); a.setDate(a.getDate()+1); return a; }
+function symInfo(sym){ return S.symbols[sym]||(S.symbols[sym]={name:"",sector:"Unclassified",live:null,liveAt:0,liveSrc:"",livePrev:null,manual:null,manualPrev:null}); }
+function effPrice(sym){ const si=S.symbols[sym]||{}; const v=S.priceMode==="live"?si.live:(S.priceMode==="prevclose"?si.livePrev:si.manual); return v==null?null:+v; }
+function effPrev(sym){ const si=S.symbols[sym]||{}; const v=S.priceMode==="live"?si.livePrev:(S.priceMode==="manual"?si.manualPrev:null); return v==null?null:+v; }
+function basisLabel(){ return S.priceMode==="live"?"Live price":(S.priceMode==="prevclose"?"Previous close":"Manual"); }
+let C=null;
+function compute(){
+ const today=todayD();
+ const lots=S.lots.map(l=>{
+  const cur=effPrice(l.symbol), prev=effPrev(l.symbol);
+  const cost=l.qty*l.price;
+  const market=cur==null?null:l.qty*cur;
+  const gain=market==null?null:market-cost;
+  const day=(cur!=null&&prev!=null)?l.qty*(cur-prev):null;
+  const ltd=ltDateOf(l.date); const isLT=today>=ltd;
+  return Object.assign({},l,{cost:cost,market:market,gain:gain,cur:cur,prev:prev,day:day,isLT:isLT,holding:isLT?"LT":"LT in "+Math.round((ltd-today)/DAY)+" days"});
+ });
+ const acctName=id=>{ const a=S.accounts.find(x=>x.id===id); return a?a.name:"(removed)"; };
+ const bySym={};
+ lots.forEach(l=>{
+  const b=bySym[l.symbol]||(bySym[l.symbol]={symbol:l.symbol,name:(S.symbols[l.symbol]||{}).name||l.symbol,sector:(S.symbols[l.symbol]||{}).sector||"Unclassified",qty:0,cost:0,market:null,gain:null,st:null,lt:null,day:null,lots:0,accounts:[],cur:l.cur,prev:l.prev});
+  b.qty+=l.qty; b.cost+=l.cost; b.lots++;
+  if(l.market!=null){ b.market=(b.market||0)+l.market; b.gain=(b.gain||0)+l.gain; if(l.isLT)b.lt=(b.lt||0)+l.gain; else b.st=(b.st||0)+l.gain; }
+  if(l.day!=null) b.day=(b.day||0)+l.day;
+  if(!b.accounts.includes(acctName(l.acct))) b.accounts.push(acctName(l.acct));
+ });
+ const holdings=Object.values(bySym).sort((a,b)=>(b.market||0)-(a.market||0));
+ holdings.forEach(x=>{ x.dayPct=(x.day!=null&&x.prev)?(x.cur-x.prev)/x.prev*100:null; });
+ const sumP=(ls,k)=>ls.some(l=>l[k]!=null)?ls.reduce((x,l)=>x+(l[k]||0),0):null;
+ const byAcct=S.accounts.map(a=>{ const ls=lots.filter(l=>l.acct===a.id);
+  return {id:a.id,name:a.name,note:a.note||"",lots:ls.length,holdings:new Set(ls.map(l=>l.symbol)).size,cost:ls.reduce((x,l)=>x+l.cost,0),market:sumP(ls,"market"),gain:sumP(ls,"gain"),st:sumP(ls.filter(l=>!l.isLT),"gain"),lt:sumP(ls.filter(l=>l.isLT),"gain"),day:sumP(ls,"day")}; });
+ const bySec={};
+ holdings.forEach(h=>{ if(h.market==null)return; const s=bySec[h.sector]||(bySec[h.sector]={sector:h.sector,market:0,cost:0,gain:0}); s.market+=h.market; s.cost+=h.cost; s.gain+=(h.gain||0); });
+ const priced=lots.filter(l=>l.market!=null);
+ const totals={cost:lots.reduce((x,l)=>x+l.cost,0),
+  market:priced.length?priced.reduce((x,l)=>x+l.market,0):null,
+  gain:priced.length?priced.reduce((x,l)=>x+l.gain,0):null,
+  st:priced.length?priced.filter(l=>!l.isLT).reduce((x,l)=>x+(l.gain||0),0):null,
+  lt:priced.length?priced.filter(l=>l.isLT).reduce((x,l)=>x+(l.gain||0),0):null,
+  day:lots.some(l=>l.day!=null)?lots.reduce((x,l)=>x+(l.day||0),0):null,
+  lots:lots.length,pricedLots:priced.length};
+ holdings.forEach(h=>h.pct=(totals.market&&h.market!=null)?h.market/totals.market*100:null);
+ const unpriced=[...new Set(lots.filter(l=>l.market==null).map(l=>l.symbol))].sort();
+ return {lots:lots,holdings:holdings,byAcct:byAcct,bySec:Object.values(bySec).sort((a,b)=>b.market-a.market),totals:totals,acctName:acctName,unpriced:unpriced};
+}
+const tabsEl=document.getElementById("tabs");
+TABS.forEach(([id,label],i)=>{ const b=document.createElement("button"); b.textContent=label; if(i===0)b.classList.add("active"); b.onclick=()=>show(id,b); tabsEl.appendChild(b); });
+function show(id,btn){ document.querySelectorAll("nav.tabs button").forEach(x=>x.classList.remove("active")); if(btn)btn.classList.add("active"); document.querySelectorAll("main section").forEach(s=>s.classList.remove("active")); document.getElementById("tab-"+id).classList.add("active"); if(id==="allocation")drawPies(); }
+function emptyNote(title){ return '<div class="panel"><h2>'+title+'</h2><p class="note">Nothing to show yet. Create an account and enter lots on the Data tab.</p></div>'; }
+function tbl(head,rows,totalRow){ return '<div class="tblwrap"><table><thead><tr>'+head+'</tr></thead><tbody>'+rows+(totalRow||"")+'</tbody></table></div>'; }
+function thNum(label){ return '<th class="num">'+label+'</th>'; }
+function renderOverview(){
+ const el=document.getElementById("tab-overview");
+ if(!C.totals.lots){ el.innerHTML=emptyNote("Overview"); return; }
+ const mode=basisLabel();
+ let h='<div class="cards">'
+ +'<div class="card"><div class="k">Market value</div><div class="v">'+mNA(C.totals.market)+'</div><div class="s">'+(S.priceMode==="prevclose"?"At previous close":mode+" prices")+'</div></div>'
+ +'<div class="card"><div class="k">Cost basis</div><div class="v">'+fmt(C.totals.cost)+'</div><div class="s">Quantity x purchase price</div></div>'
+ +'<div class="card"><div class="k">Unrealized gain / loss</div><div class="v">'+nNA(C.totals.gain)+'</div><div class="s">ST '+mNA(C.totals.st)+' &middot; LT '+mNA(C.totals.lt)+'</div></div>'
+ +'<div class="card"><div class="k">Day change</div><div class="v">'+nNA(C.totals.day)+'</div><div class="s">Against previous close</div></div></div>';
+ h+='<div class="panel"><h2>Accounts</h2>'+tbl('<th>Account</th>'+thNum("Holdings")+thNum("Lots")+thNum("Cost basis")+thNum("Market value")+thNum("Gain / loss")+thNum("Share"),
+  C.byAcct.map(a=>'<tr><td><b>'+esc(a.name)+'</b></td><td class="num">'+a.holdings+'</td><td class="num">'+a.lots+'</td><td class="num">'+fmt(a.cost)+'</td><td class="num">'+mNA(a.market)+'</td><td class="num">'+nNA(a.gain)+'</td><td class="num">'+((C.totals.market&&a.market!=null)?pct(a.market/C.totals.market*100):NA)+'</td></tr>').join(""),
+  '<tr class="total"><td>Total</td><td></td><td class="num">'+C.totals.lots+'</td><td class="num">'+fmt(C.totals.cost)+'</td><td class="num">'+mNA(C.totals.market)+'</td><td class="num">'+nNA(C.totals.gain)+'</td><td></td></tr>');
+ if(C.unpriced.length) h+='<p class="note">No price in the active basis for '+esc(C.unpriced.join(", "))+': those holdings read Not available and are outside the market value and gain totals.</p>';
+ h+='</div>';
+ const top=C.holdings.slice(0,5), worst=[...C.holdings].filter(x=>x.gain!=null).sort((a,b)=>a.gain-b.gain).slice(0,5);
+ h+='<div class="panel"><h2>Largest holdings</h2>'+tbl('<th>Symbol</th><th>Name</th><th>Sector</th>'+thNum("Market value")+thNum("Share")+thNum("Gain / loss")+thNum("Day change"),
+  top.map(x=>'<tr><td><b>'+esc(x.symbol)+'</b></td><td>'+esc(x.name)+'</td><td>'+esc(x.sector)+'</td><td class="num">'+mNA(x.market)+'</td><td class="num">'+pNA(x.pct)+'</td><td class="num">'+nNA(x.gain)+'</td><td class="num">'+nNA(x.day)+'</td></tr>').join(""))+'</div>';
+ h+='<div class="panel"><h2>Largest unrealized losses</h2>'+tbl('<th>Symbol</th><th>Name</th>'+thNum("Market value")+thNum("Gain / loss"),
+  worst.map(x=>'<tr><td><b>'+esc(x.symbol)+'</b></td><td>'+esc(x.name)+'</td><td class="num">'+mNA(x.market)+'</td><td class="num">'+nNA(x.gain)+'</td></tr>').join(""))+'</div>';
+ el.innerHTML=h;
+}
+let hView="combined", hSort="market", hDir=-1, hQuery="";
+function renderHoldings(){
+ const el=document.getElementById("tab-holdings");
+ if(!C.totals.lots){ el.innerHTML=emptyNote("Holdings"); return; }
+ let rows;
+ if(hView==="combined") rows=C.holdings.map(x=>({symbol:x.symbol,name:x.name,sector:x.sector,qty:x.qty,cost:x.cost,market:x.market,gain:x.gain,pct:x.pct,day:x.day,account:x.accounts.join(", ")}));
+ else { const acc={}; C.lots.forEach(l=>{ const k=l.symbol+"|"+l.acct; const b=acc[k]||(acc[k]={symbol:l.symbol,name:(S.symbols[l.symbol]||{}).name||l.symbol,sector:(S.symbols[l.symbol]||{}).sector||"Unclassified",qty:0,cost:0,market:null,gain:null,day:null,account:C.acctName(l.acct)}); b.qty+=l.qty; b.cost+=l.cost; if(l.market!=null){ b.market=(b.market||0)+l.market; b.gain=(b.gain||0)+l.gain; } if(l.day!=null)b.day=(b.day||0)+l.day; }); rows=Object.values(acc); rows.forEach(r=>r.pct=(C.totals.market&&r.market!=null)?r.market/C.totals.market*100:null); }
+ if(hQuery) rows=rows.filter(r=>(r.symbol+" "+r.name+" "+r.sector+" "+r.account).toLowerCase().includes(hQuery));
+ rows.sort((a,b)=>{ const av=a[hSort], bv=b[hSort]; if(av==null&&bv==null)return 0; if(av==null)return 1; if(bv==null)return -1; const d=(typeof av==="string")?String(av).localeCompare(String(bv)):(av-bv); return d*hDir; });
+ const cols=[["symbol","Symbol",0],["name","Name",0],["sector","Sector",0],["qty","Quantity",1],["cost","Cost basis",1],["market","Market value",1],["gain","Gain / loss",1],["day","Day change",1],["pct","Share",1],["account","Account",0]];
+ const head=cols.map(([k,l,n])=>'<th data-k="'+k+'" class="'+(n?"num":"")+'" style="cursor:pointer">'+l+(hSort===k?(hDir<0?" \u2193":" \u2191"):"")+'</th>').join("");
+ let h='<div class="panel"><h2>Holdings</h2><div class="controls"><button data-v="combined" class="'+(hView==="combined"?"active":"")+'">Combined</button><button data-v="account" class="'+(hView==="account"?"active":"")+'">By account</button><input id="h-q" type="search" placeholder="Search" value="'+esc(hQuery)+'"></div>';
+ h+=tbl(head, rows.map(r=>'<tr><td><b>'+esc(r.symbol)+'</b></td><td>'+esc(r.name)+'</td><td>'+esc(r.sector)+'</td><td class="num">'+qty4(r.qty)+'</td><td class="num">'+fmt(r.cost)+'</td><td class="num">'+mNA(r.market)+'</td><td class="num">'+nNA(r.gain)+'</td><td class="num">'+nNA(r.day)+'</td><td class="num">'+pNA(r.pct)+'</td><td>'+esc(r.account)+'</td></tr>').join(""),
+  '<tr class="total"><td colspan="4">Total</td><td class="num">'+fmt(C.totals.cost)+'</td><td class="num">'+mNA(C.totals.market)+'</td><td class="num">'+nNA(C.totals.gain)+'</td><td class="num">'+nNA(C.totals.day)+'</td><td></td><td></td></tr>');
+ h+='</div>'; el.innerHTML=h;
+ el.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{ hView=b.dataset.v; renderHoldings(); });
+ const q=el.querySelector("#h-q"); q.oninput=()=>{ hQuery=q.value.toLowerCase(); renderHoldings(); const nq=document.querySelector("#h-q"); nq.focus(); nq.setSelectionRange(nq.value.length,nq.value.length); };
+ el.querySelectorAll("th[data-k]").forEach(th=>th.onclick=()=>{ const k=th.dataset.k; if(hSort===k)hDir*=-1; else { hSort=k; hDir=1; } renderHoldings(); });
+}
+function renderLots(){
+ const el=document.getElementById("tab-lots");
+ if(!C.totals.lots){ el.innerHTML=emptyNote("Tax Lots"); return; }
+ const rows=[...C.lots].sort((a,b)=>a.date<b.date?-1:1);
+ el.innerHTML='<div class="panel"><h2>Tax lots &middot; '+rows.length+'</h2>'
+ +tbl('<th>Account</th><th>Symbol</th><th>Purchased</th><th>Holding</th>'+thNum("Quantity")+thNum("Price / share")+thNum("Cost basis")+thNum("Current price")+thNum("Market value")+thNum("Gain / loss")+'<th>Class</th>',
+  rows.map(l=>'<tr><td>'+esc(C.acctName(l.acct))+'</td><td><b>'+esc(l.symbol)+'</b></td><td>'+fmtDate(l.date)+'</td><td>'+l.holding+'</td><td class="num">'+qty4(l.qty)+'</td><td class="num">'+px4(l.price)+'</td><td class="num">'+fmt(l.cost)+'</td><td class="num">'+(l.cur==null?NA:px4(l.cur))+'</td><td class="num">'+mNA(l.market)+'</td><td class="num">'+nNA(l.gain)+'</td><td>'+(l.isLT?"Long term":"Short term")+'</td></tr>').join(""),
+  '<tr class="total"><td colspan="6">Total</td><td class="num">'+fmt(C.totals.cost)+'</td><td></td><td class="num">'+mNA(C.totals.market)+'</td><td class="num">'+nNA(C.totals.gain)+'</td><td></td></tr>')
+ +'</div>';
+}
+let acctSel="all";
+function renderAccounts(){
+ const el=document.getElementById("tab-accounts");
+ if(!S.accounts.length){ el.innerHTML=emptyNote("Accounts"); return; }
+ let h='<div class="subtabs" id="acct-subtabs"><button data-a="all" class="'+(acctSel==="all"?"active":"")+'">All Accounts</button>'+S.accounts.map(a=>'<button data-a="'+a.id+'" class="'+(String(acctSel)===String(a.id)?"active":"")+'">'+esc(a.name)+'</button>').join("")+'</div>';
+ const list=acctSel==="all"?S.accounts:S.accounts.filter(a=>String(a.id)===String(acctSel));
+ list.forEach(a=>{
+  const agg=C.byAcct.find(x=>x.id===a.id); const ls=C.lots.filter(l=>l.acct===a.id);
+  const syms={}; ls.forEach(l=>{ const b=syms[l.symbol]||(syms[l.symbol]={symbol:l.symbol,qty:0,cost:0,market:null,gain:null,lots:0}); b.qty+=l.qty; b.cost+=l.cost; if(l.market!=null){ b.market=(b.market||0)+l.market; b.gain=(b.gain||0)+l.gain; } b.lots++; });
+  h+='<div class="panel"><h2>'+esc(a.name)+'</h2>'
+  +tbl('<th>Symbol</th><th>Name</th>'+thNum("Quantity")+thNum("Lots")+thNum("Cost basis")+thNum("Market value")+thNum("Gain / loss"),
+   Object.values(syms).sort((x,y)=>(y.market||0)-(x.market||0)).map(b=>'<tr><td><b>'+esc(b.symbol)+'</b></td><td>'+esc((S.symbols[b.symbol]||{}).name||b.symbol)+'</td><td class="num">'+qty4(b.qty)+'</td><td class="num">'+b.lots+'</td><td class="num">'+fmt(b.cost)+'</td><td class="num">'+mNA(b.market)+'</td><td class="num">'+nNA(b.gain)+'</td></tr>').join(""),
+   '<tr class="total"><td colspan="4">Account total</td><td class="num">'+fmt(agg.cost)+'</td><td class="num">'+mNA(agg.market)+'</td><td class="num">'+nNA(agg.gain)+'</td></tr>')
+  +'<h3>Lots</h3>'
+  +tbl('<th>Symbol</th><th>Purchased</th><th>Holding</th>'+thNum("Quantity")+thNum("Price / share")+thNum("Cost basis")+thNum("Current price")+thNum("Market value")+thNum("Gain / loss"),
+   ls.map(l=>'<tr><td><b>'+esc(l.symbol)+'</b></td><td>'+fmtDate(l.date)+'</td><td>'+l.holding+'</td><td class="num">'+qty4(l.qty)+'</td><td class="num">'+px4(l.price)+'</td><td class="num">'+fmt(l.cost)+'</td><td class="num">'+(l.cur==null?NA:px4(l.cur))+'</td><td class="num">'+mNA(l.market)+'</td><td class="num">'+nNA(l.gain)+'</td></tr>').join(""))
+  +'</div>';
+ });
+ el.innerHTML=h;
+ el.querySelectorAll("#acct-subtabs button").forEach(b=>b.onclick=()=>{ acctSel=b.dataset.a==="all"?"all":(isNaN(+b.dataset.a)?b.dataset.a:+b.dataset.a); renderAccounts(); });
+}
+const COLORS=["#10222f","#c9a227","#2e7d5b","#7a4fa3","#b42318","#175cd3","#8a6d00","#5b7a99","#d2691e","#3f8f8a","#946b54","#6b8e23","#44546a","#a3b18a","#806000","#5f4b32","#8899aa"];
+function pie(id,rows){ const c=document.getElementById(id); if(!c)return; const ctx=c.getContext("2d"); const total=rows.reduce((a,r)=>a+r.market,0); if(!total)return; let ang=-Math.PI/2; rows.forEach((r,i)=>{ const sl=r.market/total*Math.PI*2; ctx.beginPath(); ctx.moveTo(170,170); ctx.arc(170,170,162,ang,ang+sl); ctx.closePath(); ctx.fillStyle=COLORS[i%COLORS.length]; ctx.fill(); ang+=sl; }); }
+function legend(rows,labelKey){ const total=rows.reduce((a,r)=>a+r.market,0); return tbl('<th>'+labelKey+'</th>'+thNum("Market value")+thNum("Share"), rows.map((r,i)=>'<tr><td><span class="dot" style="background:'+COLORS[i%COLORS.length]+'"></span>'+esc(r.name||r.sector)+'</td><td class="num">'+fmt(r.market)+'</td><td class="num">'+pct(total?r.market/total*100:0)+'</td></tr>').join("")); }
+function chartBlock(id,rows,label){
+ const total=rows.reduce((a,r)=>a+r.market,0);
+ if(rows.length<=6) return '<canvas id="'+id+'" width="340" height="340"></canvas>'+legend(rows,label);
+ const sorted=[...rows].sort((a,b)=>b.market-a.market); const max=sorted.length?sorted[0].market:0;
+ let b='<div class="bars">'+sorted.map(r=>'<div class="brow"><span class="bl">'+esc(r.name||r.sector)+'</span><span class="bt"><span class="bf" style="display:block;width:'+(max?Math.max(1.5,r.market/max*100):0)+'%"></span></span><span class="bv">'+fmt(r.market)+' &middot; '+pct(total?r.market/total*100:0)+'</span></div>').join("")+'</div>';
+ return b+legend(sorted,label);
+}
+function renderAllocation(){
+ const el=document.getElementById("tab-allocation");
+ if(!C.totals.lots){ el.innerHTML=emptyNote("Allocation"); return; }
+ const holdRows=C.holdings.filter(x=>x.market!=null), acctRows=C.byAcct.filter(a=>a.market!=null).map(a=>({name:a.name,market:a.market}));
+ let h='<div class="pies"><div class="panel"><h2>By sector</h2>'+chartBlock("pie-sector",C.bySec,"Sector")+'</div>'
+ +'<div class="panel"><h2>By holding</h2>'+chartBlock("pie-holding",holdRows.map(x=>({name:x.symbol,market:x.market})),"Holding")+'</div>'
+ +'<div class="panel"><h2>By account</h2>'+chartBlock("pie-account",acctRows,"Account")+'</div></div>';
+ if(C.unpriced.length) h+='<p class="note">Not in the charts, no price in the active basis: '+esc(C.unpriced.join(", "))+'</p>';
+ el.innerHTML=h;
+}
+function drawPies(){ if(!C||!C.totals.lots)return; pie("pie-sector",C.bySec); pie("pie-holding",C.holdings.filter(x=>x.market!=null)); pie("pie-account",C.byAcct.filter(a=>a.market!=null)); }
+function renderGains(){
+ const el=document.getElementById("tab-gains");
+ if(!C.totals.lots){ el.innerHTML=emptyNote("Gains & Losses"); return; }
+ let h='<div class="cards"><div class="card"><div class="k">Short term</div><div class="v">'+nNA(C.totals.st)+'</div><div class="s">Held one year or less</div></div>'
+ +'<div class="card"><div class="k">Long term</div><div class="v">'+nNA(C.totals.lt)+'</div><div class="s">Held more than one year</div></div>'
+ +'<div class="card"><div class="k">Total</div><div class="v">'+nNA(C.totals.gain)+'</div><div class="s">Computed lot by lot</div></div></div>';
+ h+='<div class="panel"><h2>By holding</h2>'+tbl('<th>Symbol</th><th>Name</th>'+thNum("Short term")+thNum("Long term")+thNum("Total"),
+  C.holdings.map(x=>'<tr><td><b>'+esc(x.symbol)+'</b></td><td>'+esc(x.name)+'</td><td class="num">'+nNA(x.st)+'</td><td class="num">'+nNA(x.lt)+'</td><td class="num">'+nNA(x.gain)+'</td></tr>').join(""))+'</div>';
+ h+='<div class="panel"><h2>By account</h2>'+tbl('<th>Account</th>'+thNum("Short term")+thNum("Long term")+thNum("Total"),
+  C.byAcct.map(a=>'<tr><td><b>'+esc(a.name)+'</b></td><td class="num">'+nNA(a.st)+'</td><td class="num">'+nNA(a.lt)+'</td><td class="num">'+nNA(a.gain)+'</td></tr>').join(""))+'</div>';
+ el.innerHTML=h;
+}
+function renderVerify(){
+ const el=document.getElementById("tab-verify");
+ if(!C.totals.lots){ el.innerHTML=emptyNote("Data Verification"); return; }
+ const dz=n=>Math.abs(n)<0.005?0:n;
+ const check=(title,rawCost,rawMarket,dispCost,dispMarket)=>{
+  const ok=Math.abs(rawCost-dispCost)<0.005&&Math.abs(rawMarket-dispMarket)<0.005;
+  return '<div class="panel"><h2>'+title+'</h2>'+tbl('<th>Check</th>'+thNum("Cost basis")+thNum("Market value"),
+   '<tr><td>Added up from the entered lots</td><td class="num">'+fmt(rawCost)+'</td><td class="num">'+mNA(rawMarket)+'</td></tr>'
+  +'<tr><td>As displayed on the rest of the page</td><td class="num">'+fmt(dispCost)+'</td><td class="num">'+mNA(dispMarket)+'</td></tr>'
+  +'<tr class="total"><td>Difference</td><td class="num">'+fmt(dz(rawCost-dispCost))+'</td><td class="num">'+(rawMarket==null||dispMarket==null?NA:fmt(dz(rawMarket-dispMarket)))+'</td></tr>')
+  +'<p class="note">'+(ok?"Matches, $0.00 difference.":"DIFFERENCE FOUND, see above.")+'</p></div>';
+ };
+ let rc=0,rm=null; S.lots.forEach(l=>{ const ep=effPrice(l.symbol); rc+=l.qty*l.price; if(ep!=null) rm=(rm||0)+l.qty*ep; });
+ let h=check("All accounts combined",rc,rm,C.totals.cost,C.totals.market);
+ S.accounts.forEach(a=>{ let c1=0,m1=null; S.lots.filter(l=>l.acct===a.id).forEach(l=>{ const ep=effPrice(l.symbol); c1+=l.qty*l.price; if(ep!=null)m1=(m1||0)+l.qty*ep; }); const agg=C.byAcct.find(x=>x.id===a.id); h+=check(esc(a.name),c1,m1,agg.cost,agg.market); });
+ h+='<div class="panel"><h2>Counts</h2>'+tbl('<th>Item</th>'+thNum("Count"),
+  '<tr><td>Accounts</td><td class="num">'+S.accounts.length+'</td></tr>'
+ +'<tr><td>Lots entered</td><td class="num">'+S.lots.length+'</td></tr>'
+ +'<tr><td>Lots priced in the active mode</td><td class="num">'+C.totals.pricedLots+'</td></tr>'
+ +'<tr><td>Pricing basis</td><td class="num">'+basisLabel()+'</td></tr>'
+ +'<tr><td>Symbols reading Not available</td><td class="num">'+(C.unpriced.length?esc(C.unpriced.join(", ")):"None")+'</td></tr>')+'</div>';
+ el.innerHTML=h;
+}
+const SECTORS=["Semiconductors","Semiconductor Equipment","Information Technology","Communication Services","Health Care","Financials","Industrials","Consumer Discretionary","Consumer Staples","Energy","Materials","Utilities","Real Estate","Cash & Money Funds","Diversified ETF","Unclassified"];
+let priceStatus="", editAcctId=null;
+function renderData(){
+ const el=document.getElementById("tab-data");
+ const symsUsed=[...new Set(S.lots.map(l=>l.symbol))].sort();
+ const acctRows=S.accounts.map(a=>{ const n=S.lots.filter(l=>l.acct===a.id).length;
+  if(editAcctId===a.id) return '<tr><td><input id="ed-name-'+a.id+'" type="text" value="'+esc(a.name)+'" style="width:170px"></td><td><input id="ed-note-'+a.id+'" type="text" value="'+esc(a.note||"")+'" style="width:420px"></td><td class="num">'+n+'</td><td><button class="btn2" data-saveacct="'+a.id+'">Save</button> <button class="btn2" data-canceledit="1">Cancel</button> <button class="btn2" data-delacct="'+a.id+'">Remove account</button></td></tr>';
+  return '<tr><td><b>'+esc(a.name)+'</b></td><td>'+esc(a.note||"")+'</td><td class="num">'+n+'</td><td><button class="btn2" data-editacct="'+a.id+'">Edit</button></td></tr>'; }).join("");
+ const lotRows=[...S.lots].sort((a,b)=>a.date<b.date?-1:1).map(l=>'<tr><td>'+esc(C.acctName(l.acct))+'</td><td><b>'+esc(l.symbol)+'</b></td><td>'+fmtDate(l.date)+'</td><td class="num">'+qty4(l.qty)+'</td><td class="num">'+px4(l.price)+'</td><td class="num">'+fmt(l.qty*l.price)+'</td><td><button class="btn2" data-dellot="'+l.id+'">Remove</button></td></tr>').join("");
+ const priceRows=symsUsed.map(s=>{ const si=symInfo(s); const ep=effPrice(s), pv=effPrev(s);
+  return '<tr><td><b>'+esc(s)+'</b></td><td><input data-symname="'+esc(s)+'" type="text" value="'+esc(si.name||"")+'" placeholder="Name" style="width:180px"></td>'
+  +'<td><select data-symsector="'+esc(s)+'">'+SECTORS.map(x=>'<option '+(si.sector===x?"selected":"")+'>'+x+'</option>').join("")+'</select></td>'
+  +'<td class="num">'+(si.live!=null?px4(si.live):NA)+'</td>'
+  +'<td class="num">'+(si.livePrev!=null?px4(si.livePrev):NA)+'</td>'
+  +'<td><input data-symmanual="'+esc(s)+'" type="number" step="any" value="'+(si.manual!=null?si.manual:"")+'" placeholder="Price" style="width:110px"></td>'
+  +'<td><input data-symprev="'+esc(s)+'" type="number" step="any" value="'+(si.manualPrev!=null?si.manualPrev:"")+'" placeholder="Prev close" style="width:110px"></td>'
+  +'<td class="num">'+(ep==null?NA:px4(ep))+'</td><td class="num">'+(pv==null?NA:px4(pv))+'</td></tr>'; }).join("");
+ el.innerHTML='<div class="panel"><h2>Accounts</h2>'
+ +tbl('<th>Account name</th><th>Description</th><th></th>',
+  '<tr><td><input id="d-acct-name" type="text" placeholder="For example: Joint Account" style="width:230px"></td><td><input id="d-acct-note" type="text" placeholder="For example: Schwab joint brokerage" style="width:340px"></td><td><button class="btn" id="d-acct-add">Add Account</button></td></tr>')
+ +(acctRows?tbl('<th>Account</th><th>Description</th>'+thNum("Lots")+'<th></th>',acctRows):"")
+ +'</div>'
+ +'<div class="panel"><h2>Enter a lot</h2>'
+ +tbl('<th>Account</th><th>Symbol</th><th>Date purchased</th><th>Quantity</th><th>Price per share</th><th></th>',
+  '<tr><td><select id="d-l-acct">'+S.accounts.map(a=>'<option value="'+a.id+'">'+esc(a.name)+'</option>').join("")+'</select></td>'
+ +'<td><input id="d-l-symbol" type="text" placeholder="VTI" style="width:90px"></td><td><input id="d-l-date" type="date"></td><td><input id="d-l-qty" type="number" step="any" style="width:120px"></td><td><input id="d-l-price" type="number" step="any" style="width:120px"></td><td><button class="btn" id="d-l-add">Save Lot</button></td></tr>')
+ +'<p class="note" id="d-l-msg"></p>'
+ +(lotRows?'<h3>Lots entered</h3>'+tbl('<th>Account</th><th>Symbol</th><th>Purchased</th>'+thNum("Quantity")+thNum("Price / share")+thNum("Cost basis")+'<th></th>',lotRows):"")
+ +'</div>'
+ +'<div class="panel"><h2>Prices</h2><div class="controls"><button class="btn" id="d-prices-update">Update Live Prices</button><span class="note" id="d-prices-status" style="margin:0">'+esc(priceStatus)+'</span></div>'
+ +(priceRows?tbl('<th>Symbol</th><th>Name</th><th>Sector</th>'+thNum("Live")+thNum("Live prev close")+'<th>Manual</th><th>Manual prev close</th>'+thNum("Price in use")+thNum("Prev close in use"),priceRows):'<p class="note">No symbols yet. Symbols appear here as lots are entered.</p>')
+ +'<p class="note">The Pricing menu at the top of the page sets the valuation basis: live price, previous close, or manual. The sets never stand in for each other. What the active set does not have reads Not available.</p></div>';
+ el.querySelector("#d-acct-add").onclick=()=>{
+  const name=el.querySelector("#d-acct-name").value.trim(); const note=el.querySelector("#d-acct-note").value.trim();
+  if(!name){ alert("Give the account a name first."); return; }
+  S.accounts.push({id:nid(),name:name,note:note}); save(); renderAll("data");
+ };
+ el.querySelectorAll("[data-editacct]").forEach(b=>b.onclick=()=>{ editAcctId=+b.dataset.editacct; renderData(); });
+ el.querySelectorAll("[data-canceledit]").forEach(b=>b.onclick=()=>{ editAcctId=null; renderData(); });
+ el.querySelectorAll("[data-saveacct]").forEach(b=>b.onclick=()=>{ const id=+b.dataset.saveacct; const a=S.accounts.find(x=>x.id===id); const nm=el.querySelector("#ed-name-"+id).value.trim(); if(nm)a.name=nm; a.note=el.querySelector("#ed-note-"+id).value.trim(); editAcctId=null; save(); renderAll("data"); });
+ el.querySelectorAll("[data-delacct]").forEach(b=>b.onclick=()=>{ const id=+b.dataset.delacct; const a=S.accounts.find(x=>x.id===id); const n=S.lots.filter(l=>l.acct===id).length; if(!confirm("Remove account "+(a?a.name:"")+" and its "+n+" lot"+(n===1?"":"s")+"? This cannot be undone.")) return; S.accounts=S.accounts.filter(x=>x.id!==id); S.lots=S.lots.filter(l=>l.acct!==id); editAcctId=null; save(); renderAll("data"); });
+ const addLot=el.querySelector("#d-l-add");
+ if(addLot) addLot.onclick=()=>{
+  const sel=el.querySelector("#d-l-acct"); const symbol=el.querySelector("#d-l-symbol").value.trim().toUpperCase(); const date=el.querySelector("#d-l-date").value; const qty=parseFloat(el.querySelector("#d-l-qty").value); const price=parseFloat(el.querySelector("#d-l-price").value);
+  if(!S.accounts.length){ el.querySelector("#d-l-msg").textContent="Create an account first."; return; }
+  const miss=[]; if(!symbol)miss.push("a symbol"); if(!date)miss.push("a purchase date"); if(!(qty>0))miss.push("a quantity above zero"); if(!(price>=0))miss.push("a price per share");
+  if(miss.length){ el.querySelector("#d-l-msg").textContent="This lot still needs "+miss.join(", ")+". Nothing was saved."; return; }
+  S.lots.push({id:nid(),acct:+sel.value,symbol:symbol,date:date,qty:qty,price:price}); symInfo(symbol); save(); renderAll("data");
+ };
+ el.querySelectorAll("[data-dellot]").forEach(b=>b.onclick=()=>{ const id=+b.dataset.dellot; const l=S.lots.find(x=>x.id===id); if(!confirm("Remove this lot: "+(l?l.symbol+" "+l.qty+" shares, bought "+fmtDate(l.date):"")+"? This cannot be undone.")) return; S.lots=S.lots.filter(x=>x.id!==id); save(); renderAll("data"); });
+ el.querySelectorAll("[data-symname]").forEach(i=>i.onchange=()=>{ symInfo(i.dataset.symname).name=i.value.trim(); save(); renderAll("data"); });
+ el.querySelectorAll("[data-symsector]").forEach(i=>i.onchange=()=>{ symInfo(i.dataset.symsector).sector=i.value; save(); renderAll("data"); });
+ el.querySelectorAll("[data-symmanual]").forEach(i=>i.onchange=()=>{ const v=parseFloat(i.value); symInfo(i.dataset.symmanual).manual=isNaN(v)?null:v; save(); renderAll("data"); });
+ el.querySelectorAll("[data-symprev]").forEach(i=>i.onchange=()=>{ const v=parseFloat(i.value); symInfo(i.dataset.symprev).manualPrev=isNaN(v)?null:v; save(); renderAll("data"); });
+ el.querySelector("#d-prices-update").onclick=()=>updateLivePrices(true);
+}
+async function fetchJSON(u,ms){
+ const ctl=new AbortController(); const t=setTimeout(()=>ctl.abort(),ms||9000);
+ try{ const r=await fetch(u,{signal:ctl.signal}); clearTimeout(t); if(!r.ok) throw new Error("HTTP "+r.status); return await r.json(); }
+ catch(e){ clearTimeout(t); throw e; }
+}
+function wrapUrls(path,wrap){
+ const direct="https://api.nasdaq.com/api/quote/"+path;
+ if(!wrap) return [direct];
+ if(wrap==="allorigins") return ["https://api.allorigins.win/raw?url="+encodeURIComponent(direct)];
+ return ["https://api.codetabs.com/v1/proxy?quest="+direct];
+}
+async function nasdaqQuote(sym,wrap){
+ for(const ac of ["stocks","etf"]) for(const u of wrapUrls(sym+"/info?assetclass="+ac,wrap)){
+  try{ const j=await fetchJSON(u,9000); const d=j&&j.data; if(d&&d.primaryData&&d.primaryData.lastSalePrice){ const p=parseFloat(String(d.primaryData.lastSalePrice).replace(/[$,]/g,"")); const nc=parseFloat(String(d.primaryData.netChange||"").replace(/[$,]/g,"")); if(p>0) return {price:p,prev:(isNaN(nc)?null:Math.round((p-nc)*10000)/10000),name:d.companyName||"",src:wrap?("Nasdaq via "+(wrap==="allorigins"?"AllOrigins":"CodeTabs")):"Nasdaq"}; } }catch(e){}
+ }
+ return null;
+}
+async function nasdaqPrevClose(sym,wrap){
+ for(const ac of ["stocks","etf"]) for(const u of wrapUrls(sym+"/historical?assetclass="+ac+"&limit=5",wrap)){
+  try{ const j=await fetchJSON(u,9000); const rows=j&&j.data&&j.data.tradesTable&&j.data.tradesTable.rows; if(rows&&rows.length){ const p=parseFloat(String(rows[0].close).replace(/[$,]/g,"")); if(p>0) return p; } }catch(e){}
+ }
+ return null;
+}
+async function updateLivePrices(full){
+ const syms=[...new Set(S.lots.map(l=>l.symbol))];
+ if(!syms.length){ priceStatus="No symbols to update yet."; renderData(); return; }
+ priceStatus="Updating live prices..."; const st=document.getElementById("d-prices-status"); if(st)st.textContent=priceStatus;
+ let ok=0; const failed=[];
+ for(const s of syms){
+  let r=await nasdaqQuote(s,null);
+  if(!r&&full) r=await nasdaqQuote(s,"allorigins");
+  if(!r&&full) r=await nasdaqQuote(s,"codetabs");
+  if(r){ const si=symInfo(s); si.live=r.price; si.liveAt=Date.now(); si.liveSrc=r.src; if(r.prev!=null) si.livePrev=r.prev; if(!si.name&&r.name) si.name=r.name.replace(/ Common Stock$/,"").replace(/, Inc\.?$/,""); ok++; }
+  else failed.push(s);
+ }
+ let corrected=0;
+ for(const s of syms){ const si=symInfo(s); let pv=await nasdaqPrevClose(s,null); if(pv==null&&full) pv=await nasdaqPrevClose(s,"allorigins"); if(pv==null&&full) pv=await nasdaqPrevClose(s,"codetabs");
+  if(pv!=null){ if(si.livePrev!=null&&Math.abs(si.livePrev-pv)>0.01) corrected++; si.livePrev=pv; } }
+ priceStatus="Live prices updated for "+ok+" of "+syms.length+" symbols at "+new Date().toLocaleTimeString()+(corrected?". Previous close corrected to the historical table on "+corrected+" symbol"+(corrected===1?"":"s")+".":"")+(failed.length?" No live price for: "+failed.join(", ")+".":"");
+ save(); renderAll("data");
+}
+function renderSettings(){
+ const el=document.getElementById("tab-settings");
+ el.innerHTML='<div class="panel"><h2>Settings</h2>'
+ +'<h3>Download updated copy</h3><p class="note">A fresh copy of this page with your accounts, lots and prices baked into the file. On an iPad: tap the button, tap Download when Safari asks, and the copy lands in the Files app, in Downloads.</p>'
+ +'<p><button class="btn" id="ia-download">Download Updated Copy</button></p>'
+ +'<h3>Start over</h3><p class="note">Removes every account, lot and price on this device and returns the page to empty.</p>'
+ +'<p><button class="btn2" id="ia-reset">Remove All Data</button></p></div>';
+ el.querySelector("#ia-download").onclick=()=>{
+  const clone=document.documentElement.cloneNode(true);
+  clone.querySelector("#bakedState").textContent=JSON.stringify(S);
+  clone.querySelector("#tabs").innerHTML="";
+  clone.querySelectorAll("main section").forEach(s=>{ s.innerHTML=""; s.classList.remove("active"); });
+  clone.querySelector("#tab-overview").classList.add("active");
+  const blob=new Blob(["<!DOCTYPE html>\n"+clone.outerHTML],{type:"text/html"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="Investment_Analysis_Updated.html"; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+ };
+ el.querySelector("#ia-reset").onclick=()=>{ if(confirm("Remove all accounts, lots and prices from this page on this device?")){ S={accounts:[],lots:[],symbols:{},priceMode:S.priceMode}; save(); renderAll("overview"); } };
+}
+function renderMode(){
+ document.getElementById("pricing-sel").value=S.priceMode;
+ const t=new Date(); const iso=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");
+ document.getElementById("asof-note").textContent="As of "+fmtDate(iso);
+ const lastLive=Math.max(0,...Object.values(S.symbols).map(s=>s.liveAt||0));
+ const note=document.getElementById("mode-note");
+ if(S.priceMode==="manual"||!lastLive) note.textContent="";
+ else note.textContent=(S.priceMode==="prevclose"?"Previous close · Nasdaq · Fetched ":"Live · Nasdaq · Updated ")+new Date(lastLive).toLocaleTimeString();
+}
+function renderHeader(){
+ const hs=document.getElementById("hdr-sub");
+ hs.textContent=S.accounts.length?("As of "+fmtDate(todayD().toISOString().slice(0,10))+" \u00B7 "+S.accounts.length+(S.accounts.length===1?" account":" accounts")+" \u00B7 "+C.holdings.length+(C.holdings.length===1?" holding":" holdings")+" \u00B7 "+C.totals.lots+(C.totals.lots===1?" tax lot":" tax lots")):"No data yet. Start on the Data tab.";
+}
+function renderAll(tab){
+ C=compute();
+ renderHeader(); renderMode();
+ renderOverview(); renderHoldings(); renderLots(); renderAccounts(); renderAllocation(); renderGains(); renderVerify(); renderData(); renderSettings();
+ if(tab){ const b=[...document.querySelectorAll("nav.tabs button")].find(x=>x.textContent===TABS.find(t=>t[0]===tab)[1]); if(b)show(tab,b); }
+}
+document.getElementById("pricing-sel").onchange=e=>{ S.priceMode=e.target.value; save(); renderAll(); if(S.priceMode!=="manual"&&S.lots.length) updateLivePrices(false); };
+renderAll();
+if(S.priceMode!=="manual"&&S.lots.length){ updateLivePrices(false); }
+</script>
+</body></html>
