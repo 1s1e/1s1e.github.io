@@ -96,7 +96,8 @@
     if (n >= 1048576) return (n / 1048576).toFixed(2) + ' MB';
     return (n / 1024).toFixed(2) + ' KB';
   }
-  function esc(s) {
+
+  function fmtDate(s) { if (!s) return ''; var p = s.split('-'); return p[1] + '/' + p[2] + '/' + p[0]; }  function esc(s) {
     return s.replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
   }
   function fetchText(url) {
@@ -150,11 +151,11 @@
         + '<div class="listing" data-record="' + esc(rec) + '">'
         + '<button type="button" class="ltoggle" aria-expanded="true" aria-controls="lrows-' + esc(rec) + '"><span class="lt">Documents</span><span class="lright"><span class="chev" aria-hidden="true"></span></span></button>'
         + '<div class="lrows" id="lrows-' + esc(rec) + '" role="region" aria-label="Documents for ' + esc(rec) + '">'
-        + '<table class="docs"><thead><tr><th>Name</th><th class="num">Size</th><th></th></tr></thead><tbody>';
+        + '<table class="docs"><thead><tr><th>Name</th><th class="num">Size</th><th class="num">Date</th><th></th></tr></thead><tbody>';
       files.forEach(function (f) {
         var entry = f.aliasOf ? byId[f.aliasOf] : f;
         var disp = { name: f.name, id: entry.id, iv: entry.iv, sha256: entry.sha256, bytes: entry.bytes, parts: entry.parts };
-        html += '<tr id="doc-' + esc(rec) + '-' + esc(disp.id) + '"><td class="dn">' + esc(f.name) + '</td><td class="num">' + fmt(disp.bytes) + '</td>' +
+        html += '<tr id="doc-' + esc(rec) + '-' + esc(disp.id) + '"><td class="dn">' + esc(f.name) + '</td><td class="num">' + fmt(disp.bytes) + '</td><td class="num">' + fmtDate(f.date) + '</td>' +
           '<td class="act"><button type="button" class="btn" data-id="' + esc(disp.id) + '">Read</button></td></tr>';
         byId[disp.id] = disp;
       });
