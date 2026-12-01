@@ -3,8 +3,10 @@
 // address from /build/3d/ (no copy on this page), starting in the Lounge
 // and running out through the pocket sliders and the lanai's rear opening
 // to the terrace and the pool edge. The sun rig, the sun pane forms and
-// the model handling follow build/3d/app.js exactly; the pool-in-sun
-// figure and the Shadow Study recipe are not part of this sample.
+// the model handling follow build/3d/app.js exactly; while the Sun pane
+// is open the page takes the 3D page's Shadow Study treatment, and the
+// standing look returns when it closes. The pool-in-sun figure is not
+// part of this sample.
 // Doors built on this page only (the shared model is untouched): the
 // front pair at the foyer, hinged and swinging in, and the corner pocket
 // sliders between the Lounge and the Lanai: three panels of 1.239 m on
@@ -112,6 +114,7 @@ sun.target.position.copy(CENTRE);
 scene.add(sun, sun.target);
 
 const sunState = { date: '2026-11-23', mins: 690 };
+let studyMode = false; // the Shadow Study treatment, while the Sun pane is open
 const fmtClock = (mins) => {
   if (mins === null || mins === undefined || isNaN(mins)) return '--:--';
   const m = Math.round(mins);
@@ -126,7 +129,9 @@ function applySun() {
   const day = Math.max(0, Math.sin(altr));
   sun.intensity = 3.0 * Math.min(1, day * 3.2);
   const fill = Math.min(1, day * 1.6 + 0.15);
-  hemi.intensity = 0.35 + 0.6 * fill;
+  // As app.js: in study mode the fill weakens. This page has no shadow
+  // slider, so app.js's shadowDim factor is 1 here.
+  hemi.intensity = studyMode ? 0.25 + 0.40 * fill : 0.35 + 0.6 * fill;
   const t = sunTimes(y, mo, d);
   document.getElementById('sun-clock').textContent = fmtClock(sunState.mins);
   document.getElementById('sf-rise').textContent = fmtClock(t.rise);
@@ -135,6 +140,26 @@ function applySun() {
   document.getElementById('sf-alt').textContent = alt.toFixed(1) + '°';
   document.getElementById('sf-az').textContent = az.toFixed(1) + '°';
   renderer.shadowMap.needsUpdate = true;
+}
+// The Shadow Study treatment, as app.js implements it: no tone mapping,
+// no environment light, the weak fill in applySun, and every material's
+// program refreshed, so sun patches and shadows read sharply. App.js
+// also swaps its ground base for a plain one; this page's grounds are
+// the model's own geometry, with no base variants to swap. Closing the
+// treatment restores every value it changed.
+function refreshPrograms() {
+  scene.traverse((o) => {
+    if (!o.material) return;
+    if (Array.isArray(o.material)) o.material.forEach((mm) => { mm.needsUpdate = true; });
+    else o.material.needsUpdate = true;
+  });
+}
+function setStudyMode(on) {
+  studyMode = on;
+  renderer.toneMapping = on ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping;
+  scene.environmentIntensity = on ? 0 : 0.45;
+  refreshPrograms();
+  applySun();
 }
 const sunDateEl = document.getElementById('sun-date');
 const sunTimeEl = document.getElementById('sun-time');
@@ -175,6 +200,7 @@ sunToggle.addEventListener('click', () => {
   const open = sunPane.hidden;
   sunPane.hidden = !open;
   sunToggle.setAttribute('aria-pressed', String(open));
+  setStudyMode(open);
 });
 
 // ------------------------------------------------------------ geometry helpers
@@ -264,6 +290,66 @@ function boxTris(cx, cy, cz, hx, hy, hz) {
   const tris = [];
   for (const q of quads) { tris.push([...F[q[0]], ...F[q[1]], ...F[q[2]]], [...F[q[0]], ...F[q[2]], ...F[q[3]]]); }
   return tris;
+}
+// A flat prism along a plan polyline: a ribbon of the given width with
+// horizontal top and bottom faces, mitred joints, and end faces cut by
+// the vertical planes x = cutX0 and x = cutX1 where those are given
+// (otherwise square to the end segments). Points are [x, z] pairs in
+// model space. UVs are planar in plan coordinates, for materials whose
+// map is laid out over the plan.
+function ribbonPrism(pts, width, yTop, yBot, cutX0, cutX1) {
+  const n = pts.length;
+  const dirs = [], nors = [];
+  for (let i = 0; i < n - 1; i++) {
+    let dx = pts[i + 1][0] - pts[i][0], dz = pts[i + 1][1] - pts[i][1];
+    const l = Math.hypot(dx, dz); dx /= l; dz /= l;
+    dirs.push([dx, dz]); nors.push([-dz, dx]);
+  }
+  const lineAt = (i, s) => ({ p: [pts[i][0] + nors[i][0] * s * width / 2, pts[i][1] + nors[i][1] * s * width / 2], d: dirs[i] });
+  const intersect = (l1, l2) => {
+    const den = l1.d[0] * l2.d[1] - l1.d[1] * l2.d[0];
+    const t = ((l2.p[0] - l1.p[0]) * l2.d[1] - (l2.p[1] - l1.p[1]) * l2.d[0]) / den;
+    return [l1.p[0] + l1.d[0] * t, l1.p[1] + l1.d[1] * t];
+  };
+  const cutAt = (line, cx) => {
+    const t = (cx - line.p[0]) / line.d[0];
+    return [cx, line.p[1] + line.d[1] * t];
+  };
+  const edge = (s) => {
+    const out = [];
+    for (let i = 0; i < n; i++) {
+      if (i === 0) {
+        const l = lineAt(0, s);
+        out.push(cutX0 !== null && Math.abs(l.d[0]) > 1e-9 ? cutAt(l, cutX0) : l.p);
+      } else if (i === n - 1) {
+        const l = lineAt(n - 2, s);
+        out.push(cutX1 !== null && Math.abs(l.d[0]) > 1e-9 ? cutAt(l, cutX1)
+          : [pts[i][0] + nors[n - 2][0] * s * width / 2, pts[i][1] + nors[n - 2][1] * s * width / 2]);
+      } else {
+        out.push(intersect(lineAt(i - 1, s), lineAt(i, s)));
+      }
+    }
+    return out;
+  };
+  const L = edge(1), R = edge(-1);
+  const tris = [];
+  const quad = (a, b, c, d) => { tris.push(a, b, c, a, c, d); };
+  const T = (e, i, y) => [e[i][0], y, e[i][1]];
+  for (let i = 0; i < n - 1; i++) {
+    quad(T(L, i, yTop), T(L, i + 1, yTop), T(R, i + 1, yTop), T(R, i, yTop));
+    quad(T(R, i, yBot), T(R, i + 1, yBot), T(L, i + 1, yBot), T(L, i, yBot));
+    quad(T(L, i, yBot), T(L, i + 1, yBot), T(L, i + 1, yTop), T(L, i, yTop));
+    quad(T(R, i, yTop), T(R, i + 1, yTop), T(R, i + 1, yBot), T(R, i, yBot));
+  }
+  quad(T(L, 0, yTop), T(R, 0, yTop), T(R, 0, yBot), T(L, 0, yBot));
+  quad(T(R, n - 1, yTop), T(L, n - 1, yTop), T(L, n - 1, yBot), T(R, n - 1, yBot));
+  const p = [], u = [];
+  for (const t of tris) { p.push(...t); u.push(t[0] * 0.95, t[2] * 0.95); }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2));
+  g.computeVertexNormals();
+  return g;
 }
 
 // ------------------------------------------------------------ collision world
@@ -713,6 +799,61 @@ function loadModel() {
       recessCap.castShadow = true; recessCap.receiveShadow = true;
       recessCap.name = 'viewer__recess_cap';
       gltfScene.add(recessCap);
+    }
+    // --- the deck drain: the model's strip stands off the pool-side
+    // wall faces and stops short of the end walls. Probed from the
+    // model (walk-round-notes.md): both runs stand off their wall
+    // faces by 0.183, and the ends stop 0.305 short. The replacement
+    // strip runs on the probed centreline shifted by that 0.183 so
+    // its house-side edge touches the wall faces, lengthened to the
+    // end walls (west x 0, east x 16.459), in the drain's own
+    // material; the model's strip is hidden. The deck sheet covers
+    // the shifted path (its groove is cut only along the model's own
+    // path), so the strip's top stands at y -0.0045, just above the
+    // deck sheet's -0.006, where the model's own top (-0.009, in its
+    // groove) would be buried; and the model's groove is filled
+    // flush with the deck in the deck's own material. A 1 mm
+    // clearance is left at the wall faces and end walls so no two
+    // faces stand in the same plane.
+    const drainMeshes = findMeshes(gltfScene, 'pool__drain');
+    const marbleMesh = findMeshes(gltfScene, 'pool__marble')[0];
+    if (drainMeshes.length && marbleMesh) {
+      const stripPts = [[0.001, -23.903], [1.432, -25.335], [4.054, -25.335], [5.578, -23.811], [16.458, -23.811]];
+      const strip = new THREE.Mesh(ribbonPrism(stripPts, 0.076, -0.0045, -0.223, 0.001, 16.458), drainMeshes[0].material.clone());
+      strip.name = 'viewer__drain';
+      strip.castShadow = true; strip.receiveShadow = true;
+      gltfScene.add(strip);
+      const fillPts = [[0.305, -24.392], [1.432, -25.519], [4.054, -25.519], [5.578, -23.995], [16.154, -23.995]];
+      const fill = new THREE.Mesh(ribbonPrism(fillPts, 0.075, -0.006, -0.02, 0.305, 16.154), marbleMesh.material);
+      fill.name = 'viewer__groove_fill';
+      fill.castShadow = true; fill.receiveShadow = true;
+      gltfScene.add(fill);
+      for (const dm of drainMeshes) dm.visible = false;
+    }
+    // --- the ceiling seams: where the exterior soffit sheet runs
+    // through the dining room and the kitchen, a slot stands between
+    // the soffit's edge and the floor-2 slab, with the floor-2 block's
+    // siding and the lower roof's fascia showing in it. Each slot is
+    // closed with a bulkhead in the soffit's own material, from just
+    // under the soffit level (y 3.393) up to the slab's underside
+    // (y 3.463). Spans probed from the model (walk-round-notes.md):
+    // the dining slot runs x 12.42 to the slab's east edge at
+    // z -18.90 to -18.76 (west of 12.42 the corner header fills it);
+    // the kitchen seam runs along the slab's edge east from the
+    // soffit strip, and along the strip's north edge back to the
+    // floor-2 corner post.
+    const soffitMesh = findMeshes(gltfScene, 'roof_lower__soffit')[0];
+    if (soffitMesh) {
+      const bulk = (x0, x1, z0, z1, name) => {
+        const b = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, 3.463 - 3.392, z1 - z0), soffitMesh.material);
+        b.position.set((x0 + x1) / 2, (3.392 + 3.463) / 2, (z0 + z1) / 2);
+        b.castShadow = true; b.receiveShadow = true;
+        b.name = name;
+        gltfScene.add(b);
+      };
+      bulk(12.42, 16.325, -18.90, -18.76, 'viewer__dining_bulkhead');
+      bulk(10.491, 16.325, -11.157, -11.127, 'viewer__kitchen_bulkhead_a');
+      bulk(10.491, 12.344, -10.669, -10.46, 'viewer__kitchen_bulkhead_b');
     }
     const CAGE_RAISE = 11.0 / 10.48;
     for (const n of ['pool__cage', 'pool__screen']) {
