@@ -317,9 +317,9 @@ function effPrice(sym){ const si=S.symbols[sym]||{}; const v=S.priceMode==="live
 function effPrev(sym){ const si=S.symbols[sym]||{}; const v=S.priceMode==="live"?si.livePrev:null; return v==null?null:+v; }
 function basisLabel(){ return S.priceMode==="live"?"Live":(S.priceMode==="prevclose"?"Previous close":"Manual"); }
 let C=null;
-function compute(){
+function hiddenAcctSet(){ return new Set(S.accounts.filter(a=>a.hidden).map(a=>a.id)); } function shownLots(){ const h=hiddenAcctSet(); return S.lots.filter(l=>!h.has(l.acct)); } function compute(){
  const today=todayD();
- const lots=S.lots.map(l=>{
+ const hidA=hiddenAcctSet(); const lots=S.lots.filter(l=>!hidA.has(l.acct)).map(l=>{
   const cur=effPrice(l.symbol), prev=effPrev(l.symbol);
   const cost=l.qty*l.price;
   const market=cur==null?null:l.qty*cur;
@@ -340,7 +340,7 @@ function compute(){
  const holdings=Object.values(bySym).sort((a,b)=>(b.market||0)-(a.market||0));
  holdings.forEach(x=>{ x.dayPct=(x.day!=null&&x.prev)?(x.cur-x.prev)/x.prev*100:null; });
  const sumP=(ls,k)=>ls.some(l=>l[k]!=null)?ls.reduce((x,l)=>x+(l[k]||0),0):null;
- const byAcct=S.accounts.map(a=>{ const ls=lots.filter(l=>l.acct===a.id);
+ const byAcct=S.accounts.filter(a=>!hidA.has(a.id)).map(a=>{ const ls=lots.filter(l=>l.acct===a.id);
   return {id:a.id,name:a.name,note:a.note||"",lots:ls.length,holdings:new Set(ls.map(l=>l.symbol)).size,cost:ls.reduce((x,l)=>x+l.cost,0),market:sumP(ls,"market"),gain:sumP(ls,"gain"),st:sumP(ls.filter(l=>!l.isLT),"gain"),lt:sumP(ls.filter(l=>l.isLT),"gain"),day:sumP(ls,"day")}; });
  const bySec={};
  holdings.forEach(h=>{ if(h.market==null)return; const s=bySec[h.sector]||(bySec[h.sector]={sector:h.sector,market:0,cost:0,gain:0}); s.market+=h.market; s.cost+=h.cost; s.gain+=(h.gain||0); });
@@ -469,8 +469,8 @@ function renderAccounts(){
  const pf=(g,c)=> (g==null||!c)? NA : ((g>0?"+":"")+(g/c*100).toFixed(2)+"%");
  const el=document.getElementById("tab-accounts");
  if(!S.accounts.length){ el.innerHTML=emptyNote("Accounts"); return; }
- let h='<div class="subtabs" id="acct-subtabs"><button data-a="all" class="'+(acctSel==="all"?"active":"")+'">All Accounts</button>'+S.accounts.map(a=>'<button data-a="'+a.id+'" class="'+(String(acctSel)===String(a.id)?"active":"")+'">'+esc(a.name)+'</button>').join("")+'</div>';
- const list=acctSel==="all"?S.accounts:S.accounts.filter(a=>String(a.id)===String(acctSel));
+ let h='<div class="subtabs" id="acct-subtabs"><button data-a="all" class="'+(acctSel==="all"?"active":"")+'">All Accounts</button>'+S.accounts.filter(a=>!a.hidden).map(a=>'<button data-a="'+a.id+'" class="'+(String(acctSel)===String(a.id)?"active":"")+'">'+esc(a.name)+'</button>').join("")+'</div>';
+ const visAccts=S.accounts.filter(a=>!a.hidden); if(acctSel!=="all"&&!visAccts.some(a=>String(a.id)===String(acctSel))) acctSel="all"; const list=acctSel==="all"?visAccts:visAccts.filter(a=>String(a.id)===String(acctSel));
  list.forEach(a=>{
   const agg=C.byAcct.find(x=>x.id===a.id); const ls=C.lots.filter(l=>l.acct===a.id); const apc=ls.reduce((x,l)=>x+(l.market!=null?l.cost:0),0);
   const syms={}; ls.forEach(l=>{ const b=syms[l.symbol]||(syms[l.symbol]={symbol:l.symbol,qty:0,cost:0,market:null,gain:null,lots:0}); b.qty+=l.qty; b.cost+=l.cost; if(l.market!=null){ b.market=(b.market||0)+l.market; b.gain=(b.gain||0)+l.gain; b.pcost=(b.pcost||0)+l.cost; } b.lots++; });
@@ -640,23 +640,23 @@ function enhanceCollapse(){
   h2.addEventListener("click", ()=>{ if(S.collapseOn===false) return; const now=!pn.classList.contains("folded"); pn.classList.toggle("folded", now); sp.textContent=now?"▸":"▾"; if(now) foldMap[key]=true; else delete foldMap[key]; saveFold(); });
  });
 }
-function notRecognized(){ if(!S.lastMiss||S.lastMiss.src!==(S.source||"cnbc")) return []; const used=new Set(S.lots.map(l=>l.symbol)); return (S.lastMiss.syms||[]).filter(s=>used.has(s)); }
+function notRecognized(){ if(!S.lastMiss||S.lastMiss.src!==(S.source||"cnbc")) return []; const used=new Set(shownLots().map(l=>l.symbol)); return (S.lastMiss.syms||[]).filter(s=>used.has(s)); }
 function computeIssues(){
- const incomplete=[...new Set(S.lots.map(l=>l.symbol))].sort().map(s=>{ const si=S.symbols[s]||{}; return {s:s,name:(si.name||"").trim(),sector:si.sector||""}; }).filter(x=>!x.name||!x.sector||x.sector==="Unclassified");
+ const incomplete=[...new Set(shownLots().map(l=>l.symbol))].sort().map(s=>{ const si=S.symbols[s]||{}; return {s:s,name:(si.name||"").trim(),sector:si.sector||""}; }).filter(x=>!x.name||!x.sector||x.sector==="Unclassified");
  const unpriced=(C&&C.unpriced)?C.unpriced.filter(s=>!notRecognized().includes(s)):[];
  const nrec=notRecognized();
  const bad=(a,b)=>Math.abs((a||0)-(b||0))>=0.005;
- let rc=0,rm=null; S.lots.forEach(l=>{ const ep=effPrice(l.symbol); rc+=l.qty*l.price; if(ep!=null) rm=(rm||0)+l.qty*ep; });
- const badCombined=S.lots.length>0&&(bad(rc,C.totals.cost)||bad(rm,C.totals.market));
+ let rc=0,rm=null; shownLots().forEach(l=>{ const ep=effPrice(l.symbol); rc+=l.qty*l.price; if(ep!=null) rm=(rm||0)+l.qty*ep; });
+ const badCombined=shownLots().length>0&&(bad(rc,C.totals.cost)||bad(rm,C.totals.market));
  const badAccts=[];
- S.accounts.forEach(a=>{ let c1=0,m1=null; S.lots.filter(l=>l.acct===a.id).forEach(l=>{ const ep=effPrice(l.symbol); c1+=l.qty*l.price; if(ep!=null) m1=(m1||0)+l.qty*ep; }); const agg=C.byAcct.find(x=>x.id===a.id); if(!agg||bad(c1,agg.cost)||bad(m1,agg.market)) badAccts.push(a); });
+ S.accounts.filter(a=>!hiddenAcctSet().has(a.id)).forEach(a=>{ let c1=0,m1=null; S.lots.filter(l=>l.acct===a.id).forEach(l=>{ const ep=effPrice(l.symbol); c1+=l.qty*l.price; if(ep!=null) m1=(m1||0)+l.qty*ep; }); const agg=C.byAcct.find(x=>x.id===a.id); if(!agg||bad(c1,agg.cost)||bad(m1,agg.market)) badAccts.push(a); });
  const lf=S.lastFetch; const feedFail=(lf&&lf.result==="failed")?1:0;
  return {incomplete:incomplete,unpriced:unpriced,nrec:nrec,badCombined:badCombined,badAccts:badAccts,feedFail:feedFail,count:incomplete.length+unpriced.length+nrec.length+badAccts.length+(badCombined?1:0)+feedFail};
 }
 function renderTabAlert(){
  const nav=document.getElementById("tabs"); if(!nav||!C) return;
  const b=tabBtn("verify"); if(!b) return;
- const n=S.lots.length?computeIssues().count:0;
+ const n=shownLots().length?computeIssues().count:0;
  b.classList.toggle("tabalert",n>0);
  b.innerHTML="System"+(n>0?' <span class="tabbadge">'+n+"</span>":"");
 }
@@ -681,10 +681,10 @@ function renderVerify(){
   +'<tr class="total'+(ok?'':' issuerow')+'"'+(ok?'':' data-fixacct="'+acctKey+'" title="Go to these lots in Data Entry"')+'><td>Difference</td><td class="num">'+fmt(dz(rawCost-dispCost))+'</td><td class="num">'+(rawMarket==null||dispMarket==null?NA:fmt(dz(rawMarket-dispMarket)))+'</td></tr>')
   +(ok?'<p class="note">Matches, $0.00 difference.</p>':'<p class="warn">DIFFERENCE FOUND, see above.</p><p class="note instr">Tap the red row to go to these lots in Data Entry.</p>')+'</div>';
  };
- let rc=0,rm=null; S.lots.forEach(l=>{ const ep=effPrice(l.symbol); rc+=l.qty*l.price; if(ep!=null) rm=(rm||0)+l.qty*ep; });
+ let rc=0,rm=null; shownLots().forEach(l=>{ const ep=effPrice(l.symbol); rc+=l.qty*l.price; if(ep!=null) rm=(rm||0)+l.qty*ep; });
  const counts='<div class="panel"><h2>Counts</h2>'+tbl('<!--W:70,30--><th>Item</th>'+thNum("Count"),
-  '<tr><td>Accounts</td><td class="num">'+S.accounts.length+'</td></tr>'
- +'<tr><td>Lots entered</td><td class="num">'+S.lots.length+'</td></tr>'
+  '<tr><td>Accounts</td><td class="num">'+(S.accounts.length-hiddenAcctSet().size)+'</td></tr>'
+ +'<tr><td>Lots entered</td><td class="num">'+shownLots().length+'</td></tr>'
  +'<tr><td>Lots priced in the active mode</td><td class="num">'+C.totals.pricedLots+'</td></tr>')+'</div>';
  const nrSet=new Set(notRecognized());
  const unpList=C.unpriced.filter(s=>!nrSet.has(s));
@@ -695,7 +695,7 @@ function renderVerify(){
  const pricing='<div class="panel"><h2>Pricing</h2>'+(unpList.length?'<p class="note">'+(S.priceMode==="manual"?"These symbols have no manual price typed in.":"These symbols have no price in the "+basisLabel()+" basis.")+'</p><p class="note instr">Tap a red row to open that symbol in Prices.</p>':'')+tbl('<!--W:70,30--><th>Item</th>'+thNum("Value"),
   feedRows+'<tr><td>Pricing basis</td><td class="num">'+basisLabel()+'</td></tr>'
  +(unpList.length?unpRows:'<tr><td>Symbols reading Not available</td><td class="num">None</td></tr>'))+'</div>';
- const usedSyms=[...new Set(S.lots.map(l=>l.symbol))].sort();
+ const usedSyms=[...new Set(shownLots().map(l=>l.symbol))].sort();
  const incomplete=usedSyms.map(s=>{ const si=S.symbols[s]||{}; return {s:s,name:(si.name||"").trim(),sector:si.sector||""}; }).filter(x=>!x.name||!x.sector||x.sector==="Unclassified");
  let names;
  if(!incomplete.length) names='<div class="panel"><h2>Names and Sectors</h2><p class="note">All '+usedSyms.length+' symbols have a name and a sector.</p></div>';
@@ -703,11 +703,11 @@ function renderVerify(){
   +tbl('<!--W:20,40,40--><th>Symbol</th><th>Company Name</th><th>Sector</th>',
    incomplete.map(x=>'<tr class="issuerow" data-fixsym="'+esc(x.s)+'" title="Go to this symbol in Data Entry, Prices"><td><b>'+esc(x.s)+'</b></td><td>'+(x.name?esc(x.name):'<b class="bad">Not entered</b>')+'</td><td>'+((x.sector&&x.sector!=="Unclassified")?esc(x.sector):'<b class="bad">Not selected</b>')+'</td></tr>').join(""))+'</div>';
  const nrec=notRecognized(); const srcName=(S.source==="alpaca")?"Alpaca":"CNBC"; let nrecHtml='<div class="panel"><h2>Symbols Not Recognized</h2><p class="note">'+((S.lastMiss&&S.lastMiss.src===(S.source||"cnbc"))?("All symbols are recognized by "+srcName+"."):"No price update has run yet.")+'</p></div>';
- if(nrec.length){ const rows=[]; nrec.forEach(sy=>{ S.lots.filter(l=>l.symbol===sy).forEach(l=>{ rows.push('<tr class="issuerow" data-fixlot="'+l.id+'" title="Go to this lot in Data Entry"><td><b>'+esc(sy)+'</b></td><td>'+esc(C.acctName(l.acct))+'</td><td>'+fmtDate(l.date)+'</td></tr>'); }); });
+ if(nrec.length){ const rows=[]; nrec.forEach(sy=>{ shownLots().filter(l=>l.symbol===sy).forEach(l=>{ rows.push('<tr class="issuerow" data-fixlot="'+l.id+'" title="Go to this lot in Data Entry"><td><b>'+esc(sy)+'</b></td><td>'+esc(C.acctName(l.acct))+'</td><td>'+fmtDate(l.date)+'</td></tr>'); }); });
   nrecHtml='<div class="panel"><h2>Symbols Not Recognized</h2><p class="note">'+srcName+' has no listing for these symbols.</p><p class="note instr">The symbol on the lot is probably typed wrong. Tap a row to open that lot and fix it.</p>'+tbl('<!--W:20,45,35--><th>Symbol</th><th>Account</th><th>Purchased</th>',rows.join(""))+'</div>'; }
  let h=(S.unsaved?'<div class="panel dlwarn" data-dl="1" title="Go to Backup in Settings"><h2>Backup Needed</h2><p class="note">New data since your last backup.</p><p class="note instr">Tap here to go to Backup in Settings.</p></div>':"")+'<h2 class="grouptitle">System Data</h2>'+pricing+nrecHtml+names+check("All Accounts Combined",rc,rm,C.totals.cost,C.totals.market,"")+counts;
  h+='<h2 class="grouptitle">Account Data</h2>';
- S.accounts.forEach(a=>{ let c1=0,m1=null; S.lots.filter(l=>l.acct===a.id).forEach(l=>{ const ep=effPrice(l.symbol); c1+=l.qty*l.price; if(ep!=null)m1=(m1||0)+l.qty*ep; }); const agg=C.byAcct.find(x=>x.id===a.id); h+=check(esc(a.name),c1,m1,agg.cost,agg.market,a.id); });
+ S.accounts.filter(a=>!hiddenAcctSet().has(a.id)).forEach(a=>{ let c1=0,m1=null; S.lots.filter(l=>l.acct===a.id).forEach(l=>{ const ep=effPrice(l.symbol); c1+=l.qty*l.price; if(ep!=null)m1=(m1||0)+l.qty*ep; }); const agg=C.byAcct.find(x=>x.id===a.id); h+=check(esc(a.name),c1,m1,agg.cost,agg.market,a.id); });
  el.innerHTML=h;
  el.querySelectorAll("[data-fixsym]").forEach(tr=>{ tr.onclick=()=>{ const sym=tr.getAttribute("data-fixsym"); goFix("data",()=>{ const si=S.symbols[sym]||{}; const nameInp=document.querySelector('#d-prices [data-symname="'+CSS.escape(sym)+'"]'); if(!nameInp) return; const row=nameInp.closest("tr"); row.scrollIntoView({block:"center"}); row.classList.add("fixflash"); const tgt=!(si.name||"").trim()?nameInp:(!si.sector||si.sector==="Unclassified")?document.querySelector('#d-prices [data-symsector="'+CSS.escape(sym)+'"]'):document.querySelector('#d-prices [data-symmanual="'+CSS.escape(sym)+'"]'); if(tgt) tgt.focus({preventScroll:true}); }); }; });
  el.querySelectorAll("[data-fixlot]").forEach(tr=>{ tr.onclick=()=>{ const id=+tr.getAttribute("data-fixlot"); const l=S.lots.find(x=>x.id===id); if(!l) return; goFix("data",()=>{ lotFilter=String(l.acct); editLotId=id; renderData(); const inp=document.querySelector("#edl-symbol-"+id); if(inp){ const row=inp.closest("tr"); row.scrollIntoView({block:"center"}); row.classList.add("fixflash"); inp.focus({preventScroll:true}); } }); }; });
@@ -723,7 +723,7 @@ function renderData(){
  if(lotFilter&&!S.accounts.some(a=>String(a.id)===String(lotFilter)))lotFilter="";
  const acctRows=S.accounts.map((a,i)=>{ const n=S.lots.filter(l=>l.acct===a.id).length;
   if(editAcctId===a.id) return '<tr><td><input id="ed-name-'+a.id+'" type="text" value="'+esc(a.name)+'"></td><td><input id="ed-note-'+a.id+'" type="text" maxlength="80" value="'+esc(a.note||"")+'"></td><td><select id="ed-type-'+a.id+'"><option value="taxable"'+(a.type!=="nontaxable"?" selected":"")+'>Taxable</option><option value="nontaxable"'+(a.type==="nontaxable"?" selected":"")+'>Non-Taxable</option></select></td><td><span class="cellbox num">'+n+'</span></td><td><span class=\"btnrow\"><button class="btn2" data-saveacct="'+a.id+'">Save</button> <button class="btn2" data-canceledit="1">Cancel</button> </span></td></tr>';
-  return '<tr><td><span class="cellbox"><span class="clip"><b>'+esc(a.name)+'</b></span></span></td><td><span class="cellbox"><span class="clip">'+esc(a.note||"")+'</span></span></td><td><span class="cellbox">'+(a.type==="nontaxable"?"Non-Taxable":"Taxable")+'</span></td><td><span class="cellbox num">'+n+'</span></td><td><span class="btnrow"><button class="btn2 mv" data-upacct="'+a.id+'"'+(i===0?" disabled":"")+' title="Move Up">↑</button><button class="btn2 mv" data-downacct="'+a.id+'"'+(i===S.accounts.length-1?" disabled":"")+' title="Move Down">↓</button><button class="btn2" data-editacct="'+a.id+'">Edit</button><button class="btn2" data-delacct="'+a.id+'">Remove</button></span></td></tr>'; }).join("");
+  return '<tr><td><span class="cellbox"><span class="clip"><b>'+esc(a.name)+'</b></span></span></td><td><span class="cellbox"><span class="clip">'+esc(a.note||"")+'</span></span></td><td><span class="cellbox">'+(a.type==="nontaxable"?"Non-Taxable":"Taxable")+'</span></td><td><span class="cellbox num">'+n+'</span></td><td><span class="btnrow"><input type="checkbox" class="tabchk" data-acctshow="'+a.id+'"'+(a.hidden?"":" checked")+' title="Show this account"><button class="btn2 mv" data-upacct="'+a.id+'"'+(i===0?" disabled":"")+' title="Move Up">↑</button><button class="btn2 mv" data-downacct="'+a.id+'"'+(i===S.accounts.length-1?" disabled":"")+' title="Move Down">↓</button><button class="btn2" data-editacct="'+a.id+'">Edit</button><button class="btn2" data-delacct="'+a.id+'">Remove</button></span></td></tr>'; }).join("");
  const lVal=(l,k)=>k==="account"?C.acctName(l.acct):(k==="cost"?l.qty*l.price:l[k]);
  const visLots=lotFilter?S.lots.filter(l=>String(l.acct)===String(lotFilter)):S.lots;
  const kindName=k=>k==="investment"?"Investment":k==="trade"?"Trade":k==="other"?"Other":"-";
@@ -762,7 +762,7 @@ function renderData(){
  };
  el.querySelectorAll("[data-editacct]").forEach(b=>b.onclick=()=>{ editAcctId=+b.dataset.editacct; renderData(); });
  el.querySelectorAll("[data-canceledit]").forEach(b=>b.onclick=()=>{ editAcctId=null; renderData(); });
- el.querySelectorAll("[data-upacct]").forEach(b=>b.onclick=()=>{ const id=+b.dataset.upacct; const i=S.accounts.findIndex(x=>x.id===id); if(i>0){ const t=S.accounts[i-1]; S.accounts[i-1]=S.accounts[i]; S.accounts[i]=t; save(); keepScroll(()=>renderAll("data")); } });
+ el.querySelectorAll("[data-acctshow]").forEach(cb=>{ cb.onchange=()=>{ const a=S.accounts.find(x=>x.id===+cb.dataset.acctshow); if(a){ a.hidden=!cb.checked; save(); keepScroll(()=>renderAll("data")); } }; }); el.querySelectorAll("[data-upacct]").forEach(b=>b.onclick=()=>{ const id=+b.dataset.upacct; const i=S.accounts.findIndex(x=>x.id===id); if(i>0){ const t=S.accounts[i-1]; S.accounts[i-1]=S.accounts[i]; S.accounts[i]=t; save(); keepScroll(()=>renderAll("data")); } });
  el.querySelectorAll("[data-downacct]").forEach(b=>b.onclick=()=>{ const id=+b.dataset.downacct; const i=S.accounts.findIndex(x=>x.id===id); if(i>=0&&i<S.accounts.length-1){ const t=S.accounts[i+1]; S.accounts[i+1]=S.accounts[i]; S.accounts[i]=t; save(); keepScroll(()=>renderAll("data")); } });
  el.querySelectorAll("th[data-lk]").forEach(th=>th.onclick=()=>{ const k=th.dataset.lk; if(lSort===k)lDir*=-1; else { lSort=k; lDir=1; } renderData(); });
  el.querySelectorAll("[data-saveacct]").forEach(b=>b.onclick=()=>{ const id=+b.dataset.saveacct; const a=S.accounts.find(x=>x.id===id); const nm=el.querySelector("#ed-name-"+id).value.trim(); const nt=el.querySelector("#ed-note-"+id).value.trim(); const miss=[]; if(!nm)miss.push("a name"); if(!nt)miss.push("a description"); if(miss.length){ el.querySelector("#d-a-msg").textContent="This account still needs "+miss.join(", ")+". Nothing was saved."; return; } a.name=nm; a.note=nt; a.type=el.querySelector("#ed-type-"+id).value==="nontaxable"?"nontaxable":"taxable"; editAcctId=null; save(); renderAll("data"); });
@@ -825,7 +825,7 @@ async function updateLivePrices(full){
  const updBtns=[document.getElementById("refresh-btn"),document.getElementById("d-prices-update")].filter(Boolean);
  updBtns.forEach(b=>{ b.classList.add("working"); b.disabled=true; });
  const updDone=()=>updBtns.forEach(b=>{ b.classList.remove("working"); b.disabled=false; });
- const syms=[...new Set(S.lots.map(l=>l.symbol))];
+ const syms=[...new Set(shownLots().map(l=>l.symbol))];
  if(!syms.length){ priceStatus="No symbols to update yet."; renderData(); updDone(); return; }
  const src=S.source||"cnbc";
  const srcName=src==="cnbc"?"CNBC":"Alpaca";
@@ -941,10 +941,10 @@ function quotesLightState(){
 function systemLightState(){
  if(!S.lots.length) return "red";
  const bad=(a,b)=>Math.abs((a||0)-(b||0))>=0.005;
- let rc=0,rm=null; S.lots.forEach(l=>{ const ep=effPrice(l.symbol); rc+=l.qty*l.price; if(ep!=null) rm=(rm||0)+l.qty*ep; });
+ let rc=0,rm=null; shownLots().forEach(l=>{ const ep=effPrice(l.symbol); rc+=l.qty*l.price; if(ep!=null) rm=(rm||0)+l.qty*ep; });
  if(bad(rc,C.totals.cost)||bad(rm,C.totals.market)) return "red";
- for(const a of S.accounts){ let c1=0,m1=null; S.lots.filter(l=>l.acct===a.id).forEach(l=>{ const ep=effPrice(l.symbol); c1+=l.qty*l.price; if(ep!=null) m1=(m1||0)+l.qty*ep; }); const agg=C.byAcct.find(x=>x.id===a.id); if(!agg||bad(c1,agg.cost)||bad(m1,agg.market)) return "red"; }
- const incomplete=[...new Set(S.lots.map(l=>l.symbol))].some(sym=>{ const si=S.symbols[sym]||{}; return !(si.name||"").trim()||!si.sector||si.sector==="Unclassified"; });
+ for(const a of S.accounts.filter(a=>!hiddenAcctSet().has(a.id))){ let c1=0,m1=null; S.lots.filter(l=>l.acct===a.id).forEach(l=>{ const ep=effPrice(l.symbol); c1+=l.qty*l.price; if(ep!=null) m1=(m1||0)+l.qty*ep; }); const agg=C.byAcct.find(x=>x.id===a.id); if(!agg||bad(c1,agg.cost)||bad(m1,agg.market)) return "red"; }
+ const incomplete=[...new Set(shownLots().map(l=>l.symbol))].some(sym=>{ const si=S.symbols[sym]||{}; return !(si.name||"").trim()||!si.sector||si.sector==="Unclassified"; });
  return incomplete?"red":"green";
 }
 function renderLights(){
@@ -977,7 +977,7 @@ function renderTicker(){
  (S.rates||[]).forEach(ix=>{ if(ix.show!==false) push(ix.name||ix.symbol,ix.live,ix.livePrev,2,"%"); });
  (S.commodities||[]).forEach(ix=>{ if(ix.show!==false) push(ix.name||ix.symbol,ix.live,ix.livePrev,-1,""); });
  (S.currencies||[]).forEach(ix=>{ if(ix.show!==false) push(ix.name||ix.symbol,ix.live,ix.livePrev,-1,""); });
- Object.keys(S.symbols).sort().forEach(sym=>{ const si=S.symbols[sym]; push(sym,si.live,si.livePrev,2,""); });
+ const hidSyms=new Set(S.lots.filter(l=>hiddenAcctSet().has(l.acct)).map(l=>l.symbol)); const visSyms=new Set(shownLots().map(l=>l.symbol)); Object.keys(S.symbols).sort().forEach(sym=>{ if(hidSyms.has(sym)&&!visSyms.has(sym)) return; const si=S.symbols[sym]; push(sym,si.live,si.livePrev,2,""); });
  if(!items.length) items.push({label:"No symbols yet",price:null,prev:null,dec:2,suffix:""});
  const half=items.map(it=>{ const dec=it.dec<0?((it.price!=null&&Math.abs(it.price)<10)?4:2):it.dec; const nf=v=>v.toLocaleString("en-US",{minimumFractionDigits:dec,maximumFractionDigits:dec});
   let h='<span class="tk"><span class="tksym">'+esc(it.label)+'</span>'; if(it.price!=null){ h+='<span>'+nf(it.price)+it.suffix+'</span>'; if(it.prev!=null&&it.prev>0){ const ch=it.price-it.prev; const pc=ch/it.prev*100; if(ch>0) h+='<span class="up">\u25B2 +'+nf(ch)+' (+'+pc.toFixed(2)+'%)</span>'; else if(ch<0) h+='<span class="dn">\u25BC -'+nf(Math.abs(ch))+' (-'+Math.abs(pc).toFixed(2)+'%)</span>'; else h+='<span>'+nf(0)+' (0.00%)</span>'; } } return h+'</span>'; }).join("");
