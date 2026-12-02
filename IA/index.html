@@ -320,7 +320,7 @@ function compute(){
   const gain=market==null?null:market-cost;
   const day=(cur!=null&&prev!=null)?l.qty*(cur-prev):null;
   const ltd=ltDateOf(l.date); const isLT=today>=ltd;
-  return Object.assign({},l,{cost:cost,market:market,gain:gain,cur:cur,prev:prev,day:day,isLT:isLT,holding:isLT?"LT":"LT in "+Math.round((ltd-today)/DAY)+" days"});
+  return Object.assign({},l,{cost:cost,market:market,gain:gain,cur:cur,prev:prev,day:day,isLT:isLT,holding:isLT?"LT":"LT in "+Math.round((ltd-today)/DAY)+"D"});
  });
  const acctName=id=>{ const a=S.accounts.find(x=>x.id===id); return a?a.name:"(removed)"; };
  const bySym={};
@@ -432,7 +432,7 @@ function renderLots(){
  if(!C.totals.lots){ el.innerHTML=emptyNote("Tax Lots"); return; }
  const rows=[...C.lots].sort((a,b)=>a.date<b.date?-1:1);
  el.innerHTML='<div class="panel"><h2>Tax Lots &middot; '+rows.length+'</h2>'
- +tbl('<!--W:13,7,10,9,8,9,10,9,10,9,6--><th>Account</th><th>Symbol</th><th>Purchased</th><th>Holding</th>'+thNum("Quantity")+thNum("Price / Share")+thNum("Cost Basis")+thNum("Current Price")+thNum("Market Value")+thNum("Gain / Loss")+'<th>Class</th>',
+ +tbl('<!--W:12,7,10,8,10,9,10,9,10,9,6--><th>Account</th><th>Symbol</th><th>Purchased</th><th>Holding</th>'+thNum("Quantity")+thNum("Price / Share")+thNum("Cost Basis")+thNum("Current Price")+thNum("Market Value")+thNum("Gain / Loss")+'<th>Class</th>',
   rows.map(l=>'<tr><td>'+esc(C.acctName(l.acct))+'</td><td><b>'+esc(l.symbol)+'</b></td><td>'+fmtDate(l.date)+'</td><td>'+l.holding+'</td><td class="num">'+qty4(l.qty)+'</td><td class="num">'+pxF4(l.price)+'</td><td class="num">'+fmt(l.cost)+'</td><td class="num">'+(l.cur==null?NA:fmt(l.cur))+'</td><td class="num">'+mNA(l.market)+'</td><td class="num">'+nNA(l.gain)+'</td><td>'+(l.isLT?"Long term":"Short term")+'</td></tr>').join(""),
   '<tr class="total"><td colspan="6">Total</td><td class="num">'+fmt(C.totals.cost)+'</td><td></td><td class="num">'+mNA(C.totals.market)+'</td><td class="num">'+nNA(C.totals.gain)+'</td><td></td></tr>')
  +'</div>';
@@ -453,7 +453,7 @@ function renderAccounts(){
    Object.values(syms).sort((x,y)=>(y.market||0)-(x.market||0)).map(b=>'<tr><td><b>'+esc(b.symbol)+'</b></td><td>'+esc((S.symbols[b.symbol]||{}).name||b.symbol)+'</td><td class="num">'+qty4(b.qty)+'</td><td class="num">'+b.lots+'</td><td class="num">'+fmt(b.cost)+'</td><td class="num">'+mNA(b.market)+'</td><td class="num">'+nNA(b.gain)+'</td><td class="num">'+pf(b.gain,b.pcost)+'</td></tr>').join(""),
    '<tr class="total"><td colspan="4">Account total</td><td class="num">'+fmt(agg.cost)+'</td><td class="num">'+mNA(agg.market)+'</td><td class="num">'+nNA(agg.gain)+'</td><td class="num">'+pf(agg.gain,apc)+'</td></tr>')
   +'<h3>Lots</h3>'
-  +tbl('<!--W:8,10,10,8,10,11,11,13,11,8--><th>Symbol</th><th>Purchased</th><th>Holding</th>'+thNum("Quantity")+thNum("Price / Share")+thNum("Cost Basis")+thNum("Current Price")+thNum("Market Value")+thNum("Gain/Loss $")+thNum("Gain/Loss %"),
+  +tbl('<!--W:8,10,8,12,10,11,10,11,11,9--><th>Symbol</th><th>Purchased</th><th>Holding</th>'+thNum("Quantity")+thNum("Price / Share")+thNum("Cost Basis")+thNum("Current Price")+thNum("Market Value")+thNum("Gain/Loss $")+thNum("Gain/Loss %"),
    ls.map(l=>'<tr><td><b>'+esc(l.symbol)+'</b></td><td>'+fmtDate(l.date)+'</td><td>'+l.holding+'</td><td class="num">'+qty4(l.qty)+'</td><td class="num">'+pxF4(l.price)+'</td><td class="num">'+fmt(l.cost)+'</td><td class="num">'+(l.cur==null?NA:fmt(l.cur))+'</td><td class="num">'+mNA(l.market)+'</td><td class="num">'+nNA(l.gain)+'</td><td class="num">'+pf(l.gain,l.cost)+'</td></tr>').join(""))
   +'</div>';
  });
