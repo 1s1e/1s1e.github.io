@@ -90,6 +90,11 @@ tr.total td{font-weight:650;background:var(--total);border-top:2px solid var(--l
 #tab-verify .bad{color:var(--neg)}
 nav.tabs button.tabalert{background:var(--issuebg);color:var(--neg);font-weight:700;border-color:#df9a9a}
 nav.tabs button.tabalert.active{background:#e5484d;color:#fff;border-color:#e5484d}
+#totals-btn{width:34px;height:34px;padding:0;display:inline-flex;align-items:center;justify-content:center;font-size:17px;flex:none;margin-left:4px}
+#totals-btn.on{background:var(--panel);color:var(--ink);font-weight:650}
+body:not(.look-default) #totals-btn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+body.hide-totals tr.total{display:none}
+body.hide-totals .card.totalcard{display:none}
 .tabbadge{display:inline-block;background:#e5484d;color:#fff;border-radius:9px;font-size:11px;line-height:1;padding:2px 6px;margin-left:6px;font-weight:700}
 nav.tabs button.tabalert.active .tabbadge{background:#fff;color:#b42318}
 @keyframes fixpulse{0%,100%{box-shadow:inset 0 0 0 0 rgba(229,72,77,0)}50%{box-shadow:inset 0 0 0 3px rgba(229,72,77,.9)}}
@@ -339,6 +344,9 @@ function compute(){
 }
 const tabsEl=document.getElementById("tabs");
 TABS.forEach(([id,label],i)=>{ const b=document.createElement("button"); b.textContent=label; if(i===0)b.classList.add("active"); if(id==="data")b.style.marginLeft="auto"; b.onclick=()=>tryShow(id,b); tabsEl.appendChild(b); });
+let hideTotals=false; try{ hideTotals=localStorage.getItem("ia_hide_totals")==="1"; }catch(e){}
+function applyTotals(){ document.body.classList.toggle("hide-totals", hideTotals); const b=document.getElementById("totals-btn"); if(b){ b.classList.toggle("on", hideTotals); b.title=hideTotals?"Show totals":"Hide totals"; } }
+{ const tb=document.createElement("button"); tb.id="totals-btn"; tb.type="button"; tb.innerHTML="\u03a3"; tb.setAttribute("aria-label","Hide or show totals"); tb.onclick=()=>{ hideTotals=!hideTotals; try{ localStorage.setItem("ia_hide_totals", hideTotals?"1":"0"); }catch(e){} applyTotals(); }; tabsEl.appendChild(tb); applyTotals(); }
 function dirtyForm(){
  const g=i=>document.getElementById(i); const v=i=>{ const e=g(i); return e?e.value.trim():""; };
  const checks={
@@ -474,7 +482,7 @@ function renderGains(){
  const gNA=v=>v==null?"-":num(v);
  let h='<div class="cards"><div class="card"><div class="k">Short Term</div><div class="v">'+gNA(C.totals.st)+'</div><div class="s">Held one year or less</div></div>'
  +'<div class="card"><div class="k">Long Term</div><div class="v">'+gNA(C.totals.lt)+'</div><div class="s">Held more than one year</div></div>'
- +'<div class="card"><div class="k">Total</div><div class="v">'+gNA(C.totals.gain)+'</div><div class="s">Computed lot by lot</div></div></div>';
+ +'<div class="card totalcard"><div class="k">Total</div><div class="v">'+gNA(C.totals.gain)+'</div><div class="s">Computed lot by lot</div></div></div>';
  h+='<div class="panel"><h2>By Account</h2>'+tbl('<!--W:34,22,22,22--><th>Account</th>'+thNum("Short Term")+thNum("Long Term")+thNum("Total"),
   C.byAcct.map(a=>'<tr><td><b>'+esc(a.name)+'</b></td><td class="num">'+gNA(a.st)+'</td><td class="num">'+gNA(a.lt)+'</td><td class="num">'+gNA(a.gain)+'</td></tr>').join(""))+'</div>';
  const priced=C.holdings.filter(x=>x.gain!=null);
