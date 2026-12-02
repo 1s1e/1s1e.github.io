@@ -26,7 +26,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 const FT = 0.3048;
 // model-space helpers (the model's own plan coordinates, feet), as app.js
 const P = (u, v, z = 0) => new THREE.Vector3((54 - v) * FT, z * FT, (u - 83) * FT);
-const CENTRE = new THREE.Vector3(-5.55, 0, -11.94); // house centre, world
+const CENTRE = new THREE.Vector3(-5.55, 0, -11.94); // centre of The Isle, world
 
 const canvas = document.getElementById('view');
 const coarse = matchMedia('(pointer: coarse)').matches;
@@ -302,7 +302,6 @@ const SOLID_MATS = new Set(['wall', 'frame', 'stucco', 'glass', 'screen', 'cage'
 const FLOOR_MATS = new Set(['floor', 'marble', 'coping', 'paver', 'concrete', 'drive']);
 const CELL = 1.0;
 const solidGrid = new Map(), floorGrid = new Map();
-const cellKey = (x, z) => Math.floor(x / CELL) + ',' + Math.floor(z / CELL);
 function gridAdd(grid, tri) {
   const xs = [tri[0], tri[3], tri[6]], zs = [tri[2], tri[5], tri[8]];
   const x0 = Math.floor(Math.min(...xs) / CELL), x1 = Math.floor(Math.max(...xs) / CELL);
@@ -328,28 +327,6 @@ function triNormalY(tri) {
   _ab.subVectors(_b, _a); _ac.subVectors(_c, _a); _n.crossVectors(_ab, _ac);
   const l = _n.length();
   return l ? _n.y / l : 0;
-}
-function closestOnTri(px, py, pz, tri, out) {
-  _a.set(tri[0], tri[1], tri[2]); _b.set(tri[3], tri[4], tri[5]); _c.set(tri[6], tri[7], tri[8]);
-  _p.set(px, py, pz);
-  _ab.subVectors(_b, _a); _ac.subVectors(_c, _a);
-  const ap = new THREE.Vector3().subVectors(_p, _a);
-  const d1 = _ab.dot(ap), d2 = _ac.dot(ap);
-  if (d1 <= 0 && d2 <= 0) return out.copy(_a);
-  const bp = new THREE.Vector3().subVectors(_p, _b);
-  const d3 = _ab.dot(bp), d4 = _ac.dot(bp);
-  if (d3 >= 0 && d4 <= d3) return out.copy(_b);
-  const vc = d1 * d4 - d3 * d2;
-  if (vc <= 0 && d1 >= 0 && d3 <= 0) return out.copy(_a).addScaledVector(_ab, d1 / (d1 - d3));
-  const cp = new THREE.Vector3().subVectors(_p, _c);
-  const d5 = _ab.dot(cp), d6 = _ac.dot(cp);
-  if (d6 >= 0 && d5 <= d6) return out.copy(_c);
-  const vb = d5 * d2 - d1 * d6;
-  if (vb <= 0 && d2 >= 0 && d6 <= 0) return out.copy(_a).addScaledVector(_ac, d2 / (d2 - d6));
-  const va = d3 * d6 - d5 * d4;
-  if (va <= 0 && (d4 - d3) >= 0 && (d5 - d6) >= 0) return out.copy(_b).addScaledVector(_c.clone().sub(_b), (d4 - d3) / ((d4 - d3) + (d5 - d6)));
-  const denom = 1 / (va + vb + vc);
-  return out.copy(_a).addScaledVector(_ab, vb * denom).addScaledVector(_ac, vc * denom);
 }
 let waterBox = null; // model-space AABB of the pool water surface
 const doorTrisDynamic = []; // rebuilt each frame from the door state
