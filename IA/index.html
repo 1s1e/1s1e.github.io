@@ -487,9 +487,9 @@ function renderAccounts(){
  el.querySelectorAll("th[data-k]").forEach(th=>th.onclick=()=>{ const k=th.dataset.k; if(th.dataset.t==="h"){ if(aSort===k)aDir*=-1; else { aSort=k; aDir=1; } } else { if(alSort===k)alDir*=-1; else { alSort=k; alDir=1; } } renderAccounts(); });
  sizeAcctBtns();
 }
-const COLORS=["#10222f","#c9a227","#2e7d5b","#7a4fa3","#b42318","#175cd3","#8a6d00","#5b7a99","#d2691e","#3f8f8a","#946b54","#6b8e23","#44546a","#a3b18a","#806000","#5f4b32","#8899aa"];
-function pie(id,rows){ const c=document.getElementById(id); if(!c)return; const ctx=c.getContext("2d"); const total=rows.reduce((a,r)=>a+r.market,0); if(!total)return; let ang=-Math.PI/2; rows.forEach((r,i)=>{ const sl=r.market/total*Math.PI*2; ctx.beginPath(); ctx.moveTo(170,170); ctx.arc(170,170,162,ang,ang+sl); ctx.closePath(); ctx.fillStyle=COLORS[i%COLORS.length]; ctx.fill(); ang+=sl; }); }
-function legend(rows,labelKey){ const total=rows.reduce((a,r)=>a+r.market,0); return tbl('<!--W:48,32,20--><th>'+labelKey+'</th>'+thNum("Market Value")+thNum("Share"), rows.map((r,i)=>'<tr'+(r.id!=null?' data-acct="'+r.id+'" class="acctjump"':'')+'><td><span class="dot" style="background:'+COLORS[i%COLORS.length]+'"></span>'+esc(r.name||r.sector)+'</td><td class="num">'+fmt(r.market)+'</td><td class="num">'+pct(total?r.market/total*100:0)+'</td></tr>').join("")); }
+const COLORS=["#1f7aff","#ffb020","#12b76a","#7a5af8","#06aed4","#f473b6","#fb923c","#14b8a6","#84cc16","#f04438","#6366f1","#eab308","#0ea5e9","#a3e635","#f97316","#d946ef","#94a3b8"];
+function pie(id,rows){ const c=document.getElementById(id); if(!c)return; const ctx=c.getContext("2d"); const total=rows.reduce((a,r)=>a+r.market,0); if(!total)return; let ang=-Math.PI/2; rows.forEach((r,i)=>{ const sl=r.market/total*Math.PI*2; ctx.beginPath(); ctx.moveTo(170,170); ctx.arc(170,170,162,ang,ang+sl); ctx.closePath(); ctx.fillStyle=r.color||COLORS[i%COLORS.length]; ctx.fill(); ang+=sl; }); }
+function legend(rows,labelKey){ const total=rows.reduce((a,r)=>a+r.market,0); return tbl('<!--W:48,32,20--><th>'+labelKey+'</th>'+thNum("Market Value")+thNum("Share"), rows.map((r,i)=>'<tr'+(r.id!=null?' data-acct="'+r.id+'" class="acctjump"':'')+'><td><span class="dot" style="background:'+(r.color||COLORS[i%COLORS.length])+'"></span>'+esc(r.name||r.sector)+'</td><td class="num">'+fmt(r.market)+'</td><td class="num">'+pct(total?r.market/total*100:0)+'</td></tr>').join("")); }
 function chartBlock(id,rows,label){
  const total=rows.reduce((a,r)=>a+r.market,0);
  if(rows.length<=6) return '<canvas id="'+id+'" width="340" height="340"></canvas>'+legend(rows,label);
@@ -497,18 +497,11 @@ function chartBlock(id,rows,label){
  let b='<div class="bars">'+sorted.map(r=>'<div class="brow"><span class="bl">'+esc(r.name||r.sector)+'</span><span class="bt"><span class="bf" style="display:block;width:'+(max?Math.max(1.5,r.market/max*100):0)+'%"></span></span><span class="bv">'+fmt(r.market)+' &middot; '+pct(total?r.market/total*100:0)+'</span></div>').join("")+'</div>';
  return b+legend(sorted,label);
 }
-function renderAllocation(){
- const el=document.getElementById("tab-allocation");
- if(!C.totals.lots){ el.innerHTML=emptyNote("Allocation"); return; }
- const holdRows=C.holdings.filter(x=>x.market!=null), acctRows=C.byAcct.filter(a=>a.market!=null).map(a=>({name:a.name,market:a.market,id:a.id}));
- let h='<div class="pies"><div class="panel"><h2>By Sector</h2>'+chartBlock("pie-sector",C.bySec,"Sector")+'</div>'
- +'<div class="panel"><h2>Holdings</h2>'+chartBlock("pie-holding",holdRows.map(x=>({name:x.symbol,market:x.market})),"Holding")+'</div>'
- +'<div class="panel"><h2>Accounts</h2>'+chartBlock("pie-account",acctRows,"Account")+'</div></div>';
- if(C.unpriced.length) h+='<p class="note">Left out of the charts, no price in the active basis: '+esc(C.unpriced.join(", "))+'</p>';
- el.innerHTML=h;
-}
-function drawPies(){ if(!C||!C.totals.lots)return; pie("pie-sector",C.bySec); pie("pie-holding",C.holdings.filter(x=>x.market!=null)); pie("pie-account",C.byAcct.filter(a=>a.market!=null)); }
-function snapBox(pn){ if(!pn) return; const tb=document.querySelector(".topbar"); const topH=tb?tb.offsetHeight:0; const y=pn.getBoundingClientRect().top+window.scrollY-(topH+10); window.scrollTo(0, Math.max(0,y)); }
+function grp6(rows){ const srt=[...rows].sort((a,b)=>b.market-a.market); if(srt.length<=6) return srt; const top=srt.slice(0,5); top.push({name:"Other",market:srt.slice(5).reduce((a,r)=>a+r.market,0)}); return top; }
+function allocSets(){ const priced=C.lots.filter(l=>l.market!=null); const KN=k=>k==="investment"?"Investment":k==="trade"?"Trade":k==="other"?"Other":"No Type"; const byKind={}, byTerm={"Long Term":0,"Short Term":0}; priced.forEach(l=>{ byKind[KN(l.kind)]=(byKind[KN(l.kind)]||0)+l.market; byTerm[l.isLT?"Long Term":"Short Term"]+=l.market; }); let gIn=0, gLoss=0, gFlat=0; C.holdings.forEach(x=>{ if(x.market==null||x.gain==null) return; if(x.gain>0) gIn+=x.market; else if(x.gain<0) gLoss+=x.market; else gFlat+=x.market; }); const gl=[{name:"In Gain",market:gIn,color:"#12b76a"},{name:"In Loss",market:gLoss,color:"#f04438"}]; if(gFlat>0) gl.push({name:"Flat",market:gFlat,color:"#ffb020"}); return { sector: grp6(C.bySec), holding: grp6(C.holdings.filter(x=>x.market!=null).map(x=>({name:x.symbol,market:x.market}))), account: grp6(C.byAcct.filter(a=>a.market!=null).map(a=>({name:a.name,market:a.market,id:a.id}))), type: grp6(Object.keys(byKind).map(k=>({name:k,market:byKind[k]}))), term: Object.keys(byTerm).filter(k=>byTerm[k]>0).map(k=>({name:k,market:byTerm[k]})), gainloss: gl.filter(r=>r.market>0) }; }
+function chartCard(id,rows,label){ return '<canvas id="'+id+'" width="340" height="340" style="width:200px"></canvas>'+legend(rows,label); }
+function renderAllocation(){  const el=document.getElementById("tab-allocation");  if(!C.totals.lots){ el.innerHTML=emptyNote("Allocation"); return; }  const A=allocSets();  let h='<div class="pies"><div class="panel"><h2>By Sector</h2>'+chartCard("pie-sector",A.sector,"Sector")+'</div>'  +'<div class="panel"><h2>Holdings</h2>'+chartCard("pie-holding",A.holding,"Holding")+'</div>'  +'<div class="panel"><h2>Accounts</h2>'+chartCard("pie-account",A.account,"Account")+'</div>'  +'<div class="panel"><h2>By Type</h2>'+chartCard("pie-type",A.type,"Type")+'</div>'  +'<div class="panel"><h2>By Term</h2>'+chartCard("pie-term",A.term,"Term")+'</div>'  +'<div class="panel"><h2>In Gain / In Loss</h2>'+chartCard("pie-gainloss",A.gainloss,"Position")+'</div></div>';  if(C.unpriced.length) h+='<p class="note">Left out of the charts, no price in the active basis: '+esc(C.unpriced.join(", "))+'</p>';  el.innerHTML=h; }
+function drawPies(){ if(!C||!C.totals.lots)return; const A=allocSets(); pie("pie-sector",A.sector); pie("pie-holding",A.holding); pie("pie-account",A.account); pie("pie-type",A.type); pie("pie-term",A.term); pie("pie-gainloss",A.gainloss); } function snapBox(pn){ if(!pn) return; const tb=document.querySelector(".topbar"); const topH=tb?tb.offsetHeight:0; const y=pn.getBoundingClientRect().top+window.scrollY-(topH+10); window.scrollTo(0, Math.max(0,y)); }
 function keepVisible(el){ if(!window.matchMedia("(pointer:coarse)").matches) return; const pn=el.closest(".panel"); if(pn) snapBox(pn); }
 let lastTapP=null, lastTapT=0;
 document.querySelector("main").addEventListener("click",e=>{ const pn=e.target.closest(".panel"); if(!pn || pn.classList.contains("dlwarn") || e.target.closest("h2,input,select,button,a,th,textarea")){ lastTapP=null; return; } const now=Date.now(); if(lastTapP===pn && now-lastTapT<350){ snapBox(pn); lastTapP=null; } else { lastTapP=pn; lastTapT=now; } });let gQuery="", gSort="", gDir=1, gAcct="";
@@ -1031,7 +1024,7 @@ if(S.seededExamples!==2){ try{ const ta=S.accounts.find(a=>a.name==="Test Accoun
   [["HD","2025-06-16",10,372.5],["NKE","2026-02-09",20,68.25],["FAKE","2026-05-04",100,12]].forEach(([sym,dt,q,pr])=>{ if(!S.lots.some(l=>l.acct===ta.id&&l.symbol===sym)){ S.lots.push({id:nid(),acct:ta.id,symbol:sym,date:dt,qty:q,price:pr}); if(!S.symbols[sym]) S.symbols[sym]={name:recs[sym].name,sector:recs[sym].sector,live:null,liveAt:0,liveSrc:"",manual:recs[sym].manual}; changed=true; } }); }
  S.seededExamples=2; if(changed) save(); else { cleanSave++; save(); cleanSave--; } }catch(e){} }
 renderAll();
-setInterval(renderLights,30000);
+setInterval(renderLights,30000); setInterval(()=>{ try{ const rb=document.getElementById("refresh-btn"); if(rb&&rb.classList.contains("working")) return; updateLivePrices(); }catch(e){} },300000);
 try{ const t=localStorage.getItem("ia_active_tab"); if(t&&t!=="overview"&&TABS.some(x=>x[0]===t)){ const b=document.getElementById("tabs").children[TABS.findIndex(x=>x[0]===t)]; if(b)show(t,b); } }catch(e){}
 if(S.priceMode!=="manual"&&S.lots.length){ updateLivePrices(false); }
 </script>
