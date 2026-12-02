@@ -7,7 +7,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:var(--font);color:var(--ink);background:var(--ground);font-size:14px}
+body{margin:0;font-family:var(--font);color:var(--ink);background:var(--bg);font-size:14px}
 body{--bg:#eceff2;--panel:#ffffff;--ink:#1c2733;--muted:#64748b;--line:#ccd5dc;--line2:#e2e8f0;--hdr:#10222f;--hdrsub:#a9bccb;--tabbg:#d7dee5;--tab:#f4f6f8;--tabink:#24313d;--tabline:#b4c0cb;--thead:#f1f5f9;--theadink:#52657a;--zebra:#fafbfc;--hover:#f1f5f9;--total:#eef2f6;--input:#ffffff;--inputline:#aeb9c4;--btn:#10222f;--accent:#10222f;--bar:#2e5a7d;--bartrack:#eef2f6;--rail:#e8edf2;--thumb:#94a3b8;--focus:#8fb4d6;--pos:#137547;--neg:#b42318;--na:#94a3b8;--issuebg:#fdecec;--issuebg2:#fbd9d9;--font:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--head:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
 body.dark{--bg:#0d141d;--panel:#16212e;--ink:#e8edf3;--muted:#93a3b5;--line:#2b3949;--line2:#22303f;--hdr:#08111a;--hdrsub:#8fa4b8;--tabbg:#101a26;--tab:#182635;--tabink:#c3d0dd;--tabline:#2b3949;--thead:#1b2938;--theadink:#9db0c2;--zebra:#182430;--hover:#1d2c3d;--total:#1e2d3f;--input:#101a26;--inputline:#3a4c61;--btn:#2e4a63;--accent:#7fa8cc;--bar:#5b87ad;--bartrack:#1e2d3f;--rail:#1b2938;--thumb:#4c6076;--focus:#5b87ad;--pos:#3fb96f;--neg:#f0645a;--na:#71808f;--issuebg:#3a1e22;--issuebg2:#4a262b}
 body.look-a{--bg:#f2efe7;--panel:#fffdf6;--ink:#10151d;--muted:#6d7268;--line:#ddd5bf;--line2:#e9e2cd;--hdr:#0c1424;--hdrsub:#b3ab90;--tabbg:#d9d2ba;--tab:#f7f3e6;--tabink:#2a2f26;--tabline:#c9bfa0;--thead:#f3eedd;--theadink:#6d7268;--zebra:#faf6ea;--hover:#f3eedd;--total:#efe8d2;--input:#fffdf6;--inputline:#c4b998;--btn:#0c1424;--accent:#a97f22;--bar:#a97f22;--bartrack:#efe8d2;--rail:#e7dfc6;--thumb:#b3a67f;--focus:#c9a24a;--pos:#1d8a4e;--neg:#c22e3a;--na:#a39e8d;--issuebg:#fbe9e7;--issuebg2:#f6d5d2;--font:"Archivo",sans-serif;--head:"Archivo",sans-serif}
@@ -20,12 +20,11 @@ body:not(.look-default) nav.tabs button.active{background:var(--accent);color:#f
 body.look-e td.num,body.look-e .card .v{font-family:"IBM Plex Mono",monospace}
 header{background:var(--hdr);color:#fff;padding:14px 22px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .topbar{position:sticky;top:0;z-index:50;box-shadow:0 2px 10px rgba(16,34,47,.16)}
-body{--ground:#d9dee4}
-body.dark{--ground:#04060a}
-.appframe{max-width:1320px;margin:14px auto 26px;background:var(--bg);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 36px rgba(10,16,26,.20);overflow:visible}
+.appframe{max-width:none;margin:0;background:transparent;border:none;border-radius:0;box-shadow:none}
+.prefsel{width:280px;max-width:100%}
 header h1{margin:0;font-family:var(--head);font-size:19px;font-weight:650;letter-spacing:.2px;white-space:nowrap}
 header .sub{color:var(--hdrsub);font-size:12.5px;margin-top:3px;white-space:nowrap}
-.tickerbar{background:#0b0e12;color:#f2f5f7;overflow:hidden;height:30px;display:flex;align-items:center;border-bottom:2px solid #000;border-radius:13px 13px 0 0}
+.tickerbar{background:#0b0e12;color:#f2f5f7;overflow:hidden;height:30px;display:flex;align-items:center;border-bottom:2px solid #000}
 .tickertrack{display:inline-flex;align-items:center;white-space:nowrap;animation:tickmove 40s linear infinite;will-change:transform}
 .tk{display:inline-flex;align-items:baseline;gap:6px;padding:0 16px;font-size:12.5px;border-right:1px solid #232a31}
 .tksym{font-weight:700;letter-spacing:.02em}
@@ -50,7 +49,7 @@ header .sub{color:var(--hdrsub);font-size:12.5px;margin-top:3px;white-space:nowr
 nav.tabs{display:flex;flex-wrap:nowrap;gap:4px;background:var(--hdr);padding:2px 12px 10px;border-bottom:none;overflow-x:auto}
 nav.tabs button{border:1px solid transparent;background:transparent;padding:7px 12px;font-size:13.5px;cursor:pointer;border-radius:6px;white-space:nowrap;color:#c9d4e2;font-family:var(--font)}
 nav.tabs button.active{background:var(--panel);font-weight:650;color:var(--ink)}
-main{padding:16px 20px 40px;max-width:none;margin:0}
+main{padding:16px 20px 40px;max-width:1320px;margin:0 auto}
 section{display:none} section.active{display:block}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:12px 0}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;box-shadow:0 1px 3px rgba(10,16,26,.06)}
@@ -164,7 +163,7 @@ body.collapse-on .panel>h2{cursor:pointer}
 body.collapse-on .panel.folded>*:not(h2){display:none}
 .panel.startover>p:not(.note):not(.srcrow){margin:8px 0}
 thead th{position:sticky;top:0;z-index:1}
-.footnotes{max-width:none;margin:0;padding:0 20px 30px;color:var(--muted);font-size:12px;line-height:1.55}
+.footnotes{max-width:1320px;margin:0 auto;padding:0 20px 34px;color:var(--muted);font-size:12px;line-height:1.55}
 .footnotes p{margin:3px 0}
 .footnotes .fh{font-weight:650;color:var(--ink);margin-bottom:5px}
 @media print{
@@ -753,23 +752,23 @@ function renderSettings(){
  el.innerHTML='<div class="panel"><h2>Backup</h2><p class="note">Downloads a copy of this page with your accounts, lots and prices baked in.</p><p class="note instr">On an iPad it lands in the Files app, in Downloads.</p>'
  +'<p><button class="btn" id="ia-download">Backup</button></p></div>'
  +'<div class="panel"><h2>Preferences</h2><h3>Look</h3><p class="note">The colours and type of the whole page.</p>'
- +'<p><label><input type="radio" name="ia-look" value="default"> Default</label> &nbsp; <label><input type="radio" name="ia-look" value="a"> Midnight and Gold</label> &nbsp; <label><input type="radio" name="ia-look" value="c"> Graphite and Signal</label> &nbsp; <label><input type="radio" name="ia-look" value="e"> Porcelain and Cobalt</label></p>'
+ +'<p><select class="prefsel" id="pref-look"><option value="default">Default</option><option value="a">Midnight and Gold</option><option value="c">Graphite and Signal</option><option value="e">Porcelain and Cobalt</option></select></p>'
  +'<h3>Mode</h3><p class="note">Light, dark, or matched to this device.</p>'
- +'<p><label><input type="radio" name="ia-mode" value="light"> Light</label> &nbsp; <label><input type="radio" name="ia-mode" value="dark"> Dark</label> &nbsp; <label><input type="radio" name="ia-mode" value="device"> Follow Device</label></p>'
+ +'<p><select class="prefsel" id="pref-mode"><option value="light">Light</option><option value="dark">Dark</option><option value="device">Follow Device</option></select></p>'
  +'<h3>Page Name</h3><p class="note">Sets the browser tab title and the name at the top left.</p><p class="note instr">Leave blank for the standard name.</p>'
  +'<div class="tblwrap"><table class="formtbl"><colgroup><col style="width:68%"><col style="width:32%"></colgroup><tbody><tr><td><input id="ia-pagename" type="text" placeholder="Consolidated Investment View" autocomplete="off"></td><td><button class="btn2" id="ia-pagename-set">Set Name</button></td></tr></tbody></table></div>'
  +'<h3>Boxes</h3><p class="note">Table boxes scroll under a cap, or show at full length.</p>'
- +'<p><label><input type="radio" name="ia-boxes" value="scroll"> Scrollable</label> &nbsp; <label><input type="radio" name="ia-boxes" value="full"> Full Size</label></p>'
+ +'<p><select class="prefsel" id="pref-boxes"><option value="scroll">Scrollable</option><option value="full">Full Size</option></select></p>'
  +'<h3>Scrollbar</h3><p class="note">The slider on a scrolling box: left side, right side, or off.</p>'
- +'<p><label><input type="radio" name="ia-slider-side" value="left"> Left</label> &nbsp; <label><input type="radio" name="ia-slider-side" value="right"> Right</label> &nbsp; <label><input type="radio" name="ia-slider-side" value="off"> Off</label></p>'
+ +'<p><select class="prefsel" id="pref-slider"><option value="left">Left</option><option value="right">Right</option><option value="off">Off</option></select></p>'
  +'<h3>Collapsible Boxes</h3><p class="note">Boxes fold away from their headings, on every tab.</p>'
- +'<p><label><input type="radio" name="ia-collapse" value="on"> On</label> &nbsp; <label><input type="radio" name="ia-collapse" value="off"> Off</label></p>'
+ +'<p><select class="prefsel" id="pref-collapse"><option value="on">On</option><option value="off">Off</option></select></p>'
  +'<h3>Instructions</h3><p class="note">The instruction lines under the headings, on every tab.</p>'
- +'<p><label><input type="radio" name="ia-instr" value="on"> On</label> &nbsp; <label><input type="radio" name="ia-instr" value="off"> Off</label></p></div>'
+ +'<p><select class="prefsel" id="pref-instr"><option value="on">On</option><option value="off">Off</option></select></p></div>'
  +'<div class="panel"><h2>Pricing</h2><p class="note">Live uses current prices, Previous Close the prior close, and Manual only the prices typed into Prices on the Data Entry tab.</p>'
  +'<p><select id="pricing-sel"><option value="live">Live</option><option value="prevclose">Previous Close</option><option value="manual">Manual</option></select></p>'
  +'<h3>Price Source</h3><p class="note">CNBC needs no key. Alpaca uses your own key, from the IEX feed. Everything happens inside this page.</p>'
- +'<p class="srcrow"><label class="src-opt"><input type="radio" name="ia-source" value="cnbc"> CNBC</label><label class="src-opt"><input type="radio" name="ia-source" value="alpaca"> Alpaca</label></p>'
+ +'<p class="srcrow"><select class="prefsel" id="src-sel"><option value="cnbc">CNBC</option><option value="alpaca">Alpaca</option></select></p>'
  +'<h3>Alpaca Key</h3><p class="note" id="ia-ak-status"></p>'
  +'<div class="tblwrap"><table class="formtbl"><colgroup><col style="width:34%"><col style="width:34%"><col style="width:32%"></colgroup><tbody><tr><td><input id="ia-ak-id" type="text" placeholder="Key ID" autocomplete="off"></td><td><input id="ia-ak-secret" type="password" placeholder="Secret key" autocomplete="off"></td><td><button class="btn2" id="ia-ak-save">Save Key</button> <button class="btn2" id="ia-ak-del">Delete Key</button></td></tr></tbody></table></div>'
  +'<p class="note">Stored only in this browser, on this device; never written into the file or a downloaded copy.</p><p class="note instr">Delete it before passing this page to anyone.</p></div>'
@@ -781,19 +780,19 @@ function renderSettings(){
  +'</div>'
  +'<div class="panel startover"><h2>Start Over</h2><p class="note">Deletes all accounts, lots and prices stored on this device.</p><p class="warn">Warning: this cannot be undone. Only a backup file you saved can bring the data back.</p><p><button class="btn2" id="ia-reset">Remove All Data</button></p></div>';
  el.querySelector("#ia-pagename").value=S.pageName||"";
- el.querySelectorAll('input[name="ia-slider-side"]').forEach(r=>{ r.checked=(S.sliderSide===r.value); r.onchange=()=>{ S.sliderSide=r.value; applySliderSide(); save(); }; });
- el.querySelectorAll('input[name="ia-instr"]').forEach(r=>{ r.checked=((S.showInstr!==false)===(r.value==="on")); r.onchange=()=>{ S.showInstr=(r.value==="on"); applyInstr(); save(); }; });
- el.querySelectorAll('input[name="ia-boxes"]').forEach(r=>{ r.checked=(S.boxMode===r.value); r.onchange=()=>{ S.boxMode=r.value; applyBoxMode(); save(); }; });
- el.querySelectorAll('input[name="ia-look"]').forEach(r=>{ r.checked=(S.look===r.value); r.onchange=()=>{ S.look=r.value; applyLook(); save(); }; });
- el.querySelectorAll('input[name="ia-mode"]').forEach(r=>{ r.checked=(S.modePref===r.value); r.onchange=()=>{ S.modePref=r.value; applyLook(); save(); }; });
- el.querySelectorAll('input[name="ia-collapse"]').forEach(r=>{ r.checked=((S.collapseOn!==false)===(r.value==="on")); r.onchange=()=>{ S.collapseOn=(r.value==="on"); applyCollapse(); save(); }; });
+ const sl=el.querySelector("#pref-slider"); sl.value=S.sliderSide||"left"; sl.onchange=()=>{ S.sliderSide=sl.value; applySliderSide(); save(); };
+ const isn=el.querySelector("#pref-instr"); isn.value=(S.showInstr!==false)?"on":"off"; isn.onchange=()=>{ S.showInstr=(isn.value==="on"); applyInstr(); save(); };
+ const bx=el.querySelector("#pref-boxes"); bx.value=S.boxMode||"scroll"; bx.onchange=()=>{ S.boxMode=bx.value; applyBoxMode(); save(); };
+ const lk=el.querySelector("#pref-look"); lk.value=S.look||"e"; lk.onchange=()=>{ S.look=lk.value; applyLook(); save(); };
+ const md=el.querySelector("#pref-mode"); md.value=S.modePref||"light"; md.onchange=()=>{ S.modePref=md.value; applyLook(); save(); };
+ const cp=el.querySelector("#pref-collapse"); cp.value=(S.collapseOn!==false)?"on":"off"; cp.onchange=()=>{ S.collapseOn=(cp.value==="on"); applyCollapse(); save(); };
  const ps=el.querySelector("#pricing-sel"); ps.value=S.priceMode; ps.onchange=()=>{ S.priceMode=ps.value; save(); renderAll(); if(S.priceMode!=="manual"&&S.lots.length) updateLivePrices(false); };
 el.querySelectorAll("[data-xshow]").forEach(cb=>{ cb.onchange=()=>{ const e=(S[cb.getAttribute("data-xshow")]||[]).find(x=>x.symbol===cb.value); if(e){ e.show=cb.checked; save(); renderTicker(); } }; });
  el.querySelectorAll("[data-xrm]").forEach(b=>{ b.onclick=()=>{ const key=b.getAttribute("data-xrm"); if(!confirm("Remove "+b.value+" from the ticker list?")) return; S[key]=S[key].filter(x=>x.symbol!==b.value); save(); renderAll("settings"); }; });
  el.querySelectorAll("[data-xadd]").forEach(b=>{ b.onclick=()=>{ const key=b.getAttribute("data-xadd"); const sym=el.querySelector("#ia-x-sym-"+key).value.trim().toUpperCase(); const msg=el.querySelector("#ia-x-msg-"+key); if(!sym){ msg.textContent="Type the symbol first. Nothing was saved."; return; } const dup=["indices","rates","commodities","currencies"].some(k=>(S[k]||[]).some(x=>x.symbol===sym))||!!S.symbols[sym]; if(dup){ msg.textContent=sym+" is already on the ticker. Nothing was saved."; return; } S[key]=S[key]||[]; S[key].push({symbol:sym,name:el.querySelector("#ia-x-name-"+key).value.trim(),show:true}); save(); renderAll("settings"); if((S.source||"cnbc")==="cnbc") updateLivePrices(false); }; });
  
  el.querySelector("#ia-pagename-set").onclick=()=>{ S.pageName=el.querySelector("#ia-pagename").value.trim(); save(); renderAll("settings"); };
- el.querySelectorAll('input[name="ia-source"]').forEach(r=>{ r.checked=(r.value===(S.source||"cnbc")); r.onchange=()=>{ if(!r.checked) return; S.source=r.value; S.lastMiss=null; Object.values(S.symbols).forEach(si=>{ si.live=null; si.livePrev=null; si.liveAt=0; si.liveSrc=""; }); ["indices","rates","commodities","currencies"].forEach(k=>(S[k]||[]).forEach(ix=>{ ix.live=null; ix.livePrev=null; ix.liveAt=0; ix.liveSrc=""; })); save(); if(S.source!=="alpaca"||alpacaKeys()) updateLivePrices(false); else { priceStatus="Alpaca is the chosen source, but no Alpaca key is saved on this device. Add one below."; renderAll("settings"); } }; });
+ const srcs=el.querySelector("#src-sel"); srcs.value=S.source||"cnbc"; srcs.onchange=()=>{ S.source=srcs.value; S.lastMiss=null; Object.values(S.symbols).forEach(si=>{ si.live=null; si.livePrev=null; si.liveAt=0; si.liveSrc=""; }); ["indices","rates","commodities","currencies"].forEach(k=>(S[k]||[]).forEach(ix=>{ ix.live=null; ix.livePrev=null; ix.liveAt=0; ix.liveSrc=""; })); save(); if(S.source!=="alpaca"||alpacaKeys()) updateLivePrices(false); else { priceStatus="Alpaca is the chosen source, but no Alpaca key is saved on this device. Add one below."; renderAll("settings"); } };
  const akStatus=()=>{ el.querySelector("#ia-ak-status").textContent=alpacaKeys()?"A key is saved on this device.":"No key is saved on this device."; };
  akStatus();
  el.querySelector("#ia-ak-save").onclick=()=>{ const id=el.querySelector("#ia-ak-id").value.trim(), sec=el.querySelector("#ia-ak-secret").value.trim(); if(!id||!sec){ alert("Enter both the key ID and the secret key."); return; } try{ localStorage.setItem("ia_alpaca_keys",JSON.stringify({id:id,secret:sec})); }catch(e){} el.querySelector("#ia-ak-id").value=""; el.querySelector("#ia-ak-secret").value=""; akStatus(); if(S.source==="alpaca") updateLivePrices(false); };
