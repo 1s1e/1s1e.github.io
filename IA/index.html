@@ -856,7 +856,7 @@ function busyRestore(scope){ Object.keys(busyMap).forEach(id=>{ if(busyMap[id]>D
 function renderSettings(){
  const el=document.getElementById("tab-settings");
  el.innerHTML='<div class="panel"><h2>Backup</h2><p class="note">Downloads a copy of this page with your accounts, lots and prices baked in.</p><p class="note instr">On an iPad it lands in the Files app, in Downloads.</p>'
- +'<p><button class="btn" id="ia-download">Backup</button></p></div>'
+ +'<p><button class="btn" id="ia-download">Backup</button></p><p><button class="btn2" id="ia-restore-btn">Restore From a Backup File</button><input id="ia-restore-file" type="file" accept=".html,text/html" style="display:none"></p><p class="note instr">Restore replaces everything on this page with the copy held in a backup file.</p><p class="note" id="ia-restore-status"></p></div>'
  +'<div class="panel"><h2>Preferences</h2><div class="prefgrid"><div class="prefsec"><h3>Look</h3><p class="note">The colours and type of the whole page.</p>'
  +'<p><select class="prefsel" id="pref-look"><option value="default">Default</option><option value="a">Midnight and Gold</option><option value="c">Graphite and Signal</option><option value="e">Porcelain and Cobalt</option></select></p>'
  +'</div><div class="prefsec"><h3>Mode</h3><p class="note">Light, dark, or matched to this device.</p>'
@@ -922,7 +922,8 @@ el.querySelectorAll("[data-xshow]").forEach(cb=>{ cb.onchange=()=>{ const e=(S[c
   setTimeout(()=>URL.revokeObjectURL(a.href),4000);
   cleanSave++; save(); cleanSave--; renderAll("settings");
  };
- el.querySelector("#ia-reset").onclick=()=>{ if(confirm("Remove all accounts, lots and prices from this page on this device?")){ S={accounts:[],lots:[],symbols:{},priceMode:S.priceMode,source:S.source,pageName:S.pageName||""}; save(); renderAll("overview"); } };
+  const rstF=el.querySelector("#ia-restore-file"), rstB=el.querySelector("#ia-restore-btn");
+ if(rstB&&rstF){ rstB.onclick=()=>rstF.click(); rstF.onchange=()=>{ const f=rstF.files&&rstF.files[0]; if(!f) return; const rd=new FileReader(); rd.onload=()=>{ const fail=()=>{ const st=document.querySelector("#ia-restore-status"); if(st) st.textContent="That file does not hold a readable backup."; rstF.value=""; }; try{ const m=String(rd.result).match(/<script type="application\/json" id="bakedState">([\s\S]*?)<\/script>/); if(!m) throw new Error("none"); const b=JSON.parse(m[1]); if(!b||typeof b!=="object"||!Array.isArray(b.accounts)||!Array.isArray(b.lots)) throw new Error("bad"); if(!confirm("Replace everything on this page with the backup in "+f.name+"?")){ rstF.value=""; return; } S=Object.assign({}, b); if(!S.symbols) S.symbols={}; save(); rstF.value=""; renderAll("settings"); const st=document.querySelector("#ia-restore-status"); if(st) st.textContent="Restored from "+f.name+"."; }catch(e){ fail(); } }; rd.readAsText(f); }; } el.querySelector("#ia-reset").onclick=()=>{ if(confirm("Remove all accounts, lots and prices from this page on this device?")){ S={accounts:[],lots:[],symbols:{},priceMode:S.priceMode,source:S.source,pageName:S.pageName||""}; save(); renderAll("overview"); } };
  busyRestore(el);
 }
 const LIGHT_COLORS={green:"#2fbf71",yellow:"#f2b01e",red:"#e5484d"};
@@ -1005,7 +1006,7 @@ function renderAll(tab){
  applySliderSide(); applyInstr(); applyBoxMode(); applyCollapse(); applyLook(); applyFont();
  C=compute();
  renderHeader(); renderMode();
- renderOverview(); renderHoldings(); renderLots(); renderAccounts(); renderAllocation(); renderGains(); renderQuotes(); renderVerify(); renderData(); renderSettings();
+ renderOverview(); renderHoldings(); renderLots(); renderAccounts(); renderAllocation(); drawPies(); renderGains(); renderQuotes(); renderVerify(); renderData(); renderSettings();
  addSliders(); enhanceCollapse(); maskPass();
  if(tab){ const b=document.getElementById("tabs").children[TABS.findIndex(t=>t[0]===tab)]; if(b)show(tab,b); }
 }
