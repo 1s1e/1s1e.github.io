@@ -22,6 +22,7 @@ header{background:var(--hdr);color:#fff;padding:8px 22px;display:flex;align-item
 .topbar{position:sticky;top:0;z-index:50;box-shadow:0 2px 10px rgba(16,34,47,.16)}
 .appframe{max-width:none;margin:0;background:transparent;border:none;border-radius:0;box-shadow:none}
 .prefsel{width:280px;max-width:100%}
+#acct-subtabs button{min-width:230px}
 #tab-settings .prefsel{width:100%}
 header h1{margin:0;font-family:var(--head);font-size:19px;font-weight:650;letter-spacing:.2px;white-space:nowrap}
 header .sub{color:var(--hdrsub);font-size:12.5px;margin-top:3px;white-space:nowrap}
@@ -437,20 +438,21 @@ function renderLots(){
 }
 let acctSel="all";
 function renderAccounts(){
+ const pf=(g,c)=> (g==null||!c)? NA : ((g>0?"+":"")+(g/c*100).toFixed(2)+"%");
  const el=document.getElementById("tab-accounts");
  if(!S.accounts.length){ el.innerHTML=emptyNote("Accounts"); return; }
  let h='<div class="subtabs" id="acct-subtabs"><button data-a="all" class="'+(acctSel==="all"?"active":"")+'">All Accounts</button>'+S.accounts.map(a=>'<button data-a="'+a.id+'" class="'+(String(acctSel)===String(a.id)?"active":"")+'">'+esc(a.name)+'</button>').join("")+'</div>';
  const list=acctSel==="all"?S.accounts:S.accounts.filter(a=>String(a.id)===String(acctSel));
  list.forEach(a=>{
-  const agg=C.byAcct.find(x=>x.id===a.id); const ls=C.lots.filter(l=>l.acct===a.id);
-  const syms={}; ls.forEach(l=>{ const b=syms[l.symbol]||(syms[l.symbol]={symbol:l.symbol,qty:0,cost:0,market:null,gain:null,lots:0}); b.qty+=l.qty; b.cost+=l.cost; if(l.market!=null){ b.market=(b.market||0)+l.market; b.gain=(b.gain||0)+l.gain; } b.lots++; });
+  const agg=C.byAcct.find(x=>x.id===a.id); const ls=C.lots.filter(l=>l.acct===a.id); const apc=ls.reduce((x,l)=>x+(l.market!=null?l.cost:0),0);
+  const syms={}; ls.forEach(l=>{ const b=syms[l.symbol]||(syms[l.symbol]={symbol:l.symbol,qty:0,cost:0,market:null,gain:null,lots:0}); b.qty+=l.qty; b.cost+=l.cost; if(l.market!=null){ b.market=(b.market||0)+l.market; b.gain=(b.gain||0)+l.gain; b.pcost=(b.pcost||0)+l.cost; } b.lots++; });
   h+='<div class="panel"><h2>'+esc(a.name)+'</h2>'
-  +tbl('<!--W:9,22,12,8,16,16,17--><th>Symbol</th><th>Name</th>'+thNum("Quantity")+thNum("Lots")+thNum("Cost Basis")+thNum("Market Value")+thNum("Gain / Loss"),
-   Object.values(syms).sort((x,y)=>(y.market||0)-(x.market||0)).map(b=>'<tr><td><b>'+esc(b.symbol)+'</b></td><td>'+esc((S.symbols[b.symbol]||{}).name||b.symbol)+'</td><td class="num">'+qty4(b.qty)+'</td><td class="num">'+b.lots+'</td><td class="num">'+fmt(b.cost)+'</td><td class="num">'+mNA(b.market)+'</td><td class="num">'+nNA(b.gain)+'</td></tr>').join(""),
-   '<tr class="total"><td colspan="4">Account total</td><td class="num">'+fmt(agg.cost)+'</td><td class="num">'+mNA(agg.market)+'</td><td class="num">'+nNA(agg.gain)+'</td></tr>')
+  +tbl('<!--W:9,20,11,7,15,15,13,10--><th>Symbol</th><th>Name</th>'+thNum("Quantity")+thNum("Lots")+thNum("Cost Basis")+thNum("Market Value")+thNum("Gain/Loss $")+thNum("Gain/Loss %"),
+   Object.values(syms).sort((x,y)=>(y.market||0)-(x.market||0)).map(b=>'<tr><td><b>'+esc(b.symbol)+'</b></td><td>'+esc((S.symbols[b.symbol]||{}).name||b.symbol)+'</td><td class="num">'+qty4(b.qty)+'</td><td class="num">'+b.lots+'</td><td class="num">'+fmt(b.cost)+'</td><td class="num">'+mNA(b.market)+'</td><td class="num">'+nNA(b.gain)+'</td><td class="num">'+pf(b.gain,b.pcost)+'</td></tr>').join(""),
+   '<tr class="total"><td colspan="4">Account total</td><td class="num">'+fmt(agg.cost)+'</td><td class="num">'+mNA(agg.market)+'</td><td class="num">'+nNA(agg.gain)+'</td><td class="num">'+pf(agg.gain,apc)+'</td></tr>')
   +'<h3>Lots</h3>'
-  +tbl('<!--W:8,11,10,9,10,12,12,14,14--><th>Symbol</th><th>Purchased</th><th>Holding</th>'+thNum("Quantity")+thNum("Price / Share")+thNum("Cost Basis")+thNum("Current Price")+thNum("Market Value")+thNum("Gain / Loss"),
-   ls.map(l=>'<tr><td><b>'+esc(l.symbol)+'</b></td><td>'+fmtDate(l.date)+'</td><td>'+l.holding+'</td><td class="num">'+qty4(l.qty)+'</td><td class="num">'+pxF4(l.price)+'</td><td class="num">'+fmt(l.cost)+'</td><td class="num">'+(l.cur==null?NA:fmt(l.cur))+'</td><td class="num">'+mNA(l.market)+'</td><td class="num">'+nNA(l.gain)+'</td></tr>').join(""))
+  +tbl('<!--W:8,10,10,8,10,11,11,13,11,8--><th>Symbol</th><th>Purchased</th><th>Holding</th>'+thNum("Quantity")+thNum("Price / Share")+thNum("Cost Basis")+thNum("Current Price")+thNum("Market Value")+thNum("Gain/Loss $")+thNum("Gain/Loss %"),
+   ls.map(l=>'<tr><td><b>'+esc(l.symbol)+'</b></td><td>'+fmtDate(l.date)+'</td><td>'+l.holding+'</td><td class="num">'+qty4(l.qty)+'</td><td class="num">'+pxF4(l.price)+'</td><td class="num">'+fmt(l.cost)+'</td><td class="num">'+(l.cur==null?NA:fmt(l.cur))+'</td><td class="num">'+mNA(l.market)+'</td><td class="num">'+nNA(l.gain)+'</td><td class="num">'+pf(l.gain,l.cost)+'</td></tr>').join(""))
   +'</div>';
  });
  el.innerHTML=h;
@@ -604,7 +606,6 @@ let foldMap={}; try{ foldMap=JSON.parse(localStorage.getItem("ia_folded")||"{}")
 function saveFold(){ try{ localStorage.setItem("ia_folded", JSON.stringify(foldMap)); }catch(e){} }
 function resetFolds(){ foldMap={}; saveFold(); document.querySelectorAll("main .panel.folded").forEach(pn=>{ pn.classList.remove("folded"); const cv=pn.querySelector(".chev"); if(cv) cv.textContent="\u25be"; }); }
 function resetSorts(){ hSort="market"; hDir=-1; gSort=""; gDir=1; lSort="date"; lDir=1; renderAll(); }
-function sizeTabs(){ const btns=[...tabsEl.querySelectorAll("button")]; if(!btns.length) return; btns.forEach(b=>b.style.minWidth=""); const ab=btns[TABS.findIndex(t=>t[0]==="accounts")]; if(ab){ const w=ab.offsetWidth; btns.forEach(b=>b.style.minWidth=w+"px"); } }
 function enhanceCollapse(){
  document.querySelectorAll("main .panel").forEach(pn=>{
   if(pn.classList.contains("dlwarn")) return;
@@ -898,6 +899,7 @@ el.querySelectorAll("[data-xshow]").forEach(cb=>{ cb.onchange=()=>{ const e=(S[c
 const LIGHT_COLORS={green:"#2fbf71",yellow:"#f2b01e",red:"#e5484d"};
 function quotesLightState(){
  const latest=Math.max(0,...Object.values(S.symbols).map(si=>si.liveAt||0));
+ const lf=S.lastFetch; if(lf && lf.result==="failed" && lf.at>latest) return "red";
  if(!latest) return "red";
  const age=Date.now()-latest;
  if(age<5*60000) return "green";
@@ -920,6 +922,7 @@ function renderLights(){
  if(bk) bk.style.background=LIGHT_COLORS[S.unsaved?"red":"green"];
  const br=document.getElementById("light-backup-row"); if(br&&!br._bound){ br._bound=1; br.onclick=()=>goFix("settings",()=>{ const btn=document.getElementById("ia-download"); if(btn){ btn.scrollIntoView({block:"center"}); btn.classList.add("fixflash"); btn.focus({preventScroll:true}); } }); }
 }
+function marketOpen(){ try{ const p=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",weekday:"short",hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(new Date()); const g=t=>(p.find(x=>x.type===t)||{}).value; const wd=g("weekday"); if(wd==="Sat"||wd==="Sun") return false; const mins=(+g("hour"))*60+(+g("minute")); return mins>=570 && mins<960; }catch(e){ return true; } }
 function futuresOpen(){ try{ const parts=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",hour:"numeric",minute:"numeric",hour12:false}).formatToParts(new Date()); const hh=+parts.find(p=>p.type==="hour").value%24, mm=+parts.find(p=>p.type==="minute").value; const mins=hh*60+mm; return mins>=1080 || mins<570; }catch(e){ return true; } }
 function renderFuturesTicker(){
  const bar=document.getElementById("futures-bar"), track=document.getElementById("futures-track"); if(!bar||!track) return;
@@ -933,6 +936,7 @@ function renderFuturesTicker(){
  const w=track.scrollWidth/2; if(w>0) track.style.animationDuration=Math.max(15,Math.round(w/55))+"s";
 }
 setInterval(renderFuturesTicker,60000);
+setInterval(()=>{ try{ renderLights(); }catch(e){} },60000);
 function renderTicker(){
  const track=document.getElementById("ticker-track"); if(!track) return;
  const items=[];
@@ -955,7 +959,7 @@ function renderMode(){
  const te=document.getElementById("hdr-time");
  if(te){ const lastLive=Math.max(0,...Object.values(S.symbols).map(si=>si.liveAt||0)); te.textContent=(S.priceMode==="manual"||!lastLive)?"":new Date(lastLive).toLocaleTimeString(); }
  const lab=document.getElementById("light-quotes-label");
- if(lab){ const srcs={}; Object.values(S.symbols).forEach(si=>{ if(si.liveSrc) srcs[si.liveSrc]=(srcs[si.liveSrc]||0)+1; }); const srcName=Object.keys(srcs).sort((a,b)=>srcs[b]-srcs[a])[0]||((S.source==="alpaca")?"Alpaca":"CNBC"); lab.textContent=(S.priceMode==="prevclose"?"Previous Close ":"Live ")+srcName; }
+ if(lab){ const srcs={}; Object.values(S.symbols).forEach(si=>{ if(si.liveSrc) srcs[si.liveSrc]=(srcs[si.liveSrc]||0)+1; }); const srcName=Object.keys(srcs).sort((a,b)=>srcs[b]-srcs[a])[0]||((S.source==="alpaca")?"Alpaca":"CNBC"); lab.textContent=(S.priceMode==="prevclose"?"Previous Close ":(marketOpen()?"Live ":"Closed "))+srcName; }
 }
 function applyName(){ const n=(S.pageName||"").trim(); document.getElementById("page-name").textContent=n||"Consolidated Investment View"; document.title=n||"Consolidated Investment View"; }
 function renderHeader(){ applyName();
@@ -968,8 +972,7 @@ function applyBoxMode(){ document.body.classList.toggle("boxes-full", S.boxMode=
 function applyCollapse(){ document.body.classList.toggle("collapse-on", S.collapseOn!==false); }
 function applyFont(){ document.body.classList.toggle("font-cond", S.fontPref==="condensed"); document.body.classList.toggle("font-plex", S.fontPref==="plex"); }
 function applyLook(){ const b=document.body; b.classList.remove("look-default","look-a","look-c","look-e"); b.classList.add("look-"+(S.look||"e")); const dark=S.modePref==="dark"||(S.modePref==="device"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches); b.classList.toggle("dark", !!dark); }
-function renderAll(tab){ const __r=renderAllBody.apply(null,arguments); sizeTabs(); return __r; }
-function renderAllBody(tab){
+function renderAll(tab){
  applySliderSide(); applyInstr(); applyBoxMode(); applyCollapse(); applyLook(); applyFont();
  C=compute();
  renderHeader(); renderMode();
