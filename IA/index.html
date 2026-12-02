@@ -106,6 +106,9 @@ nav.tabs button.tabalert.active .tabbadge{background:#fff;color:#b42318}
 .controls button.btn{background:var(--btn);color:#fff;border-color:var(--btn)}
 .controls.searchrow{padding-left:10px}
 .controls.searchrow input{flex:1 1 auto;min-width:200px}
+.controls select{height:34px;padding:0 8px;border:1px solid var(--inputline);border-radius:5px;background:var(--input);color:var(--ink);font-size:13px}
+.controls.searchrow .acctsel{flex:0 0 230px}
+.controls.searchrow.acct input{max-width:50%}
 .controls input{height:34px;padding:0 10px;border:1px solid var(--inputline);border-radius:5px;font-size:13px;min-width:230px;background:var(--input);color:var(--ink)}
 input,select{font-size:13px;height:34px;padding:6px 8px;border:1px solid var(--inputline);border-radius:5px;background:var(--input);color:var(--ink);max-width:100%;font-family:var(--font)}
 table td input[type=text],table td input[type=number],table td input[type=date],table td input[type=password],table td select{width:100%}
@@ -469,7 +472,8 @@ function renderAllocation(){
 }
 function drawPies(){ if(!C||!C.totals.lots)return; pie("pie-sector",C.bySec); pie("pie-holding",C.holdings.filter(x=>x.market!=null)); pie("pie-account",C.byAcct.filter(a=>a.market!=null)); }
 function keepVisible(el){ if(!window.matchMedia("(pointer:coarse)").matches) return; const tb=document.querySelector(".topbar"); const topH=tb?tb.offsetHeight:0; const y=el.getBoundingClientRect().top+window.scrollY-(topH+10); window.scrollTo(0, Math.max(0, y)); }
-let gQuery="", gSort="", gDir=1;
+let gQuery="", gSort="", gDir=1, gAcct="";
+function aggHoldings(ls){ const bySym={}; ls.forEach(l=>{ const h=bySym[l.symbol]||(bySym[l.symbol]={symbol:l.symbol,name:(symInfo(l.symbol)||{}).name||"",st:null,lt:null,gain:null,market:null}); if(l.gain!=null){ h.gain=(h.gain==null?0:h.gain)+l.gain; if(l.isLT) h.lt=(h.lt==null?0:h.lt)+l.gain; else h.st=(h.st==null?0:h.st)+l.gain; } if(l.market!=null) h.market=(h.market==null?0:h.market)+l.market; }); return Object.values(bySym).sort((a,b)=>(b.market||0)-(a.market||0)); }
 function renderGains(){
  const el=document.getElementById("tab-gains");
  if(!C.totals.lots){ el.innerHTML=emptyNote("Gains & Losses"); return; }
@@ -484,13 +488,15 @@ function renderGains(){
   h+='<div class="panel"><h2>Visualized</h2><div class="tblwrap"><div class="gchart">'+sorted.map(x=>{ const pct=maxAbs? Math.abs(x.gain)/maxAbs*50:0; const bar=x.gain>=0? '<div class="gbar gpos" style="left:50%;width:'+pct.toFixed(2)+'%"></div>' : '<div class="gbar gneg" style="right:50%;width:'+pct.toFixed(2)+'%"></div>'; return '<div class="grow2"><span class="gl"><b>'+esc(x.symbol)+'</b> <span class="gname">'+esc(x.name)+'</span></span><div class="gtrack">'+bar+'</div><span class="bv">'+num(x.gain)+'</span></div>'; }).join("")+'</div></div></div>';
  } else { h+='<div class="panel"><h2>Visualized</h2><p class="note">No priced holdings in the active basis yet.</p></div>'; }
  const gCols=[["symbol","Symbol",0],["name","Name",0],["st","Short Term",1],["lt","Long Term",1],["gain","Total",1]];
- let gRows=C.holdings.filter(x=>x.symbol.toLowerCase().includes(gQuery));
+ const gAcctObj=C.byAcct.find(a=>String(a.id)===gAcct); if(gAcct && !gAcctObj) gAcct="";
+ let gRows=(gAcctObj? aggHoldings(C.lots.filter(l=>l.acct===gAcctObj.id)) : C.holdings).filter(x=>x.symbol.toLowerCase().includes(gQuery));
  if(gSort){ gRows=gRows.slice().sort((a,b)=>{ const av=a[gSort], bv=b[gSort]; if(av==null&&bv==null)return 0; if(av==null)return 1; if(bv==null)return -1; const d=(typeof av==="string")?String(av).localeCompare(String(bv)):(av-bv); return d*gDir; }); }
  const gHead='<!--W:10,24,22,22,22-->'+gCols.map(([k,l,n])=>'<th data-k="'+k+'" class="'+(n?"num":"")+'" style="cursor:pointer">'+l+(gSort===k?(gDir<0?" \u2193":" \u2191"):"")+'</th>').join("");
- h+='<div class="panel"><h2>By Holding</h2><div class="controls searchrow"><input id="g-q" type="search" placeholder="Search Symbol" value="'+esc(gQuery)+'"></div>'+tbl(gHead,
+ h+='<div class="panel"><h2>By Holding</h2><div class="controls searchrow acct"><select id="g-acct" class="acctsel"><option value="">All Accounts</option>'+C.byAcct.map(a=>'<option value="'+a.id+'"'+(String(a.id)===gAcct?" selected":"")+'>'+esc(a.name)+'</option>').join("")+'</select><input id="g-q" type="search" placeholder="Search Symbol" value="'+esc(gQuery)+'"></div>'+tbl(gHead,
   gRows.length? gRows.map(x=>'<tr><td><b>'+esc(x.symbol)+'</b></td><td>'+esc(x.name)+'</td><td class="num">'+gNA(x.st)+'</td><td class="num">'+gNA(x.lt)+'</td><td class="num">'+gNA(x.gain)+'</td></tr>').join("") : '<tr><td colspan="5">No symbol matches.</td></tr>')+'</div>';
  el.innerHTML=h;
- const gq=el.querySelector("#g-q"); if(gq) gq.addEventListener("focus",()=>keepVisible(gq)); if(gq) gq.oninput=()=>{ gQuery=gq.value.toLowerCase(); renderGains(); const nq=document.querySelector("#g-q"); if(nq){ nq.focus(); nq.setSelectionRange(nq.value.length,nq.value.length); } };
+ const gq=el.querySelector("#g-q"); if(gq) gq.addEventListener("focus",()=>keepVisible(gq));
+ const gs=el.querySelector("#g-acct"); if(gs) gs.onchange=()=>{ gAcct=gs.value; renderGains(); }; if(gq) gq.oninput=()=>{ gQuery=gq.value.toLowerCase(); renderGains(); const nq=document.querySelector("#g-q"); if(nq){ nq.focus(); nq.setSelectionRange(nq.value.length,nq.value.length); } };
  el.querySelectorAll("th[data-k]").forEach(th=>th.onclick=()=>{ const k=th.dataset.k; if(gSort===k)gDir*=-1; else { gSort=k; gDir=1; } renderGains(); });
 }
 let lastQuote=null, qSym="";
