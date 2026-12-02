@@ -23,10 +23,11 @@
 // the Loft closet door and the Loft to Studio Bath hall passage on
 // floor 2, the Dining Room slider (two operable panels where the fixed
 // glass stood over a stucco knee wall) and the Pool Bath lanai door as
-// a hinged operable door on its own button. Two audit items are not
-// built, as unsettled: the Master Closet's second door at the stair
-// top (M5) and the Loft south windows (M11). Figures, evidence and the
-// unsettled reasoning are recorded in patch-round-notes.md.
+// a hinged operable door on its own button. One audit item is not
+// built: the Master Closet's second door at the stair top (M5),
+// which the sources do not settle and the user directed be left
+// unbuilt. Figures, evidence and the unsettled reasoning are
+// recorded in patch-round-notes.md.
 // Property round (round two of the full build): the whole property
 // walks. The stair flight's wood joins the floor set (the probe
 // follows its treads) and the solid set (its mass stands solid from
@@ -43,6 +44,12 @@
 // the Master Suite and the Loft; Start Again returns to the chosen
 // start. Figures and the sweep are recorded in
 // property-round-notes.md.
+// Decided-items round: the Day Room door widened westward to the
+// model's standard 0.81 m (opening x 3.83 to 4.64, the drawn hinge
+// post at its east end kept as it stands), and the two missing panes
+// of the Loft south windows' drawn triple group built at the drawn
+// centres and width beside the model's middle pane, both the user's
+// picks of Dec 1, 2026. Figures in decided-items-notes.md.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -309,6 +316,105 @@ function meshFromTris(tris, material, offset) {
   mesh.castShadow = true; mesh.receiveShadow = true;
   return mesh;
 }
+// Cut axis-aligned holes (model space) out of a mesh's triangles,
+// keeping the parts outside every box. Unlike splitMesh's whole-
+// triangle split, each intersecting triangle is clipped against the
+// boxes plane by plane (Sutherland-Hodgman against the six outside
+// half-spaces in turn), so large triangles survive with exact holes;
+// normals and uvs are interpolated along the clip edges, so a
+// textured surface keeps its mapping on the remainder. Vertices
+// landing exactly on a plane count as outside, so a triangle that
+// only touches a box edge survives whole.
+function clipMeshOut(mesh, root, boxes) {
+  const geo = mesh.geometry;
+  const pos = geo.getAttribute('position');
+  const nor = geo.getAttribute('normal');
+  const uv = geo.getAttribute('uv');
+  const idx = geo.getIndex();
+  const m = meshModelMatrix(mesh, root);
+  const inv = m.clone().invert();
+  const n = idx ? idx.count : pos.count;
+  const P = [], N = [], U = [];
+  const lerpV = (A, B, t) => ({
+    p: [A.p[0] + (B.p[0] - A.p[0]) * t, A.p[1] + (B.p[1] - A.p[1]) * t, A.p[2] + (B.p[2] - A.p[2]) * t],
+    n: [A.n[0] + (B.n[0] - A.n[0]) * t, A.n[1] + (B.n[1] - A.n[1]) * t, A.n[2] + (B.n[2] - A.n[2]) * t],
+    u: [A.u[0] + (B.u[0] - A.u[0]) * t, A.u[1] + (B.u[1] - A.u[1]) * t],
+  });
+  const clipBox = (polys, b) => {
+    const planes = [
+      [0, b[0], -1], [0, b[1], 1],
+      [1, b[2], -1], [1, b[3], 1],
+      [2, b[4], -1], [2, b[5], 1],
+    ];
+    let cur = polys;
+    const done = [];
+    for (const [ax, v, keep] of planes) {
+      const next = [];
+      for (const poly of cur) {
+        const side = (want) => {
+          const res = [];
+          for (let i = 0; i < poly.length; i++) {
+            const A = poly[i], B = poly[(i + 1) % poly.length];
+            const da = (A.p[ax] - v) * keep, db = (B.p[ax] - v) * keep;
+            const inA = want > 0 ? da >= 0 : da < 0;
+            const inB = want > 0 ? db >= 0 : db < 0;
+            if (inA) res.push(A);
+            if (inA !== inB) res.push(lerpV(A, B, da / (da - db)));
+          }
+          return res;
+        };
+        const out = side(1);
+        if (out.length >= 3) done.push(out);
+        const rest = side(-1);
+        if (rest.length >= 3) next.push(rest);
+      }
+      cur = next;
+    }
+    return done;
+  };
+  const hits = (poly, b) => {
+    const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+    for (const v of poly) for (let a = 0; a < 3; a++) {
+      if (v.p[a] < lo[a]) lo[a] = v.p[a];
+      if (v.p[a] > hi[a]) hi[a] = v.p[a];
+    }
+    return lo[0] < b[1] && hi[0] > b[0] && lo[1] < b[3] && hi[1] > b[2] && lo[2] < b[5] && hi[2] > b[4];
+  };
+  const va = new THREE.Vector3(), lv = new THREE.Vector3();
+  for (let i = 0; i + 2 < n; i += 3) {
+    const poly = [];
+    for (let k = 0; k < 3; k++) {
+      const vi = idx ? idx.getX(i + k) : i + k;
+      va.set(pos.getX(vi), pos.getY(vi), pos.getZ(vi)).applyMatrix4(m);
+      poly.push({
+        p: [va.x, va.y, va.z],
+        n: nor ? [nor.getX(vi), nor.getY(vi), nor.getZ(vi)] : [0, 1, 0],
+        u: uv ? [uv.getX(vi), uv.getY(vi)] : [0, 0],
+      });
+    }
+    let polys = [poly];
+    for (const b of boxes) {
+      if (!polys.length) break;
+      polys = polys.flatMap((pl) => (hits(pl, b) ? clipBox([pl], b) : [pl]));
+    }
+    for (const pl of polys) {
+      for (let k = 1; k + 1 < pl.length; k++) {
+        for (const v of [pl[0], pl[k], pl[k + 1]]) {
+          lv.set(v.p[0], v.p[1], v.p[2]).applyMatrix4(inv);
+          P.push(lv.x, lv.y, lv.z);
+          N.push(v.n[0], v.n[1], v.n[2]);
+          U.push(v.u[0], v.u[1]);
+        }
+      }
+    }
+  }
+  const g2 = new THREE.BufferGeometry();
+  g2.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+  if (nor) g2.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
+  if (uv) g2.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
+  mesh.geometry = g2;
+}
+
 // 12 triangles of an axis-aligned box centred at (cx, cy, cz), in model space
 function boxTris(cx, cy, cz, hx, hy, hz) {
   const x0 = cx - hx, x1 = cx + hx, y0 = cy - hy, y1 = cy + hy, z0 = cz - hz, z1 = cz + hz;
@@ -1088,8 +1194,14 @@ function loadModel() {
     // standing hall opening; the audit's crop draws the leaf here,
     // hinged on the east post beside that opening (the audit text's
     // z = -12.38 wall assignment is the Hall Bath wall one bay north;
-    // see the notes). Opening x 4.02 to 4.64.
-    rebuildRun({ names: ['f1__wall'], mat: wallMat1, name: 'patch__wall', ew: true, band: [-11.214, -11.036], span: [3.822, 4.635], openings: [[4.02, 4.64]], yBase: 0, yTop: 3.454, headerY: 2.438 });
+    // see the notes). Cut at the drawn 0.62 (x 4.02 to 4.64) in round
+    // one; the driven route could not pass it (the model's jog at the
+    // segment's east end and the west pier's corner leave 0.527 m,
+    // less than the walker). Widened westward to the model's standard
+    // 0.81 in the decided-items round, the user's pick: opening
+    // x 3.83 to 4.64, the drawn hinge post at the east end kept
+    // exactly as it stands.
+    rebuildRun({ names: ['f1__wall'], mat: wallMat1, name: 'patch__wall', ew: true, band: [-11.214, -11.036], span: [3.822, 4.635], openings: [[3.83, 4.64]], yBase: 0, yTop: 3.454, headerY: 2.438 });
 
     // 4. Loft closet door (M12, floor 2): the closet's north wall
     // (band z -11.620 to -11.532) stands sealed. The drawn leaf's
@@ -1103,6 +1215,86 @@ function loadModel() {
     // (z -12.42) to the Loft closet's north wall (z -11.62), leaving
     // the corner post at that junction standing.
     splitBox(['f2__wall', 'f2__trim'], [7.03, 7.13, 3.83, 6.66, -12.42, -11.625]);
+
+    // 11. Loft south windows (M11, floor 2, decided-items round): the
+    // plan draws three windows in a tight group in the Loft's south
+    // wall (re-measured from the Floor 2 master through the
+    // registered overlay, the fit taken on the Loft's north windows:
+    // centres x 7.476, 8.185, 8.894, each 0.589 wide, piers 0.120);
+    // the model builds only the middle one, and builds it wider than
+    // drawn (frame x 7.736 to 8.650 against the drawn 7.896 to
+    // 8.474), so its frame overlaps the drawn spans of both
+    // neighbours. The two missing panes stand at the drawn centres
+    // and width, in the middle pane's own form: frame outer at the
+    // drawn span, sill y 5.200, head y 6.318, 0.039 rails and stiles,
+    // the mid rail at y 5.741 to 5.777, glass inset 0.020 from the
+    // frame at z -10.540 to -10.528, and the interior casing in trim
+    // (outer 0.137 beyond the frame at the sides, y 5.114 to 6.446).
+    // The patch frames sit 2 mm inside the model's frame depth and
+    // the casings 2 mm inside its casing depth, so no patch face
+    // stands coplanar with the model's where they merge. The holes
+    // are clipped out of the siding (clipMeshOut, so the lap
+    // texture's mapping survives on the big faces), and the band's
+    // reveals are rebuilt in siding along the group's edges, at the
+    // middle pane's jamb planes and across the shared sill and head,
+    // their uvs taken from the model's own reveal projections.
+    {
+      const sidingMat = (findMeshes(gltfScene, 'f2__siding')[0] || {}).material;
+      const frameMat2 = (findMeshes(gltfScene, 'f2__frame')[0] || {}).material;
+      const glassMat2 = (findMeshes(gltfScene, 'f2__glass')[0] || {}).material;
+      const trimMat = (findMeshes(gltfScene, 'f2__trim')[0] || {}).material;
+      const SILL = 5.200, HEAD = 6.318, ZB = [-10.601, -10.461];
+      const HOLES = [[7.182, 7.771], [8.600, 9.189]];
+      for (const mesh of findMeshes(gltfScene, 'f2__siding')) {
+        clipMeshOut(mesh, gltfScene, HOLES.map(([x0, x1]) => [x0, x1, SILL, HEAD, ZB[0] - 0.05, ZB[1] + 0.05]));
+      }
+      const rev = [];
+      const revBox = (cx, cy, hx, hy) => rev.push(...boxTris(cx, cy, (ZB[0] + ZB[1]) / 2, hx, hy, (ZB[1] - ZB[0]) / 2));
+      for (const jx of [7.182, 7.736, 8.650, 9.189]) revBox(jx, (SILL + HEAD) / 2, 0.001, (HEAD - SILL) / 2);
+      revBox((7.182 + 9.189) / 2, SILL, (9.189 - 7.182) / 2, 0.001);
+      revBox((7.182 + 9.189) / 2, HEAD, (9.189 - 7.182) / 2, 0.001);
+      const rp = [], ru = [];
+      for (const t of rev) {
+        const ux = t[3] - t[0], uy = t[4] - t[1], uz = t[5] - t[2];
+        const vx = t[6] - t[0], vy = t[7] - t[1], vz = t[8] - t[2];
+        const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+        const ax = Math.abs(nx), ay = Math.abs(ny), az = Math.abs(nz);
+        for (let k = 0; k < 9; k += 3) {
+          rp.push(t[k], t[k + 1], t[k + 2]);
+          if (ax >= ay && ax >= az) ru.push(24.34 - 1.643 * (t[k + 2] + 10.601), -24.587 - 4.923 * (t[k + 1] - 5.200));
+          else if (ay >= az) ru.push(24.34 - 0.253 * (t[k] - 7.736), -37.428 - 32.14 * (t[k + 2] + 10.601));
+          else ru.push(24.34 - 0.253 * (t[k] - 7.736), -24.587 - 4.923 * (t[k + 1] - 5.200));
+        }
+      }
+      const revGeo = new THREE.BufferGeometry();
+      revGeo.setAttribute('position', new THREE.Float32BufferAttribute(rp, 3));
+      revGeo.setAttribute('uv', new THREE.Float32BufferAttribute(ru, 2));
+      revGeo.computeVertexNormals();
+      const revMesh = new THREE.Mesh(revGeo, sidingMat);
+      revMesh.name = 'patch__siding';
+      revMesh.castShadow = true; revMesh.receiveShadow = true;
+      gltfScene.add(revMesh);
+      const paneAt = (fx0, fx1) => {
+        const fr = [];
+        const rail = (x0, x1, y0, y1) => fr.push(...boxTris((x0 + x1) / 2, (y0 + y1) / 2, -10.529, (x1 - x0) / 2, (y1 - y0) / 2, 0.033));
+        rail(fx0, fx1, 5.200, 5.239);
+        rail(fx0, fx1, 6.279, 6.318);
+        rail(fx0, fx1, 5.741, 5.777);
+        rail(fx0, fx0 + 0.039, 5.239, 6.279);
+        rail(fx1 - 0.039, fx1, 5.239, 6.279);
+        patchMesh(fr, frameMat2, 'patch__frame');
+        patchMesh(boxTris((fx0 + fx1) / 2, (5.219 + 6.298) / 2, -10.534, (fx1 - fx0) / 2 - 0.020, (6.298 - 5.219) / 2, 0.006), glassMat2, 'patch__glass');
+        const cs = [];
+        const cbox = (x0, x1, y0, y1) => cs.push(...boxTris((x0 + x1) / 2, (y0 + y1) / 2, -10.4425, (x1 - x0) / 2, (y1 - y0) / 2, 0.0225));
+        cbox(fx0 - 0.137, fx0, 5.114, 6.446);
+        cbox(fx1, fx1 + 0.137, 5.114, 6.446);
+        cbox(fx0, fx1, 5.114, 5.200);
+        cbox(fx0, fx1, 6.318, 6.446);
+        patchMesh(cs, trimMat, 'patch__trim');
+      };
+      paneAt(7.182, 7.771);
+      paneAt(8.600, 9.189);
+    }
 
     // 6. Dining Room slider (M3): the stucco knee wall under the
     // fixed glass (top y 0.61) comes out across the glass span, with
