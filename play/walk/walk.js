@@ -13,6 +13,12 @@
 // the long wall pocketing west, two on the corner return parking in
 // the pocket recess on the Lanai side of the Dining Room wall mass,
 // and no post at the corner, as the plans draw it.
+// Start points (the user's direction, Dec 1, 2026, restored onto
+// this base Dec 2, 2026): a Start control in the control bar offers
+// the Lounge, the Front Door, the Front Yard, the Backyard, the
+// Master Suite and the Loft; Start Again returns to the chosen
+// start. Figures are recorded in property-round-notes.md and
+// start-points-restore-notes.md.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -555,13 +561,50 @@ const keys = new Set();
 const joyVec = { x: 0, y: 0 };
 const startModel = P(31, 21.5); // the Lounge anchor, as app.js ROOMS carries it
 const sliderCentre = new THREE.Vector3(10.415, 0, -18.81);
+// Start points (the user's direction, Dec 1, 2026): the ROOMS
+// anchors where they exist (the app.js ROOMS table), the front door
+// position from the model's entry, and grounds positions from the
+// model's own geometry. Each facing reads its place. Start Again
+// returns the walker to the chosen start.
+const STARTS = [
+  { name: 'Lounge', pos: startModel.clone(), face: [sliderCentre.x, sliderCentre.z], refY: 0 },
+  { name: 'Front Door', pos: new THREE.Vector3(11.10, 0, -5.85), face: [11.10, -7.11], refY: 0 },
+  { name: 'Front Yard', pos: new THREE.Vector3(4.40, 0, 5.00), face: [4.40, -1.00], refY: 0 },
+  { name: 'Backyard', pos: new THREE.Vector3(10.40, 0, -24.60), face: [10.40, -19.00], refY: 0 },
+  { name: 'Master Suite', pos: P(13, 45.5), face: [2.74, -25.23], refY: 0 },
+  { name: 'Loft', pos: P(34.2, 23), face: [9.45, -18.83], refY: 3.88 }
+];
+let currentStart = STARTS[0];
 function resetWalk() {
-  mPos.copy(startModel);
-  const h = floorHeight(mPos.x, mPos.z, 0);
+  const s = currentStart;
+  mPos.copy(s.pos);
+  mPos.y = s.refY;
+  const h = floorHeight(mPos.x, mPos.z, s.refY);
   if (h !== null) mPos.y = h;
-  faceModel(sliderCentre.x, sliderCentre.z);
+  collide(mPos, doorTrisDynamic);
+  faceModel(s.face[0], s.face[1]);
   pitch = 0;
 }
+// The Start control: a select in the control bar in the standing
+// .wbtn form, created here (only walk.js changes on this page),
+// set into the bar before Start Again.
+const startSel = document.createElement('select');
+startSel.className = 'wbtn';
+startSel.id = 'start-point';
+startSel.setAttribute('aria-label', 'Start point');
+for (const s of STARTS) {
+  const opt = document.createElement('option');
+  opt.value = s.name;
+  opt.textContent = s.name;
+  startSel.appendChild(opt);
+}
+document.getElementById('reset').before(startSel);
+startSel.addEventListener('change', () => {
+  const s = STARTS.find((q) => q.name === startSel.value);
+  if (s) currentStart = s;
+  resetWalk();
+  startSel.blur();
+});
 function faceModel(x, z) {
   if (!modelGroup) return;
   const w = modelGroup.localToWorld(new THREE.Vector3(x, mPos.y, z));
@@ -896,6 +939,15 @@ window.__walk = {
     collide(mPos, doorTrisDynamic);
   },
   groundY: () => mPos.y,
+  view: () => ({ yaw, pitch }),
+  starts: () => STARTS.map((s) => ({ name: s.name, pos: [+s.pos.x.toFixed(3), +s.pos.z.toFixed(3)], face: s.face, refY: s.refY })),
+  startName: () => currentStart.name,
+  setStart: (name) => {
+    // Always dispatch: choosing the already-shown start still places
+    // the walker there, as Start Again does.
+    startSel.value = name;
+    startSel.dispatchEvent(new Event('change'));
+  },
   blockedAt: (x, z) => {
     const probe = new THREE.Vector3(x, mPos.y, z);
     const before = probe.x + ',' + probe.z;
