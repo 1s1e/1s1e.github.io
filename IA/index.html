@@ -108,7 +108,7 @@ nav.tabs button.tabalert.active .tabbadge{background:#fff;color:#b42318}
 .controls.searchrow input{flex:1 1 auto;min-width:200px}
 .controls select{height:34px;padding:0 8px;border:1px solid var(--inputline);border-radius:5px;background:var(--input);color:var(--ink);font-size:13px}
 .controls.searchrow .acctsel{flex:0 0 230px}
-.controls.searchrow.acct input{max-width:50%}
+.controls.searchrow.acct input{flex:0 0 230px;min-width:0}
 .controls input{height:34px;padding:0 10px;border:1px solid var(--inputline);border-radius:5px;font-size:13px;min-width:230px;background:var(--input);color:var(--ink)}
 input,select{font-size:13px;height:34px;padding:6px 8px;border:1px solid var(--inputline);border-radius:5px;background:var(--input);color:var(--ink);max-width:100%;font-family:var(--font)}
 table td input[type=text],table td input[type=number],table td input[type=date],table td input[type=password],table td select{width:100%}
@@ -148,7 +148,7 @@ canvas{max-width:100%;height:auto;display:block;margin:0 auto}
 .bars{margin:2px 0 6px}
 .brow{display:flex;align-items:center;gap:10px;padding:3px 0}
 .gchart{padding:4px 10px 10px}
-.grow2{display:grid;grid-template-columns:180px 1fr 120px;gap:10px;align-items:center;padding:3px 0}
+.grow2{display:grid;grid-template-columns:170px 1fr 190px;gap:10px;align-items:center;padding:3px 0}
 .grow2 .gl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .grow2 .gname{color:var(--muted)}
 .gtrack{position:relative;height:14px;background:var(--bartrack);border-radius:3px}
@@ -157,7 +157,7 @@ canvas{max-width:100%;height:auto;display:block;margin:0 auto}
 .gbar.gpos{background:var(--pos)}
 .gbar.gneg{background:var(--neg)}
 .grow2 .bv{font-family:"IBM Plex Mono",monospace;text-align:right}
-@media (max-width:900px){.grow2{grid-template-columns:120px 1fr 100px}}
+@media (max-width:900px){.grow2{grid-template-columns:110px 1fr 155px}}
 .brow .bl{flex:0 0 150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px}
 .brow .bt{flex:1;background:var(--bartrack);border-radius:3px;height:14px;overflow:hidden}
 .brow .bf{height:100%;background:var(--bar)}
@@ -465,8 +465,8 @@ function renderAllocation(){
  if(!C.totals.lots){ el.innerHTML=emptyNote("Allocation"); return; }
  const holdRows=C.holdings.filter(x=>x.market!=null), acctRows=C.byAcct.filter(a=>a.market!=null).map(a=>({name:a.name,market:a.market}));
  let h='<div class="pies"><div class="panel"><h2>By Sector</h2>'+chartBlock("pie-sector",C.bySec,"Sector")+'</div>'
- +'<div class="panel"><h2>By Holding</h2>'+chartBlock("pie-holding",holdRows.map(x=>({name:x.symbol,market:x.market})),"Holding")+'</div>'
- +'<div class="panel"><h2>By Account</h2>'+chartBlock("pie-account",acctRows,"Account")+'</div></div>';
+ +'<div class="panel"><h2>Holdings</h2>'+chartBlock("pie-holding",holdRows.map(x=>({name:x.symbol,market:x.market})),"Holding")+'</div>'
+ +'<div class="panel"><h2>Accounts</h2>'+chartBlock("pie-account",acctRows,"Account")+'</div></div>';
  if(C.unpriced.length) h+='<p class="note">Left out of the charts, no price in the active basis: '+esc(C.unpriced.join(", "))+'</p>';
  el.innerHTML=h;
 }
@@ -481,19 +481,22 @@ function renderGains(){
  let h='<div class="cards"><div class="card"><div class="k">Short Term</div><div class="v">'+gNA(C.totals.st)+'</div><div class="s">Held one year or less</div></div>'
  +'<div class="card"><div class="k">Long Term</div><div class="v">'+gNA(C.totals.lt)+'</div><div class="s">Held more than one year</div></div>'
  +'<div class="card"><div class="k">Total</div><div class="v">'+gNA(C.totals.gain)+'</div><div class="s">Computed lot by lot</div></div></div>';
- h+='<div class="panel"><h2>By Account</h2>'+tbl('<!--W:34,22,22,22--><th>Account</th>'+thNum("Short Term")+thNum("Long Term")+thNum("Total"),
+ h+='<div class="panel"><h2>Accounts</h2>'+tbl('<!--W:34,22,22,22--><th>Account</th>'+thNum("Short Term")+thNum("Long Term")+thNum("Total"),
   C.byAcct.map(a=>'<tr><td><b>'+esc(a.name)+'</b></td><td class="num">'+gNA(a.st)+'</td><td class="num">'+gNA(a.lt)+'</td><td class="num">'+gNA(a.gain)+'</td></tr>').join(""))+'</div>';
+ const pcostAll={}, pcostSel={}; const gAcctObj0=C.byAcct.find(a=>String(a.id)===gAcct);
+ C.lots.forEach(l=>{ if(l.gain!=null){ pcostAll[l.symbol]=(pcostAll[l.symbol]||0)+l.cost; if(!gAcctObj0 || l.acct===gAcctObj0.id) pcostSel[l.symbol]=(pcostSel[l.symbol]||0)+l.cost; } });
+ const pctOf=(x,map)=>{ const c=map[x.symbol]; if(x.gain==null || !c) return ""; const pv=x.gain/c*100; return " ("+(pv>0?"+":"")+pv.toFixed(2)+"%)"; };
  const priced=C.holdings.filter(x=>x.gain!=null);
  if(priced.length){ const maxAbs=Math.max.apply(null, priced.map(x=>Math.abs(x.gain))); const sorted=priced.slice().sort((a,b)=>b.gain-a.gain);
-  h+='<div class="panel"><h2>Visualized</h2><div class="tblwrap"><div class="gchart">'+sorted.map(x=>{ const pct=maxAbs? Math.abs(x.gain)/maxAbs*50:0; const bar=x.gain>=0? '<div class="gbar gpos" style="left:50%;width:'+pct.toFixed(2)+'%"></div>' : '<div class="gbar gneg" style="right:50%;width:'+pct.toFixed(2)+'%"></div>'; return '<div class="grow2"><span class="gl"><b>'+esc(x.symbol)+'</b> <span class="gname">'+esc(x.name)+'</span></span><div class="gtrack">'+bar+'</div><span class="bv">'+num(x.gain)+'</span></div>'; }).join("")+'</div></div></div>';
+  h+='<div class="panel"><h2>Visualized</h2><div class="tblwrap"><div class="gchart">'+sorted.map(x=>{ const pct=maxAbs? Math.abs(x.gain)/maxAbs*50:0; const bar=x.gain>=0? '<div class="gbar gpos" style="left:50%;width:'+pct.toFixed(2)+'%"></div>' : '<div class="gbar gneg" style="right:50%;width:'+pct.toFixed(2)+'%"></div>'; return '<div class="grow2"><span class="gl"><b>'+esc(x.symbol)+'</b> <span class="gname">'+esc(x.name)+'</span></span><div class="gtrack">'+bar+'</div><span class="bv">'+num(x.gain)+pctOf(x,pcostAll)+'</span></div>'; }).join("")+'</div></div></div>';
  } else { h+='<div class="panel"><h2>Visualized</h2><p class="note">No priced holdings in the active basis yet.</p></div>'; }
  const gCols=[["symbol","Symbol",0],["name","Name",0],["st","Short Term",1],["lt","Long Term",1],["gain","Total",1]];
- const gAcctObj=C.byAcct.find(a=>String(a.id)===gAcct); if(gAcct && !gAcctObj) gAcct="";
- let gRows=(gAcctObj? aggHoldings(C.lots.filter(l=>l.acct===gAcctObj.id)) : C.holdings).filter(x=>x.symbol.toLowerCase().includes(gQuery));
+ if(gAcct && !gAcctObj0) gAcct="";
+ let gRows=(gAcctObj0? aggHoldings(C.lots.filter(l=>l.acct===gAcctObj0.id)) : C.holdings).filter(x=>x.symbol.toLowerCase().includes(gQuery));
  if(gSort){ gRows=gRows.slice().sort((a,b)=>{ const av=a[gSort], bv=b[gSort]; if(av==null&&bv==null)return 0; if(av==null)return 1; if(bv==null)return -1; const d=(typeof av==="string")?String(av).localeCompare(String(bv)):(av-bv); return d*gDir; }); }
  const gHead='<!--W:10,24,22,22,22-->'+gCols.map(([k,l,n])=>'<th data-k="'+k+'" class="'+(n?"num":"")+'" style="cursor:pointer">'+l+(gSort===k?(gDir<0?" \u2193":" \u2191"):"")+'</th>').join("");
- h+='<div class="panel"><h2>By Holding</h2><div class="controls searchrow acct"><select id="g-acct" class="acctsel"><option value="">All Accounts</option>'+C.byAcct.map(a=>'<option value="'+a.id+'"'+(String(a.id)===gAcct?" selected":"")+'>'+esc(a.name)+'</option>').join("")+'</select><input id="g-q" type="search" placeholder="Search Symbol" value="'+esc(gQuery)+'"></div>'+tbl(gHead,
-  gRows.length? gRows.map(x=>'<tr><td><b>'+esc(x.symbol)+'</b></td><td>'+esc(x.name)+'</td><td class="num">'+gNA(x.st)+'</td><td class="num">'+gNA(x.lt)+'</td><td class="num">'+gNA(x.gain)+'</td></tr>').join("") : '<tr><td colspan="5">No symbol matches.</td></tr>')+'</div>';
+ h+='<div class="panel"><h2>Holdings</h2><div class="controls searchrow acct"><select id="g-acct" class="acctsel"><option value="">All Accounts</option>'+C.byAcct.map(a=>'<option value="'+a.id+'"'+(String(a.id)===gAcct?" selected":"")+'>'+esc(a.name)+'</option>').join("")+'</select><input id="g-q" type="search" placeholder="Search Symbol" value="'+esc(gQuery)+'"></div>'+tbl(gHead,
+  gRows.length? gRows.map(x=>'<tr><td><b>'+esc(x.symbol)+'</b></td><td>'+esc(x.name)+'</td><td class="num">'+gNA(x.st)+'</td><td class="num">'+gNA(x.lt)+'</td><td class="num">'+gNA(x.gain)+pctOf(x,pcostSel)+'</td></tr>').join("") : '<tr><td colspan="5">No symbol matches.</td></tr>')+'</div>';
  el.innerHTML=h;
  const gq=el.querySelector("#g-q"); if(gq) gq.addEventListener("focus",()=>keepVisible(gq));
  const gs=el.querySelector("#g-acct"); if(gs) gs.onchange=()=>{ gAcct=gs.value; renderGains(); }; if(gq) gq.oninput=()=>{ gQuery=gq.value.toLowerCase(); renderGains(); const nq=document.querySelector("#g-q"); if(nq){ nq.focus(); nq.setSelectionRange(nq.value.length,nq.value.length); } };
@@ -590,6 +593,7 @@ function addSliders(){
 let foldMap={}; try{ foldMap=JSON.parse(localStorage.getItem("ia_folded")||"{}"); if(localStorage.getItem("ia_indices_collapsed")) foldMap["tab-quotes|Indices"]=true; }catch(e){}
 function saveFold(){ try{ localStorage.setItem("ia_folded", JSON.stringify(foldMap)); }catch(e){} }
 function resetFolds(){ foldMap={}; saveFold(); document.querySelectorAll("main .panel.folded").forEach(pn=>{ pn.classList.remove("folded"); const cv=pn.querySelector(".chev"); if(cv) cv.textContent="\u25be"; }); }
+function resetSorts(){ hSort="market"; hDir=-1; gSort=""; gDir=1; lSort="date"; lDir=1; renderAll(); }
 function enhanceCollapse(){
  document.querySelectorAll("main .panel").forEach(pn=>{
   if(pn.classList.contains("dlwarn")) return;
@@ -826,7 +830,7 @@ function renderSettings(){
  +'</div><div class="prefsec"><h3>Collapsible Boxes</h3><p class="note">Boxes fold away from their headings, on every tab.</p>'
  +'<p><select class="prefsel" id="pref-collapse"><option value="on">On</option><option value="off">Off</option></select></p>'
  +'<p><button class="btn2" id="pref-reset-folds" type="button">Reset Collapsed Boxes</button></p>'
- +'</div><div class="prefsec"><h3>Instructions</h3><p class="note">The instruction lines under the headings, on every tab.</p>'
+ +'</div><div class="prefsec"><h3>Sorting</h3><p class="note">Every sorted box back to the order it opens in.</p><p><button class="btn2" id="pref-reset-sorts" type="button">Reset Sorting</button></p></div><div class="prefsec"><h3>Instructions</h3><p class="note">The instruction lines under the headings, on every tab.</p>'
  +'<p><select class="prefsel" id="pref-instr"><option value="on">On</option><option value="off">Off</option></select></p>'
  +'</div><div class="prefsec wide"><h3>Page Name</h3><p class="note">Sets the browser tab title and the name at the top left.</p><p class="note instr">Leave blank for the standard name.</p>'
  +'<div class="tblwrap"><table class="formtbl"><colgroup><col style="width:68%"><col style="width:32%"></colgroup><tbody><tr><td><input id="ia-pagename" type="text" placeholder="Consolidated Investment View" autocomplete="off"></td><td><button class="btn2" id="ia-pagename-set">Set Name</button></td></tr></tbody></table></div>'
@@ -854,6 +858,7 @@ function renderSettings(){
  const ft=el.querySelector("#pref-font"); ft.value=S.fontPref||"designed"; ft.onchange=()=>{ S.fontPref=ft.value; applyFont(); save(); };
  const cp=el.querySelector("#pref-collapse"); cp.value=(S.collapseOn!==false)?"on":"off"; cp.onchange=()=>{ S.collapseOn=(cp.value==="on"); applyCollapse(); save(); };
  const rf=el.querySelector("#pref-reset-folds"); if(rf) rf.onclick=()=>{ resetFolds(); };
+ const rs=el.querySelector("#pref-reset-sorts"); if(rs) rs.onclick=()=>{ resetSorts(); };
  const ps=el.querySelector("#pricing-sel"); ps.value=S.priceMode; ps.onchange=()=>{ S.priceMode=ps.value; save(); renderAll(); if(S.priceMode!=="manual"&&S.lots.length) updateLivePrices(false); };
 el.querySelectorAll("[data-xshow]").forEach(cb=>{ cb.onchange=()=>{ const e=(S[cb.getAttribute("data-xshow")]||[]).find(x=>x.symbol===cb.value); if(e){ e.show=cb.checked; save(); renderTicker(); } }; });
  el.querySelectorAll("[data-xrm]").forEach(b=>{ b.onclick=()=>{ const key=b.getAttribute("data-xrm"); if(!confirm("Remove "+b.value+" from the ticker list?")) return; S[key]=S[key].filter(x=>x.symbol!==b.value); save(); renderAll("settings"); }; });
