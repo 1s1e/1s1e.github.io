@@ -24,7 +24,7 @@ header{background:var(--hdr);color:#fff;padding:8px 22px;display:flex;align-item
 .prefsel{width:280px;max-width:100%}
 #tab-settings .prefsel{width:auto;min-width:230px;max-width:100%}
 #tab-settings .prefsec>p:not(.note){padding-left:10px}
-@media (max-width:900px){#tab-settings .prefsec>p:not(.note){padding-left:7px} .tabord{display:flex;justify-content:space-between;align-items:center;min-height:40px;border-bottom:1px solid var(--line2)} .tabord:last-of-type{border-bottom:none}}
+@media (max-width:900px){#tab-settings .prefsec>p:not(.note){padding-left:7px} .tabord{display:flex;justify-content:space-between;align-items:center;min-height:40px;border-bottom:1px solid var(--line2)} .tabord:last-of-type{border-bottom:none} .bkrow{display:flex;gap:12px;align-items:center}}
 .panel h2 .accttype{color:var(--muted);font-weight:500;margin-left:.24em}
 header h1{margin:0;font-family:var(--head);font-size:19px;font-weight:650;letter-spacing:.2px;white-space:nowrap}
 header .sub{color:var(--hdrsub);font-size:12.5px;margin-top:3px;white-space:nowrap}
@@ -855,8 +855,8 @@ function busyBtn(b){ if(!b||!b.id)return; busyMap[b.id]=Date.now()+700; b.classL
 function busyRestore(scope){ Object.keys(busyMap).forEach(id=>{ if(busyMap[id]>Date.now()){ const n=(scope||document).querySelector("#"+id); if(n){ n.classList.add("working"); n.disabled=true; } } }); }
 function renderSettings(){
  const el=document.getElementById("tab-settings");
- el.innerHTML='<div class="panel"><h2>Backup</h2><p class="note">Downloads a copy of this page with your accounts, lots and prices baked in.</p><p class="note instr">On an iPad it lands in the Files app, in Downloads.</p>'
- +'<p><button class="btn" id="ia-download">Backup</button></p><p><button class="btn2" id="ia-restore-btn">Restore From a Backup File</button><input id="ia-restore-file" type="file" accept=".html,text/html" style="display:none"></p><p class="note instr">Restore replaces everything on this page with the copy held in a backup file.</p><p class="note" id="ia-restore-status"></p></div>'
+ el.innerHTML='<div class="panel"><h2>Backup and Restore</h2><p class="note">Downloads a copy of this page with your accounts, lots and prices baked in.</p><p class="note instr">On an iPad it lands in the Files app, in Downloads.</p>'
+ +'<p class="bkrow"><button class="btn" id="ia-download">Backup</button><button class="btn2" id="ia-restore-btn">Restore From a Backup File</button><input id="ia-restore-file" type="file" accept=".html,text/html" style="display:none"></p><p class="note instr">Restore replaces everything on this page with the copy held in a backup file.</p><p class="note" id="ia-restore-status"></p></div>'
  +'<div class="panel"><h2>Preferences</h2><div class="prefgrid"><div class="prefsec"><h3>Look</h3><p class="note">The colours and type of the whole page.</p>'
  +'<p><select class="prefsel" id="pref-look"><option value="default">Default</option><option value="a">Midnight and Gold</option><option value="c">Graphite and Signal</option><option value="e">Porcelain and Cobalt</option></select></p>'
  +'</div><div class="prefsec"><h3>Mode</h3><p class="note">Light, dark, or matched to this device.</p>'
