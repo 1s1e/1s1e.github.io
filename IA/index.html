@@ -24,7 +24,7 @@ header{background:var(--hdr);color:#fff;padding:8px 22px;display:flex;align-item
 .prefsel{width:280px;max-width:100%}
 #tab-settings .prefsel{width:auto;min-width:230px;max-width:100%}
 #tab-settings .prefsec>p:not(.note){padding-left:10px}
-@media (max-width:900px){#tab-settings .prefsec>p:not(.note){padding-left:7px}}
+@media (max-width:900px){#tab-settings .prefsec>p:not(.note){padding-left:7px} .tabord{display:flex;justify-content:space-between;align-items:center;min-height:40px;border-bottom:1px solid var(--line2)} .tabord:last-of-type{border-bottom:none}}
 .panel h2 .accttype{color:var(--muted);font-weight:500;margin-left:.24em}
 header h1{margin:0;font-family:var(--head);font-size:19px;font-weight:650;letter-spacing:.2px;white-space:nowrap}
 header .sub{color:var(--hdrsub);font-size:12.5px;margin-top:3px;white-space:nowrap}
@@ -355,7 +355,7 @@ function compute(){
  return {lots:lots,holdings:holdings,byAcct:byAcct,bySec:Object.values(bySec).sort((a,b)=>b.market-a.market),totals:totals,acctName:acctName,unpriced:unpriced};
 }
 const tabsEl=document.getElementById("tabs");
-TABS.forEach(([id,label],i)=>{ const b=document.createElement("button"); b.textContent=label; if(i===0)b.classList.add("active"); if(id==="data")b.style.marginLeft="auto"; b.onclick=()=>tryShow(id,b); tabsEl.appendChild(b); });
+const TABFIXED=["data","verify","settings"]; function tabSeq(){ const def=TABS.filter(t=>!TABFIXED.includes(t[0])).map(t=>t[0]); const o=(Array.isArray(S.tabOrder)?S.tabOrder:[]).filter(id=>def.includes(id)); def.forEach(id=>{ if(!o.includes(id)) o.push(id); }); return o.concat(TABFIXED); } function tabBtn(id){ return [...tabsEl.children].find(b=>b.dataset.tab===id); } function buildTabs(){ const cur=(document.querySelector("main section.active")||{}).id; tabsEl.innerHTML=""; tabSeq().forEach(id=>{ const b=document.createElement("button"); b.textContent=TABS.find(t=>t[0]===id)[1]; b.dataset.tab=id; if(cur==="tab-"+id||(!cur&&id==="overview"))b.classList.add("active"); if(id==="data")b.style.marginLeft="auto"; b.onclick=()=>tryShow(id,b); tabsEl.appendChild(b); }); } function moveTab(id,dir){ const seq=tabSeq().filter(x=>!TABFIXED.includes(x)); const i=seq.indexOf(id); const j=i+dir; if(i<0||j<0||j>=seq.length) return; const t=seq[i]; seq[i]=seq[j]; seq[j]=t; S.tabOrder=seq; save(); buildTabs(); if(typeof renderTabAlert==="function")renderTabAlert(); renderAll("settings"); } function tabsPanelHtml(){ const seq=tabSeq(); const mov=seq.filter(x=>!TABFIXED.includes(x)); return '<div class="panel"><h2>Tabs</h2><p class="note instr">The order the tabs run in, left to right. Data Entry, System and Settings stay at the right.</p>'+seq.map(id=>{ const lbl=TABS.find(t=>t[0]===id)[1]; if(TABFIXED.includes(id)) return '<p class="tabord"><span>'+lbl+'</span><span class="note">Fixed at the right</span></p>'; const pos=mov.indexOf(id); return '<p class="tabord"><span>'+lbl+'</span><span class="btnrow"><button class="btn2 mv" data-tabup="'+id+'"'+(pos===0?" disabled":"")+' title="Move Up">↑</button><button class="btn2 mv" data-tabdn="'+id+'"'+(pos===mov.length-1?" disabled":"")+' title="Move Down">↓</button></span></p>'; }).join("")+'</div>'; } buildTabs();
 
 function dirtyForm(){
  const g=i=>document.getElementById(i); const v=i=>{ const e=g(i); return e?e.value.trim():""; };
@@ -653,7 +653,7 @@ function computeIssues(){
 }
 function renderTabAlert(){
  const nav=document.getElementById("tabs"); if(!nav||!C) return;
- const idx=TABS.findIndex(t=>t[0]==="verify"); const b=nav.children[idx]; if(!b) return;
+ const b=tabBtn("verify"); if(!b) return;
  const n=S.lots.length?computeIssues().count:0;
  b.classList.toggle("tabalert",n>0);
  b.innerHTML="System"+(n>0?' <span class="tabbadge">'+n+"</span>":"");
@@ -664,7 +664,7 @@ function goFix(tab,after){
  const idx=TABS.findIndex(t=>t[0]===tab); show(tab,document.getElementById("tabs").children[idx]);
  setTimeout(after,60);
 }
-function goAcct(id){ const cur=document.querySelector("main section.active"); if(cur&&cur.id!=="tab-accounts"){ const d=dirtyForm(); if(d){ confirm("You have unfinished information in "+d+". It has to be saved or finished before you can leave this tab."); return; } } acctSel=isNaN(+id)?id:+id; renderAccounts(); const idx=TABS.findIndex(t=>t[0]==="accounts"); show("accounts",document.getElementById("tabs").children[idx]); }
+function goAcct(id){ const cur=document.querySelector("main section.active"); if(cur&&cur.id!=="tab-accounts"){ const d=dirtyForm(); if(d){ confirm("You have unfinished information in "+d+". It has to be saved or finished before you can leave this tab."); return; } } acctSel=isNaN(+id)?id:+id; renderAccounts(); show("accounts",tabBtn("accounts")); }
 document.querySelector("main").addEventListener("click",e=>{ const tr=e.target.closest("tr[data-acct]"); if(tr) goAcct(tr.dataset.acct); });
 function bindDl(el){ const b=el.querySelector("[data-dl]"); if(b) b.onclick=()=>goFix("settings",()=>{ const btn=document.getElementById("ia-download"); if(btn){ btn.scrollIntoView({block:"center"}); btn.classList.add("fixflash"); btn.focus({preventScroll:true}); } }); }
 function renderVerify(){
@@ -875,7 +875,7 @@ function renderSettings(){
  +'</div><div class="prefsec wide"><h3>Page Name</h3><p class="note">Sets the browser tab title and the name at the top left.</p><p class="note instr">Leave blank for the standard name.</p>'
  +'<div class="tblwrap"><table class="formtbl plain"><colgroup><col style="width:68%"><col style="width:32%"></colgroup><tbody><tr><td><input id="ia-pagename" type="text" placeholder="Consolidated Investment View" autocomplete="off"></td><td><button class="btn2" id="ia-pagename-set">Set Name</button></td></tr></tbody></table></div>'
  +'</div></div></div>'
- +'<div class="panel"><h2>Pricing</h2><p class="note">Live uses current prices, Previous Close the prior close, and Manual only the prices typed into Prices on the Data Entry tab.</p>'
+ +tabsPanelHtml()+'<div class="panel"><h2>Pricing</h2><p class="note">Live uses current prices, Previous Close the prior close, and Manual only the prices typed into Prices on the Data Entry tab.</p>'
  +'<p><select id="pricing-sel" class="prefsel"><option value="live">Live</option><option value="prevclose">Previous Close</option><option value="manual">Manual</option></select></p>'
  +'<h3>Price Source</h3><p class="note">CNBC needs no key. Alpaca uses your own key, from the IEX feed. Everything happens inside this page.</p>'
  +'<p class="srcrow"><select class="prefsel" id="src-sel"><option value="cnbc">CNBC</option><option value="alpaca">Alpaca</option></select></p>'
@@ -922,7 +922,7 @@ el.querySelectorAll("[data-xshow]").forEach(cb=>{ cb.onchange=()=>{ const e=(S[c
   setTimeout(()=>URL.revokeObjectURL(a.href),4000);
   cleanSave++; save(); cleanSave--; renderAll("settings");
  };
-  const rstF=el.querySelector("#ia-restore-file"), rstB=el.querySelector("#ia-restore-btn");
+   el.querySelectorAll("[data-tabup]").forEach(b=>{ b.onclick=()=>moveTab(b.dataset.tabup,-1); }); el.querySelectorAll("[data-tabdn]").forEach(b=>{ b.onclick=()=>moveTab(b.dataset.tabdn,1); }); const rstF=el.querySelector("#ia-restore-file"), rstB=el.querySelector("#ia-restore-btn");
  if(rstB&&rstF){ rstB.onclick=()=>rstF.click(); rstF.onchange=()=>{ const f=rstF.files&&rstF.files[0]; if(!f) return; const rd=new FileReader(); rd.onload=()=>{ const fail=()=>{ const st=document.querySelector("#ia-restore-status"); if(st) st.textContent="That file does not hold a readable backup."; rstF.value=""; }; try{ const m=String(rd.result).match(/<script type="application\/json" id="bakedState">([\s\S]*?)<\/script>/); if(!m) throw new Error("none"); const b=JSON.parse(m[1]); if(!b||typeof b!=="object"||!Array.isArray(b.accounts)||!Array.isArray(b.lots)) throw new Error("bad"); if(!confirm("Replace everything on this page with the backup in "+f.name+"?")){ rstF.value=""; return; } S=Object.assign({}, b); if(!S.symbols) S.symbols={}; save(); rstF.value=""; renderAll("settings"); const st=document.querySelector("#ia-restore-status"); if(st) st.textContent="Restored from "+f.name+"."; }catch(e){ fail(); } }; rd.readAsText(f); }; } el.querySelector("#ia-reset").onclick=()=>{ if(confirm("Remove all accounts, lots and prices from this page on this device?")){ S={accounts:[],lots:[],symbols:{},priceMode:S.priceMode,source:S.source,pageName:S.pageName||""}; save(); renderAll("overview"); } };
  busyRestore(el);
 }
@@ -1008,7 +1008,7 @@ function renderAll(tab){
  renderHeader(); renderMode();
  renderOverview(); renderHoldings(); renderLots(); renderAccounts(); renderAllocation(); drawPies(); renderGains(); renderQuotes(); renderVerify(); renderData(); renderSettings();
  addSliders(); enhanceCollapse(); maskPass();
- if(tab){ const b=document.getElementById("tabs").children[TABS.findIndex(t=>t[0]===tab)]; if(b)show(tab,b); }
+ if(tab){ const b=tabBtn(tab); if(b)show(tab,b); }
 }
 document.getElementById("refresh-btn").onclick=()=>{ updateLivePrices(true); };
 let hideSums=false; try{ hideSums=localStorage.getItem("ia_hide_sums")==="1"; }catch(e){}
@@ -1026,7 +1026,7 @@ if(S.seededExamples!==2){ try{ const ta=S.accounts.find(a=>a.name==="Test Accoun
  S.seededExamples=2; if(changed) save(); else { cleanSave++; save(); cleanSave--; } }catch(e){} }
 renderAll();
 setInterval(renderLights,30000); setInterval(()=>{ try{ const rb=document.getElementById("refresh-btn"); if(rb&&rb.classList.contains("working")) return; updateLivePrices(); }catch(e){} },300000);
-try{ const t=localStorage.getItem("ia_active_tab"); if(t&&t!=="overview"&&TABS.some(x=>x[0]===t)){ const b=document.getElementById("tabs").children[TABS.findIndex(x=>x[0]===t)]; if(b)show(t,b); } }catch(e){}
+try{ const t=localStorage.getItem("ia_active_tab"); if(t&&t!=="overview"&&TABS.some(x=>x[0]===t)){ const b=tabBtn(t); if(b)show(t,b); } }catch(e){}
 if(S.priceMode!=="manual"&&S.lots.length){ updateLivePrices(false); }
 </script>
 </body></html>
