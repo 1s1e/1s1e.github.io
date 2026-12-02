@@ -35,6 +35,7 @@ header .sub{color:var(--hdrsub);font-size:12.5px;margin-top:3px;white-space:nowr
 .modewrap{display:flex;align-items:center;gap:10px}
 .modewrap .lbl{font-size:12px;color:#a9bccb;letter-spacing:.6px}
 .lights{display:flex;flex-direction:column;gap:4px;align-items:flex-start;margin-right:10px;text-align:left}
+#light-backup-row{cursor:pointer}
 #hdr-time{font-size:12px;color:var(--hdrsub);white-space:nowrap}
 #refresh-btn{display:inline-flex;align-items:center;gap:6px}
 #refresh-btn svg{width:13px;height:13px;flex:none}
@@ -153,7 +154,7 @@ body.slider-right .scrollbox.scrolling>.tblwrap{margin-left:0;margin-right:18px}
 body.slider-off .scrollslider{display:none}
 body.slider-off .scrollbox.scrolling>.tblwrap{margin-left:0;margin-right:0}
 body.boxes-full .tblwrap{overflow:visible;max-height:none}
-body.boxes-full thead th{top:141px}
+body.boxes-full thead th{top:152px}
 .scrollslider{position:absolute;left:0;top:0;bottom:0;width:12px;background:var(--rail);border-radius:6px;touch-action:none;z-index:2}
 .scrollthumb{position:absolute;left:1px;top:0;width:10px;min-height:28px;background:var(--thumb);border-radius:5px}
 body.noinstr .instr{display:none}
@@ -186,7 +187,7 @@ thead th{position:sticky;top:0;z-index:1}
 <div class="appframe"><div class="topbar"><div class="tickerbar"><div class="tickertrack" id="ticker-track"></div></div>
 <header>
 <div><h1 id="page-name">Consolidated Investment View</h1><div class="sub" id="hdr-sub">No data yet. Start on the Data Entry tab.</div></div>
-<div class="modewrap"><span class="lights"><span class="light"><span class="ldot" id="light-quotes"></span><span id="light-quotes-label">Live Quotes</span><span id="hdr-time"></span></span><span class="light"><span class="ldot" id="light-system"></span>System Data</span></span><button class="btn2" id="refresh-btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>Update Prices</button></div>
+<div class="modewrap"><span class="lights"><span class="light"><span class="ldot" id="light-quotes"></span><span id="light-quotes-label">Live Quotes</span><span id="hdr-time"></span></span><span class="light"><span class="ldot" id="light-system"></span>System Data</span><span class="light" id="light-backup-row" title="Go to Backup in Settings"><span class="ldot" id="light-backup"></span>Backup</span></span><button class="btn2" id="refresh-btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>Update Prices</button></div>
 </header>
 <nav class="tabs" id="tabs"></nav></div>
 <main>
@@ -236,7 +237,7 @@ if(!Array.isArray(S.currencies)) S.currencies=[{symbol:"EUR=",name:"Euro",show:t
 if(!Array.isArray(S.accounts))S.accounts=[]; if(!Array.isArray(S.lots))S.lots=[]; if(!S.symbols||typeof S.symbols!=="object")S.symbols={}; if(!["live","prevclose","manual"].includes(S.priceMode))S.priceMode="prevclose"; if(!["cnbc","alpaca"].includes(S.source))S.source="cnbc";
 S.accounts.forEach(a=>{ if(a.type!=="nontaxable") a.type="taxable"; });
 let cleanSave=0;
-function save(){ if(!cleanSave) S.unsaved=true; try{ localStorage.setItem("ia_system_v3",JSON.stringify(S)); }catch(e){} }
+function save(){ if(!cleanSave) S.unsaved=true; try{ localStorage.setItem("ia_system_v3",JSON.stringify(S)); }catch(e){} renderLights(); }
 let _seq=1; function nid(){ return Date.now()*1000+(_seq++); }
 const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
 const fmt=n=>(n<0?"-$":"$")+Math.abs(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -831,9 +832,11 @@ function systemLightState(){
  return incomplete?"red":"green";
 }
 function renderLights(){
- const q=document.getElementById("light-quotes"), sy=document.getElementById("light-system");
+ const q=document.getElementById("light-quotes"), sy=document.getElementById("light-system"), bk=document.getElementById("light-backup");
  if(q) q.style.background=LIGHT_COLORS[quotesLightState()];
  if(sy) sy.style.background=LIGHT_COLORS[systemLightState()];
+ if(bk) bk.style.background=LIGHT_COLORS[S.unsaved?"red":"green"];
+ const br=document.getElementById("light-backup-row"); if(br&&!br._bound){ br._bound=1; br.onclick=()=>goFix("settings",()=>{ const btn=document.getElementById("ia-download"); if(btn){ btn.scrollIntoView({block:"center"}); btn.classList.add("fixflash"); btn.focus({preventScroll:true}); } }); }
 }
 function renderTicker(){
  const track=document.getElementById("ticker-track"); if(!track) return;
