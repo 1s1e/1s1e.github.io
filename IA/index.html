@@ -105,6 +105,8 @@ nav.tabs button.tabalert.active .tabbadge{background:#fff;color:#b42318}
 #refresh-btn.working,#d-prices-update.working{background:var(--btn);color:#fff;box-shadow:inset 0 2px 6px rgba(0,0,0,.55)}
 #refresh-btn.working svg,#d-prices-update.working svg{animation:spin .9s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
+#tab-settings button.working{background:var(--btn);color:#fff;box-shadow:inset 0 2px 6px rgba(0,0,0,.55)}
+#tab-settings button.working::before{content:"";display:inline-block;width:11px;height:11px;margin-right:7px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;vertical-align:-2px;animation:spin .9s linear infinite}
 .formtbl input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent);vertical-align:middle}
 .controls button{height:34px;padding:0 11px;border:1px solid var(--inputline);background:var(--panel);border-radius:5px;cursor:pointer;font-size:12.5px;white-space:nowrap;color:var(--ink);font-family:var(--font)}
 .controls button.active{background:var(--btn);color:#fff}
@@ -322,7 +324,7 @@ function compute(){
   const gain=market==null?null:market-cost;
   const day=(cur!=null&&prev!=null)?l.qty*(cur-prev):null;
   const ltd=ltDateOf(l.date); const isLT=today>=ltd;
-  return Object.assign({},l,{cost:cost,market:market,gain:gain,cur:cur,prev:prev,day:day,isLT:isLT,holding:isLT?"LT":"LT in "+Math.round((ltd-today)/DAY)+"D"});
+  return Object.assign({},l,{cost:cost,market:market,gain:gain,cur:cur,prev:prev,day:day,isLT:isLT,ltDays:isLT?null:Math.round((ltd-today)/DAY),holding:isLT?"LT":"LT in "+Math.round((ltd-today)/DAY)+"D"});
  });
  const acctName=id=>{ const a=S.accounts.find(x=>x.id===id); return a?a.name:"(removed)"; };
  const bySym={};
@@ -433,14 +435,17 @@ let tQuery="", tSort="date", tDir=1, tAcct="";
 function renderLots(){
  const el=document.getElementById("tab-lots");
  if(!C.totals.lots){ el.innerHTML=emptyNote("Tax Lots"); return; }
+ const pf2=(g,c)=> (g==null||!c)? NA : ((g>0?"+":"")+(g/c*100).toFixed(2)+"%");
  const tAcctObj=C.byAcct.find(a=>String(a.id)===tAcct);
- let rows=C.lots.filter(l=>(!tAcctObj||l.acct===tAcctObj.id)&&l.symbol.toLowerCase().includes(tQuery)).map(l=>Object.assign({},l,{acctName:C.acctName(l.acct),holdSort:l.date,cls:l.isLT?"Long term":"Short term"}));
+ let rows=C.lots.filter(l=>(!tAcctObj||l.acct===tAcctObj.id)&&l.symbol.toLowerCase().includes(tQuery)).map(l=>Object.assign({},l,{acctName:C.acctName(l.acct),holdSort:l.date,pct:l.gain!=null?l.gain/l.cost*100:null}));
  sortRows(rows,tSort,tDir);
  el.innerHTML='<div class="panel"><h2>Tax Lots &middot; '+C.lots.length+'</h2>'
  +'<div class="controls searchrow acct"><select id="t-acct" class="acctsel"><option value="">All Accounts</option>'+C.byAcct.map(a=>'<option value="'+a.id+'"'+(String(a.id)===tAcct?" selected":"")+'>'+esc(a.name)+'</option>').join("")+'</select><input id="t-q" type="search" placeholder="Search Symbol" value="'+esc(tQuery)+'"></div>'
- +tbl('<!--W:8,7,10,8,10,9,10,9,11,9,9-->'+[["acctName","Account",0],["symbol","Symbol",0],["date","Purchased",0],["holdSort","Holding",0],["qty","Quantity",1],["price","Price / Share",1],["cost","Cost Basis",1],["cur","Current Price",1],["market","Market Value",1],["gain","Gain / Loss",1],["cls","Class",0]].map(([k,l,n])=>'<th data-k="'+k+'" class="'+(n?"num":"")+'" style="cursor:pointer">'+l+(tSort===k?(tDir<0?" \u2193":" \u2191"):"")+'</th>').join(""),
-  rows.length? rows.map(l=>'<tr><td>'+esc(l.acctName)+'</td><td><b>'+esc(l.symbol)+'</b></td><td>'+fmtDate(l.date)+'</td><td>'+l.holding+'</td><td class="num">'+qty4(l.qty)+'</td><td class="num">'+pxF4(l.price)+'</td><td class="num">'+fmt(l.cost)+'</td><td class="num">'+(l.cur==null?NA:fmt(l.cur))+'</td><td class="num">'+mNA(l.market)+'</td><td class="num">'+nNA(l.gain)+'</td><td>'+(l.isLT?"Long term":"Short term")+'</td></tr>').join("") : '<tr><td colspan="11">No symbol matches.</td></tr>',
-  '<tr class="total"><td colspan="6">Total</td><td class="num">'+fmt(C.totals.cost)+'</td><td></td><td class="num">'+mNA(C.totals.market)+'</td><td class="num">'+nNA(C.totals.gain)+'</td><td></td></tr>')
+ +tbl('<!--W:8,6,8,7,10,9,11,10,11,10,10-->'+[["acctName","Account",0],["symbol","Symbol",0],["date","Purchased",0],["holdSort","Holding",0],["qty","Quantity",1],["price","Price / Share",1],["cost","Cost Basis",1],["cur","Current Price",1],["market","Market Value",1],["gain","Gain/Loss $",1],["pct","Gain/Loss %",1]].map(([k,l,n])=>'<th data-k="'+k+'" class="'+(n?"num":"")+'" style="cursor:pointer">'+l+(tSort===k?(tDir<0?" \u2193":" \u2191"):"")+'</th>').join(""),
+  rows.length? rows.map(l=>'<tr><td>'+esc(l.acctName)+'</td><td><b>'+esc(l.symbol)+'</b></td><td>'+fmtDate(l.date)+'</td><td>'+((l.ltDays!=null&&l.ltDays<=30)?'<b>'+l.holding+'</b>':l.holding)+'</td><td class="num">'+qty4(l.qty)+'</td><td class="num">'+pxF4(l.price)+'</td><td class="num">'+fmt(l.cost)+'</td><td class="num">'+(l.cur==null?NA:fmt(l.cur))+'</td><td class="num">'+mNA(l.market)+'</td><td class="num">'+nNA(l.gain)+'</td><td class="num">'+pf2(l.gain,l.cost)+'</td></tr>').join("") : '<tr><td colspan="11">No symbol matches.</td></tr>',
+  '<tr class="total"><td colspan="6">Total</td><td class="num">'+fmt(C.totals.cost)+'</td><td></td><td class="num">'+mNA(C.totals.market)+'</td><td class="num">'+nNA(C.totals.gain)+'</td><td class="num">'+pf2(C.totals.gain,C.lots.reduce((x,l)=>x+(l.gain!=null?l.cost:0),0))+'</td></tr>')
+ +'<p class="note acctsplit">Short Term '+nNA(C.totals.st)+' &middot; Long Term '+nNA(C.totals.lt)+'</p>'
+ +((tAcctObj||tQuery)? '<p class="note acctsplit">Showing '+rows.length+(rows.length===1?' lot':' lots')+' &middot; Cost Basis '+fmt(rows.reduce((x,l)=>x+l.cost,0))+' &middot; Market Value '+mNA(rows.some(l=>l.market!=null)?rows.reduce((x,l)=>x+(l.market||0),0):null)+' &middot; Gain/Loss '+(rows.some(l=>l.gain!=null)?nNA(rows.reduce((x,l)=>x+(l.gain||0),0)):NA)+' &middot; Short Term '+(rows.some(l=>l.gain!=null)?nNA(rows.reduce((x,l)=>x+(l.gain!=null&&!l.isLT?l.gain:0),0)):NA)+' &middot; Long Term '+(rows.some(l=>l.gain!=null)?nNA(rows.reduce((x,l)=>x+(l.gain!=null&&l.isLT?l.gain:0),0)):NA)+'</p>' : '')
  +'</div>';
  const tq=el.querySelector("#t-q"); if(tq) tq.addEventListener("focus",()=>keepVisible(tq));
  const ts=el.querySelector("#t-acct"); if(ts) ts.onchange=()=>{ tAcct=ts.value; renderLots(); const np=[...document.querySelectorAll("#tab-lots .panel")].find(p=>p.querySelector("#t-acct")); if(np) snapBox(np); };
@@ -466,7 +471,7 @@ function renderAccounts(){
    '<tr class="total"><td colspan="4">Account total</td><td class="num">'+fmt(agg.cost)+'</td><td class="num">'+mNA(agg.market)+'</td><td class="num">'+nNA(agg.gain)+'</td><td class="num">'+pf(agg.gain,apc)+'</td></tr>')
   +'<p class="note acctsplit">Short Term '+(ls.some(l=>l.gain!=null)?nNA(ls.reduce((x,l)=>x+(l.gain!=null&&!l.isLT?l.gain:0),0)):NA)+' &middot; Long Term '+(ls.some(l=>l.gain!=null)?nNA(ls.reduce((x,l)=>x+(l.gain!=null&&l.isLT?l.gain:0),0)):NA)+'</p>'
   +'<h3>Lots</h3>'
-  +tbl('<!--W:8,10,8,12,10,11,10,11,11,9-->'+[["symbol","Symbol",0],["date","Purchased",0],["holdSort","Holding",0],["qty","Quantity",1],["price","Price / Share",1],["cost","Cost Basis",1],["cur","Current Price",1],["market","Market Value",1],["gain","Gain/Loss $",1],["pct","Gain/Loss %",1]].map(([k,l,n])=>'<th data-k="'+k+'" data-t="l" class="'+(n?"num":"")+'" style="cursor:pointer">'+l+(alSort===k?(alDir<0?" \u2193":" \u2191"):"")+'</th>').join(""),
+  +tbl('<!--W:7,9,8,12,10,11,10,11,11,11-->'+[["symbol","Symbol",0],["date","Purchased",0],["holdSort","Holding",0],["qty","Quantity",1],["price","Price / Share",1],["cost","Cost Basis",1],["cur","Current Price",1],["market","Market Value",1],["gain","Gain/Loss $",1],["pct","Gain/Loss %",1]].map(([k,l,n])=>'<th data-k="'+k+'" data-t="l" class="'+(n?"num":"")+'" style="cursor:pointer">'+l+(alSort===k?(alDir<0?" \u2193":" \u2191"):"")+'</th>').join(""),
    (()=>{ const rows=ls.map(l=>Object.assign({},l,{holdSort:l.date,pct:l.gain!=null?l.gain/l.cost*100:null})); sortRows(rows,alSort,alDir); return rows.map(l=>'<tr><td><b>'+esc(l.symbol)+'</b></td><td>'+fmtDate(l.date)+'</td><td>'+l.holding+'</td><td class="num">'+qty4(l.qty)+'</td><td class="num">'+pxF4(l.price)+'</td><td class="num">'+fmt(l.cost)+'</td><td class="num">'+(l.cur==null?NA:fmt(l.cur))+'</td><td class="num">'+mNA(l.market)+'</td><td class="num">'+nNA(l.gain)+'</td><td class="num">'+pf(l.gain,l.cost)+'</td></tr>').join(""); })())
   +'</div>';
  });
@@ -845,6 +850,9 @@ function xsec(key,title,note,addLabel,ph,instr){
  +'<tr><td></td><td><input id="ia-x-sym-'+key+'" type="text" placeholder="'+ph+'" autocomplete="off"></td><td><input id="ia-x-name-'+key+'" type="text" placeholder="Name (optional)" autocomplete="off"></td><td><button class="btn2" data-xadd="'+key+'">'+addLabel+'</button></td></tr></tbody></table></div>'
  +'<p class="warn" id="ia-x-msg-'+key+'"></p>';
 }
+const busyMap={};
+function busyBtn(b){ if(!b||!b.id)return; busyMap[b.id]=Date.now()+700; b.classList.add("working"); b.disabled=true; setTimeout(()=>{ delete busyMap[b.id]; const n=document.getElementById(b.id); if(n){ n.classList.remove("working"); n.disabled=false; } },720); }
+function busyRestore(scope){ Object.keys(busyMap).forEach(id=>{ if(busyMap[id]>Date.now()){ const n=(scope||document).querySelector("#"+id); if(n){ n.classList.add("working"); n.disabled=true; } } }); }
 function renderSettings(){
  const el=document.getElementById("tab-settings");
  el.innerHTML='<div class="panel"><h2>Backup</h2><p class="note">Downloads a copy of this page with your accounts, lots and prices baked in.</p><p class="note instr">On an iPad it lands in the Files app, in Downloads.</p>'
@@ -889,19 +897,19 @@ function renderSettings(){
  const md=el.querySelector("#pref-mode"); md.value=S.modePref||"light"; md.onchange=()=>{ S.modePref=md.value; applyLook(); save(); };
  const ft=el.querySelector("#pref-font"); ft.value=S.fontPref||"designed"; ft.onchange=()=>{ S.fontPref=ft.value; applyFont(); save(); };
  const cp=el.querySelector("#pref-collapse"); cp.value=(S.collapseOn!==false)?"on":"off"; cp.onchange=()=>{ S.collapseOn=(cp.value==="on"); applyCollapse(); save(); };
- const rf=el.querySelector("#pref-reset-folds"); if(rf) rf.onclick=()=>{ resetFolds(); };
- const rs=el.querySelector("#pref-reset-sorts"); if(rs) rs.onclick=()=>{ resetSorts(); };
+ const rf=el.querySelector("#pref-reset-folds"); if(rf) rf.onclick=()=>{ busyBtn(rf); resetFolds(); };
+ const rs=el.querySelector("#pref-reset-sorts"); if(rs) rs.onclick=()=>{ busyBtn(rs); resetSorts(); };
  const ps=el.querySelector("#pricing-sel"); ps.value=S.priceMode; ps.onchange=()=>{ S.priceMode=ps.value; save(); renderAll(); if(S.priceMode!=="manual"&&S.lots.length) updateLivePrices(false); };
 el.querySelectorAll("[data-xshow]").forEach(cb=>{ cb.onchange=()=>{ const e=(S[cb.getAttribute("data-xshow")]||[]).find(x=>x.symbol===cb.value); if(e){ e.show=cb.checked; save(); renderTicker(); } }; });
  el.querySelectorAll("[data-xrm]").forEach(b=>{ b.onclick=()=>{ const key=b.getAttribute("data-xrm"); if(!confirm("Remove "+b.value+" from the ticker list?")) return; S[key]=S[key].filter(x=>x.symbol!==b.value); save(); renderAll("settings"); }; });
  el.querySelectorAll("[data-xadd]").forEach(b=>{ b.onclick=()=>{ const key=b.getAttribute("data-xadd"); const sym=el.querySelector("#ia-x-sym-"+key).value.trim().toUpperCase(); const msg=el.querySelector("#ia-x-msg-"+key); if(!sym){ msg.textContent="Type the symbol first. Nothing was saved."; return; } const dup=["indices","rates","commodities","currencies","futures"].some(k=>(S[k]||[]).some(x=>x.symbol===sym))||!!S.symbols[sym]; if(dup){ msg.textContent=sym+" is already on the ticker. Nothing was saved."; return; } S[key]=S[key]||[]; S[key].push({symbol:sym,name:el.querySelector("#ia-x-name-"+key).value.trim(),show:true}); save(); renderAll("settings"); if((S.source||"cnbc")==="cnbc") updateLivePrices(false); }; });
  
- el.querySelector("#ia-pagename-set").onclick=()=>{ S.pageName=el.querySelector("#ia-pagename").value.trim(); save(); renderAll("settings"); };
+ el.querySelector("#ia-pagename-set").onclick=(e)=>{ busyBtn(e.currentTarget); S.pageName=el.querySelector("#ia-pagename").value.trim(); save(); renderAll("settings"); };
  const srcs=el.querySelector("#src-sel"); srcs.value=S.source||"cnbc"; srcs.onchange=()=>{ S.source=srcs.value; S.lastMiss=null; Object.values(S.symbols).forEach(si=>{ si.live=null; si.livePrev=null; si.liveAt=0; si.liveSrc=""; }); ["indices","rates","commodities","currencies","futures"].forEach(k=>(S[k]||[]).forEach(ix=>{ ix.live=null; ix.livePrev=null; ix.liveAt=0; ix.liveSrc=""; })); save(); if(S.source!=="alpaca"||alpacaKeys()) updateLivePrices(false); else { priceStatus="Alpaca is the chosen source, but no Alpaca key is saved on this device. Add one below."; renderAll("settings"); } };
  const akStatus=()=>{ el.querySelector("#ia-ak-status").textContent=alpacaKeys()?"A key is saved on this device.":"No key is saved on this device."; };
  akStatus();
- el.querySelector("#ia-ak-save").onclick=()=>{ const id=el.querySelector("#ia-ak-id").value.trim(), sec=el.querySelector("#ia-ak-secret").value.trim(); if(!id||!sec){ alert("Enter both the key ID and the secret key."); return; } try{ localStorage.setItem("ia_alpaca_keys",JSON.stringify({id:id,secret:sec})); }catch(e){} el.querySelector("#ia-ak-id").value=""; el.querySelector("#ia-ak-secret").value=""; akStatus(); if(S.source==="alpaca") updateLivePrices(false); };
- el.querySelector("#ia-ak-del").onclick=()=>{ if(!alpacaKeys()){ akStatus(); return; } if(!confirm("Delete the Alpaca key saved on this device? Alpaca prices will read Not available until a key is saved again.")) return; try{ localStorage.removeItem("ia_alpaca_keys"); }catch(e){} akStatus(); };
+ el.querySelector("#ia-ak-save").onclick=(e)=>{ busyBtn(e.currentTarget); const id=el.querySelector("#ia-ak-id").value.trim(), sec=el.querySelector("#ia-ak-secret").value.trim(); if(!id||!sec){ alert("Enter both the key ID and the secret key."); return; } try{ localStorage.setItem("ia_alpaca_keys",JSON.stringify({id:id,secret:sec})); }catch(e){} el.querySelector("#ia-ak-id").value=""; el.querySelector("#ia-ak-secret").value=""; akStatus(); if(S.source==="alpaca") updateLivePrices(false); };
+ el.querySelector("#ia-ak-del").onclick=(e)=>{ busyBtn(e.currentTarget); if(!alpacaKeys()){ akStatus(); return; } if(!confirm("Delete the Alpaca key saved on this device? Alpaca prices will read Not available until a key is saved again.")) return; try{ localStorage.removeItem("ia_alpaca_keys"); }catch(e){} akStatus(); };
  el.querySelector("#ia-download").onclick=()=>{
   S.unsaved=false;
   const clone=document.documentElement.cloneNode(true);
@@ -915,6 +923,7 @@ el.querySelectorAll("[data-xshow]").forEach(cb=>{ cb.onchange=()=>{ const e=(S[c
   cleanSave++; save(); cleanSave--; renderAll("settings");
  };
  el.querySelector("#ia-reset").onclick=()=>{ if(confirm("Remove all accounts, lots and prices from this page on this device?")){ S={accounts:[],lots:[],symbols:{},priceMode:S.priceMode,source:S.source,pageName:S.pageName||""}; save(); renderAll("overview"); } };
+ busyRestore(el);
 }
 const LIGHT_COLORS={green:"#2fbf71",yellow:"#f2b01e",red:"#e5484d"};
 function quotesLightState(){
