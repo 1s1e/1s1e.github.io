@@ -25,7 +25,7 @@ header{background:var(--hdr);color:#fff;padding:8px 22px;display:flex;align-item
 #tab-settings .prefsel{width:auto;min-width:230px;max-width:100%}
 #tab-settings .prefsec>p:not(.note){padding-left:10px}
 @media (max-width:900px){#tab-settings .prefsec>p:not(.note){padding-left:7px}}
-.panel h2 .accttype{color:var(--muted);font-weight:500}
+.panel h2 .accttype{color:var(--muted);font-weight:500;margin-left:.24em}
 header h1{margin:0;font-family:var(--head);font-size:19px;font-weight:650;letter-spacing:.2px;white-space:nowrap}
 header .sub{color:var(--hdrsub);font-size:12.5px;margin-top:3px;white-space:nowrap}
 .tickerbar{background:#0b0e12;color:#f2f5f7;overflow:hidden;height:30px;display:flex;align-items:center;border-bottom:2px solid #000}
@@ -429,15 +429,23 @@ function renderHoldings(){
  const q=el.querySelector("#h-q"); q.addEventListener("focus",()=>keepVisible(q)); q.oninput=()=>{ hQuery=q.value.toLowerCase(); renderHoldings(); const nq=document.querySelector("#h-q"); nq.focus(); nq.setSelectionRange(nq.value.length,nq.value.length); };
  el.querySelectorAll("th[data-k]").forEach(th=>th.onclick=()=>{ const k=th.dataset.k; if(hSort===k)hDir*=-1; else { hSort=k; hDir=1; } renderHoldings(); });
 }
+let tQuery="", tSort="date", tDir=1, tAcct="";
 function renderLots(){
  const el=document.getElementById("tab-lots");
  if(!C.totals.lots){ el.innerHTML=emptyNote("Tax Lots"); return; }
- const rows=[...C.lots].sort((a,b)=>a.date<b.date?-1:1);
- el.innerHTML='<div class="panel"><h2>Tax Lots &middot; '+rows.length+'</h2>'
- +tbl('<!--W:12,7,10,8,10,9,10,9,10,9,6--><th>Account</th><th>Symbol</th><th>Purchased</th><th>Holding</th>'+thNum("Quantity")+thNum("Price / Share")+thNum("Cost Basis")+thNum("Current Price")+thNum("Market Value")+thNum("Gain / Loss")+'<th>Class</th>',
-  rows.map(l=>'<tr><td>'+esc(C.acctName(l.acct))+'</td><td><b>'+esc(l.symbol)+'</b></td><td>'+fmtDate(l.date)+'</td><td>'+l.holding+'</td><td class="num">'+qty4(l.qty)+'</td><td class="num">'+pxF4(l.price)+'</td><td class="num">'+fmt(l.cost)+'</td><td class="num">'+(l.cur==null?NA:fmt(l.cur))+'</td><td class="num">'+mNA(l.market)+'</td><td class="num">'+nNA(l.gain)+'</td><td>'+(l.isLT?"Long term":"Short term")+'</td></tr>').join(""),
+ const tAcctObj=C.byAcct.find(a=>String(a.id)===tAcct);
+ let rows=C.lots.filter(l=>(!tAcctObj||l.acct===tAcctObj.id)&&l.symbol.toLowerCase().includes(tQuery)).map(l=>Object.assign({},l,{acctName:C.acctName(l.acct),holdSort:l.date,cls:l.isLT?"Long term":"Short term"}));
+ sortRows(rows,tSort,tDir);
+ el.innerHTML='<div class="panel"><h2>Tax Lots &middot; '+C.lots.length+'</h2>'
+ +'<div class="controls searchrow acct"><select id="t-acct" class="acctsel"><option value="">All Accounts</option>'+C.byAcct.map(a=>'<option value="'+a.id+'"'+(String(a.id)===tAcct?" selected":"")+'>'+esc(a.name)+'</option>').join("")+'</select><input id="t-q" type="search" placeholder="Search Symbol" value="'+esc(tQuery)+'"></div>'
+ +tbl('<!--W:8,7,10,8,10,9,10,9,11,9,9-->'+[["acctName","Account",0],["symbol","Symbol",0],["date","Purchased",0],["holdSort","Holding",0],["qty","Quantity",1],["price","Price / Share",1],["cost","Cost Basis",1],["cur","Current Price",1],["market","Market Value",1],["gain","Gain / Loss",1],["cls","Class",0]].map(([k,l,n])=>'<th data-k="'+k+'" class="'+(n?"num":"")+'" style="cursor:pointer">'+l+(tSort===k?(tDir<0?" \u2193":" \u2191"):"")+'</th>').join(""),
+  rows.length? rows.map(l=>'<tr><td>'+esc(l.acctName)+'</td><td><b>'+esc(l.symbol)+'</b></td><td>'+fmtDate(l.date)+'</td><td>'+l.holding+'</td><td class="num">'+qty4(l.qty)+'</td><td class="num">'+pxF4(l.price)+'</td><td class="num">'+fmt(l.cost)+'</td><td class="num">'+(l.cur==null?NA:fmt(l.cur))+'</td><td class="num">'+mNA(l.market)+'</td><td class="num">'+nNA(l.gain)+'</td><td>'+(l.isLT?"Long term":"Short term")+'</td></tr>').join("") : '<tr><td colspan="11">No symbol matches.</td></tr>',
   '<tr class="total"><td colspan="6">Total</td><td class="num">'+fmt(C.totals.cost)+'</td><td></td><td class="num">'+mNA(C.totals.market)+'</td><td class="num">'+nNA(C.totals.gain)+'</td><td></td></tr>')
  +'</div>';
+ const tq=el.querySelector("#t-q"); if(tq) tq.addEventListener("focus",()=>keepVisible(tq));
+ const ts=el.querySelector("#t-acct"); if(ts) ts.onchange=()=>{ tAcct=ts.value; renderLots(); const np=[...document.querySelectorAll("#tab-lots .panel")].find(p=>p.querySelector("#t-acct")); if(np) snapBox(np); };
+ if(tq) tq.oninput=()=>{ tQuery=tq.value.toLowerCase(); renderLots(); const nq=document.querySelector("#t-q"); if(nq){ nq.focus(); nq.setSelectionRange(nq.value.length,nq.value.length); } };
+ el.querySelectorAll("th[data-k]").forEach(th=>th.onclick=()=>{ const k=th.dataset.k; if(tSort===k)tDir*=-1; else { tSort=k; tDir=1; } renderLots(); });
 }
 let acctSel="all";
 function sizeAcctBtns(){ const sb=document.querySelectorAll("#acct-subtabs button"); if(!sb.length) return; sb.forEach(x=>x.style.minWidth=""); const w=sb[0].offsetWidth; if(w) sb.forEach(x=>x.style.minWidth=w+"px"); }
@@ -452,7 +460,7 @@ function renderAccounts(){
  list.forEach(a=>{
   const agg=C.byAcct.find(x=>x.id===a.id); const ls=C.lots.filter(l=>l.acct===a.id); const apc=ls.reduce((x,l)=>x+(l.market!=null?l.cost:0),0);
   const syms={}; ls.forEach(l=>{ const b=syms[l.symbol]||(syms[l.symbol]={symbol:l.symbol,qty:0,cost:0,market:null,gain:null,lots:0}); b.qty+=l.qty; b.cost+=l.cost; if(l.market!=null){ b.market=(b.market||0)+l.market; b.gain=(b.gain||0)+l.gain; b.pcost=(b.pcost||0)+l.cost; } b.lots++; });
-  h+='<div class="panel"><h2>'+esc(a.name)+(a.type?' &middot; <span class="accttype">'+(a.type==="nontaxable"?"Non-Taxable":"Taxable")+'</span>':'')+'</h2>'
+  h+='<div class="panel"><h2>'+esc(a.name)+(a.type?' &middot;<span class="accttype">'+(a.type==="nontaxable"?"Non-Taxable":"Taxable")+'</span>':'')+'</h2>'
   +tbl('<!--W:9,20,11,7,15,15,13,10-->'+[["symbol","Symbol",0],["name","Name",0],["qty","Quantity",1],["lots","Lots",1],["cost","Cost Basis",1],["market","Market Value",1],["gain","Gain/Loss $",1],["pct","Gain/Loss %",1]].map(([k,l,n])=>'<th data-k="'+k+'" data-t="h" class="'+(n?"num":"")+'" style="cursor:pointer">'+l+(aSort===k?(aDir<0?" \u2193":" \u2191"):"")+'</th>').join(""),
    (()=>{ const rows=Object.values(syms); rows.forEach(b=>{ b.name=(S.symbols[b.symbol]||{}).name||b.symbol; b.pct=(b.gain!=null&&b.pcost)?b.gain/b.pcost*100:null; }); if(aSort) sortRows(rows,aSort,aDir); else rows.sort((x,y)=>(y.market||0)-(x.market||0)); return rows.map(b=>'<tr><td><b>'+esc(b.symbol)+'</b></td><td>'+esc(b.name)+'</td><td class="num">'+qty4(b.qty)+'</td><td class="num">'+b.lots+'</td><td class="num">'+fmt(b.cost)+'</td><td class="num">'+mNA(b.market)+'</td><td class="num">'+nNA(b.gain)+'</td><td class="num">'+pf(b.gain,b.pcost)+'</td></tr>').join(""); })(),
    '<tr class="total"><td colspan="4">Account total</td><td class="num">'+fmt(agg.cost)+'</td><td class="num">'+mNA(agg.market)+'</td><td class="num">'+nNA(agg.gain)+'</td><td class="num">'+pf(agg.gain,apc)+'</td></tr>')
@@ -614,7 +622,7 @@ function addSliders(){
 let foldMap={}; try{ foldMap=JSON.parse(localStorage.getItem("ia_folded")||"{}"); if(localStorage.getItem("ia_indices_collapsed")) foldMap["tab-quotes|Indices"]=true; }catch(e){}
 function saveFold(){ try{ localStorage.setItem("ia_folded", JSON.stringify(foldMap)); }catch(e){} }
 function resetFolds(){ foldMap={}; saveFold(); document.querySelectorAll("main .panel.folded").forEach(pn=>{ pn.classList.remove("folded"); const cv=pn.querySelector(".chev"); if(cv) cv.textContent="\u25be"; }); }
-function resetSorts(){ hSort="market"; hDir=-1; gSort=""; gDir=1; lSort="date"; lDir=1; aSort=""; aDir=1; alSort=""; alDir=1; renderAll(); }
+function resetSorts(){ hSort="market"; hDir=-1; gSort=""; gDir=1; lSort="date"; lDir=1; aSort=""; aDir=1; alSort=""; alDir=1; tSort="date"; tDir=1; renderAll(); }
 function enhanceCollapse(){
  document.querySelectorAll("main .panel").forEach(pn=>{
   if(pn.classList.contains("dlwarn")) return;
