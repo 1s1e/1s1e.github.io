@@ -90,11 +90,6 @@ tr.total td{font-weight:650;background:var(--total);border-top:2px solid var(--l
 #tab-verify .bad{color:var(--neg)}
 nav.tabs button.tabalert{background:var(--issuebg);color:var(--neg);font-weight:700;border-color:#df9a9a}
 nav.tabs button.tabalert.active{background:#e5484d;color:#fff;border-color:#e5484d}
-#totals-btn{width:34px;height:34px;padding:0;display:inline-flex;align-items:center;justify-content:center;font-size:17px;flex:none;margin-left:4px}
-#totals-btn.on{background:var(--panel);color:var(--ink);font-weight:650}
-body:not(.look-default) #totals-btn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
-body.hide-totals tr.total{display:none}
-body.hide-totals .card.totalcard{display:none}
 .tabbadge{display:inline-block;background:#e5484d;color:#fff;border-radius:9px;font-size:11px;line-height:1;padding:2px 6px;margin-left:6px;font-weight:700}
 nav.tabs button.tabalert.active .tabbadge{background:#fff;color:#b42318}
 @keyframes fixpulse{0%,100%{box-shadow:inset 0 0 0 0 rgba(229,72,77,0)}50%{box-shadow:inset 0 0 0 3px rgba(229,72,77,.9)}}
@@ -109,6 +104,8 @@ nav.tabs button.tabalert.active .tabbadge{background:#fff;color:#b42318}
 .controls button{height:34px;padding:0 11px;border:1px solid var(--inputline);background:var(--panel);border-radius:5px;cursor:pointer;font-size:12.5px;white-space:nowrap;color:var(--ink);font-family:var(--font)}
 .controls button.active{background:var(--btn);color:#fff}
 .controls button.btn{background:var(--btn);color:#fff;border-color:var(--btn)}
+.controls.searchrow{padding-left:10px}
+.controls.searchrow input{flex:1 1 auto;min-width:200px}
 .controls input{height:34px;padding:0 10px;border:1px solid var(--inputline);border-radius:5px;font-size:13px;min-width:230px;background:var(--input);color:var(--ink)}
 input,select{font-size:13px;height:34px;padding:6px 8px;border:1px solid var(--inputline);border-radius:5px;background:var(--input);color:var(--ink);max-width:100%;font-family:var(--font)}
 table td input[type=text],table td input[type=number],table td input[type=date],table td input[type=password],table td select{width:100%}
@@ -344,9 +341,7 @@ function compute(){
 }
 const tabsEl=document.getElementById("tabs");
 TABS.forEach(([id,label],i)=>{ const b=document.createElement("button"); b.textContent=label; if(i===0)b.classList.add("active"); if(id==="data")b.style.marginLeft="auto"; b.onclick=()=>tryShow(id,b); tabsEl.appendChild(b); });
-let hideTotals=false; try{ hideTotals=localStorage.getItem("ia_hide_totals")==="1"; }catch(e){}
-function applyTotals(){ document.body.classList.toggle("hide-totals", hideTotals); const b=document.getElementById("totals-btn"); if(b){ b.classList.toggle("on", hideTotals); b.title=hideTotals?"Show totals":"Hide totals"; } }
-{ const tb=document.createElement("button"); tb.id="totals-btn"; tb.type="button"; tb.innerHTML="\u03a3"; tb.setAttribute("aria-label","Hide or show totals"); tb.onclick=()=>{ hideTotals=!hideTotals; try{ localStorage.setItem("ia_hide_totals", hideTotals?"1":"0"); }catch(e){} applyTotals(); }; tabsEl.appendChild(tb); applyTotals(); }
+
 function dirtyForm(){
  const g=i=>document.getElementById(i); const v=i=>{ const e=g(i); return e?e.value.trim():""; };
  const checks={
@@ -413,7 +408,7 @@ function renderHoldings(){
  rows.sort((a,b)=>{ const av=a[hSort], bv=b[hSort]; if(av==null&&bv==null)return 0; if(av==null)return 1; if(bv==null)return -1; const d=(typeof av==="string")?String(av).localeCompare(String(bv)):(av-bv); return d*hDir; });
  const cols=[["symbol","Symbol",0],["name","Name",0],["sector","Sector",0],["qty","Quantity",1],["cost","Cost Basis",1],["market","Market Value",1],["gain","Gain / Loss",1],["day","Day Change",1],["pct","Share",1],["account","Account",0]];
  const head='<!--W:7,15,12,9,11,11,11,9,6,9-->'+cols.map(([k,l,n])=>'<th data-k="'+k+'" class="'+(n?"num":"")+'" style="cursor:pointer">'+l+(hSort===k?(hDir<0?" \u2193":" \u2191"):"")+'</th>').join("");
- let h='<div class="panel"><h2>Holdings</h2><div class="controls"><button data-v="combined" class="'+(hView==="combined"?"active":"")+'">Combined</button><button data-v="account" class="'+(hView==="account"?"active":"")+'">By Account</button><input id="h-q" type="search" placeholder="Search" value="'+esc(hQuery)+'"></div>';
+ let h='<div class="panel"><h2>Holdings</h2><div class="controls searchrow"><button data-v="combined" class="'+(hView==="combined"?"active":"")+'">Combined</button><button data-v="account" class="'+(hView==="account"?"active":"")+'">By Account</button><input id="h-q" type="search" placeholder="Search" value="'+esc(hQuery)+'"></div>';
  h+=tbl(head, rows.map(r=>'<tr><td><b>'+esc(r.symbol)+'</b></td><td>'+esc(r.name)+'</td><td>'+esc(r.sector)+'</td><td class="num">'+qty4(r.qty)+'</td><td class="num">'+fmt(r.cost)+'</td><td class="num">'+mNA(r.market)+'</td><td class="num">'+nNA(r.gain)+'</td><td class="num">'+nNA(r.day)+'</td><td class="num">'+pNA(r.pct)+'</td><td>'+esc(r.account)+'</td></tr>').join(""),
   '<tr class="total"><td colspan="4">Total</td><td class="num">'+fmt(C.totals.cost)+'</td><td class="num">'+mNA(C.totals.market)+'</td><td class="num">'+nNA(C.totals.gain)+'</td><td class="num">'+nNA(C.totals.day)+'</td><td></td><td></td></tr>');
  h+='</div>'; el.innerHTML=h;
@@ -481,7 +476,7 @@ function renderGains(){
  const gNA=v=>v==null?"-":num(v);
  let h='<div class="cards"><div class="card"><div class="k">Short Term</div><div class="v">'+gNA(C.totals.st)+'</div><div class="s">Held one year or less</div></div>'
  +'<div class="card"><div class="k">Long Term</div><div class="v">'+gNA(C.totals.lt)+'</div><div class="s">Held more than one year</div></div>'
- +'<div class="card totalcard"><div class="k">Total</div><div class="v">'+gNA(C.totals.gain)+'</div><div class="s">Computed lot by lot</div></div></div>';
+ +'<div class="card"><div class="k">Total</div><div class="v">'+gNA(C.totals.gain)+'</div><div class="s">Computed lot by lot</div></div></div>';
  h+='<div class="panel"><h2>By Account</h2>'+tbl('<!--W:34,22,22,22--><th>Account</th>'+thNum("Short Term")+thNum("Long Term")+thNum("Total"),
   C.byAcct.map(a=>'<tr><td><b>'+esc(a.name)+'</b></td><td class="num">'+gNA(a.st)+'</td><td class="num">'+gNA(a.lt)+'</td><td class="num">'+gNA(a.gain)+'</td></tr>').join(""))+'</div>';
  const priced=C.holdings.filter(x=>x.gain!=null);
@@ -492,7 +487,7 @@ function renderGains(){
  let gRows=C.holdings.filter(x=>x.symbol.toLowerCase().includes(gQuery));
  if(gSort){ gRows=gRows.slice().sort((a,b)=>{ const av=a[gSort], bv=b[gSort]; if(av==null&&bv==null)return 0; if(av==null)return 1; if(bv==null)return -1; const d=(typeof av==="string")?String(av).localeCompare(String(bv)):(av-bv); return d*gDir; }); }
  const gHead='<!--W:10,24,22,22,22-->'+gCols.map(([k,l,n])=>'<th data-k="'+k+'" class="'+(n?"num":"")+'" style="cursor:pointer">'+l+(gSort===k?(gDir<0?" \u2193":" \u2191"):"")+'</th>').join("");
- h+='<div class="panel"><h2>By Holding</h2><div class="controls"><input id="g-q" type="search" placeholder="Search Symbol" value="'+esc(gQuery)+'"></div>'+tbl(gHead,
+ h+='<div class="panel"><h2>By Holding</h2><div class="controls searchrow"><input id="g-q" type="search" placeholder="Search Symbol" value="'+esc(gQuery)+'"></div>'+tbl(gHead,
   gRows.length? gRows.map(x=>'<tr><td><b>'+esc(x.symbol)+'</b></td><td>'+esc(x.name)+'</td><td class="num">'+gNA(x.st)+'</td><td class="num">'+gNA(x.lt)+'</td><td class="num">'+gNA(x.gain)+'</td></tr>').join("") : '<tr><td colspan="5">No symbol matches.</td></tr>')+'</div>';
  el.innerHTML=h;
  const gq=el.querySelector("#g-q"); if(gq) gq.addEventListener("focus",()=>keepVisible(gq)); if(gq) gq.oninput=()=>{ gQuery=gq.value.toLowerCase(); renderGains(); const nq=document.querySelector("#g-q"); if(nq){ nq.focus(); nq.setSelectionRange(nq.value.length,nq.value.length); } };
