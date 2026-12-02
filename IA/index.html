@@ -142,6 +142,17 @@ input[type=radio]{height:auto}
 canvas{max-width:100%;height:auto;display:block;margin:0 auto}
 .bars{margin:2px 0 6px}
 .brow{display:flex;align-items:center;gap:10px;padding:3px 0}
+.gchart{padding:4px 10px 10px}
+.grow2{display:grid;grid-template-columns:180px 1fr 120px;gap:10px;align-items:center;padding:3px 0}
+.grow2 .gl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grow2 .gname{color:var(--muted)}
+.gtrack{position:relative;height:14px;background:var(--bartrack);border-radius:3px}
+.gtrack:before{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--line2);z-index:1}
+.gbar{position:absolute;top:2px;bottom:2px;border-radius:2px}
+.gbar.gpos{background:var(--pos)}
+.gbar.gneg{background:var(--neg)}
+.grow2 .bv{font-family:"IBM Plex Mono",monospace;text-align:right}
+@media (max-width:900px){.grow2{grid-template-columns:120px 1fr 100px}}
 .brow .bl{flex:0 0 150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px}
 .brow .bt{flex:1;background:var(--bartrack);border-radius:3px;height:14px;overflow:hidden}
 .brow .bf{height:100%;background:var(--bar)}
@@ -466,6 +477,10 @@ function renderGains(){
  +'<div class="card"><div class="k">Total</div><div class="v">'+gNA(C.totals.gain)+'</div><div class="s">Computed lot by lot</div></div></div>';
  h+='<div class="panel"><h2>By Account</h2>'+tbl('<!--W:34,22,22,22--><th>Account</th>'+thNum("Short Term")+thNum("Long Term")+thNum("Total"),
   C.byAcct.map(a=>'<tr><td><b>'+esc(a.name)+'</b></td><td class="num">'+gNA(a.st)+'</td><td class="num">'+gNA(a.lt)+'</td><td class="num">'+gNA(a.gain)+'</td></tr>').join(""))+'</div>';
+ const priced=C.holdings.filter(x=>x.gain!=null);
+ if(priced.length){ const maxAbs=Math.max.apply(null, priced.map(x=>Math.abs(x.gain))); const sorted=priced.slice().sort((a,b)=>b.gain-a.gain);
+  h+='<div class="panel"><h2>Gain and Loss by Holding</h2><div class="tblwrap"><div class="gchart">'+sorted.map(x=>{ const pct=maxAbs? Math.abs(x.gain)/maxAbs*50:0; const bar=x.gain>=0? '<div class="gbar gpos" style="left:50%;width:'+pct.toFixed(2)+'%"></div>' : '<div class="gbar gneg" style="right:50%;width:'+pct.toFixed(2)+'%"></div>'; return '<div class="grow2"><span class="gl"><b>'+esc(x.symbol)+'</b> <span class="gname">'+esc(x.name)+'</span></span><div class="gtrack">'+bar+'</div><span class="bv">'+num(x.gain)+'</span></div>'; }).join("")+'</div></div></div>';
+ } else { h+='<div class="panel"><h2>Gain and Loss by Holding</h2><p class="note">No priced holdings in the active basis yet.</p></div>'; }
  const gCols=[["symbol","Symbol",0],["name","Name",0],["st","Short Term",1],["lt","Long Term",1],["gain","Total",1]];
  let gRows=C.holdings.filter(x=>x.symbol.toLowerCase().includes(gQuery));
  if(gSort){ gRows=gRows.slice().sort((a,b)=>{ const av=a[gSort], bv=b[gSort]; if(av==null&&bv==null)return 0; if(av==null)return 1; if(bv==null)return -1; const d=(typeof av==="string")?String(av).localeCompare(String(bv)):(av-bv); return d*gDir; }); }
