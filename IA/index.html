@@ -375,7 +375,7 @@ function tryShow(id,btn){
  if(cur&&cur.id!=="tab-"+id){ const d=dirtyForm(); if(d){ confirm("You have unfinished information in "+d+". It has to be saved or finished before you can leave this tab."); return; } }
  show(id,btn);
 }
-function show(id,btn){ try{ localStorage.setItem("ia_active_tab",id); }catch(e){} document.querySelectorAll("nav.tabs button").forEach(x=>x.classList.remove("active")); if(btn)btn.classList.add("active"); document.querySelectorAll("main section").forEach(s=>s.classList.remove("active")); document.getElementById("tab-"+id).classList.add("active"); if(id==="allocation")drawPies(); }
+function show(id,btn){ try{ localStorage.setItem("ia_active_tab",id); }catch(e){} document.querySelectorAll("nav.tabs button").forEach(x=>x.classList.remove("active")); if(btn)btn.classList.add("active"); document.querySelectorAll("main section").forEach(s=>s.classList.remove("active")); document.getElementById("tab-"+id).classList.add("active"); if(id==="allocation")drawPies(); window.scrollTo(0,0); }
 function emptyNote(title){ return '<div class="panel"><h2>'+title+'</h2><p class="note">Nothing here yet.</p><p class="note instr">Add an account and lots on the Data Entry tab.</p></div>'; }
 function tbl(head,rows,totalRow){ let cg=""; const m=head.match(/^<!--W:([\d,]+)-->/); if(m){ head=head.slice(m[0].length); cg='<colgroup>'+m[1].split(",").map(x=>'<col style="width:'+x+'%">').join("")+'</colgroup>'; } return '<div class="tblwrap"><table class="fixtbl">'+cg+'<thead><tr>'+head+'</tr></thead><tbody>'+rows+(totalRow||"")+'</tbody></table></div>'; }
 function thNum(label){ return '<th class="num">'+label+'</th>'; }
@@ -473,8 +473,7 @@ function renderAllocation(){
  el.innerHTML=h;
 }
 function drawPies(){ if(!C||!C.totals.lots)return; pie("pie-sector",C.bySec); pie("pie-holding",C.holdings.filter(x=>x.market!=null)); pie("pie-account",C.byAcct.filter(a=>a.market!=null)); }
-let vvH=null;
-function keepVisible(el){ const adjust=()=>{ const vv=window.visualViewport; if(!vv) return; const tb=document.querySelector(".topbar"); const topH=tb?tb.offsetHeight:0; const r=el.getBoundingClientRect(); if(r.bottom>vv.height-8 || r.top<topH+8){ window.scrollBy(0, r.top-(topH+10)); } }; setTimeout(adjust, 350); if(window.visualViewport){ if(vvH) window.visualViewport.removeEventListener("resize", vvH); vvH=()=>{ if(document.activeElement===el) adjust(); }; window.visualViewport.addEventListener("resize", vvH); } }
+function keepVisible(el){ if(!window.matchMedia("(pointer:coarse)").matches) return; const tb=document.querySelector(".topbar"); const topH=tb?tb.offsetHeight:0; const y=el.getBoundingClientRect().top+window.scrollY-(topH+10); window.scrollTo(0, Math.max(0, y)); }
 let gQuery="", gSort="", gDir=1;
 function renderGains(){
  const el=document.getElementById("tab-gains");
