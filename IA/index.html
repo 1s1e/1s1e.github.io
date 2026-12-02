@@ -4,7 +4,7 @@
 <title>Consolidated Investment View</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:var(--font);color:var(--ink);background:var(--bg);font-size:14px}
@@ -168,6 +168,8 @@ thead th{position:sticky;top:0;z-index:1}
 .footnotes{max-width:1320px;margin:0 auto;padding:0 20px 34px;color:var(--muted);font-size:12px;line-height:1.55}
 .footnotes p{margin:3px 0}
 .footnotes .fh{font-weight:650;color:var(--ink);margin-bottom:5px}
+body.font-cond{--font:"IBM Plex Sans Condensed",sans-serif;--head:"IBM Plex Sans",sans-serif}
+body.font-cond td.num,body.font-cond .card .v,body.font-cond .brow .bv{font-family:"IBM Plex Mono",monospace}
 @media print{
  header,nav.tabs,.tickerbar,.controls,.subtabs{display:none}
  main{padding:0;max-width:none}
@@ -232,6 +234,7 @@ if(!S.boxMode) S.boxMode="scroll";
 if(!S.look) S.look="e";
 if(!S.modePref) S.modePref="light";
 if(S.collapseOn===undefined) S.collapseOn=true;
+if(S.fontPref===undefined) S.fontPref="designed";
 if(!Array.isArray(S.rates)) S.rates=[{symbol:"US3M",name:"US 3-Mo",show:true},{symbol:"US2Y",name:"US 2-Yr",show:true},{symbol:"US5Y",name:"US 5-Yr",show:true},{symbol:"US10Y",name:"US 10-Yr",show:true},{symbol:"US30Y",name:"US 30-Yr",show:true}];
 if(!Array.isArray(S.commodities)) S.commodities=[{symbol:"@GC.1",name:"Gold",show:true},{symbol:"@SI.1",name:"Silver",show:true},{symbol:"@CL.1",name:"Crude Oil",show:true},{symbol:"@NG.1",name:"Natural Gas",show:true},{symbol:"@HG.1",name:"Copper",show:true},{symbol:"@C.1",name:"Corn",show:true},{symbol:"@S.1",name:"Soybeans",show:true},{symbol:"@W.1",name:"Wheat",show:true}];
 if(!Array.isArray(S.currencies)) S.currencies=[{symbol:"EUR=",name:"Euro",show:true},{symbol:"JPY=",name:"Japanese Yen",show:true},{symbol:"GBP=",name:"British Pound",show:true},{symbol:"CHF=",name:"Swiss Franc",show:true},{symbol:"AUD=",name:"Australian Dollar",show:true},{symbol:"CAD=",name:"Canadian Dollar",show:true},{symbol:".DXY",name:"Dollar Index",show:true}];
@@ -757,6 +760,8 @@ function renderSettings(){
  +'<p><select class="prefsel" id="pref-look"><option value="default">Default</option><option value="a">Midnight and Gold</option><option value="c">Graphite and Signal</option><option value="e">Porcelain and Cobalt</option></select></p>'
  +'<h3>Mode</h3><p class="note">Light, dark, or matched to this device.</p>'
  +'<p><select class="prefsel" id="pref-mode"><option value="light">Light</option><option value="dark">Dark</option><option value="device">Follow Device</option></select></p>'
+ +'<h3>Font</h3><p class="note">The type for the tables: the fonts each look was designed with, or the condensed combo.</p>'
+ +'<p><select class="prefsel" id="pref-font"><option value="designed">As Designed</option><option value="condensed">Condensed Tables</option></select></p>'
  +'<h3>Boxes</h3><p class="note">Table boxes scroll under a cap, or show at full length.</p>'
  +'<p><select class="prefsel" id="pref-boxes"><option value="scroll">Scrollable</option><option value="full">Full Size</option></select></p>'
  +'<h3>Scrollbar</h3><p class="note">The slider on a scrolling box: left side, right side, or off.</p>'
@@ -788,6 +793,7 @@ function renderSettings(){
  const bx=el.querySelector("#pref-boxes"); bx.value=S.boxMode||"scroll"; bx.onchange=()=>{ S.boxMode=bx.value; applyBoxMode(); save(); };
  const lk=el.querySelector("#pref-look"); lk.value=S.look||"e"; lk.onchange=()=>{ S.look=lk.value; applyLook(); save(); };
  const md=el.querySelector("#pref-mode"); md.value=S.modePref||"light"; md.onchange=()=>{ S.modePref=md.value; applyLook(); save(); };
+ const ft=el.querySelector("#pref-font"); ft.value=S.fontPref||"designed"; ft.onchange=()=>{ S.fontPref=ft.value; applyFont(); save(); };
  const cp=el.querySelector("#pref-collapse"); cp.value=(S.collapseOn!==false)?"on":"off"; cp.onchange=()=>{ S.collapseOn=(cp.value==="on"); applyCollapse(); save(); };
  const ps=el.querySelector("#pricing-sel"); ps.value=S.priceMode; ps.onchange=()=>{ S.priceMode=ps.value; save(); renderAll(); if(S.priceMode!=="manual"&&S.lots.length) updateLivePrices(false); };
 el.querySelectorAll("[data-xshow]").forEach(cb=>{ cb.onchange=()=>{ const e=(S[cb.getAttribute("data-xshow")]||[]).find(x=>x.symbol===cb.value); if(e){ e.show=cb.checked; save(); renderTicker(); } }; });
@@ -872,9 +878,10 @@ function applySliderSide(){ document.body.classList.toggle("slider-right", S.sli
 function applyInstr(){ document.body.classList.toggle("noinstr", S.showInstr===false); }
 function applyBoxMode(){ document.body.classList.toggle("boxes-full", S.boxMode==="full"); }
 function applyCollapse(){ document.body.classList.toggle("collapse-on", S.collapseOn!==false); }
+function applyFont(){ document.body.classList.toggle("font-cond", S.fontPref==="condensed"); }
 function applyLook(){ const b=document.body; b.classList.remove("look-default","look-a","look-c","look-e"); b.classList.add("look-"+(S.look||"e")); const dark=S.modePref==="dark"||(S.modePref==="device"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches); b.classList.toggle("dark", !!dark); }
 function renderAll(tab){
- applySliderSide(); applyInstr(); applyBoxMode(); applyCollapse(); applyLook();
+ applySliderSide(); applyInstr(); applyBoxMode(); applyCollapse(); applyLook(); applyFont();
  C=compute();
  renderHeader(); renderMode();
  renderOverview(); renderHoldings(); renderLots(); renderAccounts(); renderAllocation(); renderGains(); renderQuotes(); renderVerify(); renderData(); renderSettings();
