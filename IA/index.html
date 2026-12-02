@@ -453,6 +453,7 @@ function renderAllocation(){
  el.innerHTML=h;
 }
 function drawPies(){ if(!C||!C.totals.lots)return; pie("pie-sector",C.bySec); pie("pie-holding",C.holdings.filter(x=>x.market!=null)); pie("pie-account",C.byAcct.filter(a=>a.market!=null)); }
+let gQuery="", gSort="", gDir=1;
 function renderGains(){
  const el=document.getElementById("tab-gains");
  if(!C.totals.lots){ el.innerHTML=emptyNote("Gains & Losses"); return; }
@@ -462,9 +463,15 @@ function renderGains(){
  +'<div class="card"><div class="k">Total</div><div class="v">'+gNA(C.totals.gain)+'</div><div class="s">Computed lot by lot</div></div></div>';
  h+='<div class="panel"><h2>By Account</h2>'+tbl('<!--W:34,22,22,22--><th>Account</th>'+thNum("Short Term")+thNum("Long Term")+thNum("Total"),
   C.byAcct.map(a=>'<tr><td><b>'+esc(a.name)+'</b></td><td class="num">'+gNA(a.st)+'</td><td class="num">'+gNA(a.lt)+'</td><td class="num">'+gNA(a.gain)+'</td></tr>').join(""))+'</div>';
- h+='<div class="panel"><h2>By Holding</h2>'+tbl('<!--W:10,24,22,22,22--><th>Symbol</th><th>Name</th>'+thNum("Short Term")+thNum("Long Term")+thNum("Total"),
-  C.holdings.map(x=>'<tr><td><b>'+esc(x.symbol)+'</b></td><td>'+esc(x.name)+'</td><td class="num">'+gNA(x.st)+'</td><td class="num">'+gNA(x.lt)+'</td><td class="num">'+gNA(x.gain)+'</td></tr>').join(""))+'</div>';
+ const gCols=[["symbol","Symbol",0],["name","Name",0],["st","Short Term",1],["lt","Long Term",1],["gain","Total",1]];
+ let gRows=C.holdings.filter(x=>x.symbol.toLowerCase().includes(gQuery));
+ if(gSort){ gRows=gRows.slice().sort((a,b)=>{ const av=a[gSort], bv=b[gSort]; if(av==null&&bv==null)return 0; if(av==null)return 1; if(bv==null)return -1; const d=(typeof av==="string")?String(av).localeCompare(String(bv)):(av-bv); return d*gDir; }); }
+ const gHead='<!--W:10,24,22,22,22-->'+gCols.map(([k,l,n])=>'<th data-k="'+k+'" class="'+(n?"num":"")+'" style="cursor:pointer">'+l+(gSort===k?(gDir<0?" \u2193":" \u2191"):"")+'</th>').join("");
+ h+='<div class="panel"><h2>By Holding</h2><div class="controls"><input id="g-q" type="search" placeholder="Search Symbol" value="'+esc(gQuery)+'"></div>'+tbl(gHead,
+  gRows.length? gRows.map(x=>'<tr><td><b>'+esc(x.symbol)+'</b></td><td>'+esc(x.name)+'</td><td class="num">'+gNA(x.st)+'</td><td class="num">'+gNA(x.lt)+'</td><td class="num">'+gNA(x.gain)+'</td></tr>').join("") : '<tr><td colspan="5">No symbol matches.</td></tr>')+'</div>';
  el.innerHTML=h;
+ const gq=el.querySelector("#g-q"); if(gq) gq.oninput=()=>{ gQuery=gq.value.toLowerCase(); renderGains(); const nq=document.querySelector("#g-q"); if(nq){ nq.focus(); nq.setSelectionRange(nq.value.length,nq.value.length); } };
+ el.querySelectorAll("th[data-k]").forEach(th=>th.onclick=()=>{ const k=th.dataset.k; if(gSort===k)gDir*=-1; else { gSort=k; gDir=1; } renderGains(); });
 }
 let lastQuote=null, qSym="";
 function quoteRow(q){
