@@ -37,9 +37,10 @@
   #stage { position: fixed; inset: 0; }
   #view { display: block; width: 100%; height: 100%; touch-action: none; }
   .chip { position: absolute; z-index: 5; background: rgba(29, 42, 59, 0.88); border: 1px solid rgba(192, 192, 192, 0.35); border-radius: 6px; backdrop-filter: blur(3px); }
-  #brand { top: calc(10px + env(safe-area-inset-top)); left: calc(10px + env(safe-area-inset-left)); padding: 8px 14px 9px; pointer-events: none; }
+  #brand { top: calc(10px + env(safe-area-inset-top)); left: calc(10px + env(safe-area-inset-left)); padding: 8px 14px 9px; pointer-events: none; display: flex; align-items: center; gap: 12px; }
   #brand .name { font-family: var(--serif, "Playfair Display", Georgia, serif); font-size: 17px; letter-spacing: 0.14em; color: var(--ivory); text-transform: uppercase; }
-  #brand .sub { font-size: 11px; letter-spacing: 0.22em; color: var(--silver); text-transform: uppercase; margin-top: 2px; }
+  #brand .sub { font-size: 11px; letter-spacing: 0.22em; color: var(--silver); text-transform: uppercase; transform: translateY(3px); }
+  .home-btn { display: inline-flex; align-items: center; color: var(--ivory); text-decoration: none; }
   #topbtns { top: calc(10px + env(safe-area-inset-top)); right: calc(10px + env(safe-area-inset-right)); display: flex; gap: 8px; padding: 6px; }
   .wbtn { appearance: none; background: transparent; border: 1px solid rgba(192, 192, 192, 0.45); color: var(--ivory); border-radius: 4px; padding: 7px 12px; font: inherit; font-size: 12.5px; letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; }
   .wbtn[aria-pressed="true"] { background: var(--ivory); color: var(--navy); }
@@ -79,6 +80,7 @@
   <canvas id="view" aria-label="Walkthrough view of The Isle. Walk with the keys or the stick, drag to look around."></canvas>
   <div class="chip" id="brand" aria-hidden="true"><div class="name">The Isle</div><div class="sub">Walkthrough</div></div>
   <div class="chip" id="topbtns">
+    <a class="home-btn" href="/build/" aria-label="Project Home"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.8V21h14V9.8"/></svg></a>
     <button type="button" class="wbtn" id="sun-toggle" aria-pressed="false" aria-controls="sunpane">Sun</button>
     <button type="button" class="wbtn" id="doors-front" aria-pressed="false">Front doors · Closed</button>
     <button type="button" class="wbtn" id="doors-sliders" aria-pressed="false">Sliders · Closed</button>
