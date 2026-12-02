@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="robots" content="noindex, nofollow">
 <title>Consolidated Investment View</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -392,10 +392,10 @@ function thNum(label){ return '<th class="num">'+label+'</th>'; }
 function renderOverview(){
  const el=document.getElementById("tab-overview");
  if(!C.totals.lots){ el.innerHTML=emptyNote("Overview"); return; }
- const mode=basisLabel();
+ const mode=basisLabel(); let cashM=null, cashAny=false; C.lots.forEach(l=>{ const si=S.symbols[l.symbol]; if(si&&si.sector==="Cash & Money Funds"){ cashAny=true; if(l.market!=null) cashM=(cashM||0)+l.market; } });
  let h='<div class="cards">'
- +'<div class="card"><div class="k">Market Value</div><div class="v">'+mNA(C.totals.market)+'</div><div class="s">'+(S.priceMode==="prevclose"?"At previous close":mode+" prices")+'</div></div>'
- +'<div class="card"><div class="k">Cost Basis</div><div class="v">'+fmt(C.totals.cost)+'</div><div class="s">Quantity x purchase price</div></div>'
+ +'<div class="card"><div class="k">Market Value</div><div class="v">'+mNA(C.totals.market)+'</div><div class="s">'+(S.priceMode==="prevclose"?"At previous close":mode+" prices")+(cashAny?" &middot; Cash/MF "+mNA(cashM):"")+'</div></div>'
+ +'<div class="card"><div class="k">Cost Basis</div><div class="v">'+fmt(C.totals.cost)+'</div><div class="s">Quantity x Purchase Price</div></div>'
  +'<div class="card"><div class="k">Unrealized Gain / Loss</div><div class="v">'+nNA(C.totals.gain)+'</div><div class="s">ST '+mNA(C.totals.st)+' &middot; LT '+mNA(C.totals.lt)+'</div></div>'
  +'<div class="card"><div class="k">Day Change</div><div class="v">'+nNA(C.totals.day)+'</div><div class="s">Against previous close</div></div></div>';
  const dayBy={}, dayBaseBy={}, pcByAcct={}; let totDayBase=0, totPc=0; C.lots.forEach(l=>{ if(l.market!=null){ pcByAcct[l.acct]=(pcByAcct[l.acct]||0)+l.cost; totPc+=l.cost; } if(l.day!=null){ dayBy[l.acct]=(dayBy[l.acct]||0)+l.day; dayBaseBy[l.acct]=(dayBaseBy[l.acct]||0)+(l.market-l.day); totDayBase+=l.market-l.day; } });
@@ -412,7 +412,7 @@ function renderOverview(){
   best.map(x=>'<tr><td><b>'+esc(x.symbol)+'</b></td><td>'+esc(x.name)+'</td><td class="num">'+mNA(x.market)+'</td><td class="num">'+nNA(x.gain)+'</td><td class="num">'+(x.gain==null||!pcBy[x.symbol]?NA:((x.gain>0?"+":"")+(x.gain/pcBy[x.symbol]*100).toFixed(2)+"%"))+'</td><td class="num">'+nNA(x.day)+'</td><td class="num">'+(x.day==null||!dbBy[x.symbol]?NA:((x.day>0?"+":"")+(x.day/dbBy[x.symbol]*100).toFixed(2)+"%"))+'</td><td class="num">'+pNA(x.pct)+'</td></tr>').join(""))+'</div>';
  h+='<div class="panel"><h2>Largest Unrealized Losses</h2>'+tbl('<!--W:9,27,12,12,11,11,10,8--><th>Symbol</th><th>Name</th>'+thNum("Market Value")+thNum("Gain / Loss $")+thNum("Gain / Loss %")+thNum("Day Change $")+thNum("Day Change %")+thNum("Share"),
   worst.map(x=>'<tr><td><b>'+esc(x.symbol)+'</b></td><td>'+esc(x.name)+'</td><td class="num">'+mNA(x.market)+'</td><td class="num">'+nNA(x.gain)+'</td><td class="num">'+(x.gain==null||!pcBy[x.symbol]?NA:((x.gain>0?"+":"")+(x.gain/pcBy[x.symbol]*100).toFixed(2)+"%"))+'</td><td class="num">'+nNA(x.day)+'</td><td class="num">'+(x.day==null||!dbBy[x.symbol]?NA:((x.day>0?"+":"")+(x.day/dbBy[x.symbol]*100).toFixed(2)+"%"))+'</td><td class="num">'+pNA(x.pct)+'</td></tr>').join(""))+'</div>';
- el.innerHTML=h;
+   const movers=C.holdings.filter(x=>x.day!=null&&dbBy[x.symbol]); const gainers=movers.filter(x=>x.day>0).sort((p,q)=>(q.day/dbBy[q.symbol])-(p.day/dbBy[p.symbol])).slice(0,5); const losers=movers.filter(x=>x.day<0).sort((p,q)=>(p.day/dbBy[p.symbol])-(q.day/dbBy[q.symbol])).slice(0,5);  h+='<div class="panel"><h2>Top Movers</h2>'+((gainers.length||losers.length)?tbl('<!--W:9,27,12,12,11,11,10,8--><th>Symbol</th><th>Name</th>'+thNum("Market Value")+thNum("Gain / Loss $")+thNum("Gain / Loss %")+thNum("Day Change $")+thNum("Day Change %")+thNum("Share"), gainers.concat(losers).map(x=>'<tr><td><b>'+esc(x.symbol)+'</b></td><td>'+esc(x.name)+'</td><td class="num">'+mNA(x.market)+'</td><td class="num">'+nNA(x.gain)+'</td><td class="num">'+(x.gain==null||!pcBy[x.symbol]?NA:((x.gain>0?"+":"")+(x.gain/pcBy[x.symbol]*100).toFixed(2)+"%"))+'</td><td class="num">'+nNA(x.day)+'</td><td class="num">'+((x.day/dbBy[x.symbol]>0?"+":"")+(x.day/dbBy[x.symbol]*100).toFixed(2)+"%")+'</td><td class="num">'+pNA(x.pct)+'</td></tr>').join("")):'<p class="note">Day changes appear when pricing is set to Live.</p>')+'</div>'; el.innerHTML=h;
 }
 let hSort="market", hDir=-1, hQuery="", hAcct="";
 const SECTSHORT={"Semiconductors":"Semis","Semiconductor Equipment":"Semi Equip.","Information Technology":"Info. Tech.","Communication Services":"Comm. Services","Consumer Discretionary":"Cons. Disc.","Consumer Staples":"Cons. Staples","Cash & Money Funds":"Cash","Diversified ETF":"Div. ETF"};
