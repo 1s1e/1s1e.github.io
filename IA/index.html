@@ -175,6 +175,16 @@ body.font-cond{--font:"IBM Plex Sans Condensed",sans-serif;--head:"IBM Plex Sans
 .prefsec>h3{margin-top:12px}
 @media (max-width:900px){.prefgrid{grid-template-columns:1fr}}
 body.font-cond td.num,body.font-cond .card .v,body.font-cond .brow .bv{font-family:"IBM Plex Mono",monospace}
+body.font-plex{--font:"IBM Plex Sans",sans-serif;--head:"IBM Plex Sans",sans-serif}
+body.font-plex td.num,body.font-plex .card .v,body.font-plex .brow .bv{font-family:"IBM Plex Mono",monospace}
+body.font-plex .panel h2{font-size:18px}
+body.font-plex .panel h3{font-size:15.5px}
+body.font-plex .grouptitle{font-size:19px}
+body.font-plex .card .k{font-size:13px}
+body.font-plex .card .v{font-size:24px}
+body.font-plex .card .s{font-size:13.5px}
+body.font-plex .note{font-size:14px}
+body.font-plex .footnotes{font-size:13.5px}
 @media print{
  header,nav.tabs,.tickerbar,.controls,.subtabs{display:none}
  main{padding:0;max-width:none}
@@ -766,8 +776,8 @@ function renderSettings(){
  +'<p><select class="prefsel" id="pref-look"><option value="default">Default</option><option value="a">Midnight and Gold</option><option value="c">Graphite and Signal</option><option value="e">Porcelain and Cobalt</option></select></p>'
  +'</div><div class="prefsec"><h3>Mode</h3><p class="note">Light, dark, or matched to this device.</p>'
  +'<p><select class="prefsel" id="pref-mode"><option value="light">Light</option><option value="dark">Dark</option><option value="device">Follow Device</option></select></p>'
- +'</div><div class="prefsec"><h3>Font</h3><p class="note">The type for the tables: the fonts each look was designed with, or the condensed combo.</p>'
- +'<p><select class="prefsel" id="pref-font"><option value="designed">As Designed</option><option value="condensed">Condensed Tables</option></select></p>'
+ +'</div><div class="prefsec"><h3>Font</h3><p class="note">The fonts for the text and tables.</p>'
+ +'<p><select class="prefsel" id="pref-font"><option value="designed">As Designed</option><option value="condensed">Condensed Tables</option><option value="plex">Porcelain and Cobalt</option></select></p>'
  +'</div><div class="prefsec"><h3>Boxes</h3><p class="note">Table boxes scroll under a cap, or show at full length.</p>'
  +'<p><select class="prefsel" id="pref-boxes"><option value="scroll">Scrollable</option><option value="full">Full Size</option></select></p>'
  +'</div><div class="prefsec"><h3>Scrollbar</h3><p class="note">The slider on a scrolling box: left side, right side, or off.</p>'
@@ -886,7 +896,7 @@ function applySliderSide(){ document.body.classList.toggle("slider-right", S.sli
 function applyInstr(){ document.body.classList.toggle("noinstr", S.showInstr===false); }
 function applyBoxMode(){ document.body.classList.toggle("boxes-full", S.boxMode==="full"); }
 function applyCollapse(){ document.body.classList.toggle("collapse-on", S.collapseOn!==false); }
-function applyFont(){ document.body.classList.toggle("font-cond", S.fontPref==="condensed"); }
+function applyFont(){ document.body.classList.toggle("font-cond", S.fontPref==="condensed"); document.body.classList.toggle("font-plex", S.fontPref==="plex"); }
 function applyLook(){ const b=document.body; b.classList.remove("look-default","look-a","look-c","look-e"); b.classList.add("look-"+(S.look||"e")); const dark=S.modePref==="dark"||(S.modePref==="device"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches); b.classList.toggle("dark", !!dark); }
 function renderAll(tab){
  applySliderSide(); applyInstr(); applyBoxMode(); applyCollapse(); applyLook(); applyFont();
