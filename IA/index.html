@@ -169,6 +169,11 @@ thead th{position:sticky;top:0;z-index:1}
 .footnotes p{margin:3px 0}
 .footnotes .fh{font-weight:650;color:var(--ink);margin-bottom:5px}
 body.font-cond{--font:"IBM Plex Sans Condensed",sans-serif;--head:"IBM Plex Sans",sans-serif}
+.prefgrid{display:grid;grid-template-columns:1fr 1fr;gap:2px 28px}
+.prefsec{min-width:0}
+.prefsec.wide{grid-column:1/-1}
+.prefsec>h3{margin-top:12px}
+@media (max-width:900px){.prefgrid{grid-template-columns:1fr}}
 body.font-cond td.num,body.font-cond .card .v,body.font-cond .brow .bv{font-family:"IBM Plex Mono",monospace}
 @media print{
  header,nav.tabs,.tickerbar,.controls,.subtabs{display:none}
@@ -533,6 +538,7 @@ function addSliders(){
 }
 let foldMap={}; try{ foldMap=JSON.parse(localStorage.getItem("ia_folded")||"{}"); if(localStorage.getItem("ia_indices_collapsed")) foldMap["tab-quotes|Indices"]=true; }catch(e){}
 function saveFold(){ try{ localStorage.setItem("ia_folded", JSON.stringify(foldMap)); }catch(e){} }
+function resetFolds(){ foldMap={}; saveFold(); document.querySelectorAll("main .panel.folded").forEach(pn=>{ pn.classList.remove("folded"); const cv=pn.querySelector(".chev"); if(cv) cv.textContent="\u25be"; }); }
 function enhanceCollapse(){
  document.querySelectorAll("main .panel").forEach(pn=>{
   if(pn.classList.contains("dlwarn")) return;
@@ -756,23 +762,24 @@ function renderSettings(){
  const el=document.getElementById("tab-settings");
  el.innerHTML='<div class="panel"><h2>Backup</h2><p class="note">Downloads a copy of this page with your accounts, lots and prices baked in.</p><p class="note instr">On an iPad it lands in the Files app, in Downloads.</p>'
  +'<p><button class="btn" id="ia-download">Backup</button></p></div>'
- +'<div class="panel"><h2>Preferences</h2><h3>Look</h3><p class="note">The colours and type of the whole page.</p>'
+ +'<div class="panel"><h2>Preferences</h2><div class="prefgrid"><div class="prefsec"><h3>Look</h3><p class="note">The colours and type of the whole page.</p>'
  +'<p><select class="prefsel" id="pref-look"><option value="default">Default</option><option value="a">Midnight and Gold</option><option value="c">Graphite and Signal</option><option value="e">Porcelain and Cobalt</option></select></p>'
- +'<h3>Mode</h3><p class="note">Light, dark, or matched to this device.</p>'
+ +'</div><div class="prefsec"><h3>Mode</h3><p class="note">Light, dark, or matched to this device.</p>'
  +'<p><select class="prefsel" id="pref-mode"><option value="light">Light</option><option value="dark">Dark</option><option value="device">Follow Device</option></select></p>'
- +'<h3>Font</h3><p class="note">The type for the tables: the fonts each look was designed with, or the condensed combo.</p>'
+ +'</div><div class="prefsec"><h3>Font</h3><p class="note">The type for the tables: the fonts each look was designed with, or the condensed combo.</p>'
  +'<p><select class="prefsel" id="pref-font"><option value="designed">As Designed</option><option value="condensed">Condensed Tables</option></select></p>'
- +'<h3>Boxes</h3><p class="note">Table boxes scroll under a cap, or show at full length.</p>'
+ +'</div><div class="prefsec"><h3>Boxes</h3><p class="note">Table boxes scroll under a cap, or show at full length.</p>'
  +'<p><select class="prefsel" id="pref-boxes"><option value="scroll">Scrollable</option><option value="full">Full Size</option></select></p>'
- +'<h3>Scrollbar</h3><p class="note">The slider on a scrolling box: left side, right side, or off.</p>'
+ +'</div><div class="prefsec"><h3>Scrollbar</h3><p class="note">The slider on a scrolling box: left side, right side, or off.</p>'
  +'<p><select class="prefsel" id="pref-slider"><option value="left">Left</option><option value="right">Right</option><option value="off">Off</option></select></p>'
- +'<h3>Collapsible Boxes</h3><p class="note">Boxes fold away from their headings, on every tab.</p>'
+ +'</div><div class="prefsec"><h3>Collapsible Boxes</h3><p class="note">Boxes fold away from their headings, on every tab.</p>'
  +'<p><select class="prefsel" id="pref-collapse"><option value="on">On</option><option value="off">Off</option></select></p>'
- +'<h3>Instructions</h3><p class="note">The instruction lines under the headings, on every tab.</p>'
+ +'<p><button class="btn2" id="pref-reset-folds" type="button">Reset Collapsed Boxes</button></p>'
+ +'</div><div class="prefsec"><h3>Instructions</h3><p class="note">The instruction lines under the headings, on every tab.</p>'
  +'<p><select class="prefsel" id="pref-instr"><option value="on">On</option><option value="off">Off</option></select></p>'
- +'<h3>Page Name</h3><p class="note">Sets the browser tab title and the name at the top left.</p><p class="note instr">Leave blank for the standard name.</p>'
+ +'</div><div class="prefsec wide"><h3>Page Name</h3><p class="note">Sets the browser tab title and the name at the top left.</p><p class="note instr">Leave blank for the standard name.</p>'
  +'<div class="tblwrap"><table class="formtbl"><colgroup><col style="width:68%"><col style="width:32%"></colgroup><tbody><tr><td><input id="ia-pagename" type="text" placeholder="Consolidated Investment View" autocomplete="off"></td><td><button class="btn2" id="ia-pagename-set">Set Name</button></td></tr></tbody></table></div>'
- +'</div>'
+ +'</div></div></div>'
  +'<div class="panel"><h2>Pricing</h2><p class="note">Live uses current prices, Previous Close the prior close, and Manual only the prices typed into Prices on the Data Entry tab.</p>'
  +'<p><select id="pricing-sel"><option value="live">Live</option><option value="prevclose">Previous Close</option><option value="manual">Manual</option></select></p>'
  +'<h3>Price Source</h3><p class="note">CNBC needs no key. Alpaca uses your own key, from the IEX feed. Everything happens inside this page.</p>'
@@ -795,6 +802,7 @@ function renderSettings(){
  const md=el.querySelector("#pref-mode"); md.value=S.modePref||"light"; md.onchange=()=>{ S.modePref=md.value; applyLook(); save(); };
  const ft=el.querySelector("#pref-font"); ft.value=S.fontPref||"designed"; ft.onchange=()=>{ S.fontPref=ft.value; applyFont(); save(); };
  const cp=el.querySelector("#pref-collapse"); cp.value=(S.collapseOn!==false)?"on":"off"; cp.onchange=()=>{ S.collapseOn=(cp.value==="on"); applyCollapse(); save(); };
+ const rf=el.querySelector("#pref-reset-folds"); if(rf) rf.onclick=()=>{ resetFolds(); };
  const ps=el.querySelector("#pricing-sel"); ps.value=S.priceMode; ps.onchange=()=>{ S.priceMode=ps.value; save(); renderAll(); if(S.priceMode!=="manual"&&S.lots.length) updateLivePrices(false); };
 el.querySelectorAll("[data-xshow]").forEach(cb=>{ cb.onchange=()=>{ const e=(S[cb.getAttribute("data-xshow")]||[]).find(x=>x.symbol===cb.value); if(e){ e.show=cb.checked; save(); renderTicker(); } }; });
  el.querySelectorAll("[data-xrm]").forEach(b=>{ b.onclick=()=>{ const key=b.getAttribute("data-xrm"); if(!confirm("Remove "+b.value+" from the ticker list?")) return; S[key]=S[key].filter(x=>x.symbol!==b.value); save(); renderAll("settings"); }; });
