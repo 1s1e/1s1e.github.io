@@ -42,7 +42,7 @@ header .sub{color:var(--hdrsub);font-size:12.5px;margin-top:3px;white-space:nowr
 #light-backup-row{cursor:pointer}
 #hdr-time{font-size:12px;color:var(--hdrsub);white-space:nowrap}
 #refresh-btn{display:inline-flex;align-items:center;gap:6px}
-#refresh-btn svg{width:13px;height:13px;flex:none}
+#refresh-btn svg{width:13px;height:13px;flex:none} #eye-btn{display:inline-flex;align-items:center;justify-content:center;width:34px;padding-left:0;padding-right:0} #eye-btn svg{width:16px;height:16px;flex:none}
 .light{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--hdrsub);letter-spacing:.6px;white-space:nowrap}
 .ldot{width:11px;height:11px;border-radius:50%;background:#e5484d;border:1px solid rgba(255,255,255,.4);flex:none}
 .switch{position:relative;width:118px;height:28px;background:#0a1826;border:1px solid #33506b;border-radius:14px;cursor:pointer;flex:none}
@@ -241,7 +241,7 @@ body.font-plex.nofut.boxes-full thead th{top:146px}
 <div class="appframe"><div class="topbar"><div class="tickerbar"><div class="tickertrack" id="ticker-track"></div></div><div class="tickerbar" id="futures-bar"><div class="tickertrack" id="futures-track"></div></div>
 <header>
 <div><h1 id="page-name">Consolidated Investment View</h1><div class="sub" id="hdr-sub">No data yet. Start on the Data Entry tab.</div></div>
-<div class="modewrap"><span class="lights"><span class="light"><span class="ldot" id="light-quotes"></span><span id="light-quotes-label">Live Quotes</span><span id="hdr-time"></span></span><span class="light"><span class="ldot" id="light-system"></span>System Data</span><span class="light" id="light-backup-row" title="Go to Backup in Settings"><span class="ldot" id="light-backup"></span>Backup</span></span><button class="btn2" id="refresh-btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>Update Prices</button></div>
+<div class="modewrap"><span class="lights"><span class="light"><span class="ldot" id="light-quotes"></span><span id="light-quotes-label">Live Quotes</span><span id="hdr-time"></span></span><span class="light"><span class="ldot" id="light-system"></span>System Data</span><span class="light" id="light-backup-row" title="Go to Backup in Settings"><span class="ldot" id="light-backup"></span>Backup</span></span><button class="btn2" id="refresh-btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>Update Prices</button><button class="btn2" id="eye-btn" type="button" title="Hide or show the figures"></button></div>
 </header>
 <nav class="tabs" id="tabs"></nav></div>
 <main>
@@ -297,7 +297,7 @@ let _seq=1; function nid(){ return Date.now()*1000+(_seq++); }
 const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
 const fmt=n=>(n<0?"-$":"$")+Math.abs(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
 const num=n=>'<span class="'+(n<0?'neg':(n>0?'pos':''))+'">'+(n>0?"+":"")+fmt(n)+'</span>';
-const NA='<span class="na">Not available</span>';
+const NA='<span class="na">-</span>';
 const mNA=v=>v==null?NA:fmt(v);
 const nNA=v=>v==null?NA:num(v);
 const pct=n=>n.toFixed(2)+"%";
@@ -420,14 +420,14 @@ function renderHoldings(){
  let rows;
  if(!hAcct) rows=C.holdings.map(x=>({symbol:x.symbol,name:x.name,sector:x.sector,qty:x.qty,cost:x.cost,market:x.market,gain:x.gain,pct:x.pct,day:x.day,account:x.accounts.join(", ")}));
  else { const acc={}; C.lots.forEach(l=>{ if(String(l.acct)!==hAcct) return; const k=l.symbol+"|"+l.acct; const b=acc[k]||(acc[k]={symbol:l.symbol,name:(S.symbols[l.symbol]||{}).name||l.symbol,sector:(S.symbols[l.symbol]||{}).sector||"Unclassified",qty:0,cost:0,market:null,gain:null,day:null,account:C.acctName(l.acct),acctId:l.acct}); b.qty+=l.qty; b.cost+=l.cost; if(l.market!=null){ b.market=(b.market||0)+l.market; b.gain=(b.gain||0)+l.gain; } if(l.day!=null)b.day=(b.day||0)+l.day; }); rows=Object.values(acc); rows.forEach(r=>r.pct=(C.totals.market&&r.market!=null)?r.market/C.totals.market*100:null); }
- if(hQuery) rows=rows.filter(r=>(r.symbol+" "+r.name+" "+r.sector+" "+r.account).toLowerCase().includes(hQuery));
+ if(hQuery) rows=rows.filter(r=>r.symbol.toLowerCase().includes(hQuery));
  rows.sort((a,b)=>{ const av=a[hSort], bv=b[hSort]; if(av==null&&bv==null)return 0; if(av==null)return 1; if(bv==null)return -1; const d=(typeof av==="string")?String(av).localeCompare(String(bv)):(av-bv); return d*hDir; });
  const cols=[["symbol","Symbol",0],["name","Name",0],["sector","Sector",0],["qty","Quantity",1],["cost","Cost Basis",1],["market","Market Value",1],["gain","Gain / Loss",1],["day","Day Change",1],["pct","Share",1]];
  const head='<!--W:7,20,10,11,11,11,11,11,8-->'+cols.map(([k,l,n])=>'<th data-k="'+k+'" class="'+(n?"num":"")+'" style="cursor:pointer">'+l+(hSort===k?(hDir<0?" \u2193":" \u2191"):"")+'</th>').join("");
- let h='<div class="panel"><h2>Holdings</h2><div class="controls searchrow acct"><select id="h-acct" class="acctsel"><option value="">All Accounts</option>'+C.byAcct.map(a=>'<option value="'+a.id+'"'+(String(a.id)===hAcct?" selected":"")+'>'+esc(a.name)+'</option>').join("")+'</select><input id="h-q" type="search" placeholder="Search" value="'+esc(hQuery)+'"></div>';
- h+=tbl(head, rows.length? rows.map(r=>'<tr'+(r.acctId!=null?' data-acct="'+r.acctId+'" class="acctjump"':'')+'><td><b>'+esc(r.symbol)+'</b></td><td>'+esc(r.name)+'</td><td>'+esc(SECTSHORT[r.sector]||r.sector)+'</td><td class="num">'+qty4(r.qty)+'</td><td class="num">'+fmt(r.cost)+'</td><td class="num">'+mNA(r.market)+'</td><td class="num">'+nNA(r.gain)+'</td><td class="num">'+nNA(r.day)+'</td><td class="num">'+(r.pct==null?"-":pNA(r.pct))+'</td></tr>').join("") : '<tr><td colspan="9">No symbol matches.</td></tr>',
-  '<tr class="total"><td colspan="3">Total</td><td class="num">'+fmt(rows.reduce((x,r)=>x+r.cost,0))+'</td><td class="num">'+mNA(rows.some(r=>r.market!=null)?rows.reduce((x,r)=>x+(r.market||0),0):null)+'</td><td class="num">'+(rows.some(r=>r.gain!=null)?nNA(rows.reduce((x,r)=>x+(r.gain||0),0)):NA)+'</td><td class="num">'+(rows.some(r=>r.day!=null)?nNA(rows.reduce((x,r)=>x+(r.day||0),0)):NA)+'</td><td></td></tr>');
- if(rows.length===1 && !hAcct){ const sym=rows[0].symbol; const byA={}; C.lots.forEach(l=>{ if(l.symbol!==sym) return; const b=byA[l.acct]||(byA[l.acct]={qty:0,market:null,gain:null}); b.qty+=l.qty; if(l.market!=null){ b.market=(b.market||0)+l.market; b.gain=(b.gain||0)+l.gain; } }); const segs=C.byAcct.filter(a=>byA[a.id]).map(a=>{ const b=byA[a.id]; return esc(a.name)+': '+qty4(b.qty)+' &middot; '+mNA(b.market)+' &middot; '+nNA(b.gain); }); if(segs.length) h+='<p class="note acctsplit">'+esc(sym)+' in '+segs.join(' &middot; ')+'</p>'; }
+ let h='<div class="panel"><h2>Holdings</h2><div class="controls searchrow acct"><select id="h-acct" class="acctsel"><option value="">All Accounts</option>'+C.byAcct.map(a=>'<option value="'+a.id+'"'+(String(a.id)===hAcct?" selected":"")+'>'+esc(a.name)+'</option>').join("")+'</select><input id="h-q" type="search" placeholder="Search Symbol" value="'+esc(hQuery)+'"></div>';
+ h+=tbl(head, rows.length? rows.map(r=>'<tr'+(r.acctId!=null?' data-acct="'+r.acctId+'" class="acctjump"':'')+'><td><b>'+esc(r.symbol)+'</b></td><td>'+esc(r.name)+'</td><td>'+esc(SECTSHORT[r.sector]||r.sector)+'</td><td class="num">'+qty4(r.qty)+'</td><td class="num">'+fmt(r.cost)+'</td><td class="num">'+(r.market==null?"-":mNA(r.market))+'</td><td class="num">'+(r.gain==null?"-":nNA(r.gain))+'</td><td class="num">'+(r.day==null?"-":nNA(r.day))+'</td><td class="num">'+(r.pct==null?"-":pNA(r.pct))+'</td></tr>').join("") : '<tr><td colspan="9">No symbol matches.</td></tr>',
+  '<tr class="total"><td colspan="4">Total</td><td class="num">'+fmt(rows.reduce((x,r)=>x+r.cost,0))+'</td><td class="num">'+(rows.some(r=>r.market!=null)?mNA(rows.reduce((x,r)=>x+(r.market||0),0)):"-")+'</td><td class="num">'+(rows.some(r=>r.gain!=null)?nNA(rows.reduce((x,r)=>x+(r.gain||0),0)):"-")+'</td><td class="num">'+(rows.some(r=>r.day!=null)?nNA(rows.reduce((x,r)=>x+(r.day||0),0)):"-")+'</td><td></td></tr>');
+ if(rows.length===1 && !hAcct){ const sym=rows[0].symbol; const byA={}; C.lots.forEach(l=>{ if(l.symbol!==sym) return; const b=byA[l.acct]||(byA[l.acct]={qty:0,market:null,gain:null}); b.qty+=l.qty; if(l.market!=null){ b.market=(b.market||0)+l.market; b.gain=(b.gain||0)+l.gain; } }); const segs=C.byAcct.filter(a=>byA[a.id]).map(a=>{ const b=byA[a.id]; return esc(a.name)+': '+qty4(b.qty)+' &middot; '+(b.market==null?"-":mNA(b.market))+' &middot; '+(b.gain==null?"-":nNA(b.gain)); }); if(segs.length) h+='<p class="note acctsplit">'+esc(sym)+' in '+segs.join(' &middot; ')+'</p>'; }
  h+='</div>'; el.innerHTML=h;
  const hs=el.querySelector("#h-acct"); if(hs) hs.onchange=()=>{ hAcct=hs.value; renderHoldings(); const np=[...document.querySelectorAll("#tab-holdings .panel")].find(p=>p.querySelector("#h-acct")); if(np) snapBox(np); };
  const q=el.querySelector("#h-q"); q.addEventListener("focus",()=>keepVisible(q)); q.oninput=()=>{ hQuery=q.value.toLowerCase(); renderHoldings(); const nq=document.querySelector("#h-q"); nq.focus(); nq.setSelectionRange(nq.value.length,nq.value.length); };
@@ -689,7 +689,7 @@ function renderVerify(){
  +'<tr><td>Lots priced in the active mode</td><td class="num">'+C.totals.pricedLots+'</td></tr>')+'</div>';
  const nrSet=new Set(notRecognized());
  const unpList=C.unpriced.filter(s=>!nrSet.has(s));
- const unpRows=unpList.map(s=> '<tr class="issuerow" data-fixsym="'+esc(s)+'" title="Go to this symbol in Data Entry, Prices"><td><b>'+esc(s)+'</b></td><td class="num">Not available</td></tr>').join("");
+ const unpRows=unpList.map(s=> '<tr class="issuerow" data-fixsym="'+esc(s)+'" title="Go to this symbol in Data Entry, Prices"><td><b>'+esc(s)+'</b></td><td class="num">-</td></tr>').join("");
  const lf=S.lastFetch; const lfIso=lf? (()=>{ const d=new Date(lf.at); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); })() : "";
  const feedText=!lf? null : lf.result==="success"? "Success, "+lf.ok+" of "+lf.total+" symbols priced" : lf.result==="partial"? "Partial, "+lf.ok+" of "+lf.total+" symbols priced" : lf.why==="nokey"? "Failed, no Alpaca key saved on this device" : lf.why==="reach"? "Failed, "+lf.src+" could not be reached" : "Failed, no symbols were priced";
  const feedRows=lf? '<tr><td>Feed status</td><td class="num">'+(lf.result==="failed"? '<span class="bad">'+feedText+'</span>' : feedText)+'</td></tr><tr><td>Last attempted</td><td class="num">'+fmtDate(lfIso)+', '+new Date(lf.at).toLocaleTimeString([], {hour:"numeric",minute:"2-digit",second:"2-digit"})+'</td></tr>' : '<tr><td>Feed status</td><td class="num">No update attempted yet</td></tr>';
@@ -1009,10 +1009,17 @@ function renderAll(tab){
  C=compute();
  renderHeader(); renderMode();
  renderOverview(); renderHoldings(); renderLots(); renderAccounts(); renderAllocation(); renderGains(); renderQuotes(); renderVerify(); renderData(); renderSettings();
- addSliders(); enhanceCollapse();
+ addSliders(); enhanceCollapse(); maskPass();
  if(tab){ const b=document.getElementById("tabs").children[TABS.findIndex(t=>t[0]===tab)]; if(b)show(tab,b); }
 }
 document.getElementById("refresh-btn").onclick=()=>{ updateLivePrices(true); };
+let hideSums=false; try{ hideSums=localStorage.getItem("ia_hide_sums")==="1"; }catch(e){}
+const EYE_OPEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>';
+const EYE_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>';
+function applyEye(){ const b=document.getElementById("eye-btn"); if(b) b.innerHTML=hideSums?EYE_OPEN:EYE_OFF; }
+function maskPass(){ if(!hideSums) return; const rx=/([+-]?)\$[\d,]+\.\d{2}/g, rp=/([+-]?)[\d,]+\.\d{2}%/g; ["tab-overview","tab-holdings","tab-lots","tab-accounts","tab-allocation","tab-gains","tab-verify"].forEach(id=>{ const sec=document.getElementById(id); if(!sec) return; const w=document.createTreeWalker(sec,NodeFilter.SHOW_TEXT); const nodes=[]; let n; while(n=w.nextNode()) nodes.push(n); nodes.forEach(t=>{ const v=t.nodeValue; if(v.indexOf("$")<0&&v.indexOf("%")<0) return; t.nodeValue=v.replace(rx,(m,g)=>(g||"")+"$\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022").replace(rp,(m,g)=>(g||"")+"\u2022\u2022\u2022%"); }); }); }
+const eyeBtn=document.getElementById("eye-btn"); if(eyeBtn) eyeBtn.onclick=()=>{ hideSums=!hideSums; try{ localStorage.setItem("ia_hide_sums",hideSums?"1":"0"); }catch(e){} applyEye(); renderAll(); };
+applyEye();
 if(S.seededExamples!==2){ try{ const ta=S.accounts.find(a=>a.name==="Test Account"); let changed=false;
  if(ta){ const di=S.lots.findIndex(l=>l.acct===ta.id&&l.symbol==="DEMO"&&l.date==="2026-05-04"&&l.qty===100&&l.price===12);
   if(di>=0){ S.lots.splice(di,1); if(!S.lots.some(l=>l.symbol==="DEMO")) delete S.symbols["DEMO"]; changed=true; }
