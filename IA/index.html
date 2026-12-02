@@ -22,7 +22,6 @@ header{background:var(--hdr);color:#fff;padding:8px 22px;display:flex;align-item
 .topbar{position:sticky;top:0;z-index:50;box-shadow:0 2px 10px rgba(16,34,47,.16)}
 .appframe{max-width:none;margin:0;background:transparent;border:none;border-radius:0;box-shadow:none}
 .prefsel{width:280px;max-width:100%}
-#acct-subtabs button{min-width:230px}
 #tab-settings .prefsel{width:100%}
 header h1{margin:0;font-family:var(--head);font-size:19px;font-weight:650;letter-spacing:.2px;white-space:nowrap}
 header .sub{color:var(--hdrsub);font-size:12.5px;margin-top:3px;white-space:nowrap}
@@ -380,7 +379,7 @@ function tryShow(id,btn){
  if(cur&&cur.id!=="tab-"+id){ const d=dirtyForm(); if(d){ confirm("You have unfinished information in "+d+". It has to be saved or finished before you can leave this tab."); return; } }
  show(id,btn);
 }
-function show(id,btn){ try{ localStorage.setItem("ia_active_tab",id); }catch(e){} document.querySelectorAll("nav.tabs button").forEach(x=>x.classList.remove("active")); if(btn)btn.classList.add("active"); document.querySelectorAll("main section").forEach(s=>s.classList.remove("active")); document.getElementById("tab-"+id).classList.add("active"); if(id==="allocation")drawPies(); window.scrollTo(0,0); }
+function show(id,btn){ try{ localStorage.setItem("ia_active_tab",id); }catch(e){} document.querySelectorAll("nav.tabs button").forEach(x=>x.classList.remove("active")); if(btn)btn.classList.add("active"); document.querySelectorAll("main section").forEach(s=>s.classList.remove("active")); document.getElementById("tab-"+id).classList.add("active"); if(id==="allocation")drawPies(); if(id==="accounts")sizeAcctBtns(); window.scrollTo(0,0); }
 function emptyNote(title){ return '<div class="panel"><h2>'+title+'</h2><p class="note">Nothing here yet.</p><p class="note instr">Add an account and lots on the Data Entry tab.</p></div>'; }
 function tbl(head,rows,totalRow){ let cg=""; const m=head.match(/^<!--W:([\d,]+)-->/); if(m){ head=head.slice(m[0].length); cg='<colgroup>'+m[1].split(",").map(x=>'<col style="width:'+x+'%">').join("")+'</colgroup>'; } return '<div class="tblwrap"><table class="fixtbl">'+cg+'<thead><tr>'+head+'</tr></thead><tbody>'+rows+(totalRow||"")+'</tbody></table></div>'; }
 function thNum(label){ return '<th class="num">'+label+'</th>'; }
@@ -437,6 +436,7 @@ function renderLots(){
  +'</div>';
 }
 let acctSel="all";
+function sizeAcctBtns(){ const sb=document.querySelectorAll("#acct-subtabs button"); if(!sb.length) return; sb.forEach(x=>x.style.minWidth=""); const w=sb[0].offsetWidth; if(w) sb.forEach(x=>x.style.minWidth=w+"px"); }
 function renderAccounts(){
  const pf=(g,c)=> (g==null||!c)? NA : ((g>0?"+":"")+(g/c*100).toFixed(2)+"%");
  const el=document.getElementById("tab-accounts");
@@ -457,6 +457,7 @@ function renderAccounts(){
  });
  el.innerHTML=h;
  el.querySelectorAll("#acct-subtabs button").forEach(b=>b.onclick=()=>{ acctSel=b.dataset.a==="all"?"all":(isNaN(+b.dataset.a)?b.dataset.a:+b.dataset.a); renderAccounts(); });
+ sizeAcctBtns();
 }
 const COLORS=["#10222f","#c9a227","#2e7d5b","#7a4fa3","#b42318","#175cd3","#8a6d00","#5b7a99","#d2691e","#3f8f8a","#946b54","#6b8e23","#44546a","#a3b18a","#806000","#5f4b32","#8899aa"];
 function pie(id,rows){ const c=document.getElementById(id); if(!c)return; const ctx=c.getContext("2d"); const total=rows.reduce((a,r)=>a+r.market,0); if(!total)return; let ang=-Math.PI/2; rows.forEach((r,i)=>{ const sl=r.market/total*Math.PI*2; ctx.beginPath(); ctx.moveTo(170,170); ctx.arc(170,170,162,ang,ang+sl); ctx.closePath(); ctx.fillStyle=COLORS[i%COLORS.length]; ctx.fill(); ang+=sl; }); }
