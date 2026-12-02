@@ -27,6 +27,22 @@
 // built, as unsettled: the Master Closet's second door at the stair
 // top (M5) and the Loft south windows (M11). Figures, evidence and the
 // unsettled reasoning are recorded in patch-round-notes.md.
+// Property round (round two of the full build): the whole property
+// walks. The stair flight's wood joins the floor set (the probe
+// follows its treads) and the solid set (its mass stands solid from
+// its sides, and the floor-2 arrival guard, also wood, holds the
+// well's east and south edges); floor 2's siding shell joins the
+// solid set, so the Loft's south wall stops the walker like every
+// other wall; the lawn joins the floor set, so the lot walks end to
+// end; and the walker's substep holds its position where the floor
+// probe finds no surface within its step window, so a drop stops
+// the walker at the edge, never a fall (this holds the well's
+// unrailed west edge and the lot's boundary). Start points (the
+// user's direction, Dec 1, 2026): a Start control in the control bar
+// offers the Lounge, the Front Door, the Front Yard, the Backyard,
+// the Master Suite and the Loft; Start Again returns to the chosen
+// start. Figures and the sweep are recorded in
+// property-round-notes.md.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -306,8 +322,14 @@ function boxTris(cx, cy, cz, hx, hy, hz) {
   return tris;
 }
 // ------------------------------------------------------------ collision world
-const SOLID_MATS = new Set(['wall', 'frame', 'stucco', 'glass', 'screen', 'cage']);
-const FLOOR_MATS = new Set(['floor', 'marble', 'coping', 'paver', 'concrete', 'drive']);
+// 'siding' (the floor-2 shell, the Loft's south wall included) and
+// 'wood' (the stair flight and its arrival guard) stand solid from
+// the property round; 'wood' and 'lawn' stand as floors, the treads
+// for the climb and the lot for the grounds. 'garage' and 'garage2'
+// (the model's two overhead doors, which never open on this page)
+// stand solid like every other barrier the model draws.
+const SOLID_MATS = new Set(['wall', 'frame', 'stucco', 'glass', 'screen', 'cage', 'siding', 'wood', 'garage', 'garage2']);
+const FLOOR_MATS = new Set(['floor', 'marble', 'coping', 'paver', 'concrete', 'drive', 'wood', 'lawn']);
 const CELL = 1.0;
 const solidGrid = new Map(), floorGrid = new Map();
 const cellKey = (x, z) => Math.floor(x / CELL) + ',' + Math.floor(z / CELL);
@@ -384,6 +406,17 @@ function closestOnTri2D(px, pz, tri) {
     if (dd < bd) { bd = dd; best = q; }
   }
   return best;
+}
+// True when a triangle lies wholly inside the header box the model
+// draws over the stair's passage through the crossing wall (see the
+// note at the solid-set build in loadModel).
+function inStairHeader(t) {
+  for (let k = 0; k < 9; k += 3) {
+    if (t[k] < 6.14 || t[k] > 6.86) return false;
+    if (t[k + 1] < 2.43 || t[k + 1] > 3.46) return false;
+    if (t[k + 2] < -14.75 || t[k + 2] > -14.64) return false;
+  }
+  return true;
 }
 // Sphere push-out against the solid set, in model space. The sphere rides
 // at waist height (ground + 1.0 m) with radius 0.30 m; pushes are
@@ -603,13 +636,50 @@ const keys = new Set();
 const joyVec = { x: 0, y: 0 };
 const startModel = P(31, 21.5); // the Lounge anchor, as app.js ROOMS carries it
 const sliderCentre = new THREE.Vector3(10.415, 0, -18.81);
+// Start points (the user's direction, Dec 1, 2026): the ROOMS
+// anchors where they exist (the app.js ROOMS table), the front door
+// position from the model's entry, and grounds positions from the
+// model's own geometry. Each facing reads its place. Start Again
+// returns the walker to the chosen start.
+const STARTS = [
+  { name: 'Lounge', pos: startModel.clone(), face: [sliderCentre.x, sliderCentre.z], refY: 0 },
+  { name: 'Front Door', pos: new THREE.Vector3(11.10, 0, -5.85), face: [11.10, -7.11], refY: 0 },
+  { name: 'Front Yard', pos: new THREE.Vector3(4.40, 0, 5.00), face: [4.40, -1.00], refY: 0 },
+  { name: 'Backyard', pos: new THREE.Vector3(10.40, 0, -24.60), face: [10.40, -19.00], refY: 0 },
+  { name: 'Master Suite', pos: P(13, 45.5), face: [2.74, -25.23], refY: 0 },
+  { name: 'Loft', pos: P(34.2, 23), face: [9.45, -18.83], refY: 3.88 }
+];
+let currentStart = STARTS[0];
 function resetWalk() {
-  mPos.copy(startModel);
-  const h = floorHeight(mPos.x, mPos.z, 0);
+  const s = currentStart;
+  mPos.copy(s.pos);
+  mPos.y = s.refY;
+  const h = floorHeight(mPos.x, mPos.z, s.refY);
   if (h !== null) mPos.y = h;
-  faceModel(sliderCentre.x, sliderCentre.z);
+  collide(mPos, doorTrisDynamic);
+  faceModel(s.face[0], s.face[1]);
   pitch = 0;
 }
+// The Start control: a select in the control bar in the standing
+// .wbtn form, created here (only walk.js changes on this page),
+// set into the bar before Start Again.
+const startSel = document.createElement('select');
+startSel.className = 'wbtn';
+startSel.id = 'start-point';
+startSel.setAttribute('aria-label', 'Start point');
+for (const s of STARTS) {
+  const opt = document.createElement('option');
+  opt.value = s.name;
+  opt.textContent = s.name;
+  startSel.appendChild(opt);
+}
+document.getElementById('reset').before(startSel);
+startSel.addEventListener('change', () => {
+  const s = STARTS.find((q) => q.name === startSel.value);
+  if (s) currentStart = s;
+  resetWalk();
+  startSel.blur();
+});
 function faceModel(x, z) {
   if (!modelGroup) return;
   const w = modelGroup.localToWorld(new THREE.Vector3(x, mPos.y, z));
@@ -633,12 +703,21 @@ function updateWalker(dt) {
     const steps = Math.max(1, Math.ceil(dist / 0.06));
     const step = dist / steps;
     for (let s = 0; s < steps; s++) {
+      const px = mPos.x, pz = mPos.z;
       mPos.x += dirM.x * step;
       mPos.z += dirM.z * step;
       collide(mPos, doorTrisDynamic);
       collideWater(mPos);
       const h = floorHeight(mPos.x, mPos.z, mPos.y);
-      if (h !== null) mPos.y = h;
+      if (h !== null) {
+        mPos.y = h;
+      } else {
+        // No floor within the step window: a true drop. The walker
+        // stops at the edge rather than hovering forward over the
+        // void (the stair well's unrailed side, the lot's boundary).
+        mPos.x = px; mPos.z = pz;
+        break;
+      }
     }
   }
   const w = modelGroup.localToWorld(mPos.clone());
@@ -1081,7 +1160,22 @@ function loadModel() {
       const name = (o.name || o.parent?.name || '');
       const [, m] = name.split('__');
       const tris = collectTris(o, gltfScene);
-      if (SOLID_MATS.has(m) || name === 'viewer__east_wall_patch' || name === 'viewer__recess_cap') tris.forEach((t) => gridAdd(solidGrid, t));
+      if (SOLID_MATS.has(m) || name === 'viewer__east_wall_patch' || name === 'viewer__recess_cap') {
+        for (const t of tris) {
+          // The wall over the stair: the model draws the floor-1 wall
+          // crossing the flight at z -14.74 to -14.65 with a standard
+          // header over the flight's passage (soffit y 2.438, opening
+          // x 6.15 to 6.85), the same headered-opening construction as
+          // every door in the model. The header box stays drawn, but
+          // it is held out of the solid set: a header over an opening
+          // is passed under, and on the rising flight the walker's
+          // waist band reaches it (the soffit stands 0.50 m over
+          // tread 10, a model anomaly recorded in the round notes).
+          // The jambs and the flanking walls stay solid.
+          if (name === 'f1__wall' && inStairHeader(t)) continue;
+          gridAdd(solidGrid, t);
+        }
+      }
       if (FLOOR_MATS.has(m)) tris.forEach((t) => gridAdd(floorGrid, t));
       if (name === 'pool__water' && tris.length) {
         const min = new THREE.Vector3(Infinity, Infinity, Infinity), max = new THREE.Vector3(-Infinity, -Infinity, -Infinity);
@@ -1116,9 +1210,8 @@ window.__walk = {
   keysClear: () => keys.clear(),
   place: (x, z, y) => {
     mPos.x = x; mPos.z = z;
-    // Optional floor lift for the gate: the walker cannot climb the
-    // model's stair (its treads are outside the floor set), so a
-    // driven route on floor 2 starts by placing at the slab height.
+    // Optional floor lift for the gate: a driven route on floor 2
+    // can start by placing at the slab height rather than climbing.
     // With no y given the standing behaviour is unchanged.
     if (typeof y === 'number') mPos.y = y;
     let h = floorHeight(x, z, mPos.y);
@@ -1127,11 +1220,34 @@ window.__walk = {
     collide(mPos, doorTrisDynamic);
   },
   groundY: () => mPos.y,
+  view: () => ({ yaw, pitch }),
+  starts: () => STARTS.map((s) => ({ name: s.name, pos: [+s.pos.x.toFixed(3), +s.pos.z.toFixed(3)], face: s.face, refY: s.refY })),
+  startName: () => currentStart.name,
+  setStart: (name) => {
+    // Always dispatch: choosing the already-shown start still places
+    // the walker there, as Start Again does.
+    startSel.value = name;
+    startSel.dispatchEvent(new Event('change'));
+  },
+  groundAt: (x, z, refY) => floorHeight(x, z, refY),
   blockedAt: (x, z) => {
     const probe = new THREE.Vector3(x, mPos.y, z);
     const before = probe.x + ',' + probe.z;
     collide(probe, doorTrisDynamic);
     return (probe.x + ',' + probe.z) !== before;
+  },
+  // A grid of blockedAt probes at the walker's current height, for
+  // the solidity sweep: returns [x, z, blocked] rows.
+  blockedGrid: (x0, x1, z0, z1, step) => {
+    const out = [];
+    for (let gx = x0; gx <= x1 + 1e-9; gx += step) {
+      for (let gz = z0; gz <= z1 + 1e-9; gz += step) {
+        const probe = new THREE.Vector3(gx, mPos.y, gz);
+        collide(probe, doorTrisDynamic);
+        out.push([+gx.toFixed(3), +gz.toFixed(3), (probe.x !== gx || probe.z !== gz) ? 1 : 0]);
+      }
+    }
+    return out;
   },
   sun: () => ({ ...sunState }),
   setSun: (date, mins) => {
