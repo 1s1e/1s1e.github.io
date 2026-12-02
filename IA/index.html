@@ -918,7 +918,7 @@ el.querySelectorAll("[data-xshow]").forEach(cb=>{ cb.onchange=()=>{ const e=(S[c
   clone.querySelectorAll("main section").forEach(s=>{ s.innerHTML=""; s.classList.remove("active"); });
   clone.querySelector("#tab-overview").classList.add("active");
   const blob=new Blob(["<!DOCTYPE html>\n"+clone.outerHTML],{type:"text/html"});
-  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=((S.pageName||"").trim()||"Consolidated Investment View").replace(/[\/:*?"<>|]/g,"-")+" - "+["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][new Date().getMonth()]+" "+new Date().getDate()+", "+new Date().getFullYear()+" at "+(((new Date().getHours()%12)||12))+"."+String(new Date().getMinutes()).padStart(2,"0")+" "+(new Date().getHours()>=12?"PM":"AM")+".html"; document.body.appendChild(a); a.click(); a.remove();
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="BACKUP - "+((S.pageName||"").trim()||"Consolidated Investment View").replace(/[\/:*?"<>|]/g,"-")+" - "+["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][new Date().getMonth()]+" "+new Date().getDate()+", "+new Date().getFullYear()+" at "+(((new Date().getHours()%12)||12))+"."+String(new Date().getMinutes()).padStart(2,"0")+" "+(new Date().getHours()>=12?"PM":"AM")+".html"; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),4000);
   cleanSave++; save(); cleanSave--; renderAll("settings");
  };
