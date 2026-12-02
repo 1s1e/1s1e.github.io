@@ -192,6 +192,7 @@ body.font-plex nav.tabs button{font-size:15.5px}
 body.font-plex .tabbadge{font-size:12.5px}
 body.font-plex #refresh-btn{font-size:14px}
 body.font-plex.boxes-full thead th{top:146px}
+@media (pointer:coarse){ input,select,textarea{font-size:16px !important} }
 @media print{
  header,nav.tabs,.tickerbar,.controls,.subtabs{display:none}
  main{padding:0;max-width:none}
@@ -398,7 +399,7 @@ function renderHoldings(){
   '<tr class="total"><td colspan="4">Total</td><td class="num">'+fmt(C.totals.cost)+'</td><td class="num">'+mNA(C.totals.market)+'</td><td class="num">'+nNA(C.totals.gain)+'</td><td class="num">'+nNA(C.totals.day)+'</td><td></td><td></td></tr>');
  h+='</div>'; el.innerHTML=h;
  el.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{ hView=b.dataset.v; renderHoldings(); });
- const q=el.querySelector("#h-q"); q.oninput=()=>{ hQuery=q.value.toLowerCase(); renderHoldings(); const nq=document.querySelector("#h-q"); nq.focus(); nq.setSelectionRange(nq.value.length,nq.value.length); };
+ const q=el.querySelector("#h-q"); q.addEventListener("focus",()=>keepVisible(q)); q.oninput=()=>{ hQuery=q.value.toLowerCase(); renderHoldings(); const nq=document.querySelector("#h-q"); nq.focus(); nq.setSelectionRange(nq.value.length,nq.value.length); };
  el.querySelectorAll("th[data-k]").forEach(th=>th.onclick=()=>{ const k=th.dataset.k; if(hSort===k)hDir*=-1; else { hSort=k; hDir=1; } renderHoldings(); });
 }
 function renderLots(){
@@ -453,6 +454,8 @@ function renderAllocation(){
  el.innerHTML=h;
 }
 function drawPies(){ if(!C||!C.totals.lots)return; pie("pie-sector",C.bySec); pie("pie-holding",C.holdings.filter(x=>x.market!=null)); pie("pie-account",C.byAcct.filter(a=>a.market!=null)); }
+let vvH=null;
+function keepVisible(el){ const adjust=()=>{ const vv=window.visualViewport; if(!vv) return; const tb=document.querySelector(".topbar"); const topH=tb?tb.offsetHeight:0; const r=el.getBoundingClientRect(); if(r.bottom>vv.height-8 || r.top<topH+8){ window.scrollBy(0, r.top-(topH+10)); } }; setTimeout(adjust, 350); if(window.visualViewport){ if(vvH) window.visualViewport.removeEventListener("resize", vvH); vvH=()=>{ if(document.activeElement===el) adjust(); }; window.visualViewport.addEventListener("resize", vvH); } }
 let gQuery="", gSort="", gDir=1;
 function renderGains(){
  const el=document.getElementById("tab-gains");
@@ -470,7 +473,7 @@ function renderGains(){
  h+='<div class="panel"><h2>By Holding</h2><div class="controls"><input id="g-q" type="search" placeholder="Search Symbol" value="'+esc(gQuery)+'"></div>'+tbl(gHead,
   gRows.length? gRows.map(x=>'<tr><td><b>'+esc(x.symbol)+'</b></td><td>'+esc(x.name)+'</td><td class="num">'+gNA(x.st)+'</td><td class="num">'+gNA(x.lt)+'</td><td class="num">'+gNA(x.gain)+'</td></tr>').join("") : '<tr><td colspan="5">No symbol matches.</td></tr>')+'</div>';
  el.innerHTML=h;
- const gq=el.querySelector("#g-q"); if(gq) gq.oninput=()=>{ gQuery=gq.value.toLowerCase(); renderGains(); const nq=document.querySelector("#g-q"); if(nq){ nq.focus(); nq.setSelectionRange(nq.value.length,nq.value.length); } };
+ const gq=el.querySelector("#g-q"); if(gq) gq.addEventListener("focus",()=>keepVisible(gq)); if(gq) gq.oninput=()=>{ gQuery=gq.value.toLowerCase(); renderGains(); const nq=document.querySelector("#g-q"); if(nq){ nq.focus(); nq.setSelectionRange(nq.value.length,nq.value.length); } };
  el.querySelectorAll("th[data-k]").forEach(th=>th.onclick=()=>{ const k=th.dataset.k; if(gSort===k)gDir*=-1; else { gSort=k; gDir=1; } renderGains(); });
 }
 let lastQuote=null, qSym="";
@@ -507,6 +510,7 @@ function renderQuotes(){
  h+='</div>';
  el.innerHTML=h;
  const inp=el.querySelector("#q-sym"), msg=el.querySelector("#q-msg");
+ inp.addEventListener("focus",()=>keepVisible(inp));
  const setMsg=t=>{ msg.textContent=t; };
  const fetchOne=async sym=>{
   const src=S.source||"cnbc", srcName=src==="cnbc"?"CNBC":"Alpaca";
