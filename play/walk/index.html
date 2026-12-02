@@ -43,6 +43,7 @@
   #topbtns { top: calc(10px + env(safe-area-inset-top)); right: calc(10px + env(safe-area-inset-right)); display: flex; gap: 8px; padding: 6px; }
   .wbtn { appearance: none; background: transparent; border: 1px solid rgba(192, 192, 192, 0.45); color: var(--ivory); border-radius: 4px; padding: 7px 12px; font: inherit; font-size: 12.5px; letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; }
   .wbtn[aria-pressed="true"] { background: var(--ivory); color: var(--navy); }
+  select.wbtn { text-align: center; text-align-last: center; }
   #hint { position: absolute; z-index: 5; left: 50%; bottom: calc(12px + env(safe-area-inset-bottom)); transform: translateX(-50%); padding: 6px 14px; font-size: 12.5px; letter-spacing: 0.06em; color: var(--silver); white-space: nowrap; pointer-events: none; }
   #sunpane { position: absolute; z-index: 6; top: calc(64px + env(safe-area-inset-top)); right: calc(10px + env(safe-area-inset-right)); width: min(318px, calc(100vw - 20px)); padding: 14px 16px 12px; }
   #sunpane[hidden] { display: none; }

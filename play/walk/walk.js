@@ -566,11 +566,19 @@ const sliderCentre = new THREE.Vector3(10.415, 0, -18.81);
 // position from the model's entry, and grounds positions from the
 // model's own geometry. Each facing reads its place. Start Again
 // returns the walker to the chosen start.
+// Names and the Backyard start (the user's direction, Dec 2, 2026):
+// his rule is inside the enclosure is the Pool Terrace, outside is
+// the Backyard, so the terrace start takes the name Pool Terrace,
+// and the new Backyard start stands on the lawn behind the pool,
+// outside the enclosure (the cage's north line is z -32.955, the
+// water's far edge z -32.614, the pool's centre x 8.53, the lawn
+// flat at y -0.101), facing across the pool to The Isle.
 const STARTS = [
   { name: 'Lounge', pos: startModel.clone(), face: [sliderCentre.x, sliderCentre.z], refY: 0 },
   { name: 'Front Door', pos: new THREE.Vector3(11.10, 0, -5.85), face: [11.10, -7.11], refY: 0 },
   { name: 'Front Yard', pos: new THREE.Vector3(4.40, 0, 5.00), face: [4.40, -1.00], refY: 0 },
-  { name: 'Backyard', pos: new THREE.Vector3(10.40, 0, -24.60), face: [10.40, -19.00], refY: 0 },
+  { name: 'Pool Terrace', pos: new THREE.Vector3(10.40, 0, -24.60), face: [10.40, -19.00], refY: 0 },
+  { name: 'Backyard', pos: new THREE.Vector3(8.53, 0, -35.50), face: [8.53, -19.00], refY: -0.101 },
   { name: 'Master Suite', pos: P(13, 45.5), face: [2.74, -25.23], refY: 0 },
   { name: 'Loft', pos: P(34.2, 23), face: [9.45, -18.83], refY: 3.88 }
 ];
@@ -586,8 +594,9 @@ function resetWalk() {
   pitch = 0;
 }
 // The Start control: a select in the control bar in the standing
-// .wbtn form, created here (only walk.js changes on this page),
-// set into the bar before Start Again.
+// .wbtn form, created here, set into the bar before Start Again.
+// Its word is centred like the buttons' (the select.wbtn rule in
+// index.html, the user's direction, Dec 2, 2026).
 const startSel = document.createElement('select');
 startSel.className = 'wbtn';
 startSel.id = 'start-point';
