@@ -42,7 +42,7 @@ header .sub{color:var(--hdrsub);font-size:12.5px;margin-top:3px;white-space:nowr
 #light-backup-row{cursor:pointer}
 #hdr-time{font-size:12px;color:var(--hdrsub);white-space:nowrap}
 #refresh-btn{display:inline-flex;align-items:center;gap:6px}
-#refresh-btn svg{width:13px;height:13px;flex:none} #eye-btn{display:inline-flex;align-items:center;justify-content:center;width:34px;padding-left:0;padding-right:0} #eye-btn svg{width:16px;height:16px;flex:none} #eye-btn.sums-hidden{background:var(--btn);color:#fff;border-color:var(--btn)}
+#refresh-btn svg{width:13px;height:13px;flex:none} #eye-btn{display:inline-flex;align-items:center;justify-content:center;width:34px;padding-left:0;padding-right:0} #eye-btn svg{width:16px;height:16px;flex:none} #eye-btn.sums-hidden{background:var(--btn);color:#fff;border-color:var(--ink)}
 .light{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--hdrsub);letter-spacing:.6px;white-space:nowrap}
 .ldot{width:11px;height:11px;border-radius:50%;background:#e5484d;border:1px solid rgba(255,255,255,.4);flex:none}
 .switch{position:relative;width:118px;height:28px;background:#0a1826;border:1px solid #33506b;border-radius:14px;cursor:pointer;flex:none}
@@ -423,7 +423,7 @@ function renderHoldings(){
  if(hQuery) rows=rows.filter(r=>r.symbol.toLowerCase().includes(hQuery));
  rows.sort((a,b)=>{ const av=a[hSort], bv=b[hSort]; if(av==null&&bv==null)return 0; if(av==null)return 1; if(bv==null)return -1; const d=(typeof av==="string")?String(av).localeCompare(String(bv)):(av-bv); return d*hDir; });
  const cols=[["symbol","Symbol",0],["name","Name",0],["sector","Sector",0],["qty","Quantity",1],["cost","Cost Basis",1],["market","Market Value",1],["gain","Gain/Loss $",1],["day","Day Change",1],["pct","Share",1]];
- const head='<!--W:7,20,10,11,11,11,11,11,8-->'+cols.map(([k,l,n])=>'<th data-k="'+k+'" class="'+(n?"num":"")+'" style="cursor:pointer">'+l+(hSort===k?(hDir<0?" \u2193":" \u2191"):"")+'</th>').join("");
+ const head='<!--W:7,16,10,13,12,12,12,11,7-->'+cols.map(([k,l,n])=>'<th data-k="'+k+'" class="'+(n?"num":"")+'" style="cursor:pointer">'+l+(hSort===k?(hDir<0?" \u2193":" \u2191"):"")+'</th>').join("");
  let h='<div class="panel"><h2>Holdings &middot; '+C.holdings.length+'</h2><div class="controls searchrow acct"><select id="h-acct" class="acctsel"><option value="">All Accounts</option>'+C.byAcct.map(a=>'<option value="'+a.id+'"'+(String(a.id)===hAcct?" selected":"")+'>'+esc(a.name)+'</option>').join("")+'</select><input id="h-q" type="search" placeholder="Search Symbol" value="'+esc(hQuery)+'"></div>';
  const vGain=rows.some(r=>r.gain!=null)?rows.reduce((x,r)=>x+(r.gain||0),0):null;
  h+=tbl(head, rows.length? rows.map(r=>'<tr'+(r.acctId!=null?' data-acct="'+r.acctId+'" class="acctjump"':'')+'><td><b>'+esc(r.symbol)+'</b></td><td>'+esc(r.name)+'</td><td>'+esc(SECTSHORT[r.sector]||r.sector)+'</td><td class="num">'+qty4(r.qty)+'</td><td class="num">'+fmt(r.cost)+'</td><td class="num">'+(r.market==null?"-":mNA(r.market))+'</td><td class="num">'+(r.gain==null?"-":nNA(r.gain))+'</td><td class="num">'+(r.day==null?"-":nNA(r.day))+'</td><td class="num">'+(r.pct==null?"-":pNA(r.pct))+'</td></tr>').join("") : '<tr><td colspan="9">No symbol matches.</td></tr>',
