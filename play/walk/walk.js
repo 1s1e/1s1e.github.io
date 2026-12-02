@@ -13,43 +13,6 @@
 // the long wall pocketing west, two on the corner return parking in
 // the pocket recess on the Lanai side of the Dining Room wall mass,
 // and no post at the corner, as the plans draw it.
-// Openings patch round (round one of the walkthrough full build, the
-// openings audit's patch list): where the model seals a drawn opening,
-// the wall segment is hidden on this page and rebuilt with the opening,
-// in the model's own materials and thickness; where the plan draws a
-// wall the model lacks, it is built the same way. The patches: the Pool
-// Bath south wall, the Master Closet door from the suite, the Guest
-// Suite entry and Guest Bath doors, the Pantry door, the Day Room door,
-// the Loft closet door and the Loft to Studio Bath hall passage on
-// floor 2, the Dining Room slider (two operable panels where the fixed
-// glass stood over a stucco knee wall) and the Pool Bath lanai door as
-// a hinged operable door on its own button. One audit item is not
-// built: the Master Closet's second door at the stair top (M5),
-// which the sources do not settle and the user directed be left
-// unbuilt. Figures, evidence and the unsettled reasoning are
-// recorded in patch-round-notes.md.
-// Property round (round two of the full build): the whole property
-// walks. The stair flight's wood joins the floor set (the probe
-// follows its treads) and the solid set (its mass stands solid from
-// its sides, and the floor-2 arrival guard, also wood, holds the
-// well's east and south edges); floor 2's siding shell joins the
-// solid set, so the Loft's south wall stops the walker like every
-// other wall; the lawn joins the floor set, so the lot walks end to
-// end; and the walker's substep holds its position where the floor
-// probe finds no surface within its step window, so a drop stops
-// the walker at the edge, never a fall (this holds the well's
-// unrailed west edge and the lot's boundary). Start points (the
-// user's direction, Dec 1, 2026): a Start control in the control bar
-// offers the Lounge, the Front Door, the Front Yard, the Backyard,
-// the Master Suite and the Loft; Start Again returns to the chosen
-// start. Figures and the sweep are recorded in
-// property-round-notes.md.
-// Decided-items round: the Day Room door widened westward to the
-// model's standard 0.81 m (opening x 3.83 to 4.64, the drawn hinge
-// post at its east end kept as it stands), and the two missing panes
-// of the Loft south windows' drawn triple group built at the drawn
-// centres and width beside the model's middle pane, both the user's
-// picks of Dec 1, 2026. Figures in decided-items-notes.md.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -316,105 +279,6 @@ function meshFromTris(tris, material, offset) {
   mesh.castShadow = true; mesh.receiveShadow = true;
   return mesh;
 }
-// Cut axis-aligned holes (model space) out of a mesh's triangles,
-// keeping the parts outside every box. Unlike splitMesh's whole-
-// triangle split, each intersecting triangle is clipped against the
-// boxes plane by plane (Sutherland-Hodgman against the six outside
-// half-spaces in turn), so large triangles survive with exact holes;
-// normals and uvs are interpolated along the clip edges, so a
-// textured surface keeps its mapping on the remainder. Vertices
-// landing exactly on a plane count as outside, so a triangle that
-// only touches a box edge survives whole.
-function clipMeshOut(mesh, root, boxes) {
-  const geo = mesh.geometry;
-  const pos = geo.getAttribute('position');
-  const nor = geo.getAttribute('normal');
-  const uv = geo.getAttribute('uv');
-  const idx = geo.getIndex();
-  const m = meshModelMatrix(mesh, root);
-  const inv = m.clone().invert();
-  const n = idx ? idx.count : pos.count;
-  const P = [], N = [], U = [];
-  const lerpV = (A, B, t) => ({
-    p: [A.p[0] + (B.p[0] - A.p[0]) * t, A.p[1] + (B.p[1] - A.p[1]) * t, A.p[2] + (B.p[2] - A.p[2]) * t],
-    n: [A.n[0] + (B.n[0] - A.n[0]) * t, A.n[1] + (B.n[1] - A.n[1]) * t, A.n[2] + (B.n[2] - A.n[2]) * t],
-    u: [A.u[0] + (B.u[0] - A.u[0]) * t, A.u[1] + (B.u[1] - A.u[1]) * t],
-  });
-  const clipBox = (polys, b) => {
-    const planes = [
-      [0, b[0], -1], [0, b[1], 1],
-      [1, b[2], -1], [1, b[3], 1],
-      [2, b[4], -1], [2, b[5], 1],
-    ];
-    let cur = polys;
-    const done = [];
-    for (const [ax, v, keep] of planes) {
-      const next = [];
-      for (const poly of cur) {
-        const side = (want) => {
-          const res = [];
-          for (let i = 0; i < poly.length; i++) {
-            const A = poly[i], B = poly[(i + 1) % poly.length];
-            const da = (A.p[ax] - v) * keep, db = (B.p[ax] - v) * keep;
-            const inA = want > 0 ? da >= 0 : da < 0;
-            const inB = want > 0 ? db >= 0 : db < 0;
-            if (inA) res.push(A);
-            if (inA !== inB) res.push(lerpV(A, B, da / (da - db)));
-          }
-          return res;
-        };
-        const out = side(1);
-        if (out.length >= 3) done.push(out);
-        const rest = side(-1);
-        if (rest.length >= 3) next.push(rest);
-      }
-      cur = next;
-    }
-    return done;
-  };
-  const hits = (poly, b) => {
-    const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
-    for (const v of poly) for (let a = 0; a < 3; a++) {
-      if (v.p[a] < lo[a]) lo[a] = v.p[a];
-      if (v.p[a] > hi[a]) hi[a] = v.p[a];
-    }
-    return lo[0] < b[1] && hi[0] > b[0] && lo[1] < b[3] && hi[1] > b[2] && lo[2] < b[5] && hi[2] > b[4];
-  };
-  const va = new THREE.Vector3(), lv = new THREE.Vector3();
-  for (let i = 0; i + 2 < n; i += 3) {
-    const poly = [];
-    for (let k = 0; k < 3; k++) {
-      const vi = idx ? idx.getX(i + k) : i + k;
-      va.set(pos.getX(vi), pos.getY(vi), pos.getZ(vi)).applyMatrix4(m);
-      poly.push({
-        p: [va.x, va.y, va.z],
-        n: nor ? [nor.getX(vi), nor.getY(vi), nor.getZ(vi)] : [0, 1, 0],
-        u: uv ? [uv.getX(vi), uv.getY(vi)] : [0, 0],
-      });
-    }
-    let polys = [poly];
-    for (const b of boxes) {
-      if (!polys.length) break;
-      polys = polys.flatMap((pl) => (hits(pl, b) ? clipBox([pl], b) : [pl]));
-    }
-    for (const pl of polys) {
-      for (let k = 1; k + 1 < pl.length; k++) {
-        for (const v of [pl[0], pl[k], pl[k + 1]]) {
-          lv.set(v.p[0], v.p[1], v.p[2]).applyMatrix4(inv);
-          P.push(lv.x, lv.y, lv.z);
-          N.push(v.n[0], v.n[1], v.n[2]);
-          U.push(v.u[0], v.u[1]);
-        }
-      }
-    }
-  }
-  const g2 = new THREE.BufferGeometry();
-  g2.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
-  if (nor) g2.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
-  if (uv) g2.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
-  mesh.geometry = g2;
-}
-
 // 12 triangles of an axis-aligned box centred at (cx, cy, cz), in model space
 function boxTris(cx, cy, cz, hx, hy, hz) {
   const x0 = cx - hx, x1 = cx + hx, y0 = cy - hy, y1 = cy + hy, z0 = cz - hz, z1 = cz + hz;
@@ -428,14 +292,8 @@ function boxTris(cx, cy, cz, hx, hy, hz) {
   return tris;
 }
 // ------------------------------------------------------------ collision world
-// 'siding' (the floor-2 shell, the Loft's south wall included) and
-// 'wood' (the stair flight and its arrival guard) stand solid from
-// the property round; 'wood' and 'lawn' stand as floors, the treads
-// for the climb and the lot for the grounds. 'garage' and 'garage2'
-// (the model's two overhead doors, which never open on this page)
-// stand solid like every other barrier the model draws.
-const SOLID_MATS = new Set(['wall', 'frame', 'stucco', 'glass', 'screen', 'cage', 'siding', 'wood', 'garage', 'garage2']);
-const FLOOR_MATS = new Set(['floor', 'marble', 'coping', 'paver', 'concrete', 'drive', 'wood', 'lawn']);
+const SOLID_MATS = new Set(['wall', 'frame', 'stucco', 'glass', 'screen', 'cage']);
+const FLOOR_MATS = new Set(['floor', 'marble', 'coping', 'paver', 'concrete', 'drive']);
 const CELL = 1.0;
 const solidGrid = new Map(), floorGrid = new Map();
 const cellKey = (x, z) => Math.floor(x / CELL) + ',' + Math.floor(z / CELL);
@@ -512,17 +370,6 @@ function closestOnTri2D(px, pz, tri) {
     if (dd < bd) { bd = dd; best = q; }
   }
   return best;
-}
-// True when a triangle lies wholly inside the header box the model
-// draws over the stair's passage through the crossing wall (see the
-// note at the solid-set build in loadModel).
-function inStairHeader(t) {
-  for (let k = 0; k < 9; k += 3) {
-    if (t[k] < 6.14 || t[k] > 6.86) return false;
-    if (t[k + 1] < 2.43 || t[k + 1] > 3.46) return false;
-    if (t[k + 2] < -14.75 || t[k + 2] > -14.64) return false;
-  }
-  return true;
 }
 // Sphere push-out against the solid set, in model space. The sphere rides
 // at waist height (ground + 1.0 m) with radius 0.30 m; pushes are
@@ -621,17 +468,7 @@ function collideWater(pos) {
 // page in the model's stucco, at the plan's measured lines: x 11.961
 // to 12.192, z -22.170 to -21.948, full height, solid in collision.
 const frontDoors = { open: false, t: 0, west: null, east: null };
-const sliderDoors = { open: false, t: 0, panels: [], returnPanels: [], diningPanels: [] };
-const bathDoor = { open: false, t: 0, pivot: null };
-// The Dining Room pair (openings patch M3): two panels of 0.915 m
-// tiling the model's fixed-glass span (x 13.41 to 15.24, meeting at
-// the unit's own centre mullion line, x 14.325) on two tracks inside
-// the wall band, running with the corner system on the one Sliders
-// button. Open, the west panel stacks over the east panel inside the
-// opening (a bypass stack, no pocket), leaving the west half clear.
-const DINING_TRACKS = [-21.190, -21.142];
-const DINING_CLOSED = [13.8675, 14.7825];
-const DINING_OPEN = [14.7825, 14.7825];
+const sliderDoors = { open: false, t: 0, panels: [], returnPanels: [] };
 const SLIDER_TRACKS = [-18.838, -18.790, -18.742];
 const SLIDER_CLOSED = [9.1795, 10.4185, 11.6575];
 const SLIDER_OPEN = [7.76, 7.76, 7.76];
@@ -648,14 +485,10 @@ function applyFront(e) {
 function applySliders(e) {
   sliderDoors.panels.forEach((p, i) => { p.position.x = SLIDER_CLOSED[i] + (SLIDER_OPEN[i] - SLIDER_CLOSED[i]) * e; });
   sliderDoors.returnPanels.forEach((p, i) => { p.position.z = RETURN_CLOSED[i] + (RETURN_OPEN[i] - RETURN_CLOSED[i]) * e; });
-  sliderDoors.diningPanels.forEach((p, i) => { p.position.x = DINING_CLOSED[i] + (DINING_OPEN[i] - DINING_CLOSED[i]) * e; });
-}
-function applyBath(e) {
-  if (bathDoor.pivot) bathDoor.pivot.rotation.y = e * FRONT_SWING;
 }
 function updateDoors(dt) {
   let animating = false;
-  for (const d of [frontDoors, sliderDoors, bathDoor]) {
+  for (const d of [frontDoors, sliderDoors]) {
     const target = d.open ? 1 : 0;
     if (d.t !== target) {
       d.t = Math.min(1, Math.max(0, d.t + (d.open ? dt : -dt)));
@@ -664,7 +497,6 @@ function updateDoors(dt) {
   }
   applyFront(ease(frontDoors.t));
   applySliders(ease(sliderDoors.t));
-  applyBath(ease(bathDoor.t));
   if (animating) renderer.shadowMap.needsUpdate = true;
   rebuildDoorTris();
 }
@@ -700,13 +532,6 @@ function rebuildDoorTris() {
   sliderDoors.returnPanels.forEach((p, i) => {
     doorTrisDynamic.push(...boxTris(RETURN_TRACKS[i], 0.02 + SLIDER_H / 2, p.position.z, 0.02, SLIDER_H / 2, SLIDER_W / 2));
   });
-  sliderDoors.diningPanels.forEach((p, i) => {
-    doorTrisDynamic.push(...boxTris(p.position.x, 0.02 + SLIDER_H / 2, DINING_TRACKS[i], 0.4575, SLIDER_H / 2, 0.02));
-  });
-  if (bathDoor.pivot) {
-    const e = ease(bathDoor.t);
-    doorTrisDynamic.push(...boxTrisRotY(0, 1.15, 0.425, 0.035, 1.13, 0.415, e * FRONT_SWING, 7.14, -21.51));
-  }
 }
 function wireDoorButton(id, doors, label) {
   const btn = document.getElementById(id);
@@ -719,18 +544,6 @@ function wireDoorButton(id, doors, label) {
 }
 wireDoorButton('doors-front', frontDoors, 'Front doors');
 wireDoorButton('doors-sliders', sliderDoors, 'Sliders');
-// The Pool Bath door's button is created here (only walk.js changes on
-// this page, so index.html keeps its four standing buttons): same form
-// as the other door controls, set into the top button row directly
-// after the Sliders button.
-const bathBtn = document.createElement('button');
-bathBtn.type = 'button';
-bathBtn.className = 'wbtn';
-bathBtn.id = 'doors-bath';
-bathBtn.textContent = 'Pool Bath door · Closed';
-bathBtn.setAttribute('aria-pressed', 'false');
-document.getElementById('doors-sliders').after(bathBtn);
-wireDoorButton('doors-bath', bathDoor, 'Pool Bath door');
 
 // ------------------------------------------------------------ the walker
 const EYE = 1.6, SPEED = 1.4;
@@ -742,50 +555,13 @@ const keys = new Set();
 const joyVec = { x: 0, y: 0 };
 const startModel = P(31, 21.5); // the Lounge anchor, as app.js ROOMS carries it
 const sliderCentre = new THREE.Vector3(10.415, 0, -18.81);
-// Start points (the user's direction, Dec 1, 2026): the ROOMS
-// anchors where they exist (the app.js ROOMS table), the front door
-// position from the model's entry, and grounds positions from the
-// model's own geometry. Each facing reads its place. Start Again
-// returns the walker to the chosen start.
-const STARTS = [
-  { name: 'Lounge', pos: startModel.clone(), face: [sliderCentre.x, sliderCentre.z], refY: 0 },
-  { name: 'Front Door', pos: new THREE.Vector3(11.10, 0, -5.85), face: [11.10, -7.11], refY: 0 },
-  { name: 'Front Yard', pos: new THREE.Vector3(4.40, 0, 5.00), face: [4.40, -1.00], refY: 0 },
-  { name: 'Backyard', pos: new THREE.Vector3(10.40, 0, -24.60), face: [10.40, -19.00], refY: 0 },
-  { name: 'Master Suite', pos: P(13, 45.5), face: [2.74, -25.23], refY: 0 },
-  { name: 'Loft', pos: P(34.2, 23), face: [9.45, -18.83], refY: 3.88 }
-];
-let currentStart = STARTS[0];
 function resetWalk() {
-  const s = currentStart;
-  mPos.copy(s.pos);
-  mPos.y = s.refY;
-  const h = floorHeight(mPos.x, mPos.z, s.refY);
+  mPos.copy(startModel);
+  const h = floorHeight(mPos.x, mPos.z, 0);
   if (h !== null) mPos.y = h;
-  collide(mPos, doorTrisDynamic);
-  faceModel(s.face[0], s.face[1]);
+  faceModel(sliderCentre.x, sliderCentre.z);
   pitch = 0;
 }
-// The Start control: a select in the control bar in the standing
-// .wbtn form, created here (only walk.js changes on this page),
-// set into the bar before Start Again.
-const startSel = document.createElement('select');
-startSel.className = 'wbtn';
-startSel.id = 'start-point';
-startSel.setAttribute('aria-label', 'Start point');
-for (const s of STARTS) {
-  const opt = document.createElement('option');
-  opt.value = s.name;
-  opt.textContent = s.name;
-  startSel.appendChild(opt);
-}
-document.getElementById('reset').before(startSel);
-startSel.addEventListener('change', () => {
-  const s = STARTS.find((q) => q.name === startSel.value);
-  if (s) currentStart = s;
-  resetWalk();
-  startSel.blur();
-});
 function faceModel(x, z) {
   if (!modelGroup) return;
   const w = modelGroup.localToWorld(new THREE.Vector3(x, mPos.y, z));
@@ -809,21 +585,12 @@ function updateWalker(dt) {
     const steps = Math.max(1, Math.ceil(dist / 0.06));
     const step = dist / steps;
     for (let s = 0; s < steps; s++) {
-      const px = mPos.x, pz = mPos.z;
       mPos.x += dirM.x * step;
       mPos.z += dirM.z * step;
       collide(mPos, doorTrisDynamic);
       collideWater(mPos);
       const h = floorHeight(mPos.x, mPos.z, mPos.y);
-      if (h !== null) {
-        mPos.y = h;
-      } else {
-        // No floor within the step window: a true drop. The walker
-        // stops at the edge rather than hovering forward over the
-        // void (the stair well's unrailed side, the lot's boundary).
-        mPos.x = px; mPos.z = pz;
-        break;
-      }
+      if (h !== null) mPos.y = h;
     }
   }
   const w = modelGroup.localToWorld(mPos.clone());
@@ -910,24 +677,6 @@ function findMeshes(root, name) {
 function buildPanel(frameMat, glassMat, w = SLIDER_W) {
   const g = new THREE.Group();
   const t = 0.028, h = SLIDER_H;
-  const rail = (bw, bh, x, y) => {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, t), frameMat);
-    m.position.set(x, y, 0); m.castShadow = true; m.receiveShadow = true; g.add(m);
-  };
-  rail(w, 0.10, 0, h - 0.05);
-  rail(w, 0.14, 0, 0.07);
-  rail(0.07, h, -w / 2 + 0.035, h / 2);
-  rail(0.07, h, w / 2 - 0.035, h / 2);
-  const pane = new THREE.Mesh(new THREE.BoxGeometry(w - 0.10, h - 0.20, 0.006), glassMat);
-  pane.position.set(0, h / 2, 0); pane.castShadow = false; pane.receiveShadow = false; pane.renderOrder = 2;
-  g.add(pane);
-  return g;
-}
-// A framed glass door leaf in buildPanel's proportions at a given
-// width and height (the Pool Bath lanai door, openings patch M2).
-function buildDoorPanel(frameMat, glassMat, w, h) {
-  const g = new THREE.Group();
-  const t = 0.028;
   const rail = (bw, bh, x, y) => {
     const m = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, t), frameMat);
     m.position.set(x, y, 0); m.castShadow = true; m.receiveShadow = true; g.add(m);
@@ -1100,274 +849,13 @@ function loadModel() {
       return p;
     });
 
-    // --- the openings patch round: the audit's patch list, applied
-    // to the model's geometry on this page only (figures and evidence
-    // in patch-round-notes.md). Where a wall stands sealed, its
-    // triangles inside the rebuild span come out by bounding-box
-    // intersection (wall faces include large diagonal triangles, so a
-    // centroid test would leave slivers) and the span is rebuilt as
-    // patch boxes in the model's own wall material at the probed band
-    // faces: flanks full height, a header over each opening from the
-    // model's own header line (y 2.438 on floor 1, y 6.318 on
-    // floor 2) to the cap. Patch meshes carry the material suffix of
-    // what they rebuild, so the collision traverse below takes them
-    // into the solid set like any model wall. ---
-    const wallMat1 = (findMeshes(gltfScene, 'f1__wall')[0] || {}).material;
-    const wallMat2 = (findMeshes(gltfScene, 'f2__wall')[0] || {}).material;
-    const bboxHit = (va, vb, vc, b) => {
-      const x0 = Math.min(va.x, vb.x, vc.x), x1 = Math.max(va.x, vb.x, vc.x);
-      const y0 = Math.min(va.y, vb.y, vc.y), y1 = Math.max(va.y, vb.y, vc.y);
-      const z0 = Math.min(va.z, vb.z, vc.z), z1 = Math.max(va.z, vb.z, vc.z);
-      return x1 >= b[0] && x0 <= b[1] && y1 >= b[2] && y0 <= b[3] && z1 >= b[4] && z0 <= b[5];
-    };
-    const splitBox = (names, b) => {
-      for (const n of names) for (const mesh of findMeshes(gltfScene, n)) {
-        splitMesh(mesh, gltfScene, (c, va, vb, vc) => bboxHit(va, vb, vc, b));
-      }
-    };
-    const patchMesh = (tris, mat, name) => {
-      if (!tris.length || !mat) return;
-      const m = meshFromTris(tris, mat, new THREE.Vector3());
-      m.name = name;
-      gltfScene.add(m);
-    };
-    // ew: the run goes along x in a band across z; otherwise along z
-    // in a band across x. span and openings are in run coordinates.
-    const rebuildRun = ({ names, mat, name, ew, band, span, openings, yBase, yTop, headerY, splitPad = 0 }) => {
-      // splitPad widens the split box on the band axis only: a wall
-      // face tri lying flat a fraction of a millimetre outside the
-      // probed band edge (float32 rounding in the model) would
-      // otherwise survive the split and seal the opening.
-      const b = ew ? [span[0], span[1], yBase - 0.05, yTop + 0.02, band[0] - splitPad, band[1] + splitPad]
-                   : [band[0] - splitPad, band[1] + splitPad, yBase - 0.05, yTop + 0.02, span[0], span[1]];
-      splitBox(names, b);
-      const tris = [];
-      const bc = (band[0] + band[1]) / 2, bw = (band[1] - band[0]) / 2;
-      const box = (r0, r1, yy0, yy1) => {
-        if (r1 - r0 <= 0.001 || yy1 - yy0 <= 0.001) return;
-        const rc = (r0 + r1) / 2, yc = (yy0 + yy1) / 2, hy = (yy1 - yy0) / 2;
-        if (ew) tris.push(...boxTris(rc, yc, bc, (r1 - r0) / 2, hy, bw));
-        else tris.push(...boxTris(bc, yc, rc, bw, hy, (r1 - r0) / 2));
-      };
-      let cur = span[0];
-      for (const [o0, o1] of [...openings].sort((p, q) => p[0] - q[0])) {
-        box(cur, o0, yBase, yTop);
-        box(o0, o1, headerY, yTop);
-        cur = Math.max(cur, o1);
-      }
-      box(cur, span[1], yBase, yTop);
-      patchMesh(tris, mat, name);
-    };
-
-    // 1. Pool Bath south wall (M6): the plan draws the wall on the
-    // z = -18.81 line and the model has nothing there. Built over the
-    // drawn solid span, from the bath west wall's east face (x 5.346)
-    // to the pocket slab's west face (x 6.986), in the slab's own
-    // stucco and its band (z -18.898 to -18.669), full height. West
-    // of 5.346 the audit records a drawn door leaf (about x 4.6 to
-    // 5.4, the suite's own circulation), so that span is left open;
-    // see the notes.
-    if (stuccoMat) patchMesh(boxTris(6.166, 1.727, -18.7835, 0.82, 1.727, 0.1145), stuccoMat, 'patch__stucco');
-
-    // 2a. Master Closet door from the suite (M4): the z = -17.40 wall
-    // stands sealed in the model. The drawn leaf hinges on the
-    // bath-to-closet wall (x 3.55) and extends east; the opening is
-    // cut at x 3.60 to 4.42, the model's own door-gap width.
-    rebuildRun({ names: ['f1__wall'], mat: wallMat1, name: 'patch__wall', ew: true, band: [-17.449, -17.360], span: [2.438, 7.036], openings: [[3.60, 4.42]], yBase: 0, yTop: 3.454, headerY: 2.438 });
-
-    // 3 and 10. Guest Suite entry door (M10) and Guest Bath door
-    // (M9): one rebuild of the shared west wall of the guest block
-    // (band x 12.332 to 12.552), openings at z -9.30 to -8.60 (the
-    // bath, through the vestibule's standing partition gap) and
-    // z -8.32 to -7.48 (the suite's north-west, into its closet zone
-    // and so to the suite), a pier between them.
-    rebuildRun({ names: ['f1__wall'], mat: wallMat1, name: 'patch__wall', ew: false, band: [12.332, 12.552], span: [-9.85, -7.30], openings: [[-9.30, -8.60], [-8.32, -7.48]], yBase: 0, yTop: 3.454, headerY: 2.438 });
-
-    // 9. Pantry door from the Kitchen (M8): the north wall
-    // (z = -11.12 band) stands sealed over the Pantry's run. The
-    // drawn leaf hinges on a post just east of the Pantry's west
-    // wall; the opening is cut at x 12.64 to 13.48.
-    rebuildRun({ names: ['f1__wall'], mat: wallMat1, name: 'patch__wall', ew: true, band: [-11.214, -11.036], span: [12.14, 14.40], openings: [[12.64, 13.48]], yBase: 0, yTop: 3.454, headerY: 2.438 });
-
-    // 8. Day Room door (M7): the same wall line one bay west, where
-    // its sealed segment (x 3.822 to 4.635) stands west of the
-    // standing hall opening; the audit's crop draws the leaf here,
-    // hinged on the east post beside that opening (the audit text's
-    // z = -12.38 wall assignment is the Hall Bath wall one bay north;
-    // see the notes). Cut at the drawn 0.62 (x 4.02 to 4.64) in round
-    // one; the driven route could not pass it (the model's jog at the
-    // segment's east end and the west pier's corner leave 0.527 m,
-    // less than the walker). Widened westward to the model's standard
-    // 0.81 in the decided-items round, the user's pick: opening
-    // x 3.83 to 4.64, the drawn hinge post at the east end kept
-    // exactly as it stands.
-    rebuildRun({ names: ['f1__wall'], mat: wallMat1, name: 'patch__wall', ew: true, band: [-11.214, -11.036], span: [3.822, 4.635], openings: [[3.83, 4.64]], yBase: 0, yTop: 3.454, headerY: 2.438 });
-
-    // 4. Loft closet door (M12, floor 2): the closet's north wall
-    // (band z -11.620 to -11.532) stands sealed. The drawn leaf's
-    // swing arc, fitted on the registered plan, hinges at the wall's
-    // east end (x 6.93) with a 0.78 m leaf; opening x 6.15 to 6.93.
-    rebuildRun({ names: ['f2__wall'], mat: wallMat2, name: 'patch__wall', ew: true, band: [-11.620, -11.532], span: [5.96, 7.12], openings: [[6.15, 6.93]], yBase: 3.88, yTop: 6.648, headerY: 6.318, splitPad: 0.01 });
-
-    // 5. Loft to Studio Bath hall passage (M13, floor 2): the plan
-    // draws the passage open; the wall segment at x 7.05 between the
-    // hall and the Loft comes out, from the hall's north line
-    // (z -12.42) to the Loft closet's north wall (z -11.62), leaving
-    // the corner post at that junction standing.
-    splitBox(['f2__wall', 'f2__trim'], [7.03, 7.13, 3.83, 6.66, -12.42, -11.625]);
-
-    // 11. Loft south windows (M11, floor 2, decided-items round): the
-    // plan draws three windows in a tight group in the Loft's south
-    // wall (re-measured from the Floor 2 master through the
-    // registered overlay, the fit taken on the Loft's north windows:
-    // centres x 7.476, 8.185, 8.894, each 0.589 wide, piers 0.120);
-    // the model builds only the middle one, and builds it wider than
-    // drawn (frame x 7.736 to 8.650 against the drawn 7.896 to
-    // 8.474), so its frame overlaps the drawn spans of both
-    // neighbours. The two missing panes stand at the drawn centres
-    // and width, in the middle pane's own form: frame outer at the
-    // drawn span, sill y 5.200, head y 6.318, 0.039 rails and stiles,
-    // the mid rail at y 5.741 to 5.777, glass inset 0.020 from the
-    // frame at z -10.540 to -10.528, and the interior casing in trim
-    // (outer 0.137 beyond the frame at the sides, y 5.114 to 6.446).
-    // The patch frames sit 2 mm inside the model's frame depth and
-    // the casings 2 mm inside its casing depth, so no patch face
-    // stands coplanar with the model's where they merge. The holes
-    // are clipped out of the siding (clipMeshOut, so the lap
-    // texture's mapping survives on the big faces), and the band's
-    // reveals are rebuilt in siding along the group's edges, at the
-    // middle pane's jamb planes and across the shared sill and head,
-    // their uvs taken from the model's own reveal projections.
-    {
-      const sidingMat = (findMeshes(gltfScene, 'f2__siding')[0] || {}).material;
-      const frameMat2 = (findMeshes(gltfScene, 'f2__frame')[0] || {}).material;
-      const glassMat2 = (findMeshes(gltfScene, 'f2__glass')[0] || {}).material;
-      const trimMat = (findMeshes(gltfScene, 'f2__trim')[0] || {}).material;
-      const SILL = 5.200, HEAD = 6.318, ZB = [-10.601, -10.461];
-      const HOLES = [[7.182, 7.771], [8.600, 9.189]];
-      for (const mesh of findMeshes(gltfScene, 'f2__siding')) {
-        clipMeshOut(mesh, gltfScene, HOLES.map(([x0, x1]) => [x0, x1, SILL, HEAD, ZB[0] - 0.05, ZB[1] + 0.05]));
-      }
-      const rev = [];
-      const revBox = (cx, cy, hx, hy) => rev.push(...boxTris(cx, cy, (ZB[0] + ZB[1]) / 2, hx, hy, (ZB[1] - ZB[0]) / 2));
-      for (const jx of [7.182, 7.736, 8.650, 9.189]) revBox(jx, (SILL + HEAD) / 2, 0.001, (HEAD - SILL) / 2);
-      revBox((7.182 + 9.189) / 2, SILL, (9.189 - 7.182) / 2, 0.001);
-      revBox((7.182 + 9.189) / 2, HEAD, (9.189 - 7.182) / 2, 0.001);
-      const rp = [], ru = [];
-      for (const t of rev) {
-        const ux = t[3] - t[0], uy = t[4] - t[1], uz = t[5] - t[2];
-        const vx = t[6] - t[0], vy = t[7] - t[1], vz = t[8] - t[2];
-        const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
-        const ax = Math.abs(nx), ay = Math.abs(ny), az = Math.abs(nz);
-        for (let k = 0; k < 9; k += 3) {
-          rp.push(t[k], t[k + 1], t[k + 2]);
-          if (ax >= ay && ax >= az) ru.push(24.34 - 1.643 * (t[k + 2] + 10.601), -24.587 - 4.923 * (t[k + 1] - 5.200));
-          else if (ay >= az) ru.push(24.34 - 0.253 * (t[k] - 7.736), -37.428 - 32.14 * (t[k + 2] + 10.601));
-          else ru.push(24.34 - 0.253 * (t[k] - 7.736), -24.587 - 4.923 * (t[k + 1] - 5.200));
-        }
-      }
-      const revGeo = new THREE.BufferGeometry();
-      revGeo.setAttribute('position', new THREE.Float32BufferAttribute(rp, 3));
-      revGeo.setAttribute('uv', new THREE.Float32BufferAttribute(ru, 2));
-      revGeo.computeVertexNormals();
-      const revMesh = new THREE.Mesh(revGeo, sidingMat);
-      revMesh.name = 'patch__siding';
-      revMesh.castShadow = true; revMesh.receiveShadow = true;
-      gltfScene.add(revMesh);
-      const paneAt = (fx0, fx1) => {
-        const fr = [];
-        const rail = (x0, x1, y0, y1) => fr.push(...boxTris((x0 + x1) / 2, (y0 + y1) / 2, -10.529, (x1 - x0) / 2, (y1 - y0) / 2, 0.033));
-        rail(fx0, fx1, 5.200, 5.239);
-        rail(fx0, fx1, 6.279, 6.318);
-        rail(fx0, fx1, 5.741, 5.777);
-        rail(fx0, fx0 + 0.039, 5.239, 6.279);
-        rail(fx1 - 0.039, fx1, 5.239, 6.279);
-        patchMesh(fr, frameMat2, 'patch__frame');
-        patchMesh(boxTris((fx0 + fx1) / 2, (5.219 + 6.298) / 2, -10.534, (fx1 - fx0) / 2 - 0.020, (6.298 - 5.219) / 2, 0.006), glassMat2, 'patch__glass');
-        const cs = [];
-        const cbox = (x0, x1, y0, y1) => cs.push(...boxTris((x0 + x1) / 2, (y0 + y1) / 2, -10.4425, (x1 - x0) / 2, (y1 - y0) / 2, 0.0225));
-        cbox(fx0 - 0.137, fx0, 5.114, 6.446);
-        cbox(fx1, fx1 + 0.137, 5.114, 6.446);
-        cbox(fx0, fx1, 5.114, 5.200);
-        cbox(fx0, fx1, 6.318, 6.446);
-        patchMesh(cs, trimMat, 'patch__trim');
-      };
-      paneAt(7.182, 7.771);
-      paneAt(8.600, 9.189);
-    }
-
-    // 6. Dining Room slider (M3): the stucco knee wall under the
-    // fixed glass (top y 0.61) comes out across the glass span, with
-    // the exterior trim ledge under the unit, the unit's sill rail,
-    // mid rail and centre mullion, and the fixed glass itself; the
-    // jamb posts and the head rail stand. Two operable panels (see
-    // DINING_* above) take the glass's place at floor level.
-    for (const mesh of findMeshes(gltfScene, 'f1__stucco')) {
-      splitMesh(mesh, gltfScene, (c) => c[0] > 13.40 && c[0] < 15.25 && c[1] > -0.05 && c[1] < 0.615 && c[2] > -21.24 && c[2] < -20.99);
-    }
-    for (const mesh of findMeshes(gltfScene, 'f1__frame')) {
-      splitMesh(mesh, gltfScene, (c) => c[0] > 13.43 && c[0] < 15.21 && c[1] > 0.58 && c[1] < 3.00 && c[2] > -21.24 && c[2] < -20.99);
-    }
-    for (const mesh of findMeshes(gltfScene, 'f1__glass')) {
-      splitMesh(mesh, gltfScene, (c) => c[0] > 13.40 && c[0] < 15.25 && c[1] > 0.60 && c[1] < 3.05 && c[2] > -21.24 && c[2] < -20.99);
-    }
-    for (const mesh of findMeshes(gltfScene, 'f1__trim')) {
-      splitMesh(mesh, gltfScene, (c) => c[0] > 13.40 && c[0] < 15.25 && c[1] > 0.50 && c[1] < 0.62 && c[2] > -21.30 && c[2] < -20.99);
-    }
-    sliderDoors.diningPanels = DINING_CLOSED.map((cx, i) => {
-      const p = buildPanel(frameMat, glassMat, 0.915);
-      p.position.set(cx, 0.02, DINING_TRACKS[i]);
-      modelGroup.add(p);
-      return p;
-    });
-
-    // 7. Pool Bath lanai door (M2): the fixed glass unit in the
-    // bath's east wall (glass x 7.14, z -21.53 to -20.66) becomes a
-    // hinged door. The model's jambs and head rail stand as the
-    // surround (the wall above is closed by the model's own stucco
-    // at the 2.438 soffit); the glass and the low mid rail come out.
-    // The leaf is hinged at the south jamb, as the plan's arc draws
-    // it, and swings east into the Lanai on its own button (see
-    // bathDoor above).
-    for (const mesh of findMeshes(gltfScene, 'f1__glass')) {
-      splitMesh(mesh, gltfScene, (c) => c[0] > 7.03 && c[0] < 7.25 && c[1] > -0.05 && c[1] < 2.45 && c[2] > -21.56 && c[2] < -20.63);
-    }
-    for (const mesh of findMeshes(gltfScene, 'f1__frame')) {
-      splitMesh(mesh, gltfScene, (c) => c[0] > 7.10 && c[0] < 7.18 && c[1] > 0.15 && c[1] < 0.35 && c[2] > -21.50 && c[2] < -20.69);
-    }
-    const bathPivot = new THREE.Group();
-    bathPivot.position.set(7.14, 0, -21.51);
-    const bathHolder = new THREE.Group();
-    bathHolder.rotation.y = -Math.PI / 2;
-    const bathLeaf = buildDoorPanel(frameMat, glassMat, 0.83, 2.26);
-    bathLeaf.position.set(0.425, 0.02, 0);
-    bathHolder.add(bathLeaf);
-    bathPivot.add(bathHolder);
-    modelGroup.add(bathPivot);
-    bathDoor.pivot = bathPivot;
-
     // --- collision and floor sets, from the geometry as it now stands ---
     gltfScene.traverse((o) => {
       if (!o.isMesh) return;
       const name = (o.name || o.parent?.name || '');
       const [, m] = name.split('__');
       const tris = collectTris(o, gltfScene);
-      if (SOLID_MATS.has(m) || name === 'viewer__east_wall_patch' || name === 'viewer__recess_cap') {
-        for (const t of tris) {
-          // The wall over the stair: the model draws the floor-1 wall
-          // crossing the flight at z -14.74 to -14.65 with a standard
-          // header over the flight's passage (soffit y 2.438, opening
-          // x 6.15 to 6.85), the same headered-opening construction as
-          // every door in the model. The header box stays drawn, but
-          // it is held out of the solid set: a header over an opening
-          // is passed under, and on the rising flight the walker's
-          // waist band reaches it (the soffit stands 0.50 m over
-          // tread 10, a model anomaly recorded in the round notes).
-          // The jambs and the flanking walls stay solid.
-          if (name === 'f1__wall' && inStairHeader(t)) continue;
-          gridAdd(solidGrid, t);
-        }
-      }
+      if (SOLID_MATS.has(m) || name === 'viewer__east_wall_patch' || name === 'viewer__recess_cap') tris.forEach((t) => gridAdd(solidGrid, t));
       if (FLOOR_MATS.has(m)) tris.forEach((t) => gridAdd(floorGrid, t));
       if (name === 'pool__water' && tris.length) {
         const min = new THREE.Vector3(Infinity, Infinity, Infinity), max = new THREE.Vector3(-Infinity, -Infinity, -Infinity);
@@ -1400,46 +888,19 @@ window.__walk = {
   setPitch: (p) => { pitch = p; },
   key: (code, down) => { down ? keys.add(code) : keys.delete(code); },
   keysClear: () => keys.clear(),
-  place: (x, z, y) => {
+  place: (x, z) => {
     mPos.x = x; mPos.z = z;
-    // Optional floor lift for the gate: a driven route on floor 2
-    // can start by placing at the slab height rather than climbing.
-    // With no y given the standing behaviour is unchanged.
-    if (typeof y === 'number') mPos.y = y;
     let h = floorHeight(x, z, mPos.y);
     if (h === null) h = floorHeight(x, z, 0);
     if (h !== null) mPos.y = h;
     collide(mPos, doorTrisDynamic);
   },
   groundY: () => mPos.y,
-  view: () => ({ yaw, pitch }),
-  starts: () => STARTS.map((s) => ({ name: s.name, pos: [+s.pos.x.toFixed(3), +s.pos.z.toFixed(3)], face: s.face, refY: s.refY })),
-  startName: () => currentStart.name,
-  setStart: (name) => {
-    // Always dispatch: choosing the already-shown start still places
-    // the walker there, as Start Again does.
-    startSel.value = name;
-    startSel.dispatchEvent(new Event('change'));
-  },
-  groundAt: (x, z, refY) => floorHeight(x, z, refY),
   blockedAt: (x, z) => {
     const probe = new THREE.Vector3(x, mPos.y, z);
     const before = probe.x + ',' + probe.z;
     collide(probe, doorTrisDynamic);
     return (probe.x + ',' + probe.z) !== before;
-  },
-  // A grid of blockedAt probes at the walker's current height, for
-  // the solidity sweep: returns [x, z, blocked] rows.
-  blockedGrid: (x0, x1, z0, z1, step) => {
-    const out = [];
-    for (let gx = x0; gx <= x1 + 1e-9; gx += step) {
-      for (let gz = z0; gz <= z1 + 1e-9; gz += step) {
-        const probe = new THREE.Vector3(gx, mPos.y, gz);
-        collide(probe, doorTrisDynamic);
-        out.push([+gx.toFixed(3), +gz.toFixed(3), (probe.x !== gx || probe.z !== gz) ? 1 : 0]);
-      }
-    }
-    return out;
   },
   sun: () => ({ ...sunState }),
   setSun: (date, mins) => {
@@ -1455,11 +916,7 @@ window.__walk = {
     frontLabel: document.getElementById('doors-front').textContent,
     slidersLabel: document.getElementById('doors-sliders').textContent,
     panelCentres: sliderDoors.panels.map((p) => +p.position.x.toFixed(3)),
-    returnCentres: sliderDoors.returnPanels.map((p) => +p.position.z.toFixed(3)),
-    diningCentres: sliderDoors.diningPanels.map((p) => +p.position.x.toFixed(3)),
-    bath: bathDoor.open ? 'open' : 'closed',
-    bathT: bathDoor.t,
-    bathLabel: document.getElementById('doors-bath').textContent
+    returnCentres: sliderDoors.returnPanels.map((p) => +p.position.z.toFixed(3))
   }),
   openSun: () => { if (sunPane.hidden) sunToggle.click(); }
 };
