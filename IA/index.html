@@ -626,7 +626,8 @@ function computeIssues(){
  const badCombined=S.lots.length>0&&(bad(rc,C.totals.cost)||bad(rm,C.totals.market));
  const badAccts=[];
  S.accounts.forEach(a=>{ let c1=0,m1=null; S.lots.filter(l=>l.acct===a.id).forEach(l=>{ const ep=effPrice(l.symbol); c1+=l.qty*l.price; if(ep!=null) m1=(m1||0)+l.qty*ep; }); const agg=C.byAcct.find(x=>x.id===a.id); if(!agg||bad(c1,agg.cost)||bad(m1,agg.market)) badAccts.push(a); });
- return {incomplete:incomplete,unpriced:unpriced,nrec:nrec,badCombined:badCombined,badAccts:badAccts,count:incomplete.length+unpriced.length+nrec.length+badAccts.length+(badCombined?1:0)};
+ const lf=S.lastFetch; const feedFail=(lf&&lf.result==="failed")?1:0;
+ return {incomplete:incomplete,unpriced:unpriced,nrec:nrec,badCombined:badCombined,badAccts:badAccts,feedFail:feedFail,count:incomplete.length+unpriced.length+nrec.length+badAccts.length+(badCombined?1:0)+feedFail};
 }
 function renderTabAlert(){
  const nav=document.getElementById("tabs"); if(!nav||!C) return;
