@@ -91,6 +91,7 @@ tr.total td{font-weight:650;background:var(--total);border-top:2px solid var(--l
 #tab-verify tr.issuerow{cursor:pointer}
 #tab-verify tr.issuerow td{background:var(--issuebg)}
 #tab-verify tr.issuerow:hover td{background:var(--issuebg2)}
+tr.acctjump{cursor:pointer}
 #tab-verify .bad{color:var(--neg)}
 nav.tabs button.tabalert{background:var(--issuebg);color:var(--neg);font-weight:700;border-color:#df9a9a}
 nav.tabs button.tabalert.active{background:#e5484d;color:#fff;border-color:#e5484d}
@@ -396,7 +397,7 @@ function renderOverview(){
  +'<div class="card"><div class="k">Unrealized Gain / Loss</div><div class="v">'+nNA(C.totals.gain)+'</div><div class="s">ST '+mNA(C.totals.st)+' &middot; LT '+mNA(C.totals.lt)+'</div></div>'
  +'<div class="card"><div class="k">Day Change</div><div class="v">'+nNA(C.totals.day)+'</div><div class="s">Against previous close</div></div></div>';
  h+='<div class="panel"><h2>Accounts</h2>'+tbl('<!--W:22,10,8,16,16,16,12--><th>Account</th>'+thNum("Holdings")+thNum("Lots")+thNum("Cost Basis")+thNum("Market Value")+thNum("Gain / Loss")+thNum("Share"),
-  C.byAcct.map(a=>'<tr><td><b>'+esc(a.name)+'</b></td><td class="num">'+a.holdings+'</td><td class="num">'+a.lots+'</td><td class="num">'+fmt(a.cost)+'</td><td class="num">'+mNA(a.market)+'</td><td class="num">'+nNA(a.gain)+'</td><td class="num">'+((C.totals.market&&a.market!=null)?pct(a.market/C.totals.market*100):NA)+'</td></tr>').join(""),
+  C.byAcct.map(a=>'<tr data-acct="'+a.id+'" class="acctjump"><td><b>'+esc(a.name)+'</b></td><td class="num">'+a.holdings+'</td><td class="num">'+a.lots+'</td><td class="num">'+fmt(a.cost)+'</td><td class="num">'+mNA(a.market)+'</td><td class="num">'+nNA(a.gain)+'</td><td class="num">'+((C.totals.market&&a.market!=null)?pct(a.market/C.totals.market*100):NA)+'</td></tr>').join(""),
   '<tr class="total"><td>Total</td><td></td><td class="num">'+C.totals.lots+'</td><td class="num">'+fmt(C.totals.cost)+'</td><td class="num">'+mNA(C.totals.market)+'</td><td class="num">'+nNA(C.totals.gain)+'</td><td></td></tr>');
  if(C.unpriced.length) h+='<p class="note">No price in the active basis for '+esc(C.unpriced.join(", "))+'. These holdings read Not available and are left out of the totals.</p>';
  h+='</div>';
@@ -415,13 +416,13 @@ function renderHoldings(){
  if(!C.totals.lots){ el.innerHTML=emptyNote("Holdings"); return; }
  let rows;
  if(hView==="combined") rows=C.holdings.map(x=>({symbol:x.symbol,name:x.name,sector:x.sector,qty:x.qty,cost:x.cost,market:x.market,gain:x.gain,pct:x.pct,day:x.day,account:x.accounts.join(", ")}));
- else { const acc={}; C.lots.forEach(l=>{ const k=l.symbol+"|"+l.acct; const b=acc[k]||(acc[k]={symbol:l.symbol,name:(S.symbols[l.symbol]||{}).name||l.symbol,sector:(S.symbols[l.symbol]||{}).sector||"Unclassified",qty:0,cost:0,market:null,gain:null,day:null,account:C.acctName(l.acct)}); b.qty+=l.qty; b.cost+=l.cost; if(l.market!=null){ b.market=(b.market||0)+l.market; b.gain=(b.gain||0)+l.gain; } if(l.day!=null)b.day=(b.day||0)+l.day; }); rows=Object.values(acc); rows.forEach(r=>r.pct=(C.totals.market&&r.market!=null)?r.market/C.totals.market*100:null); }
+ else { const acc={}; C.lots.forEach(l=>{ const k=l.symbol+"|"+l.acct; const b=acc[k]||(acc[k]={symbol:l.symbol,name:(S.symbols[l.symbol]||{}).name||l.symbol,sector:(S.symbols[l.symbol]||{}).sector||"Unclassified",qty:0,cost:0,market:null,gain:null,day:null,account:C.acctName(l.acct),acctId:l.acct}); b.qty+=l.qty; b.cost+=l.cost; if(l.market!=null){ b.market=(b.market||0)+l.market; b.gain=(b.gain||0)+l.gain; } if(l.day!=null)b.day=(b.day||0)+l.day; }); rows=Object.values(acc); rows.forEach(r=>r.pct=(C.totals.market&&r.market!=null)?r.market/C.totals.market*100:null); }
  if(hQuery) rows=rows.filter(r=>(r.symbol+" "+r.name+" "+r.sector+" "+r.account).toLowerCase().includes(hQuery));
  rows.sort((a,b)=>{ const av=a[hSort], bv=b[hSort]; if(av==null&&bv==null)return 0; if(av==null)return 1; if(bv==null)return -1; const d=(typeof av==="string")?String(av).localeCompare(String(bv)):(av-bv); return d*hDir; });
  const cols=[["symbol","Symbol",0],["name","Name",0],["sector","Sector",0],["qty","Quantity",1],["cost","Cost Basis",1],["market","Market Value",1],["gain","Gain / Loss",1],["day","Day Change",1],["pct","Share",1],["account","Account",0]];
  const head='<!--W:7,15,12,9,11,11,11,9,6,9-->'+cols.map(([k,l,n])=>'<th data-k="'+k+'" class="'+(n?"num":"")+'" style="cursor:pointer">'+l+(hSort===k?(hDir<0?" \u2193":" \u2191"):"")+'</th>').join("");
  let h='<div class="panel"><h2>Holdings</h2><div class="controls searchrow"><button data-v="combined" class="'+(hView==="combined"?"active":"")+'">Combined</button><button data-v="account" class="'+(hView==="account"?"active":"")+'">By Account</button><input id="h-q" type="search" placeholder="Search" value="'+esc(hQuery)+'"></div>';
- h+=tbl(head, rows.map(r=>'<tr><td><b>'+esc(r.symbol)+'</b></td><td>'+esc(r.name)+'</td><td>'+esc(r.sector)+'</td><td class="num">'+qty4(r.qty)+'</td><td class="num">'+fmt(r.cost)+'</td><td class="num">'+mNA(r.market)+'</td><td class="num">'+nNA(r.gain)+'</td><td class="num">'+nNA(r.day)+'</td><td class="num">'+pNA(r.pct)+'</td><td>'+esc(r.account)+'</td></tr>').join(""),
+ h+=tbl(head, rows.map(r=>'<tr'+(r.acctId!=null?' data-acct="'+r.acctId+'" class="acctjump"':'')+'><td><b>'+esc(r.symbol)+'</b></td><td>'+esc(r.name)+'</td><td>'+esc(r.sector)+'</td><td class="num">'+qty4(r.qty)+'</td><td class="num">'+fmt(r.cost)+'</td><td class="num">'+mNA(r.market)+'</td><td class="num">'+nNA(r.gain)+'</td><td class="num">'+nNA(r.day)+'</td><td class="num">'+pNA(r.pct)+'</td><td>'+esc(r.account)+'</td></tr>').join(""),
   '<tr class="total"><td colspan="4">Total</td><td class="num">'+fmt(C.totals.cost)+'</td><td class="num">'+mNA(C.totals.market)+'</td><td class="num">'+nNA(C.totals.gain)+'</td><td class="num">'+nNA(C.totals.day)+'</td><td></td><td></td></tr>');
  h+='</div>'; el.innerHTML=h;
  el.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{ hView=b.dataset.v; renderHoldings(); });
@@ -468,7 +469,7 @@ function renderAccounts(){
 }
 const COLORS=["#10222f","#c9a227","#2e7d5b","#7a4fa3","#b42318","#175cd3","#8a6d00","#5b7a99","#d2691e","#3f8f8a","#946b54","#6b8e23","#44546a","#a3b18a","#806000","#5f4b32","#8899aa"];
 function pie(id,rows){ const c=document.getElementById(id); if(!c)return; const ctx=c.getContext("2d"); const total=rows.reduce((a,r)=>a+r.market,0); if(!total)return; let ang=-Math.PI/2; rows.forEach((r,i)=>{ const sl=r.market/total*Math.PI*2; ctx.beginPath(); ctx.moveTo(170,170); ctx.arc(170,170,162,ang,ang+sl); ctx.closePath(); ctx.fillStyle=COLORS[i%COLORS.length]; ctx.fill(); ang+=sl; }); }
-function legend(rows,labelKey){ const total=rows.reduce((a,r)=>a+r.market,0); return tbl('<!--W:48,32,20--><th>'+labelKey+'</th>'+thNum("Market Value")+thNum("Share"), rows.map((r,i)=>'<tr><td><span class="dot" style="background:'+COLORS[i%COLORS.length]+'"></span>'+esc(r.name||r.sector)+'</td><td class="num">'+fmt(r.market)+'</td><td class="num">'+pct(total?r.market/total*100:0)+'</td></tr>').join("")); }
+function legend(rows,labelKey){ const total=rows.reduce((a,r)=>a+r.market,0); return tbl('<!--W:48,32,20--><th>'+labelKey+'</th>'+thNum("Market Value")+thNum("Share"), rows.map((r,i)=>'<tr'+(r.id!=null?' data-acct="'+r.id+'" class="acctjump"':'')+'><td><span class="dot" style="background:'+COLORS[i%COLORS.length]+'"></span>'+esc(r.name||r.sector)+'</td><td class="num">'+fmt(r.market)+'</td><td class="num">'+pct(total?r.market/total*100:0)+'</td></tr>').join("")); }
 function chartBlock(id,rows,label){
  const total=rows.reduce((a,r)=>a+r.market,0);
  if(rows.length<=6) return '<canvas id="'+id+'" width="340" height="340"></canvas>'+legend(rows,label);
@@ -479,7 +480,7 @@ function chartBlock(id,rows,label){
 function renderAllocation(){
  const el=document.getElementById("tab-allocation");
  if(!C.totals.lots){ el.innerHTML=emptyNote("Allocation"); return; }
- const holdRows=C.holdings.filter(x=>x.market!=null), acctRows=C.byAcct.filter(a=>a.market!=null).map(a=>({name:a.name,market:a.market}));
+ const holdRows=C.holdings.filter(x=>x.market!=null), acctRows=C.byAcct.filter(a=>a.market!=null).map(a=>({name:a.name,market:a.market,id:a.id}));
  let h='<div class="pies"><div class="panel"><h2>By Sector</h2>'+chartBlock("pie-sector",C.bySec,"Sector")+'</div>'
  +'<div class="panel"><h2>Holdings</h2>'+chartBlock("pie-holding",holdRows.map(x=>({name:x.symbol,market:x.market})),"Holding")+'</div>'
  +'<div class="panel"><h2>Accounts</h2>'+chartBlock("pie-account",acctRows,"Account")+'</div></div>';
@@ -504,7 +505,7 @@ function renderGains(){
  +'<div class="card"><div class="k">Long Term</div><div class="v">'+gNA(C.totals.lt)+'</div><div class="s">Held more than one year</div></div>'
  +'<div class="card"><div class="k">Total</div><div class="v">'+gNA(C.totals.gain)+'</div><div class="s">Computed lot by lot</div></div></div>';
  h+='<div class="panel"><h2>Accounts</h2>'+tbl('<!--W:32,17,17,19,15--><th>Account</th>'+thNum("Short Term")+thNum("Long Term")+thNum("Gain/Loss $")+thNum("Gain/Loss %"),
-  C.byAcct.map(a=>'<tr><td><b>'+esc(a.name)+'</b></td><td class="num">'+gNA(a.st)+'</td><td class="num">'+gNA(a.lt)+'</td><td class="num">'+gNA(a.gain)+'</td><td class=\"num\">'+pctFmt((a.gain!=null&&pcostAcct[a.id])? a.gain/pcostAcct[a.id]*100 : null)+'</td></tr>').join(""))+'</div>';
+  C.byAcct.map(a=>'<tr data-acct="'+a.id+'" class="acctjump"><td><b>'+esc(a.name)+'</b></td><td class="num">'+gNA(a.st)+'</td><td class="num">'+gNA(a.lt)+'</td><td class="num">'+gNA(a.gain)+'</td><td class=\"num\">'+pctFmt((a.gain!=null&&pcostAcct[a.id])? a.gain/pcostAcct[a.id]*100 : null)+'</td></tr>').join(""))+'</div>';
  const priced=C.holdings.filter(x=>x.gain!=null);
  if(priced.length){ const maxAbs=Math.max.apply(null, priced.map(x=>Math.abs(x.gain))); const sorted=priced.slice().sort((a,b)=>b.gain-a.gain);
   h+='<div class="panel"><h2>Visualized</h2><div class="tblwrap"><div class="gchart">'+sorted.map(x=>{ const pct=maxAbs? Math.abs(x.gain)/maxAbs*50:0; const bar=x.gain>=0? '<div class="gbar gpos" style="left:50%;width:'+pct.toFixed(2)+'%"></div>' : '<div class="gbar gneg" style="right:50%;width:'+pct.toFixed(2)+'%"></div>'; return '<div class="grow2"><span class="gl"><b>'+esc(x.symbol)+'</b> <span class="gname">'+esc(x.name)+'</span></span><div class="gtrack">'+bar+'</div><span class="bv">'+num(x.gain)+'</span><span class="bp">'+pctFmt(pctVal(x,pcostAll))+'</div>'; }).join("")+'</div></div></div>';
@@ -650,6 +651,8 @@ function goFix(tab,after){
  const idx=TABS.findIndex(t=>t[0]===tab); show(tab,document.getElementById("tabs").children[idx]);
  setTimeout(after,60);
 }
+function goAcct(id){ const cur=document.querySelector("main section.active"); if(cur&&cur.id!=="tab-accounts"){ const d=dirtyForm(); if(d){ confirm("You have unfinished information in "+d+". It has to be saved or finished before you can leave this tab."); return; } } acctSel=isNaN(+id)?id:+id; renderAccounts(); const idx=TABS.findIndex(t=>t[0]==="accounts"); show("accounts",document.getElementById("tabs").children[idx]); }
+document.querySelector("main").addEventListener("click",e=>{ const tr=e.target.closest("tr[data-acct]"); if(tr) goAcct(tr.dataset.acct); });
 function bindDl(el){ const b=el.querySelector("[data-dl]"); if(b) b.onclick=()=>goFix("settings",()=>{ const btn=document.getElementById("ia-download"); if(btn){ btn.scrollIntoView({block:"center"}); btn.classList.add("fixflash"); btn.focus({preventScroll:true}); } }); }
 function renderVerify(){
  const el=document.getElementById("tab-verify");
