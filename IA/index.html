@@ -158,10 +158,11 @@ body.boxes-full thead th{top:152px}
 .scrollslider{position:absolute;left:0;top:0;bottom:0;width:12px;background:var(--rail);border-radius:6px;touch-action:none;z-index:2}
 .scrollthumb{position:absolute;left:1px;top:0;width:10px;min-height:28px;background:var(--thumb);border-radius:5px}
 body.noinstr .instr{display:none}
-.chev{float:right;color:var(--muted);font-size:28px;line-height:1;padding:0 2px}
+.chev{margin-left:auto;color:var(--muted);font-size:28px;line-height:1;padding:0 2px}
 body:not(.collapse-on) .chev{display:none}
-body.collapse-on .panel>h2{cursor:pointer}
+body.collapse-on .panel>h2{cursor:pointer;display:flex;align-items:center}
 body.collapse-on .panel.folded>*:not(h2){display:none}
+body.collapse-on .panel.folded>h2{margin-bottom:0}
 .panel.startover>p:not(.note):not(.srcrow){margin:8px 0}
 thead th{position:sticky;top:0;z-index:1}
 .footnotes{max-width:1320px;margin:0 auto;padding:0 20px 34px;color:var(--muted);font-size:12px;line-height:1.55}
