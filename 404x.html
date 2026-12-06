@@ -18,16 +18,17 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/lighthouse.css">
+<style>
+  .lantern{background:#e8ecf0;box-shadow:0 0 6px rgba(232,236,240,.55),0 0 18px rgba(232,236,240,.18)}
+  .row.request-row{grid-template-columns:264px 1fr auto}
+  @media (max-width:900px){ .row.request-row{grid-template-columns:178px 1fr auto} }
+</style>
 </head>
 <body>
 <div class="stickybar" id="stickybar">
   <div class="sb-in">
     <div class="markclip mark-sm"><img src="/assets/the-isle-vertical-silver-colourtree.png" alt=""></div>
     <span class="sb-title"><span class="t-full">LIGHTHOUSE · 404X</span><span class="t-short">LIGHTHOUSE</span></span>
-    <div class="sb-lamps">
-      <span class="sb-lamp"><span class="lamp y"></span><span class="sb-lab">NOT FOUND</span></span>
-      <span class="sb-lamp"><span class="lamp y"></span><span class="sb-lab">FAMILY</span></span>
-    </div>
     <nav class="sb-nav">
       <a href="/style/">STYLE</a>
       <a href="/style/lighthouse/">DESIGN GUIDE</a>
@@ -41,14 +42,14 @@
   <div class="title-row">
     <div class="markclip mark-lg"><img src="/assets/the-isle-vertical-silver-colourtree.png" alt="The Isle"></div>
     <h1>LIGHTHOUSE · 404X</h1>
-    <div class="page-lamp"><span class="lamp y"></span>NOT FOUND</div>
+    <div class="page-lamp"><span class="lamp lantern"></span>NOT FOUND</div>
   </div>
 </header>
 
 <main>
 <section>
-  <div class="group-head"><h2>REQUEST</h2><span class="rollup"><span class="lamp y"></span>NOT FOUND</span><div class="src">SRC: ADDRESS</div></div>
-  <div class="row"><span class="lamp y"></span><div class="name">REQUESTED PAGE</div><div class="state">NOT FOUND · NO SUCH PAGE</div><div class="fig">404X</div></div>
+  <div class="group-head"><h2>REQUEST</h2><div class="src">SRC: ADDRESS</div></div>
+  <div class="row request-row"><div class="name">REQUESTED PAGE</div><div class="state">NO SUCH PAGE</div><div class="fig">404X</div></div>
   <div class="lines">
     <p>This page does not exist, or has been moved.</p>
   </div>
