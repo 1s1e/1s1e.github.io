@@ -43,9 +43,9 @@ a:focus-visible{outline:1px solid var(--faint);outline-offset:2px}
 
 /* ---------- header plate ---------- */
 header{border-bottom:1px solid var(--line);padding-bottom:14px}
-.title-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.title-row{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
 h1{font-size:19px;font-weight:700;letter-spacing:.12em;color:var(--bright);align-self:flex-end;transform:translateY(1.33px)}
-.page-lamp{margin-left:auto;display:flex;align-items:center;gap:8px;color:#c9d1d9;font-size:12.5px;letter-spacing:.1em;white-space:nowrap}
+.page-lamp{margin-left:auto;margin-bottom:3.55px;display:flex;align-items:center;gap:8px;color:#c9d1d9;font-size:12.5px;letter-spacing:.1em;white-space:nowrap}
 .page-lamp .lamp{width:14px;height:14px}
 .page-lamp .lamp.g{box-shadow:0 0 5px rgba(63,185,80,.45)}
 .page-lamp .lamp.a{box-shadow:0 0 5px rgba(210,153,34,.45)}
@@ -128,7 +128,7 @@ h2{font-size:12px;font-weight:700;letter-spacing:.16em;color:var(--bright)}
 
 /* ---------- a plate standing as a specimen ---------- */
 .plate-spec{border:1px solid var(--line);padding:16px 18px 18px;margin-top:10px}
-.plate-spec .title-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.plate-spec .title-row{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
 .plate-title{font-size:19px;font-weight:700;letter-spacing:.12em;color:var(--bright);align-self:flex-end;transform:translateY(1.33px)}
 
 /* ---------- rows ---------- */
