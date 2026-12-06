@@ -58,6 +58,8 @@
     display:flex;align-items:center;gap:12px;padding:0 32px;flex-wrap:nowrap;min-width:0;
   }
   .bar-title{font-size:19px;font-weight:700;letter-spacing:.12em;color:var(--bright);white-space:nowrap}
+  @media (max-width:1080px){.bar-title .t-full{display:none}}
+  @media (min-width:1081px){.bar-title .t-short{display:none}}
   .bar-lamps{display:flex;align-items:center;gap:14px;white-space:nowrap;margin-left:10px}
   .bar-lamp{display:flex;align-items:center;gap:8px;color:var(--lampink);font-size:12.5px;letter-spacing:.1em}
   .bar-lamp .lamp{width:14px;height:14px}
@@ -91,7 +93,7 @@
   }
   .mrow:hover{border-bottom-color:var(--line)}
   .mrow .nm{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .mrow .hs{font-size:10.5px;letter-spacing:.1em;color:var(--dim);flex:none;min-height:44px;align-self:stretch;display:inline-flex;align-items:center;padding:0 0 0 16px}
+  .mrow .hs{font-size:10.5px;letter-spacing:.1em;color:var(--dim);flex:none;padding:0 0 0 16px;min-height:44px;align-self:stretch;display:inline-flex;align-items:center}
   .mrow .hs:hover{color:var(--bright)}
   .mrow.off .nm{color:var(--faint)}
   .inspector{border-top:1px solid var(--line);padding:12px 16px 14px;min-height:148px}
@@ -138,23 +140,24 @@
   .devlab{fill:#c9cfd6;font-family:var(--mono);font-size:64px;font-weight:700;letter-spacing:4px}
   .baybox{fill:#0c0f13;stroke:#2a3138;stroke-width:3}
   .hit{fill:transparent;cursor:pointer}
-  .wire{fill:none;stroke-width:13;stroke-linecap:round;cursor:pointer}
+  .wire{fill:none;stroke:var(--wc);stroke-width:5;stroke-linecap:round;cursor:pointer;stroke-dasharray:var(--da,none)}
   .wire.dim{opacity:.28}
-  .wire.glow{stroke:var(--glow);stroke-width:19;filter:drop-shadow(0 0 14px rgba(230,237,243,.85))}
+  .wire.glow{stroke:var(--glow);stroke-width:11;filter:drop-shadow(0 0 14px rgba(230,237,243,.85))}
   .port.glow .portbox,.port.glow .cagebox{stroke:var(--glow);stroke-width:7;filter:drop-shadow(0 0 12px rgba(230,237,243,.9))}
   .port.open .portbox,.port.open .cagebox{stroke:var(--glow);stroke-dasharray:16 12;stroke-width:6}
   .dev.glow .plate{stroke:var(--glow);stroke-width:6}
   .plugmark{cursor:grab}
+  .plugmark rect{fill:#05070a;stroke:var(--glow);stroke-width:6}
+  .plugmark line{stroke:var(--glow);stroke-width:6}
   .wirehit{fill:none;pointer-events:stroke;cursor:pointer}
-  .stubpath{fill:none;stroke-width:13;stroke-linecap:round}
-  .stubpath.glow{stroke:var(--glow);stroke-width:19;filter:drop-shadow(0 0 14px rgba(230,237,243,.85))}
-  .stubpath.dim{opacity:.28}
-  .flowpath{fill:none;stroke-width:13;stroke-linecap:round;stroke-dasharray:84 68;animation:flowmove 1.1s linear infinite;pointer-events:none}
-  .flowpath.rev{animation-direction:reverse}
+  .flowpath{pointer-events:none;animation:flowmove 1.1s linear infinite}
   @keyframes flowmove{to{stroke-dashoffset:-152}}
   .plugbody rect{stroke:rgba(0,0,0,.5);stroke-width:3}
   .plugbody.glow rect{stroke:var(--glow);stroke-width:6;filter:drop-shadow(0 0 12px rgba(230,237,243,.9))}
   .plugbody.dim{opacity:.28}
+  .icon{cursor:pointer}
+  .icon .glyph{fill:none;stroke-width:11;stroke-linecap:round;stroke-linejoin:round}
+  .icon.glow .glyph{stroke:var(--glow);filter:drop-shadow(0 0 12px rgba(230,237,243,.9))}
   .hiddenobj{display:none}
 
   /* ---------- portrait restack: grid areas alone ---------- */
@@ -164,13 +167,20 @@
     .canvas{display:block;height:auto}
     .canvas svg{width:100%;height:auto}
     .canvas svg#draw-front{aspect-ratio:4680/3760}
-    .canvas svg#draw-back{aspect-ratio:4680/3980}
+    .canvas svg#draw-back{aspect-ratio:4680/4380}
     .leftcol{border-right:none;border-top:1px solid var(--line);min-height:0}
     .bar{padding:0 16px}
+    body{font-size:12px}
+  }
+  @media (max-width:640px){
+    .sb-lab{display:none}
+    .bar-title{display:none}
+    .bar{gap:10px}
+    .bar-lamps{gap:10px}
+    .bar-nav{gap:12px}
+    .bar-nav a{letter-spacing:.06em}
   }
   @media (max-width:639px){
-    .bar-lamp .sb-lab{display:none}
-    .bar-nav{display:none}
     body{font-size:12px}
     .drawzone{grid-template-rows:auto auto}
     .drawhead{flex-wrap:wrap;height:auto;padding:0 8px;gap:6px 12px;row-gap:0}
@@ -185,7 +195,11 @@
     .canvas svg,.canvas svg.off{display:block;width:100%;height:auto}
     .flowpath,.wirehit{display:none}
     .canvas svg#draw-front{aspect-ratio:4680/3760}
-    .canvas svg#draw-back{aspect-ratio:4680/3980}
+    .canvas svg#draw-back{aspect-ratio:4680/4380}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .viewswitch button.tabflash{animation:none}
+    .flowpath{animation:none}
   }
 </style>
 </head>
@@ -193,9 +207,9 @@
 
 <header class="bar">
   <div class="markclip mark-sm"><img src="/assets/the-isle-vertical-silver-colourtree.png" alt=""></div>
-  <div class="bar-title">LIGHTHOUSE · NETWORK</div>
+  <div class="bar-title"><span class="t-full">LIGHTHOUSE · NETWORK</span><span class="t-short">LIGHTHOUSE</span></div>
   <div class="bar-lamps">
-    <span class="bar-lamp"><span class="lamp y"></span><span class="sb-lab">RECORD</span></span>
+    <span class="bar-lamp"><span class="lamp y"></span><span class="sb-lab">UNKNOWN</span></span>
     <span class="bar-lamp"><span class="lamp y"></span><span class="sb-lab">FAMILY</span></span>
   </div>
   <nav class="bar-nav">
@@ -214,7 +228,7 @@
     <nav class="menu" id="menu"></nav>
     <div class="inspector" id="inspector">
       <div class="insp-name" id="insp-name">RACK</div>
-      <div class="insp-facts" id="insp-facts">9U · 51 WIRES · 20 HOUSE RUNS</div>
+      <div class="insp-facts" id="insp-facts"></div>
       <div class="insp-state" id="insp-state"></div>
       <div class="insp-path-head" id="insp-path-head" style="display:none">FULL PATH</div>
       <div class="insp-chain" id="insp-chain"></div>
@@ -238,7 +252,7 @@
     </div>
     <div class="canvas">
       <svg id="draw-front" viewBox="0 0 4680 3760" preserveAspectRatio="xMidYMid meet" aria-label="Network rack, front view"></svg>
-      <svg id="draw-back" class="off" viewBox="0 0 4680 3980" preserveAspectRatio="xMidYMid meet" aria-label="Network rack, back view"></svg>
+      <svg id="draw-back" class="off" viewBox="0 0 4680 4380" preserveAspectRatio="xMidYMid meet" aria-label="Network rack, back view"></svg>
     </div>
   </div>
 </div>
@@ -258,29 +272,32 @@ const FF=[0.171,0.243,0.332,0.403,0.477,0.547,0.640];
    when that end is plugged into a different port than its home. */
 const WIRES=[];
 function W(key,flow,kind,ends,segs){WIRES.push({key,flow,kind,ends,segs});}
-const A_RUNS=["A4","A5","A11","A12","A13","A14","A15"];
-const B_RUNS=["B5","B6","B7","B8","B9","B10","B11","B12","B14","B15","B16","B17","B18"];
+const A_RUNS=["A3","A4","A5","A6","A7","A8","A9","A10","A11","A12"];
+const B_RUNS=["B7","B8","B9","B10","B11","B12","B13","B14","B15","B16"];
 A_RUNS.concat(B_RUNS).forEach(p=>{
-  const feed=(p[0]==="A"||+p.slice(1)>=14)?2:1;
-  W("9-"+p,9,"HOUSE RUN",[{port:"CN"+p,view:"back"},{port:p,view:"back"}],
-    [{view:"back",feed:feed}]);
+  const feed=(p[0]==="A"&&+p.slice(1)>=5)?1:2;
+  W("9-"+p,9,"HOUSE RUN",[{port:"IC"+p,view:"back"},{port:p,view:"back"}],
+    [{view:"back",feed:feed,cn:"CN"+p}]);
 });
 for(let i=0;i<8;i++)W("1-0"+(3+i),1,"PATCH LEAD",
-  [{port:"B"+(5+i),view:"front"},{port:"P"+(3+i),view:"front"}],[{view:"front"}]);
-W("2-A04",2,"PATCH LEAD",[{port:"A4",view:"front"},{port:"P1",view:"front"}],[{view:"front"}]);
-W("2-A05",2,"PATCH LEAD",[{port:"A5",view:"front"},{port:"P2",view:"front"}],[{view:"front",dashed:true}]);
-for(let i=0;i<5;i++)W("2-A"+(11+i),2,"PATCH LEAD",
-  [{port:"A"+(11+i),view:"front"},{port:"P"+(11+i),view:"front"}],[{view:"front"}]);
-for(let i=0;i<5;i++)W("2-B"+(14+i),2,"PATCH LEAD",
-  [{port:"B"+(14+i),view:"front"},{port:"X"+(1+i),view:"front"}],[{view:"front"}]);
-W("3-01",3,"DAC",[{port:"X9",view:"front"},{port:"F7",view:"back"}],[{view:"front"},{view:"back"}]);
+  [{port:"A"+(5+i),view:"front"},{port:"P"+(4+i),view:"front"}],[{view:"front"}]);
+W("2-A03",2,"PATCH LEAD",[{port:"A3",view:"front"},{port:"P2",view:"front"}],[{view:"front"}]);
+W("2-A04",2,"PATCH LEAD",[{port:"A4",view:"front"},{port:"P3",view:"front"}],[{view:"front",dashed:true}]);
+for(let i=0;i<5;i++)W("2-B"+String(7+i).padStart(2,"0"),2,"PATCH LEAD",
+  [{port:"B"+(7+i),view:"front"},{port:"M"+(6+i),view:"front"}],[{view:"front"}]);
+for(let i=0;i<4;i++)W("2-B"+(12+i),2,"PATCH LEAD",
+  [{port:"B"+(12+i),view:"front"},{port:"M"+(13+i),view:"front"}],[{view:"front"}]);
+W("2-B16",2,"PATCH LEAD",[{port:"B16",view:"front"},{port:"P15",view:"front"}],[{view:"front"}]);
+W("2-HU",2,"PATCH LEAD",[{port:"HU1",view:"front"},{port:"M11",view:"front"}],[{view:"front"}]);
+W("2-CA",2,"PATCH LEAD",[{port:"CA1",view:"front"},{port:"M12",view:"front"}],[{view:"front"}]);
+W("3-01",3,"DAC",[{port:"MS1",view:"front"},{port:"F7",view:"back"}],[{view:"front"},{view:"back"}]);
 W("4-01",4,"PATCH LEAD",[{port:"D1",view:"back"},{port:"P16",view:"front"}],[{view:"front"},{view:"back"}]);
-W("5-01",5,"FEED",[{port:"RENTRY",view:"back"},{port:"F5",view:"back"}],[{view:"back"}]);
+W("5-01",5,"FEED",[{port:"ICF5",view:"back"},{port:"F1",view:"back"}],[{view:"back"}]);
 W("6-01",6,"DAC",[{port:"F6",view:"back"},{port:"S1",view:"front"}],[{view:"front"},{view:"back"}]);
 W("7-01",7,"DAC",[{port:"S2",view:"front"},{port:"N3",view:"back"}],[{view:"front"},{view:"back"}]);
 W("8-W0",8,"POWER LEAD",[{port:"SIN",view:"back"},{port:"WALL",view:"back"}],[{view:"back"}]);
 W("8-W1",8,"POWER LEAD",[{port:"OUT1",view:"back"},{port:"FDC",view:"back"}],[{view:"back"}]);
-W("8-W2",8,"POWER LEAD",[{port:"OUT2",view:"back"},{port:"FXDC",view:"front"}],[{view:"front"},{view:"back"}]);
+W("8-W6",8,"POWER LEAD",[{port:"OUT6",view:"back"},{port:"MDC",view:"back"}],[{view:"back"}]);
 W("8-W3",8,"POWER LEAD",[{port:"OUT3",view:"back"},{port:"PMDC",view:"back"}],[{view:"back"}]);
 W("8-W4",8,"POWER LEAD",[{port:"OUT4",view:"back"},{port:"NAC",view:"back"}],[{view:"back"}]);
 W("8-W5",8,"POWER LEAD",[{port:"OUT5",view:"back"},{port:"DDC",view:"back"}],[{view:"back"}]);
@@ -293,53 +310,56 @@ function endPlugged(key,i){return !!plug[key][i].port;}
 function wirePlugged(key){return endPlugged(key,0)&&endPlugged(key,1);}
 
 const CIRCUITS=[]; // {name or nameFn, lead, wires}
-function C(name,lead,wires,nameFn){CIRCUITS.push({name,lead,wires,nameFn:nameFn||null});}
-for(let i=0;i<8;i++){const b=5+i,k="1-0"+(3+i);
-  C(null,k,["9-B"+b,k,"7-01"],()=>plug[k][0].port?("CAMERA, PANEL "+plug[k][0].port):"CAMERA");}
-C(null,"2-A04",["9-A4","2-A04","7-01"],()=>"DOORBELL");
-C(null,"2-A05",["9-A5","2-A05","7-01"],()=>"CHIME");
-for(let i=0;i<5;i++){const a=11+i,k="2-A"+a;
-  C(null,k,["9-A"+a,k],()=>"WIRED DROP, PANEL "+(plug[k][0].port||"A"+a));}
-for(let i=0;i<5;i++){const b=14+i,k="2-B"+b;
-  C(null,k,["9-B"+b,k,"3-01"],()=>"ACCESS POINT, PANEL "+(plug[k][0].port||"B"+b));}
-C("DELL, PRO MAX P16","4-01",["4-01"]);
-C("FLEX UPLINK","3-01",["3-01"]);
-C("FIBER, PRO MAX S1","6-01",["6-01"]);
-C("PRO MAX, UNVR N3","7-01",["7-01"]);
-C("WAN, FIBER F5","5-01",["5-01"]);
+function C(name,lead,wires,nameFn,item){CIRCUITS.push({name,lead,wires,nameFn:nameFn||null,item:item||null});}
+for(let i=0;i<8;i++){const a=5+i,k="1-0"+(3+i);
+  C(null,k,["9-A"+a,k,"7-01"],()=>plug[k][0].port?("CAMERA, PANEL "+plug[k][0].port):"CAMERA","CAMERA");}
+C(null,"2-A03",["9-A3","2-A03","7-01"],()=>"DOORBELL","DOORBELL");
+C(null,"2-A04",["9-A4","2-A04","7-01"],()=>"CHIME","CHIME");
+for(let i=0;i<5;i++){const b=7+i,k="2-B"+String(b).padStart(2,"0");
+  C(null,k,["9-B"+b,k],()=>"WIRED DROP, PANEL "+(plug[k][0].port||"B"+b),"DROP");}
+for(let i=0;i<4;i++){const b=12+i,k="2-B"+b;
+  C(null,k,["9-B"+b,k,"3-01"],()=>"ACCESS POINT, PANEL "+(plug[k][0].port||"B"+b),"ACCESS POINT");}
+C(null,"2-B16",["9-B16","2-B16","7-01"],()=>"ACCESS POINT, PANEL "+(plug["2-B16"][0].port||"B16"),"ACCESS POINT");
+C("DELL, SWITCH A P16","4-01",["4-01"]);
+C("SWITCH B, FIBER F7","3-01",["3-01"]);
+C("SWITCH A, FIBER F6","6-01",["6-01"]);
+C("SWITCH A, UNVR N3","7-01",["7-01"]);
+C("WAN, FIBER F1","5-01",["5-01"]);
 C("POWER, WALL","8-W0",["8-W0"]);
 C("POWER, FIBER","8-W1",["8-W1"]);
-C("POWER, FLEX","8-W2",["8-W2"]);
-C("POWER, PRO MAX","8-W3",["8-W3"]);
+C("POWER, SWITCH A","8-W3",["8-W3"]);
 C("POWER, UNVR","8-W4",["8-W4"]);
 C("POWER, DELL","8-W5",["8-W5"]);
+C("HUE HUB, SWITCH B M11","2-HU",["2-HU"]);
+C("CASETA HUB, SWITCH B M12","2-CA",["2-CA"]);
+C("POWER, SWITCH B","8-W6",["8-W6"]);
 const circuitOfWire={}; CIRCUITS.forEach((c,ci)=>c.wires.forEach(k=>{if(!(k in circuitOfWire))circuitOfWire[k]=ci;}));
 const circuitOfLead={}; CIRCUITS.forEach((c,ci)=>circuitOfLead[c.lead]=ci);
 
 const DEVICES=[
- {id:"panelA",name:"PATCH PANEL A",facts:"24 PORTS · 7 USED · 17 SPARE"},
- {id:"brush1",name:"BRUSH PANEL",facts:"1U"},
- {id:"promax",name:"PRO MAX 16 POE",facts:"325.1 X 160 X 43.7 MM · 113W OF 180W POE"},
- {id:"panelB",name:"PATCH PANEL B",facts:"24 PORTS · 13 USED · 11 SPARE"},
+ {id:"panelA",name:"PATCH PANEL A",facts:"24 PORTS · 10 USED · 14 SPARE"},
+ {id:"promax",name:"SWITCH A, PRO MAX 16 POE",facts:"325.1 X 160 X 43.7 MM · 135W OF 180W POE"},
+ {id:"panelB",name:"PATCH PANEL B",facts:"24 PORTS · 10 USED · 14 SPARE"},
+ {id:"max16",name:"SWITCH B, PRO MAX 16 POE",facts:"325.1 X 160 X 43.7 MM · 88W OF 180W POE"},
+ {id:"hue",name:"PHILIPS HUE HUB",facts:"ON ITS OWN PRINTED MOUNT"},
+ {id:"caseta",name:"LUTRON CASETA HUB",facts:"ON ITS OWN PRINTED MOUNT"},
  {id:"fiber",name:"CLOUD GATEWAY FIBER",facts:"212.8 X 127.6 X 30 MM"},
- {id:"flex",name:"FLEX 2.5G POE",facts:"212.9 X 99.4 X 33.5 MM · 110W OF 196W POE"},
- {id:"brush2",name:"BRUSH PANEL 2",facts:"1U"},
- {id:"unvr",name:"UNVR",facts:"442 X 325 X 44 MM · 1 X WD PURPLE 8 TB"},
  {id:"dell",name:"DELL OPTIPLEX MICRO 7020",facts:"182 X 178 X 36 MM"},
- {id:"strip",name:"POWER STRIP",facts:"1U · 5 OUTLETS"},
+ {id:"unvr",name:"UNVR",facts:"442 X 325 X 44 MM · 1 X WD PURPLE 8 TB"},
+ {id:"strip",name:"POWER STRIP",facts:"1U · 6 OUTLETS"},
  {id:"can",name:"CAN",facts:"42 IN STRUCTURED WIRING PANEL"}
 ];
 const devById={}; DEVICES.forEach(d=>devById[d.id]=d);
 const DEVWIRES={
- panelA:WIRES.filter(w=>/^2-A|^9-A/.test(w.key)).map(w=>w.key),
- brush1:["2-A04","2-A05","2-A11","2-A12","2-A13","2-A14","2-A15","4-01","6-01","7-01"],
- promax:WIRES.filter(w=>/^[12]-|^[467]-01$/.test(w.key)).map(w=>w.key),
- panelB:WIRES.filter(w=>/^1-|^2-B|^9-B/.test(w.key)).map(w=>w.key),
- fiber:["3-01","5-01","6-01"],
- flex:WIRES.filter(w=>/^2-B|^3-01$|^8-W2$/.test(w.key)).map(w=>w.key),
- brush2:["3-01","8-W2"],
- unvr:["7-01"],
- dell:["4-01"],
+ panelA:WIRES.filter(w=>/^1-0|^2-A0|^9-A/.test(w.key)).map(w=>w.key),
+ promax:WIRES.filter(w=>/^1-0|^2-A0|^2-B16$|^3-01$|^4-01$|^6-01$|^7-01$|^8-W3$/.test(w.key)).map(w=>w.key),
+ panelB:WIRES.filter(w=>/^2-B|^9-B/.test(w.key)).map(w=>w.key),
+ max16:WIRES.filter(w=>/^2-B(07|08|09|10|11|12|13|14|15)$|^2-HU$|^2-CA$|^3-01$|^8-W6$/.test(w.key)).map(w=>w.key),
+ hue:["2-HU"],
+ caseta:["2-CA"],
+ fiber:["3-01","5-01","6-01","8-W1"],
+ unvr:["7-01","8-W4"],
+ dell:["4-01","8-W5"],
  strip:WIRES.filter(w=>/^8-/.test(w.key)).map(w=>w.key),
  can:WIRES.filter(w=>/^9-/.test(w.key)).map(w=>w.key)
 };
@@ -352,13 +372,13 @@ const SYSTEMS=[
  {name:"POWER",wires:WIRES.filter(w=>w.flow===8).map(w=>w.key)}
 ];
 const FLOWNAMES={1:"PATCH LEADS",2:"PATCH LEADS",3:"DAC",4:"PATCH LEAD",5:"FEED",6:"DAC",7:"DAC",8:"POWER LEADS",9:"HOUSE RUNS"};
-const DEVSHORT={panelA:"PANEL",panelB:"PANEL",promax:"PRO MAX",flex:"FLEX",fiber:"FIBER",unvr:"UNVR",dell:"DELL",strip:"POWER STRIP",can:"CAN",wall:"WALL",room:"ROOM ENTRY"};
+const DEVSHORT={panelA:"PANEL",panelB:"PANEL",promax:"SWITCH A",max16:"SWITCH B",hue:"HUE HUB",caseta:"CASETA HUB",fiber:"FIBER",unvr:"UNVR",dell:"DELL",strip:"POWER STRIP",can:"CAN",wall:"WALL",room:"ROOM ENTRY"};
 </script>
 <script>
 "use strict";
 /* ================= geometry ================= */
 const NS="http://www.w3.org/2000/svg";
-const VW=4680,VH=3760,RH=VH/9;
+const VW=4680,VH=3760,RH=VH/8;
 const rowY=i=>i*RH;
 const PLATE={x:120,w:4440,h:300};
 const plateY=i=>rowY(i)+(RH-PLATE.h)/2;
@@ -370,7 +390,7 @@ const FXX=2400,FXW=2065;
 function fxX(k){return FXX+150+k*((FXW-300)/10);}
 
 /* back view: CAN band, then the same nine rows */
-const BW=4680,BH=3980,BY0=440,BRH=(BH-BY0)/9;
+const BW=4680,BH=4380,BY0=840,BRH=(BH-BY0)/8;
 const browY=i=>BY0+i*BRH;
 const bplateY=i=>browY(i)+(BRH-280)/2;
 const bCY=i=>bplateY(i)+140;
@@ -397,7 +417,7 @@ function smooth(pts,r){
 const VIEWS={};
 function makeView(name,svgId,W,H,frameId){
   const svg=document.getElementById(svgId);
-  const V={name,svg,W,H,ports:{},portEls:{},devEls:{},segs:{},view:{k:1,x:0,y:0},off:{}};
+  const V={name,svg,W,H,ports:{},portEls:{},devEls:{},labEls:{},segs:{},view:{k:1,x:0,y:0},off:{}};
   const defs=el("defs",{},svg);
   for(let f=1;f<=9;f++){
     const m=el("marker",{id:"ar"+name+f,viewBox:"0 0 10 10",refX:"8",refY:"5",markerWidth:"3.2",markerHeight:"3.2",orient:"auto-start-reverse"},defs);
@@ -406,15 +426,26 @@ function makeView(name,svgId,W,H,frameId){
   const bg=el("rect",{x:0,y:0,width:W,height:H,fill:"#0a0c0e"},svg);
   if(frameId)bg.setAttribute("id",frameId);
   V.vp=el("g",{id:"vp-"+name},svg);
-  V.gWire=el("g",{},V.vp); V.gDev=el("g",{},V.vp); V.gPort=el("g",{},V.vp); V.gPlug=el("g",{},V.vp); V.gFlow=el("g",{},V.vp);
+  V.gDev=el("g",{},V.vp); V.gWire=el("g",{},V.vp); V.gFlow=el("g",{},V.vp); V.gPort=el("g",{},V.vp); V.gLabel=el("g",{},V.vp); V.gPlug=el("g",{},V.vp);
   VIEWS[name]=V; return V;
 }
 const VF=makeView("front","draw-front",VW,VH,"viewframe");
 const VB=makeView("back","draw-back",BW,BH,"viewframe-back");
 
 function plate(V,parent,x,y,w,h,dev,cls){const r=el("rect",{x:x,y:y,width:w,height:h,class:cls||"plate"},parent);if(dev)r.dataset.dev=dev;return r;}
-function devGroup(V,id){const g=el("g",{class:"dev","data-dev":id},V.gDev);V.devEls[id]=g;return g;}
-function rowLabel(g,x,y,str){txt(g,x,y,str,"devlab");}
+function devGroup(V,id){const g=el("g",{class:"dev","data-dev":id},V.gDev);g.__view=V;g.__dev=id;V.devEls[id]=g;return g;}
+function rowLabel(g,x,y,str){
+  /* row labels paint in the view's label layer, above the wire
+     layer: the gap lanes run behind the label band and must not cover
+     the words. The label layer sits below the plug layer, so a loose
+     plug resting over the band stays grabbable. The label carries
+     its device in data-dev, so clicks resolve as before, and
+     applyDevOffset moves it with its device. */
+  const V=g.__view,t=txt(V.gLabel,x,y,str,"devlab");
+  t.dataset.dev=g.__dev;
+  (V.labEls[g.__dev]=V.labEls[g.__dev]||[]).push(t);
+  return t;
+}
 
 /* register a port in a view: draws its box, label and hit area */
 function regPort(V,id,label,x,cy,dev,opt){
@@ -444,31 +475,46 @@ function drawBrushF(V,row,dev,name){
   for(let x=PLATE.x+24;x<PLATE.x+PLATE.w-10;x+=26)el("line",{x1:x,y1:y+14,x2:x,y2:y+196,class:"brushline"},g);
   rowLabel(g,120,rowY(row)+52,name);return g;
 }
-drawBrushF(VF,1,"brush1","BRUSH PANEL");
 (function(){
-  const g=devGroup(VF,"promax");const y=plateY(2);
+  const g=devGroup(VF,"promax");const y=plateY(1);
   plate(VF,g,PLATE.x,y,PLATE.w,PLATE.h,"promax");
   el("rect",{x:PMX+30,y:y+80,width:210,height:140,class:"baybox"},g);
   for(let j=0;j<16;j++)regPort(VF,"P"+(j+1),"P"+(j+1),pmX(j),y+150,"promax");
   ["S1","S2"].forEach((s,i)=>regPort(VF,s,s,pmSX(i),y+150,"promax",{hw:75,cage:true}));
-  rowLabel(g,120,rowY(2)+52,"PRO MAX 16 POE");
+  rowLabel(g,120,rowY(1)+52,"SWITCH A, PRO MAX 16 POE");
 })();
-rowLabel(drawPanelF(VF,3,"panelB","B"),120,rowY(3)+52,"PATCH PANEL B");
+rowLabel(drawPanelF(VF,2,"panelB","B"),120,rowY(2)+52,"PATCH PANEL B");
+(function(){
+  const g=devGroup(VF,"max16");const y=plateY(3);
+  plate(VF,g,PLATE.x,y,PLATE.w,PLATE.h,"max16");
+  el("rect",{x:PMX+30,y:y+80,width:210,height:140,class:"baybox"},g);
+  for(let j=0;j<16;j++)regPort(VF,"M"+(j+1),"M"+(j+1),pmX(j),y+150,"max16");
+  ["MS1","MS2"].forEach((s,i)=>regPort(VF,s,"S"+(i+1),pmSX(i),y+150,"max16",{hw:75,cage:true}));
+  rowLabel(g,120,rowY(3)+52,"SWITCH B, PRO MAX 16 POE");
+})();
 (function(){
   const y=plateY(4);
-  const gf=devGroup(VF,"fiber");
-  plate(VF,gf,120,y,2220,PLATE.h,"fiber");
-  el("rect",{x:200+(2064-720)/2,y:y+85,width:720,height:130,class:"baybox"},gf);
-  rowLabel(gf,120,rowY(4)+52,"CLOUD GATEWAY FIBER");
-  const gx=devGroup(VF,"flex");
-  plate(VF,gx,2340,y,2220,PLATE.h,"flex");
-  for(let k=0;k<8;k++)regPort(VF,"X"+(k+1),"X"+(k+1),fxX(k),y+150,"flex");
-  el("rect",{x:fxX(8)-52,y:y+66,width:104,height:168,class:"portbox"},gx);
-  regPort(VF,"X9","X9",fxX(9),y+150,"flex",{hw:75,cage:true});
-  regPort(VF,"FXDC","DC",fxX(10),y+150,"flex");
-  rowLabel(gx,2340,rowY(4)+52,"FLEX 2.5G POE");
+  const gh=devGroup(VF,"hue");
+  plate(VF,gh,120,y,2220,PLATE.h,"hue");
+  regPort(VF,"HU1","HU1",1230,y+150,"hue");
+  rowLabel(gh,120,rowY(4)+52,"PHILIPS HUE HUB");
+  const gc=devGroup(VF,"caseta");
+  plate(VF,gc,2340,y,2220,PLATE.h,"caseta");
+  regPort(VF,"CA1","CA1",3450,y+150,"caseta");
+  rowLabel(gc,2340,rowY(4)+52,"LUTRON CASETA HUB");
 })();
-drawBrushF(VF,5,"brush2","BRUSH PANEL 2");
+(function(){
+  const y=plateY(5);
+  const gf=devGroup(VF,"fiber");
+  plate(VF,gf,2340,y,2220,PLATE.h,"fiber");
+  el("rect",{x:2420+(2064-720)/2,y:y+85,width:720,height:130,class:"baybox"},gf);
+  rowLabel(gf,2340,rowY(5)+52,"CLOUD GATEWAY FIBER");
+  const gx=devGroup(VF,"dell");
+  plate(VF,gx,120,y,2220,PLATE.h,"dell");
+  el("rect",{x:200,y:y+50,width:1765,height:200,class:"baybox"},gx);
+  el("circle",{cx:200+1765-120,cy:y+150,r:34,class:"portbox"},gx);
+  rowLabel(gx,120,rowY(5)+52,"DELL OPTIPLEX MICRO 7020");
+})();
 (function(){
   const g=devGroup(VF,"unvr");const y=plateY(6);const w=4286,x=(VW-w)/2;
   plate(VF,g,x,y,w,PLATE.h,"unvr");
@@ -476,21 +522,11 @@ drawBrushF(VF,5,"brush2","BRUSH PANEL 2");
   rowLabel(g,120,rowY(6)+52,"UNVR");
 })();
 (function(){
-  const y=plateY(7);
-  const g=devGroup(VF,"dell");
-  plate(VF,g,120,y,2220,PLATE.h,"dell");
-  el("rect",{x:200,y:y+50,width:1765,height:200,class:"baybox"},g);
-  el("circle",{cx:200+1765-120,cy:y+150,r:34,class:"portbox"},g);
-  rowLabel(g,120,rowY(7)+52,"DELL OPTIPLEX MICRO 7020");
-  const gb=el("g",{class:"dev","data-dev":"blank"},VF.gDev);
-  plate(VF,gb,2340,y,2220,PLATE.h,"blank");
-})();
-(function(){
-  const g=devGroup(VF,"strip");const y=plateY(8);
+  const g=devGroup(VF,"strip");const y=plateY(7);
   plate(VF,g,PLATE.x,y,PLATE.w,PLATE.h,"strip");
   el("rect",{x:200,y:y+95,width:150,height:110,class:"portbox"},g);
   el("circle",{cx:440,cy:y+150,r:26,fill:"#3fb950"},g);
-  rowLabel(g,120,rowY(8)+52,"POWER STRIP");
+  rowLabel(g,120,rowY(7)+52,"POWER STRIP");
 })();
 </script>
 <script>
@@ -511,33 +547,92 @@ function drawBrushB(V,row,dev,name){
 /* the CAN, off-rack, source of the twenty house runs */
 (function(){
   const g=devGroup(VB,"can");
-  plate(VB,g,120,60,4440,320,"can");
-  rowLabel(g,120,112,"CAN");
-  A_RUNS.forEach(p=>{const i=+p.slice(1)-1;regPort(VB,"CN"+p,p,panelX(i),320,"can",{hh:60});});
-  B_RUNS.forEach(p=>{const i=+p.slice(1)-1;regPort(VB,"CN"+p,p,panelX(i)-60,320,"can",{hh:60});});
+  plate(VB,g,120,460,4440,320,"can");
+  rowLabel(g,120,512,"CAN");
+  A_RUNS.forEach(p=>{const i=+p.slice(1)-1;regPort(VB,"CN"+p,p,panelX(i),720,"can",{hh:60});});
+  B_RUNS.forEach(p=>{const i=+p.slice(1)-1;regPort(VB,"CN"+p,p,panelX(i)-60,720,"can",{hh:60});});
+})();
+/* off-rack icons: the true ends of the paths that leave the rack. One icon
+   per house run, beyond the CAN in the run's own column; adjacent columns
+   at the panel seam stand 60 units apart, closer than one icon width, so
+   the icons stand in two staggered rows and no run crosses another. */
+const ICONITEM={camera:"CAMERA",ap:"ACCESS POINT",doorbell:"DOORBELL",chime:"CHIME",drop:"DROP",internet:"INTERNET"};
+function iconGlyph(g,kind,col){
+  const paths={
+    camera:["M -52 -24 h 72 a10 10 0 0 1 10 10 v 30 a10 10 0 0 1 -10 10 h -72 a10 10 0 0 1 -10 -10 v -30 a10 10 0 0 1 10 -10 z","M -52 -24 v -13 h 26 v 13","M -16 36 l -14 18 M 28 36 l 14 18"],
+    ap:["M -27 -28 a 39 39 0 0 1 54 0","M -41 -46 a 58 58 0 0 1 82 0","M 0 15 v 23","M -16 44 h 32"],
+    doorbell:["M -21 -50 h 42 a9 9 0 0 1 9 9 v 82 a9 9 0 0 1 -9 9 h -42 a9 9 0 0 1 -9 -9 v -82 a9 9 0 0 1 9 -9 z"],
+    chime:["M -38 -38 h 76 a9 9 0 0 1 9 9 v 58 a9 9 0 0 1 -9 9 h -76 a9 9 0 0 1 -9 -9 v -58 a9 9 0 0 1 9 -9 z","M 8 -13 a 19 19 0 0 1 0 26","M 20 -23 a 33 33 0 0 1 0 46"],
+    drop:["M -36 -44 h 72 v 88 h -72 z","M -14 -17 h 28 v 34 h -28 z"],
+    internet:["M -44 0 h 88"]
+  };
+  (paths[kind]||[]).forEach(d=>{el("path",{d:d,class:"glyph",stroke:col},g);});
+  if(kind==="camera")el("circle",{cx:0,cy:2,r:16,class:"glyph",stroke:col},g);
+  if(kind==="ap"){el("circle",{cx:0,cy:0,r:15,class:"glyph",stroke:col},g);el("circle",{cx:0,cy:0,r:4,class:"glyph",stroke:col},g);}
+  if(kind==="doorbell"){el("circle",{cx:0,cy:-25,r:5,class:"glyph",stroke:col},g);el("circle",{cx:0,cy:13,r:11,class:"glyph",stroke:col},g);}
+  if(kind==="chime")el("circle",{cx:-16,cy:0,r:7,class:"glyph",stroke:col},g);
+  if(kind==="internet"){el("circle",{cx:0,cy:0,r:44,class:"glyph",stroke:col},g);el("ellipse",{cx:0,cy:0,rx:19,ry:44,class:"glyph",stroke:col},g);}
+}
+function regIcon(V,id,kind,x,cy,col,dev){
+  const P={id,label:ICONITEM[kind],x,cy,top:cy-75,bot:cy+75,hw:75,dev,icon:true,item:ICONITEM[kind]};
+  V.ports[id]=P;
+  const g=el("g",{class:"icon","data-port":id,transform:"translate("+x+" "+cy+")"},V.gPort);
+  iconGlyph(g,kind,col);
+  el("rect",{x:-160,y:-160,width:320,height:320,class:"hit","data-port":id},g);
+  V.portEls[id]=g;
+  return P;
+}
+(function(){
+  const cols=[];
+  A_RUNS.concat(B_RUNS).forEach(p=>{
+    const cn=VB.ports["CN"+p];if(!cn)return;
+    const kind=p==="A3"?"doorbell":p==="A4"?"chime":p[0]==="A"?"camera":(+p.slice(1)<=12?"drop":"ap");
+    const feed=(p[0]==="A"&&+p.slice(1)>=5)?1:2;
+    cols.push({p:p,x:cn.x,kind:kind,col:FC[feed]});
+  });
+  cols.sort((a,b)=>a.x-b.x);
+  cols.forEach((c,i)=>regIcon(VB,"IC"+c.p,c.kind,c.x,i%2?330:165,c.col,"icons"));
 })();
 rowLabel(drawPanelB(VB,0,"panelA","A"),120,browY(0)+52,"PATCH PANEL A, BACK");
-drawBrushB(VB,1,"brush1","BRUSH PANEL, BACK");
 (function(){
-  const g=devGroup(VB,"promax");const y=bplateY(2);
+  const g=devGroup(VB,"promax");const y=bplateY(1);
   plate(VB,g,PLATE.x,y,PLATE.w,280,"promax");
-  regPort(VB,"PMDC","DC",PMX+0.144*PMW,bCY(2),"promax",{hw:60});
-  rowLabel(g,120,browY(2)+52,"PRO MAX 16 POE, BACK");
+  regPort(VB,"PMDC","DC",PMX+0.144*PMW,bCY(1),"promax",{hw:60});
+  rowLabel(g,120,browY(1)+52,"SWITCH A, PRO MAX 16 POE, BACK");
 })();
-rowLabel(drawPanelB(VB,3,"panelB","B"),120,browY(3)+52,"PATCH PANEL B, BACK");
+rowLabel(drawPanelB(VB,2,"panelB","B"),120,browY(2)+52,"PATCH PANEL B, BACK");
+(function(){
+  const g=devGroup(VB,"max16");const y=bplateY(3);
+  plate(VB,g,PLATE.x,y,PLATE.w,280,"max16");
+  regPort(VB,"MDC","DC",PMX+0.144*PMW,bCY(3),"max16",{hw:60});
+  rowLabel(g,120,browY(3)+52,"SWITCH B, PRO MAX 16 POE, BACK");
+})();
 (function(){
   const y=bplateY(4);
-  const gf=devGroup(VB,"fiber");
-  plate(VB,gf,120,y,2220,280,"fiber");
-  for(let j=0;j<7;j++)regPort(VB,"F"+(j+1),"F"+(j+1),120+FF[j]*2220,bCY(4),"fiber",{hw:j>=5?75:52,cage:j>=5});
-  regPort(VB,"FDC","DC",2162,bCY(4),"fiber",{hw:60});
-  rowLabel(gf,120,browY(4)+52,"CLOUD GATEWAY FIBER, BACK");
-  const gx=devGroup(VB,"flex");
-  plate(VB,gx,2340,y,2220,280,"flex");
-  rowLabel(gx,2340,browY(4)+52,"FLEX 2.5G POE, BACK");
-  regPort(VB,"RENTRY","ENTRY",4620,bCY(4),"room",{hw:50,fs:40});
+  const gh=devGroup(VB,"hue");
+  plate(VB,gh,120,y,2220,280,"hue");
+  rowLabel(gh,120,browY(4)+52,"PHILIPS HUE HUB, BACK");
+  const gc=devGroup(VB,"caseta");
+  plate(VB,gc,2340,y,2220,280,"caseta");
+  rowLabel(gc,2340,browY(4)+52,"LUTRON CASETA HUB, BACK");
 })();
-drawBrushB(VB,5,"brush2","BRUSH PANEL 2, BACK");
+(function(){
+  const y=bplateY(5);
+  const gf=devGroup(VB,"fiber");
+  plate(VB,gf,2340,y,2220,280,"fiber");
+  for(let j=0;j<7;j++)regPort(VB,"F"+(j+1),"F"+(j+1),2340+FF[j]*2220,bCY(5),"fiber",{hw:j>=5?75:52,cage:j>=5});
+  regPort(VB,"FDC","DC",4382,bCY(5),"fiber",{hw:60});
+  rowLabel(gf,2340,browY(5)+52,"CLOUD GATEWAY FIBER, BACK");
+  const gx=devGroup(VB,"dell");
+  plate(VB,gx,120,y,2220,280,"dell");
+  regPort(VB,"DDC","DC",342,bCY(5),"dell",{hw:52});
+  el("rect",{x:560,y:bCY(5)-70,width:130,height:140,class:"baybox"},gx);
+  el("rect",{x:730,y:bCY(5)-70,width:130,height:140,class:"baybox"},gx);
+  el("rect",{x:920,y:bCY(5)-70,width:420,height:140,class:"baybox"},gx);
+  regPort(VB,"D1","D1",120+0.822*2220,bCY(5),"dell");
+  rowLabel(gx,120,browY(5)+52,"DELL OPTIPLEX MICRO 7020, BACK");
+  regIcon(VB,"ICF5","internet",4620,bCY(5),FC[5],"room");
+})();
 (function(){
   const g=devGroup(VB,"unvr");const y=bplateY(6);const x=197,w=4286;
   plate(VB,g,x,y,w,280,"unvr");
@@ -549,25 +644,12 @@ drawBrushB(VB,5,"brush2","BRUSH PANEL 2, BACK");
   rowLabel(g,120,browY(6)+52,"UNVR, BACK");
 })();
 (function(){
-  const y=bplateY(7);
-  const g=devGroup(VB,"dell");
-  plate(VB,g,120,y,2220,280,"dell");
-  regPort(VB,"DDC","DC",342,bCY(7),"dell",{hw:52});
-  el("rect",{x:560,y:bCY(7)-70,width:130,height:140,class:"baybox"},g);
-  el("rect",{x:730,y:bCY(7)-70,width:130,height:140,class:"baybox"},g);
-  el("rect",{x:920,y:bCY(7)-70,width:420,height:140,class:"baybox"},g);
-  regPort(VB,"D1","D1",120+0.822*2220,bCY(7),"dell");
-  rowLabel(g,120,browY(7)+52,"DELL OPTIPLEX MICRO 7020, BACK");
-  const gb=el("g",{class:"dev","data-dev":"blank"},VB.gDev);
-  plate(VB,gb,2340,y,2220,280,"blank");
-})();
-(function(){
-  const g=devGroup(VB,"strip");const y=bplateY(8);
+  const g=devGroup(VB,"strip");const y=bplateY(7);
   plate(VB,g,PLATE.x,y,PLATE.w,280,"strip");
-  for(let i=0;i<5;i++)regPort(VB,"OUT"+(i+1),"W"+(i+1),600+i*700,bCY(8),"strip",{hw:60});
-  regPort(VB,"SIN","IN",4100,bCY(8),"strip",{hw:60});
-  regPort(VB,"WALL","WALL",4620,bCY(8),"wall",{hw:50,fs:40});
-  rowLabel(g,120,browY(8)+52,"POWER STRIP, BACK");
+  for(let i=0;i<6;i++)regPort(VB,"OUT"+(i+1),"W"+(i+1),600+i*450,bCY(7),"strip",{hw:60});
+  regPort(VB,"SIN","IN",4100,bCY(7),"strip",{hw:60});
+  regPort(VB,"WALL","WALL",4620,bCY(7),"wall",{hw:50,fs:40});
+  rowLabel(g,120,browY(7)+52,"POWER STRIP, BACK");
 })();
 
 /* ================= segment templates ================= */
@@ -579,64 +661,79 @@ function setSeg(key,view,pts,aEnd,bEnd,aKind,bKind){
 function FP(V,id){return V.ports[id];}
 /* front segments */
 for(let i=0;i<8;i++){
-  const b=FP(VF,"B"+(5+i)),p=FP(VF,"P"+(3+i)),midY=rowY(3)-56;
-  setSeg("1-0"+(3+i),"front",[[b.x,b.top],[b.x,midY],[p.x,midY],[p.x,p.bot]],0,1,"top","bot");
+  const a=FP(VF,"A"+(5+i)),p=FP(VF,"P"+(4+i)),j=i+2,La=397+8*j,Lb=549-8*j,sx=40+8*j;
+  setSeg("1-0"+(3+i),"front",[[a.x,a.bot],[a.x,La],[sx,La],[sx,Lb],[p.x,Lb],[p.x,p.top]],0,1,"bot","top");
 }
-[["2-A04","A4","P1"],["2-A05","A5","P2"]].concat([0,1,2,3,4].map(i=>["2-A"+(11+i),"A"+(11+i),"P"+(11+i)])).forEach(([k,a,pn])=>{
-  const A=FP(VF,a),P=FP(VF,pn);
-  setSeg(k,"front",[[A.x,A.bot],[A.x,brush1Y],[P.x,brush1Y],[P.x,P.top]],0,1,"bot","top");
+[["2-A03","A3","P2",0],["2-A04","A4","P3",1]].forEach(([k,a,pn,j])=>{
+  const A=FP(VF,a),P=FP(VF,pn),La=397+8*j,Lb=549-8*j,sx=40+8*j;
+  setSeg(k,"front",[[A.x,A.bot],[A.x,La],[sx,La],[sx,Lb],[P.x,Lb],[P.x,P.top]],0,1,"bot","top");
 });
 for(let i=0;i<5;i++){
-  const b=FP(VF,"B"+(14+i)),x=FP(VF,"X"+(1+i)),laneY=rowY(4)-118+i*24;
-  setSeg("2-B"+(14+i),"front",[[b.x,b.bot],[b.x,laneY],[x.x,laneY],[x.x,x.top]],0,1,"bot","top");
+  const b=FP(VF,"B"+(7+i)),m=FP(VF,"M"+(6+i)),La=1333+8*i,Lb=1475-8*i,sx=40+8*i;
+  setSeg("2-B"+String(7+i).padStart(2,"0"),"front",[[b.x,b.bot],[b.x,La],[sx,La],[sx,Lb],[m.x,Lb],[m.x,m.top]],0,1,"bot","top");
 }
-(function(){const x=FP(VF,"X9");setSeg("3-01","front",[[x.x,x.bot],[x.x,brush2Y]],0,null,"bot",null);})();
-(function(){const p=FP(VF,"P16");setSeg("4-01","front",[[p.x,brush1Y],[p.x,p.top]],null,1,null,"top");})();
-(function(){const s=FP(VF,"S1");setSeg("6-01","front",[[s.x,brush1Y],[s.x,s.top]],null,1,null,"top");})();
-(function(){const s=FP(VF,"S2");setSeg("7-01","front",[[s.x,s.top],[s.x,brush1Y]],0,null,"top",null);})();
-(function(){const d=FP(VF,"FXDC");setSeg("8-W2","front",[[d.x,d.bot],[d.x,brush2Y]],1,null,"bot",null);})();
+for(let i=0;i<4;i++){
+  const b=FP(VF,"B"+(12+i)),m=FP(VF,"M"+(13+i)),j=i+5,La=1333+8*j,Lb=1475-8*j,sx=40+8*j;
+  setSeg("2-B"+(12+i),"front",[[b.x,b.bot],[b.x,La],[sx,La],[sx,Lb],[m.x,Lb],[m.x,m.top]],0,1,"bot","top");
+}
+(function(){const b=FP(VF,"B16"),p=FP(VF,"P15");setSeg("2-B16","front",[[b.x,b.top],[b.x,1004],[4640,1004],[4640,980],[p.x,980],[p.x,p.bot]],0,1,"top","bot");})();
+(function(){const h=FP(VF,"HU1"),m=FP(VF,"M11");setSeg("2-HU","front",[[h.x,h.top],[h.x,1936],[64,1936],[64,1876],[m.x,1876],[m.x,m.bot]],0,1,"top","bot");})();
+(function(){const h=FP(VF,"CA1"),m=FP(VF,"M12");setSeg("2-CA","front",[[h.x,h.top],[h.x,1908],[4640,1908],[4640,1848],[m.x,1848],[m.x,m.bot]],0,1,"top","bot");})();
+(function(){const m=FP(VF,"MS1");setSeg("3-01","front",[[m.x,m.bot],[m.x,rowY(4)-60],[4640,rowY(4)-60]],0,null,"bot",null);})();
+(function(){const p=FP(VF,"P16");setSeg("4-01","front",[[4640,rowY(2)+8],[p.x,rowY(2)+8],[p.x,p.bot]],null,1,null,"bot");})();
+(function(){const s=FP(VF,"S1");setSeg("6-01","front",[[s.x,s.bot],[s.x,rowY(2)-24],[4640,rowY(2)-24]],1,null,"bot",null);})();
+(function(){const s=FP(VF,"S2");setSeg("7-01","front",[[s.x,s.bot],[s.x,rowY(2)-56],[4640,rowY(2)-56]],0,null,"bot",null);})();
 /* back segments: house runs */
 A_RUNS.forEach(p=>{
-  const cn=FP(VB,"CN"+p),a=FP(VB,p);
-  setSeg("9-"+p,"back",[[cn.x,cn.bot],[a.x,a.top]],0,1,"bot","top");
+  const cn=FP(VB,"CN"+p),a=FP(VB,p),ic=FP(VB,"IC"+p);
+  setSeg("9-"+p,"back",[[ic.x,ic.cy],{xp:"CN"+p,yp:"CN"+p},[a.x,a.cy]],0,1,"bot","top");
 });
 B_RUNS.forEach(p=>{
-  const cn=FP(VB,"CN"+p),b=FP(VB,p);
-  setSeg("9-"+p,"back",[[cn.x,cn.bot],[cn.x,b.top-90],[b.x,b.top]],0,1,"bot","top");
+  const cn=FP(VB,"CN"+p),b=FP(VB,p),ic=FP(VB,"IC"+p);
+  setSeg("9-"+p,"back",[[ic.x,ic.cy],{xp:"CN"+p,yp:"CN"+p},{xp:"CN"+p,yp:p,dy:-160},[b.x,b.cy]],0,1,"bot","top");
 });
-(function(){const f=FP(VB,"F7");setSeg("3-01","back",[[f.x,BRSH2],[f.x,f.bot]],null,1,null,"bot");})();
-(function(){const d=FP(VB,"D1");setSeg("4-01","back",[[d.x,d.top],[d.x,gapAbove(7)],[4640,gapAbove(7)],[4640,BRSH1],[3600,BRSH1]],0,null,"top",null);})();
-(function(){const r=FP(VB,"RENTRY"),f=FP(VB,"F5");setSeg("5-01","back",[[r.x-r.hw,r.cy],[f.x+f.hw,f.cy]],0,1,"left","right");})();
-(function(){const f=FP(VB,"F6");setSeg("6-01","back",[[f.x,f.top],[f.x,gapAbove(4)],[40,gapAbove(4)],[40,BRSH1],[1000,BRSH1]],0,null,"top",null);})();
-(function(){const n=FP(VB,"N3");setSeg("7-01","back",[[1500,BRSH1],[75,BRSH1],[75,gapAbove(6)],[n.x,gapAbove(6)],[n.x,n.top]],null,1,null,"top");})();
+(function(){setSeg("3-01","back",[[4640,gapAbove(3)],[4640,gapAbove(6)]],null,null,null,null);const f=FP(VB,"F7");setSeg("3-01","back",[[4640,gapAbove(3)],[4640,gapAbove(6)],[f.x,gapAbove(6)],[f.x,f.bot]],null,1,null,"bot");})();
+(function(){const d=FP(VB,"D1");setSeg("4-01","back",[[d.x,d.top],[d.x,gapAbove(5)-36],[4640,gapAbove(5)-36],[4640,gapAbove(1)]],0,null,"top",null);})();
+(function(){const r=FP(VB,"ICF5"),f=FP(VB,"F1");setSeg("5-01","back",[[r.x,r.cy],[r.x,gapAbove(5)],[f.x,gapAbove(5)],[f.x,f.top]],0,1,"left","top");})();
+(function(){const f=FP(VB,"F6");setSeg("6-01","back",[[f.x,f.top],[f.x,gapAbove(5)],[4640,gapAbove(5)],[4640,gapAbove(1)]],0,null,"top",null);})();
+(function(){setSeg("7-01","back",[[4640,gapAbove(1)],[4640,gapAbove(6)]],null,null,null,null);const n=FP(VB,"N3");setSeg("7-01","back",[[4640,gapAbove(1)],[4640,gapAbove(6)],[n.x,gapAbove(6)],[n.x,n.top]],null,1,null,"top");})();
 (function(){const s=FP(VB,"SIN"),wl=FP(VB,"WALL");setSeg("8-W0","back",[[s.x+s.hw,s.cy],[wl.x-wl.hw,wl.cy]],0,1,"right","left");})();
-(function(){const o=FP(VB,"OUT1"),f=FP(VB,"FDC");setSeg("8-W1","back",[[o.x,o.top],[o.x,gapAbove(8)],[4640,gapAbove(8)],[4640,f.cy],[f.x+f.hw,f.cy]],0,1,"top","right");})();
-(function(){const o=FP(VB,"OUT2");setSeg("8-W2","back",[[o.x,o.top],[o.x,gapAbove(8)],[100,gapAbove(8)],[100,BRSH2],[1300,BRSH2]],0,null,"top",null);})();
-(function(){const o=FP(VB,"OUT3"),m=FP(VB,"PMDC");setSeg("8-W3","back",[[o.x,o.top],[o.x,gapAbove(8)],[50,gapAbove(8)],[50,m.cy],[m.x-m.hw,m.cy]],0,1,"top","left");})();
-(function(){const o=FP(VB,"OUT4"),n=FP(VB,"NAC");setSeg("8-W4","back",[[o.x,o.top],[o.x,gapAbove(8)],[4600,gapAbove(8)],[4600,n.cy],[n.x+n.hw,n.cy]],0,1,"top","right");})();
-(function(){const o=FP(VB,"OUT5"),d=FP(VB,"DDC");setSeg("8-W5","back",[[o.x,o.top],[o.x,gapAbove(8)],[130,gapAbove(8)],[130,d.cy],[d.x-d.hw,d.cy]],0,1,"top","left");})();
+(function(){const o=FP(VB,"OUT1"),f=FP(VB,"FDC");setSeg("8-W1","back",[[o.x,o.top],[o.x,gapAbove(7)],[4640,gapAbove(7)],[4640,f.cy],[f.x+f.hw,f.cy]],0,1,"top","right");})();
+(function(){const o=FP(VB,"OUT6"),m=FP(VB,"MDC");setSeg("8-W6","back",[[o.x,o.top],[o.x,gapAbove(7)],[50,gapAbove(7)],[50,m.cy],[m.x-m.hw,m.cy]],0,1,"top","left");})();
+(function(){const o=FP(VB,"OUT3"),m=FP(VB,"PMDC");setSeg("8-W3","back",[[o.x,o.top],[o.x,gapAbove(7)],[50,gapAbove(7)],[50,m.cy],[m.x-m.hw,m.cy]],0,1,"top","left");})();
+(function(){const o=FP(VB,"OUT4"),n=FP(VB,"NAC");setSeg("8-W4","back",[[o.x,o.top],[o.x,gapAbove(7)],[4600,gapAbove(7)],[4600,n.cy],[n.x+n.hw,n.cy]],0,1,"top","right");})();
+(function(){const o=FP(VB,"OUT5"),d=FP(VB,"DDC");setSeg("8-W5","back",[[o.x,o.top],[o.x,gapAbove(7)],[50,gapAbove(7)],[50,d.cy],[d.x-d.hw,d.cy]],0,1,"top","left");})();
 
 /* ================= wire rendering from plug state ================= */
 function devOff(V,dev){return V.off[dev]||{dx:0,dy:0};}
-function anchorFor(V,P,kind){
-  const o=devOff(V,P.dev);
-  const tip=plugGeom(P,kind).inn*0.8;
-  if(kind==="top")return [P.x+o.dx,P.top+tip+o.dy];
-  if(kind==="bot")return [P.x+o.dx,P.bot-tip+o.dy];
-  if(kind==="left")return [P.x-P.hw+tip+o.dx,P.cy+o.dy];
-  if(kind==="right")return [P.x+P.hw-tip+o.dx,P.cy+o.dy];
+/* a plugged end terminates at its plug's centre; punch-down ends and
+   icon ends terminate at the port's centre, the contact itself */
+function plugCentre(V,P,kind){
+  const o=devOff(V,P.dev),gm=plugGeom(P,kind);
+  if(kind==="top")return [P.x+o.dx,P.top+(gm.inn-gm.out)/2+o.dy];
+  if(kind==="bot")return [P.x+o.dx,P.bot-(gm.inn-gm.out)/2+o.dy];
+  if(kind==="left")return [P.x-P.hw+(gm.inn-gm.out)/2+o.dx,P.cy+o.dy];
+  if(kind==="right")return [P.x+P.hw-(gm.inn-gm.out)/2+o.dx,P.cy+o.dy];
   return [P.x+o.dx,P.cy+o.dy];
 }
+function anchorFor(V,P,kind){return plugCentre(V,P,kind);}
 function endPoint(key,seg,endIdx,kind,fallback){
   const w=wireByKey[key],e=w.ends[endIdx],st=plug[key][endIdx];
   if(st.loose)return [st.loose.x,st.loose.y];
   const V=VIEWS[e.view],P=V.ports[st.port];
   if(!P)return fallback;
-  if(w.flow===9){const o=devOff(V,P.dev);return [P.x+o.dx,P.cy+o.dy];}
+  if(w.flow===9||P.icon){const o=devOff(V,P.dev);return [P.x+o.dx,P.cy+o.dy];}
   return anchorFor(V,P,kind);
 }
+function resolveMid(V,m){
+  let x=m.x||0,y=m.y||0;
+  if(m.xp){const P=V.ports[m.xp];if(P){const o=devOff(V,P.dev);x=P.x+o.dx+(m.dx||0);}}
+  if(m.yp){const P=V.ports[m.yp];if(P){const o=devOff(V,P.dev);y=P.cy+o.dy+(m.dy||0);}}
+  return [x,y];
+}
 function segPoints(key,seg){
-  let pts=seg.pts.map(p=>[p[0],p[1]]);
+  const V=VIEWS[seg.view];
+  let pts=seg.pts.map(p=>Array.isArray(p)?[p[0],p[1]]:resolveMid(V,p));
   let looseA=false,looseB=false;
   if(seg.aEnd!=null){pts[0]=endPoint(key,seg,seg.aEnd,seg.aKind,pts[0]);looseA=!endPlugged(key,seg.aEnd);}
   if(seg.bEnd!=null){pts[pts.length-1]=endPoint(key,seg,seg.bEnd,seg.bKind,pts[pts.length-1]);looseB=!endPlugged(key,seg.bEnd);}
@@ -651,8 +748,9 @@ function buildSegPaths(){
     w.segs.forEach(seg=>{
       const V=VIEWS[seg.view];
       const col=seg.view==="back"&&w.flow===9?(FC[seg.feed]||FC[9]):FC[w.flow];
-      const p=el("path",{class:"wire","data-wire":w.key,stroke:col,"marker-end":"url(#ar"+seg.view+w.flow+")"},V.gWire);
-      if(seg.dashed)p.setAttribute("stroke-dasharray","34 22");
+      const p=el("path",{class:"wire","data-wire":w.key,id:"wp-"+seg.view+"-"+w.key,"marker-end":"url(#ar"+seg.view+w.flow+")"},V.gWire);
+      p.style.setProperty("--wc",col);
+      if(seg.dashed)p.style.setProperty("--da","34 22");
       seg.el=p; (V.segs[w.key]=V.segs[w.key]||[]).push(seg);
       seg.hit=el("path",{class:"wirehit","data-wire":w.key,fill:"none",stroke:"rgba(0,0,0,0)","stroke-width":320,"pointer-events":"stroke"},V.gWire);
     });
@@ -664,7 +762,6 @@ function renderWire(key){
     const {pts,loose}=segPoints(key,seg);
     seg.el.setAttribute("d",smooth(pts));
     if(seg.hit)seg.hit.setAttribute("d",seg.el.getAttribute("d"));
-    if(typeof syncFlow==="function")syncFlow(key);
     if(loose==="a")seg.el.setAttribute("marker-end","none");
     else seg.el.setAttribute("marker-end","url(#ar"+seg.view+w.flow+")");
   });
@@ -698,56 +795,30 @@ function plateRect(viewName,dev){
   if(viewName==="front"){
     switch(dev){
       case "panelA":return {x:120,y:plateY(0),w:4440,h:300};
-      case "promax":return {x:120,y:plateY(2),w:4440,h:300};
-      case "panelB":return {x:120,y:plateY(3),w:4440,h:300};
-      case "fiber":return {x:120,y:plateY(4),w:2220,h:300};
-      case "flex":return {x:2340,y:plateY(4),w:2220,h:300};
+      case "promax":return {x:120,y:plateY(1),w:4440,h:300};
+      case "panelB":return {x:120,y:plateY(2),w:4440,h:300};
+      case "max16":return {x:120,y:plateY(3),w:4440,h:300};
+      case "hue":return {x:120,y:plateY(4),w:2220,h:300};
+      case "caseta":return {x:2340,y:plateY(4),w:2220,h:300};
+      case "fiber":return {x:2340,y:plateY(5),w:2220,h:300};
       case "unvr":return {x:197,y:plateY(6),w:4286,h:300};
-      case "dell":return {x:120,y:plateY(7),w:2220,h:300};
+      case "dell":return {x:120,y:plateY(5),w:2220,h:300};
       case "strip":return {x:120,y:plateY(8),w:4440,h:300};
     }
   }else{
     switch(dev){
-      case "can":return {x:120,y:60,w:4440,h:320};
+      case "can":return {x:120,y:460,w:4440,h:320};
       case "panelA":return {x:120,y:bplateY(0),w:4440,h:280};
-      case "promax":return {x:120,y:bplateY(2),w:4440,h:280};
-      case "panelB":return {x:120,y:bplateY(3),w:4440,h:280};
-      case "fiber":return {x:120,y:bplateY(4),w:2220,h:280};
-      case "flex":return {x:2340,y:bplateY(4),w:2220,h:280};
+      case "promax":return {x:120,y:bplateY(1),w:4440,h:280};
+      case "panelB":return {x:120,y:bplateY(2),w:4440,h:280};
+      case "max16":return {x:120,y:bplateY(3),w:4440,h:280};
+      case "fiber":return {x:2340,y:bplateY(5),w:2220,h:280};
       case "unvr":return {x:197,y:bplateY(6),w:4286,h:280};
-      case "dell":return {x:120,y:bplateY(7),w:2220,h:280};
+      case "dell":return {x:120,y:bplateY(5),w:2220,h:280};
       case "strip":return {x:120,y:bplateY(8),w:4440,h:280};
     }
   }
   return null;
-}
-/* the visible bridge over the plate: the wire itself is painted under the
-   device plates, so its last stretch, from the plug (or the punch-down
-   contact) out to the plate edge and a little past it, is drawn again in
-   this top layer, in the wire's own colour, on the wire's own axis */
-function drawStub(V,viewName,P,kind,o,w,endIdx){
-  const seg=w.segs.find(s=>s.view===viewName&&(s.aEnd===endIdx||s.bEnd===endIdx));
-  if(!seg)return;
-  const col=(viewName==="back"&&w.flow===9)?(FC[seg.feed]||FC[9]):FC[w.flow];
-  let sx,sy;
-  if(w.flow===9){
-    /* a punch-down contact sits at the block's centre: the stub starts there */
-    sx=P.x+o.dx;sy=P.cy+o.dy;
-  }else{
-    const gm=plugGeom(P,kind);
-    if(kind==="top"){sx=P.x+o.dx;sy=P.top-gm.out+o.dy;}
-    else if(kind==="bot"){sx=P.x+o.dx;sy=P.bot+gm.out+o.dy;}
-    else if(kind==="left"){sx=P.x-P.hw-gm.out+o.dx;sy=P.cy+o.dy;}
-    else{sx=P.x+P.hw+gm.out+o.dx;sy=P.cy+o.dy;}
-  }
-  const R=plateRect(viewName,P.dev),OV=26;
-  let ex=sx,ey=sy,edge;
-  if(kind==="top"){edge=(R?R.y+o.dy:P.top+o.dy)-OV;ey=Math.min(edge,sy-20);}
-  else if(kind==="bot"){edge=(R?R.y+R.h+o.dy:P.bot+o.dy)+OV;ey=Math.max(edge,sy+20);}
-  else if(kind==="left"){edge=(R?R.x+o.dx:P.x-P.hw+o.dx)-OV;ex=Math.min(edge,sx-20);}
-  else{edge=(R?R.x+R.w+o.dx:P.x+P.hw+o.dx)+OV;ex=Math.max(edge,sx+20);}
-  const sp=el("path",{d:"M "+sx+" "+sy+" L "+ex+" "+ey,class:"stubpath plugbody","data-wire":w.key,"data-stub":w.key+":"+endIdx,stroke:col},V.gPlug);
-  plugStateClasses(sp,w.key);
 }
 function renderPlugs(){
   ["front","back"].forEach(vn=>{
@@ -765,19 +836,17 @@ function renderPlugs(){
           plugStateClasses(g,w.key);
         }else{
           const P=V.ports[st.port];if(!P)return;
+          if(w.flow===9||P.icon)return;
           const kind=ENDKIND[w.key][i].kind,o=devOff(V,P.dev);
-          if(w.flow!==9){
-            const gm=plugGeom(P,kind);
-            const g=el("g",{class:"plugbody","data-wire":w.key,"data-plugbody":w.key+":"+i},V.gPlug);
-            let rx,ry,rw,rh;
-            if(kind==="top"){rx=P.x-gm.perp;ry=P.top-gm.out;rw=gm.perp*2;rh=gm.out+gm.inn;}
-            else if(kind==="bot"){rx=P.x-gm.perp;ry=P.bot-gm.inn;rw=gm.perp*2;rh=gm.inn+gm.out;}
-            else if(kind==="left"){rx=P.x-P.hw-gm.out;ry=P.cy-gm.perp;rw=gm.out+gm.inn;rh=gm.perp*2;}
-            else{rx=P.x+P.hw-gm.inn;ry=P.cy-gm.perp;rw=gm.inn+gm.out;rh=gm.perp*2;}
-            el("rect",{x:rx+o.dx,y:ry+o.dy,width:rw,height:rh,fill:FC[w.flow]},g);
-            plugStateClasses(g,w.key);
-          }
-          drawStub(V,vn,P,kind,o,w,i);
+          const gm=plugGeom(P,kind);
+          const g=el("g",{class:"plugbody","data-wire":w.key,"data-plugbody":w.key+":"+i},V.gPlug);
+          let rx,ry,rw,rh;
+          if(kind==="top"){rx=P.x-gm.perp;ry=P.top-gm.out;rw=gm.perp*2;rh=gm.out+gm.inn;}
+          else if(kind==="bot"){rx=P.x-gm.perp;ry=P.bot-gm.inn;rw=gm.perp*2;rh=gm.inn+gm.out;}
+          else if(kind==="left"){rx=P.x-P.hw-gm.out;ry=P.cy-gm.perp;rw=gm.out+gm.inn;rh=gm.perp*2;}
+          else{rx=P.x+P.hw-gm.inn;ry=P.cy-gm.perp;rw=gm.inn+gm.out;rh=gm.perp*2;}
+          el("rect",{x:rx+o.dx,y:ry+o.dy,width:rw,height:rh,fill:FC[w.flow]},g);
+          plugStateClasses(g,w.key);
         }
       });
     });
@@ -810,14 +879,20 @@ function clearGlow(){
   document.querySelectorAll(".plugbody").forEach(g=>g.classList.remove("glow","dim"));
   ["front","back"].forEach(vn=>{
     const V=VIEWS[vn];
-    V.gFlow.innerHTML="";
+    if(V.gFlow)V.gFlow.innerHTML="";
     Object.values(V.portEls).forEach(g=>g.classList.remove("glow"));
     Object.values(V.devEls).forEach(g=>g.classList.remove("glow"));
   });
   lastGlowKeys=[];lastGlowColor=null;
   if(typeof updateTabFlash==="function")updateTabFlash();
 }
-/* ================= animated flow along the selected path ================= */
+/* ================= the flow train, on the wire's own path =================
+   One path definition per segment: the train is a use element referencing
+   the segment's own path. The wire's stroke rides in --wc, so the use can
+   restyle its clone: --glow overridden to the brightened flow colour,
+   --da overridden to the train's dash pattern; the dash offset is driven
+   on the use element and the clone follows the path exactly, at every
+   corner, with no second geometry. */
 function brighten(hex,f){
   const n=parseInt(hex.slice(1),16),r=(n>>16)&255,g=(n>>8)&255,b=n&255;
   const m=v=>Math.round(v+(255-v)*f);
@@ -840,16 +915,18 @@ function buildFlow(wireKeys){
     if(!set.has(w.key))return;
     w.segs.forEach(seg=>{
       const V=VIEWS[seg.view];
-      const fp=el("path",{d:seg.el.getAttribute("d"),class:"flowpath"+(segDir(seg)<0?" rev":""),"data-wire":w.key,fill:"none",stroke:brighten(segColour(w,seg),0.38)},V.gFlow);
-      if(wireHidden(w.key))fp.classList.add("hiddenobj");
-      seg.flowEl=fp;
+      const u=el("use",{href:"#"+seg.el.id,class:"flowpath"+(segDir(seg)<0?" rev":""),"data-wire":w.key},V.gFlow);
+      u.style.setProperty("--glow",brighten(segColour(w,seg),0.38));
+      u.style.setProperty("--da","84 68");
+      if(wireHidden(w.key))u.classList.add("hiddenobj");
+      seg.flowEl=u;
     });
   });
+  startFlowAnim();
 }
-function syncFlow(key){
-  const w=wireByKey[key];if(!w)return;
-  w.segs.forEach(seg=>{if(seg.flowEl)seg.flowEl.setAttribute("d",seg.el.getAttribute("d"));});
-}
+function startFlowAnim(){/* the flow train is driven by the CSS animation
+   on .flowpath (wire-render-spec.md section 1); no DOM mutation, so an
+   unplug and replug cycle restores the record byte-identically */}
 function glowPortsFor(wireKeys){
   const out={front:new Set(),back:new Set()};
   wireKeys.forEach(k=>{
@@ -891,6 +968,7 @@ function describeEnd(key,i){
   const w=wireByKey[key],e=w.ends[i],st=plug[key][i];
   if(!st.port)return "UNPLUGGED";
   const P=VIEWS[e.view].ports[st.port];
+  if(P.icon)return P.item;
   if(w.flow===8)return DEVSHORT[P.dev]||P.dev.toUpperCase();
   return (DEVSHORT[P.dev]||P.dev.toUpperCase())+" "+(P.label||st.port);
 }
@@ -907,6 +985,8 @@ function composeChain(leadKey){
     let run=null;
     WIRES.forEach(r=>{if(r.flow===9&&plug[r.key][1].port===port)run=r;});
     const parts=[];
+    const ci2=circuitOfLead[leadKey];
+    if(ci2!=null&&CIRCUITS[ci2].item)parts.push(CIRCUITS[ci2].item);
     if(run)parts.push("CAN RUN "+run.key);
     parts.push("PANEL "+port);
     parts.push("LEAD "+leadKey);
@@ -943,6 +1023,10 @@ function selectPort(view,id){
     if(ci>=0)return;
     if(c.wires.some(k=>wireByKey[k].ends.some((e,i)=>e.view===view&&plug[k][i].port===id)))ci=ix;
   });
+  if(ci<0&&view==="back"){
+    const rk=WIRES.filter(w=>w.flow===9&&w.segs[0].cn===id).map(w=>w.key)[0];
+    if(rk&&rk in circuitOfWire)ci=circuitOfWire[rk];
+  }
   if(ci>=0){selectCircuit(ci);return;}
   const P=VIEWS[view].ports[id];if(!P)return;
   selection={type:"port",id:view+":"+id};
@@ -974,9 +1058,13 @@ function selectFlow(f){
   applyGlow(wires,[],wires[0]);
   showInspector("FLOW "+f,FLOWNAMES[f],"",[]);
 }
+function rackFacts(){
+  const runs=WIRES.filter(w=>w.flow===9).length;
+  return (VH/RH)+"U · "+WIRES.length+" WIRES · "+runs+" HOUSE RUNS";
+}
 function clearSelection(){
   selection=null;noteMsg="";clearGlow();inspActions.innerHTML="";
-  showInspector("RACK","9U · 51 WIRES · 20 HOUSE RUNS","",[]);
+  showInspector("RACK",rackFacts(),"",[]);
 }
 /* unplug and replug controls, on the selected wire */
 function selectedLeadKey(){
@@ -991,6 +1079,7 @@ function renderActions(){
   const w=wireByKey[key];
   w.ends.forEach((e,i)=>{
     const st=plug[key][i];
+    if(st.port){const PP=VIEWS[e.view].ports[st.port];if(PP&&PP.icon)return;}
     const b=document.createElement("button");b.className="ibtn";b.type="button";
     if(st.port){
       b.textContent="UNPLUG "+(VIEWS[e.view].ports[st.port].label||st.port);
@@ -1145,6 +1234,7 @@ document.getElementById("btn-arrange").addEventListener("click",e=>{
   e.currentTarget.classList.toggle("on",arrangeMode);
 });
 
+
 /* nearest port or wire to a tap, so a fingertip lands what it aims at:
    the tap point in drawing coordinates, a threshold of 26 screen pixels */
 function nearestTarget(V,e){
@@ -1175,7 +1265,6 @@ function nearestTarget(V,e){
   if(bestWire&&bestWd<=thresh)return {type:"wire",key:bestWire};
   return null;
 }
-
 ["front","back"].forEach(vn=>{
   const V=VIEWS[vn];
   V.svg.addEventListener("wheel",e=>{e.preventDefault();const p=svgPoint(V,e);zoomAt(V,p.x,p.y,e.deltaY<0?1.12:1/1.12);},{passive:false});
@@ -1206,6 +1295,13 @@ function nearestTarget(V,e){
       const devEl=e.target.closest("[data-dev]");
       if(portEl&&V.ports[portEl.dataset.port])dev=V.ports[portEl.dataset.port].dev;
       else if(devEl)dev=devEl.dataset.dev;
+      if(!dev){
+        const p0=viewPoint(V,e);
+        for(const id of Object.keys(devById)){
+          const R=plateRect(vn,id);if(!R)continue;
+          if(p0.x>=R.x&&p0.x<=R.x+R.w&&p0.y>=R.y&&p0.y<=R.y+R.h){dev=id;break;}
+        }
+      }
       if(dev&&devById[dev]){
         const p=viewPoint(V,e);const o=devOff(V,dev);
         drag={type:"arrange",dev,sx:p.x,sy:p.y,ox:o.dx,oy:o.dy,moved:false};
@@ -1289,13 +1385,15 @@ function applyDevOffset(V,dev){
   const o=devOff(V,dev);const t="translate("+o.dx+" "+o.dy+")";
   const g=V.devEls[dev];if(g)g.setAttribute("transform",t);
   Object.keys(V.ports).forEach(id=>{if(V.ports[id].dev===dev)V.portEls[id].setAttribute("transform",t);});
+  (V.labEls[dev]||[]).forEach(e=>e.setAttribute("transform",t));
 }
 function dropPlug(V,key,endIdx){
   const w=wireByKey[key],e=w.ends[endIdx],st=plug[key][endIdx];
   if(!st.loose)return;
   let best=null,bestD=1e12;
   Object.keys(V.ports).forEach(id=>{
-    const P=V.ports[id],o=devOff(V,P.dev);
+    const P=V.ports[id];if(P.icon)return;
+    const o=devOff(V,P.dev);
     const d=Math.hypot(P.x+o.dx-st.loose.x,P.cy+o.dy-st.loose.y);
     if(d<bestD){bestD=d;best=id;}
   });
@@ -1323,20 +1421,17 @@ const PNGCSS=[
  ".devlab{fill:#c9cfd6;font-family:'Roboto Mono',monospace;font-size:64px;font-weight:700;letter-spacing:4px}",
  ".baybox{fill:#0c0f13;stroke:#2a3138;stroke-width:3}",
  ".hit{display:none}",
- ".wire{fill:none;stroke-width:13;stroke-linecap:round}",
+ ".wire{fill:none;stroke:var(--wc);stroke-width:5;stroke-linecap:round;stroke-dasharray:var(--da,none)}",
  ".wire.dim{opacity:.28}",
- ".wire.glow{stroke:#e6edf3;stroke-width:19}",
+ ".wire.glow{stroke:#e6edf3;stroke-width:11}",
  ".port.glow .portbox,.port.glow .cagebox{stroke:#e6edf3;stroke-width:7}",
  ".port.open .portbox,.port.open .cagebox{stroke:#e6edf3;stroke-dasharray:16 12;stroke-width:6}",
  ".dev.glow .plate{stroke:#e6edf3;stroke-width:6}",
+ ".plugmark rect{fill:#05070a;stroke:#e6edf3;stroke-width:6}",
+ ".plugmark line{stroke:#e6edf3;stroke-width:6}",
  ".plugbody rect{stroke:rgba(0,0,0,.5);stroke-width:3}",
- ".plugbody.glow rect{stroke:#e6edf3;stroke-width:6}",
- ".plugbody.dim{opacity:.28}",
- ".stubpath{fill:none;stroke-width:13;stroke-linecap:round}",
- ".stubpath.glow{stroke:#e6edf3;stroke-width:19}",
- ".stubpath.dim{opacity:.28}",
- ".flowpath{display:none}",
- ".wirehit{display:none}",
+ ".icon .glyph{fill:none;stroke-width:11;stroke-linecap:round;stroke-linejoin:round}",
+ ".flowpath,.wirehit{display:none}",
  ".hiddenobj{display:none}"
 ].join("\n");
 document.getElementById("btn-save").addEventListener("click",()=>{
@@ -1377,6 +1472,7 @@ document.getElementById("btn-reset").addEventListener("click",()=>{
   noteMsg="";
   refreshHidden();renderAll();clearSelection();
 });
+clearSelection();
 renderAll();
 applyView(VF);applyView(VB);
 </script>
