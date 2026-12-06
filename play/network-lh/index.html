@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="MDS">
+<meta name="theme-color" content="#0a0c0e">
+<title>Lighthouse · Network</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="512x512" href="/assets/favicon.png">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="mask-icon" href="/assets/safari-pinned-tab.svg" color="#0a0c0e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ground:#0a0c0e;
+    --ink:#c9cfd6;
+    --bright:#e8ecf0;
+    --lampink:#c9d1d9;
+    --dim:#7d8590;
+    --faint:#737e88;
+    --line:#22272d;
+    --line-soft:#171b1f;
+    --grey:#484f58;
+    --glow:#e6edf3;
+    --mono:"Roboto Mono",ui-monospace,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{background:var(--ground)}
+  body{
+    background:var(--ground);color:var(--ink);font-family:var(--mono);
+    font-size:13px;line-height:1.5;height:100dvh;overflow:hidden;
+    display:grid;grid-template-rows:64px 1fr;-webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--dim);text-decoration:none}
+  a:hover{color:var(--bright)}
+  a:focus-visible,button:focus-visible,input:focus-visible{outline:1px solid var(--faint);outline-offset:2px}
+  button{font-family:var(--mono);background:none;border:none;color:inherit;cursor:pointer}
+
+  /* ---------- the mark: a clipped window of the lockup ---------- */
+  .markclip{overflow:hidden;flex:none}
+  .markclip img{width:251.31%;max-width:none;display:block;transform:translate(-32.92%,-15.22%)}
+  .mark-sm{height:32px;aspect-ratio:955/535}
+
+  /* ---------- lamps ---------- */
+  .lamp{width:11px;height:11px;border-radius:50%;flex:none;display:inline-block}
+  .lamp.y{background:var(--grey)}
+
+  /* ---------- the family bar, standing as the page header ---------- */
+  .bar{
+    height:64px;border-bottom:1px solid var(--line);background:var(--ground);
+    display:flex;align-items:center;gap:12px;padding:0 32px;flex-wrap:nowrap;min-width:0;
+  }
+  .bar-title{font-size:19px;font-weight:700;letter-spacing:.12em;color:var(--bright);white-space:nowrap}
+  .bar-lamps{display:flex;align-items:center;gap:14px;white-space:nowrap;margin-left:10px}
+  .bar-lamp{display:flex;align-items:center;gap:8px;color:var(--lampink);font-size:12.5px;letter-spacing:.1em}
+  .bar-lamp .lamp{width:14px;height:14px}
+  .bar-nav{margin-left:auto;display:flex;align-items:center;gap:20px;white-space:nowrap}
+  .bar-nav a{font-size:11px;letter-spacing:.1em;color:var(--dim);padding:6px 0}
+  .bar-nav a.cur{color:var(--bright);border-bottom:1px solid var(--bright)}
+
+  /* ---------- workspace shell ---------- */
+  .workspace{display:grid;grid-template-columns:300px 1fr;min-height:0}
+  .leftcol{
+    border-right:1px solid var(--line);min-height:0;
+    display:grid;grid-template-rows:auto 1fr auto;
+  }
+  .searchbox{padding:14px 16px 12px;border-bottom:1px solid var(--line-soft)}
+  .lab{font-size:10.5px;font-weight:700;letter-spacing:.16em;color:var(--dim)}
+  .searchbox input{
+    width:100%;margin-top:8px;height:45px;background:var(--ground);
+    border:1px solid var(--line);color:var(--bright);font-family:var(--mono);
+    font-size:13px;padding:0 12px;border-radius:0;
+  }
+  .searchbox input::placeholder{color:var(--faint)}
+  .menu{overflow-y:auto;min-height:0;overscroll-behavior:contain;padding:6px 0 14px}
+  .mhead{
+    font-size:12px;font-weight:700;letter-spacing:.16em;color:var(--bright);
+    padding:14px 16px 6px;
+  }
+  .mrow{
+    display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+    padding:0 16px;min-height:44px;border-bottom:1px solid var(--line-soft);
+    color:var(--ink);font-size:13px;
+  }
+  .mrow:hover{border-bottom-color:var(--line)}
+  .mrow .nm{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mrow .hs{font-size:10.5px;letter-spacing:.1em;color:var(--dim);flex:none;padding:10px 0 10px 10px}
+  .mrow .hs:hover{color:var(--bright)}
+  .mrow.off .nm{color:var(--faint)}
+  .inspector{border-top:1px solid var(--line);padding:12px 16px 14px;min-height:148px}
+  .insp-name{font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--bright)}
+  .insp-state{font-size:11.5px;color:var(--dim);margin-top:3px;letter-spacing:.08em}
+  .insp-facts{font-size:11.5px;color:var(--dim);margin-top:3px}
+  .insp-path-head{font-size:10.5px;font-weight:700;letter-spacing:.16em;color:var(--dim);margin-top:10px}
+  .insp-chain{font-size:11.5px;color:var(--ink);margin-top:3px;overflow-wrap:break-word}
+
+  /* ---------- drawing zone ---------- */
+  .drawzone{display:grid;grid-template-rows:45px 1fr;min-width:0;min-height:0}
+  .drawhead{
+    display:flex;align-items:center;gap:18px;padding:0 16px;
+    border-bottom:1px solid var(--line-soft);white-space:nowrap;overflow:hidden;
+  }
+  .viewswitch{display:flex;align-items:stretch;height:45px}
+  .viewswitch button{
+    font-size:11px;letter-spacing:.1em;color:var(--dim);padding:0 14px;min-height:44px;
+  }
+  .viewswitch button.on{background:var(--line-soft);color:var(--bright)}
+  .drawctl{font-size:11px;letter-spacing:.1em;color:var(--dim);padding:6px 0;min-height:44px;display:inline-flex;align-items:center}
+  .drawctl:hover{color:var(--bright)}
+  .drawctl.right{margin-left:auto}
+  .canvas{padding:16px;min-height:0;display:flex}
+  .canvas svg{width:100%;height:100%;display:block;touch-action:none}
+
+  /* ---------- the drawing ---------- */
+  .plate{fill:#101317;stroke:#22272d;stroke-width:3}
+  .brushfill{fill:#171b1f;stroke:#22272d;stroke-width:3}
+  .brushline{stroke:#22272d;stroke-width:3}
+  .portbox{fill:#05070a;stroke:#3a424c;stroke-width:3}
+  .cagebox{fill:#05070a;stroke:#3a424c;stroke-width:3}
+  .portlab{fill:#7d8590;font-family:var(--mono);font-size:52px;text-anchor:middle}
+  .devlab{fill:#c9cfd6;font-family:var(--mono);font-size:64px;font-weight:700;letter-spacing:4px}
+  .baybox{fill:#0c0f13;stroke:#2a3138;stroke-width:3}
+  .hit{fill:transparent;cursor:pointer}
+  .wire{fill:none;stroke-width:13;stroke-linecap:round;cursor:pointer}
+  .wire.dim{opacity:.28}
+  .wire.glow{stroke:var(--glow);stroke-width:19;filter:drop-shadow(0 0 14px rgba(230,237,243,.85))}
+  .port.glow .portbox,.port.glow .cagebox{stroke:var(--glow);stroke-width:7;filter:drop-shadow(0 0 12px rgba(230,237,243,.9))}
+  .dev.glow .plate{stroke:var(--glow);stroke-width:6}
+  .hiddenobj{display:none}
+
+  /* ---------- portrait restack: grid areas alone ---------- */
+  @media (max-width:900px){
+    .workspace{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+    .drawzone{order:-1;grid-template-rows:45px auto}
+    .canvas{display:block;height:auto}
+    .canvas svg{width:100%;height:auto;aspect-ratio:4680/3760}
+    .leftcol{border-right:none;border-top:1px solid var(--line);min-height:0}
+    .bar{padding:0 16px}
+  }
+  @media (max-width:639px){
+    .bar-lamp .sb-lab{display:none}
+    .bar-nav{display:none}
+    body{font-size:12px}
+    .drawzone{grid-template-rows:auto auto}
+    .drawhead{flex-wrap:wrap;height:auto;padding:0 8px;gap:6px 12px;row-gap:0}
+    .viewswitch{height:auto}
+    .viewswitch button,.drawctl{min-height:44px}
+  }
+  @media print{
+    body{height:auto;overflow:visible;display:block}
+    .leftcol{display:none}
+    .workspace{display:block}
+  }
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="markclip mark-sm"><img src="/assets/the-isle-vertical-silver-colourtree.png" alt=""></div>
+  <div class="bar-title">LIGHTHOUSE · NETWORK</div>
+  <div class="bar-lamps">
+    <span class="bar-lamp"><span class="lamp y"></span><span class="sb-lab">RECORD</span></span>
+    <span class="bar-lamp"><span class="lamp y"></span><span class="sb-lab">FAMILY</span></span>
+  </div>
+  <nav class="bar-nav">
+    <a href="/play/lighthouse/">HOME</a>
+    <a href="#">SYSTEMS STATUS</a>
+    <a href="#" class="cur">NETWORK</a>
+  </nav>
+</header>
+
+<div class="workspace">
+  <div class="leftcol">
+    <div class="searchbox">
+      <div class="lab">SEARCH</div>
+      <input id="search" type="text" placeholder="" autocomplete="off">
+    </div>
+    <nav class="menu" id="menu"></nav>
+    <div class="inspector" id="inspector">
+      <div class="insp-name" id="insp-name">RACK</div>
+      <div class="insp-facts" id="insp-facts">9U · 51 WIRES · 20 HOUSE RUNS</div>
+      <div class="insp-state" id="insp-state"></div>
+      <div class="insp-path-head" id="insp-path-head" style="display:none">FULL PATH</div>
+      <div class="insp-chain" id="insp-chain"></div>
+    </div>
+  </div>
+
+  <div class="drawzone">
+    <div class="drawhead">
+      <div class="viewswitch">
+        <button id="btn-front" class="on">FRONT</button>
+        <button id="btn-back">BACK</button>
+      </div>
+      <button class="drawctl" id="btn-zin">ZOOM IN</button>
+      <button class="drawctl" id="btn-zout">ZOOM OUT</button>
+      <button class="drawctl" id="btn-fit">FIT</button>
+      <button class="drawctl right" id="btn-reset">RESET</button>
+    </div>
+    <div class="canvas">
+      <svg id="draw" viewBox="0 0 4680 3760" preserveAspectRatio="xMidYMid meet" aria-label="Network rack, front view"></svg>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ================= data, from specs/descriptions.md and device-specs.md ================= */
+const FC={1:"#7c3aed",2:"#2563eb",3:"#0d9488",4:"#db2777",5:"#ea580c",6:"#0891b2",7:"#16a34a",8:"#374151",9:"#6b7280"};
+const PMF=[0.155,0.196,0.238,0.279,0.320,0.362,0.403,0.444,0.496,0.537,0.579,0.620,0.661,0.703,0.744,0.785];
+const PMS=[0.842,0.896];
+
+const WIRES=[];   // {key, flow, kind, from, to}
+function W(key,flow,kind,from,to){WIRES.push({key,flow,kind,from,to});}
+for(let i=0;i<5;i++){const p=11+i;W("9-A"+p,9,"HOUSE RUN","CAN","A"+p);}
+W("9-A4",9,"HOUSE RUN","CAN","A4"); W("9-A5",9,"HOUSE RUN","CAN","A5");
+for(let i=0;i<8;i++){const b=5+i;W("9-B"+b,9,"HOUSE RUN","CAN","B"+b);}
+for(let i=0;i<5;i++){const b=14+i;W("9-B"+b,9,"HOUSE RUN","CAN","B"+b);}
+for(let i=0;i<8;i++){W("1-0"+(3+i),1,"PATCH LEAD","B"+(5+i),"P"+(3+i));}
+W("2-A04",2,"PATCH LEAD","A4","P1"); W("2-A05",2,"PATCH LEAD","A5","P2");
+for(let i=0;i<5;i++){W("2-A"+(11+i),2,"PATCH LEAD","A"+(11+i),"P"+(11+i));}
+for(let i=0;i<5;i++){W("2-B"+(14+i),2,"PATCH LEAD","B"+(14+i),"X"+(1+i));}
+W("3-01",3,"DAC","X9","F7");
+W("4-01",4,"PATCH LEAD","D1","P16");
+W("5-01",5,"FEED","ROOM ENTRY","F5");
+W("6-01",6,"DAC","F6","S1");
+W("7-01",7,"DAC","S2","N3");
+W("8-W0",8,"POWER LEAD","POWER STRIP","WALL");
+W("8-W1",8,"POWER LEAD","POWER STRIP","FIBER");
+W("8-W2",8,"POWER LEAD","POWER STRIP","FLEX");
+W("8-W3",8,"POWER LEAD","POWER STRIP","PRO MAX");
+W("8-W4",8,"POWER LEAD","POWER STRIP","UNVR");
+W("8-W5",8,"POWER LEAD","POWER STRIP","DELL");
+const wireByKey={}; WIRES.forEach(w=>wireByKey[w.key]=w);
+
+const CIRCUITS=[]; // {name, wires, ports, chain}
+function C(name,wires,ports,chain){CIRCUITS.push({name,wires,ports,chain});}
+for(let i=0;i<8;i++){const b=5+i,p=3+i,k="1-0"+p;
+  C("CAMERA, PANEL B"+b,["9-B"+b,k,"7-01"],["B"+b,"P"+p,"S2"],
+    "CAN RUN 9-B"+b+", PANEL B"+b+", LEAD "+k+", PRO MAX P"+p+", DAC S2 TO N3, UNVR");}
+C("DOORBELL",["9-A4","2-A04","7-01"],["A4","P1","S2"],"CAN RUN 9-A4, PANEL A4, LEAD 2-A04, PRO MAX P1, DAC S2 TO N3, UNVR");
+C("CHIME",["9-A5","2-A05","7-01"],["A5","P2","S2"],"CAN RUN 9-A5, PANEL A5, LEAD 2-A05, PRO MAX P2, DAC S2 TO N3, UNVR");
+for(let i=0;i<5;i++){const a=11+i;
+  C("WIRED DROP, PANEL A"+a,["9-A"+a,"2-A"+a],["A"+a,"P"+a],
+    "CAN RUN 9-A"+a+", PANEL A"+a+", LEAD 2-A"+a+", PRO MAX P"+a);}
+for(let i=0;i<5;i++){const b=14+i,x=1+i;
+  C("ACCESS POINT, PANEL B"+b,["9-B"+b,"2-B"+b,"3-01"],["B"+b,"X"+x,"X9"],
+    "CAN RUN 9-B"+b+", PANEL B"+b+", LEAD 2-B"+b+", FLEX X"+x+", DAC X9 TO F7, FIBER");}
+C("DELL, PRO MAX P16",["4-01"],["P16"],"DELL D1, LEAD 4-01, PRO MAX P16");
+C("FLEX UPLINK",["3-01"],["X9"],"FLEX X9, DAC 3-01, FIBER F7");
+C("FIBER, PRO MAX S1",["6-01"],["S1"],"FIBER F6, DAC 6-01, PRO MAX S1");
+C("PRO MAX, UNVR N3",["7-01"],["S2"],"PRO MAX S2, DAC 7-01, UNVR N3");
+C("WAN, FIBER F5",["5-01"],[],"ROOM ENTRY, FEED 5-01, FIBER F5");
+C("POWER, WALL",["8-W0"],[],"WALL, LEAD 8-W0, POWER STRIP");
+C("POWER, FIBER",["8-W1"],[],"POWER STRIP, LEAD 8-W1, FIBER");
+C("POWER, FLEX",["8-W2"],[],"POWER STRIP, LEAD 8-W2, FLEX");
+C("POWER, PRO MAX",["8-W3"],[],"POWER STRIP, LEAD 8-W3, PRO MAX");
+C("POWER, UNVR",["8-W4"],[],"POWER STRIP, LEAD 8-W4, UNVR");
+C("POWER, DELL",["8-W5"],[],"POWER STRIP, LEAD 8-W5, DELL");
+const circuitOfWire={}; CIRCUITS.forEach((c,ci)=>c.wires.forEach(k=>{if(!(k in circuitOfWire))circuitOfWire[k]=ci;}));
+
+const DEVICES=[
+ {id:"panelA",name:"PATCH PANEL A",facts:"24 PORTS · 7 USED · 17 SPARE"},
+ {id:"brush1",name:"BRUSH PANEL",facts:"1U"},
+ {id:"promax",name:"PRO MAX 16 POE",facts:"325.1 X 160 X 43.7 MM · 113W OF 180W POE"},
+ {id:"panelB",name:"PATCH PANEL B",facts:"24 PORTS · 13 USED · 11 SPARE"},
+ {id:"fiber",name:"CLOUD GATEWAY FIBER",facts:"212.8 X 127.6 X 30 MM"},
+ {id:"flex",name:"FLEX 2.5G POE",facts:"212.9 X 99.4 X 33.5 MM · 110W OF 196W POE"},
+ {id:"brush2",name:"BRUSH PANEL 2",facts:"1U"},
+ {id:"unvr",name:"UNVR",facts:"442 X 325 X 44 MM · 1 X WD PURPLE 8 TB"},
+ {id:"dell",name:"DELL OPTIPLEX MICRO 7020",facts:"182 X 178 X 36 MM"},
+ {id:"strip",name:"POWER STRIP",facts:"1U · 5 OUTLETS"},
+ {id:"can",name:"CAN",facts:"42 IN STRUCTURED WIRING PANEL"}
+];
+const devById={}; DEVICES.forEach(d=>devById[d.id]=d);
+const DEVWIRES={
+ panelA:WIRES.filter(w=>/^2-A|^9-A/.test(w.key)).map(w=>w.key),
+ brush1:["2-A04","2-A05","2-A11","2-A12","2-A13","2-A14","2-A15","4-01","6-01","7-01"],
+ promax:WIRES.filter(w=>/^[12]-|^[467]-01$/.test(w.key)).map(w=>w.key),
+ panelB:WIRES.filter(w=>/^1-|^2-B|^9-B/.test(w.key)).map(w=>w.key),
+ fiber:["3-01","5-01","6-01"],
+ flex:WIRES.filter(w=>/^2-B|^3-01$/.test(w.key)).map(w=>w.key),
+ brush2:["3-01","8-W2"],
+ unvr:["7-01"],
+ dell:["4-01"],
+ strip:WIRES.filter(w=>/^8-/.test(w.key)).map(w=>w.key),
+ can:WIRES.filter(w=>/^9-/.test(w.key)).map(w=>w.key)
+};
+const SYSTEMS=[
+ {name:"CAMERAS",circuits:[0,1,2,3,4,5,6,7]},
+ {name:"DOORBELL AND CHIME",circuits:[8,9]},
+ {name:"ACCESS POINTS",circuits:[15,16,17,18,19]},
+ {name:"WIRED DROPS",circuits:[10,11,12,13,14]},
+ {name:"NETWORK CORE",wires:["3-01","4-01","5-01","6-01","7-01"]},
+ {name:"POWER",wires:WIRES.filter(w=>w.flow===8).map(w=>w.key)}
+];
+const FLOWNAMES={1:"PATCH LEADS",2:"PATCH LEADS",3:"DAC",4:"PATCH LEAD",5:"FEED",6:"DAC",7:"DAC",8:"POWER LEADS",9:"HOUSE RUNS"};
+
+/* ================= geometry ================= */
+const VW=4680,VH=3760,RH=VH/9;
+const rowY=i=>i*RH;
+const PLATE={x:120,w:4440,h:300};
+const plateY=i=>rowY(i)+(RH-PLATE.h)/2;
+function panelX(i){return 300+i*((4380-300)/23);}
+const PMX=300,PMW=3152;
+function pmX(j){return PMX+PMF[j]*PMW;}
+function pmSX(j){return PMX+PMS[j]*PMW;}
+const FXX=2400,FXW=2065;
+function fxX(k){return FXX+150+k*((FXW-300)/10);} // k=0..7 X1..X8, 8 combo RJ45, 9 SFP X9, 10 DC
+
+const PORTS={}; // id -> {x, top, bot, dev}
+function regPort(id,x,cy,dev,cage){
+  PORTS[id]={x:x,top:cy-84,bot:cy+84,dev:dev,cage:!!cage};
+}
+for(let i=0;i<24;i++){regPort("A"+(i+1),panelX(i),plateY(0)+150,"panelA");}
+for(let j=0;j<16;j++){regPort("P"+(j+1),pmX(j),plateY(2)+150,"promax");}
+regPort("S1",pmSX(0),plateY(2)+150,"promax",true);
+regPort("S2",pmSX(1),plateY(2)+150,"promax",true);
+for(let i=0;i<24;i++){regPort("B"+(i+1),panelX(i),plateY(3)+150,"panelB");}
+for(let k=0;k<8;k++){regPort("X"+(k+1),fxX(k),plateY(4)+150,"flex");}
+regPort("X9",fxX(9),plateY(4)+150,"flex",true);
+
+/* ================= svg building ================= */
+const NS="http://www.w3.org/2000/svg";
+const svg=document.getElementById("draw");
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function txt(parent,x,y,str,cls,size){const t=el("text",{x:x,y:y,class:cls||"portlab"},parent);if(size)t.setAttribute("font-size",size);t.textContent=str;return t;}
+
+const defs=el("defs",{},svg);
+for(let f=1;f<=9;f++){
+  const m=el("marker",{id:"ar"+f,viewBox:"0 0 10 10",refX:"8",refY:"5",markerWidth:"3.2",markerHeight:"3.2",orient:"auto-start-reverse"},defs);
+  el("path",{d:"M 0 0 L 10 5 L 0 10 z",fill:FC[f]},m);
+}
+el("rect",{id:"viewframe",x:0,y:0,width:VW,height:VH,fill:"#0a0c0e"},svg);
+const vp=el("g",{id:"viewport"},svg);
+const gDev=el("g",{id:"g-dev"},vp), gWire=el("g",{id:"g-wire"},vp), gPort=el("g",{id:"g-port"},vp), gHit=el("g",{id:"g-hit"},vp);
+
+function plate(parent,x,y,w,h,dev,cls){const r=el("rect",{x:x,y:y,width:w,height:h,class:cls||"plate"},parent);if(dev)r.dataset.dev=dev;return r;}
+function devGroup(id){const g=el("g",{class:"dev","data-dev":id},gDev);return g;}
+function rowLabel(g,row,str){txt(g,120,rowY(row)+52,str,"devlab");}
+
+/* panels */
+function drawPanel(row,dev,prefix){
+  const g=devGroup(dev);const y=plateY(row);
+  plate(g,PLATE.x,y,PLATE.w,PLATE.h,dev);
+  for(let i=0;i<24;i++){
+    const cx=panelX(i),pg=el("g",{class:"port","data-port":prefix+(i+1)},gPort);
+    el("rect",{x:cx-52,y:y+66,width:104,height:168,class:"portbox"},pg);
+    txt(pg,cx,y+168,prefix+(i+1));
+  }
+  return g;
+}
+rowLabel(drawPanel(0,"panelA","A"),0,"PATCH PANEL A");
+/* brush panels */
+function drawBrush(row,dev,name){
+  const g=devGroup(dev);const y=rowY(row)+(RH-210)/2;
+  plate(g,PLATE.x,y,PLATE.w,210,dev,"brushfill");
+  for(let x=PLATE.x+24;x<PLATE.x+PLATE.w-10;x+=26)el("line",{x1:x,y1:y+14,x2:x,y2:y+196,class:"brushline"},g);
+  rowLabel(g,row,name);return g;
+}
+drawBrush(1,"brush1","BRUSH PANEL");
+/* Pro Max */
+(function(){
+  const g=devGroup("promax");const y=plateY(2);
+  plate(g,PLATE.x,y,PLATE.w,PLATE.h,"promax");
+  el("rect",{x:PMX+30,y:y+80,width:210,height:140,class:"baybox"},g); // LCM
+  for(let j=0;j<16;j++){
+    const cx=pmX(j),pg=el("g",{class:"port","data-port":"P"+(j+1)},gPort);
+    el("rect",{x:cx-54,y:y+66,width:108,height:168,class:"portbox"},pg);
+    txt(pg,cx,y+168,"P"+(j+1));
+  }
+  ["S1","S2"].forEach((s,i)=>{const cx=pmSX(i),pg=el("g",{class:"port","data-port":s},gPort);
+    el("rect",{x:cx-75,y:y+66,width:150,height:168,class:"cagebox"},pg);
+    txt(pg,cx,y+168,s);});
+  rowLabel(g,2,"PRO MAX 16 POE");
+})();
+rowLabel(drawPanel(3,"panelB","B"),3,"PATCH PANEL B");
+/* Fiber and Flex row */
+(function(){
+  const y=plateY(4);
+  const gf=devGroup("fiber");
+  plate(gf,120,y,2220,PLATE.h,"fiber");
+  el("rect",{x:200+(2064-720)/2,y:y+85,width:720,height:130,class:"baybox"},gf); // display, ports back
+  rowLabel(gf,4,"CLOUD GATEWAY FIBER");
+  const gx=devGroup("flex");
+  plate(gx,2340,y,2220,PLATE.h,"flex");
+  for(let k=0;k<8;k++){
+    const cx=fxX(k),pg=el("g",{class:"port","data-port":"X"+(k+1)},gPort);
+    el("rect",{x:cx-52,y:y+66,width:104,height:168,class:"portbox"},pg);
+    txt(pg,cx,y+168,"X"+(k+1));
+  }
+  el("rect",{x:fxX(8)-52,y:y+66,width:104,height:168,class:"portbox"},gx); // combo RJ45 half, unused
+  const c9=fxX(9),pg9=el("g",{class:"port","data-port":"X9"},gPort);
+  el("rect",{x:c9-75,y:y+66,width:150,height:168,class:"cagebox"},pg9);
+  txt(pg9,c9,y+168,"X9");
+  txt(gx,2340,rowY(4)+52,"FLEX 2.5G POE","devlab");
+})();
+drawBrush(5,"brush2","BRUSH PANEL 2");
+/* UNVR */
+(function(){
+  const g=devGroup("unvr");const y=plateY(6);const w=4286,x=(VW-w)/2;
+  plate(g,x,y,w,PLATE.h,"unvr");
+  for(let i=0;i<4;i++)el("rect",{x:x+120+i*1030,y:y+55,width:950,height:190,class:"baybox"},g);
+  rowLabel(g,6,"UNVR");
+})();
+/* Dell and blank half */
+(function(){
+  const y=plateY(7);
+  const g=devGroup("dell");
+  plate(g,120,y,2220,PLATE.h,"dell");
+  el("rect",{x:200,y:y+50,width:1765,height:200,class:"baybox"},g);
+  el("circle",{cx:200+1765-120,cy:y+150,r:34,class:"portbox"},g); // power button, front edge
+  rowLabel(g,7,"DELL OPTIPLEX MICRO 7020");
+  const gb=devGroup("blank");
+  plate(gb,2340,y,2220,PLATE.h,"blank");
+})();
+/* Power strip */
+(function(){
+  const g=devGroup("strip");const y=plateY(8);
+  plate(g,PLATE.x,y,PLATE.w,PLATE.h,"strip");
+  el("rect",{x:200,y:y+95,width:150,height:110,class:"portbox"},g);
+  el("circle",{cx:440,cy:y+150,r:26,fill:"#3fb950"},g);
+  rowLabel(g,8,"POWER STRIP");
+})();
+
+/* ================= wires, front view ================= */
+function smooth(pts,r){
+  r=r||45;let d="M "+pts[0][0]+" "+pts[0][1];
+  for(let i=1;i<pts.length-1;i++){
+    const p=pts[i],a=pts[i-1],b=pts[i+1];
+    const d1=Math.hypot(p[0]-a[0],p[1]-a[1]),d2=Math.hypot(b[0]-p[0],b[1]-p[1]);
+    const rr=Math.min(r,d1/2,d2/2);
+    const a1=[p[0]+(a[0]-p[0])/d1*rr,p[1]+(a[1]-p[1])/d1*rr];
+    const b1=[p[0]+(b[0]-p[0])/d2*rr,p[1]+(b[1]-p[1])/d2*rr];
+    d+=" L "+a1[0].toFixed(1)+" "+a1[1].toFixed(1)+" Q "+p[0]+" "+p[1]+" "+b1[0].toFixed(1)+" "+b1[1].toFixed(1);
+  }
+  d+=" L "+pts[pts.length-1][0]+" "+pts[pts.length-1][1];return d;
+}
+const FRONTSEG={}; // wire key -> path element
+function drawWire(key,pts,flow,dashed){
+  const p=el("path",{d:smooth(pts),class:"wire","data-wire":key,stroke:FC[flow],"marker-end":"url(#ar"+flow+")"},gWire);
+  if(dashed)p.setAttribute("stroke-dasharray","34 22");
+  FRONTSEG[key]=p;return p;
+}
+const brush1Y=rowY(1)+RH/2, brush2Y=rowY(5)+RH/2;
+/* flow 1: panel B up to Pro Max */
+for(let i=0;i<8;i++){
+  const b=PORTS["B"+(5+i)],p=PORTS["P"+(3+i)],midY=rowY(3)-56;
+  drawWire("1-0"+(3+i),[[b.x,b.top],[b.x,midY],[p.x,midY],[p.x,p.bot]],1);
+}
+/* flow 2, panel A family: down through brush 1 into Pro Max tops */
+[["2-A04","A4","P1"],["2-A05","A5","P2"]].concat([0,1,2,3,4].map(i=>["2-A"+(11+i),"A"+(11+i),"P"+(11+i)])).forEach(([k,a,pn])=>{
+  const A=PORTS[a],P=PORTS[pn];
+  drawWire(k,[[A.x,A.bot],[A.x,brush1Y],[P.x,brush1Y],[P.x,P.top]],2,k==="2-A05");
+});
+/* flow 2, panel B family: down into the Flex, one jog on its own lane */
+for(let i=0;i<5;i++){
+  const b=PORTS["B"+(14+i)],x=PORTS["X"+(1+i)],laneY=rowY(4)-118+i*24;
+  drawWire("2-B"+(14+i),[[b.x,b.bot],[b.x,laneY],[x.x,laneY],[x.x,x.top]],2);
+}
+/* flow 3 front segment: X9 down through brush panel 2 */
+(function(){const x=PORTS.X9;drawWire("3-01",[[x.x,x.bot],[x.x,brush2Y]],3);})();
+/* flow 4 front segment: brush 1 down into P16 */
+(function(){const p=PORTS.P16;drawWire("4-01",[[p.x,brush1Y],[p.x,p.top]],4);})();
+/* flow 6 front segment: brush 1 down into S1 */
+(function(){const s=PORTS.S1;drawWire("6-01",[[s.x,brush1Y],[s.x,s.top]],6);})();
+/* flow 7 front segment: S2 up into brush 1 */
+(function(){const s=PORTS.S2;drawWire("7-01",[[s.x,s.top],[s.x,brush1Y]],7);})();
+
+/* port hit areas */
+Object.keys(PORTS).forEach(id=>{
+  const P=PORTS[id];
+  const h=el("rect",{x:P.x-95,y:P.top-30,width:190,height:228,class:"hit","data-port":id},gHit);
+});
+
+/* ================= selection, glow, inspector ================= */
+const inspName=document.getElementById("insp-name"),inspFacts=document.getElementById("insp-facts"),
+      inspState=document.getElementById("insp-state"),inspHead=document.getElementById("insp-path-head"),
+      inspChain=document.getElementById("insp-chain");
+let selection=null;
+function clearGlow(){
+  Object.values(FRONTSEG).forEach(p=>p.classList.remove("glow","dim"));
+  svg.querySelectorAll(".port.glow").forEach(e=>e.classList.remove("glow"));
+  svg.querySelectorAll(".dev.glow").forEach(e=>e.classList.remove("glow"));
+}
+function applyGlow(wireKeys,portIds,devIds){
+  clearGlow();
+  const set=new Set(wireKeys);
+  Object.keys(FRONTSEG).forEach(k=>{
+    if(set.has(k))FRONTSEG[k].classList.add("glow");else FRONTSEG[k].classList.add("dim");
+  });
+  portIds.forEach(id=>{const g=svg.querySelector('.port[data-port="'+id+'"]');if(g)g.classList.add("glow");});
+  (devIds||[]).forEach(id=>{const g=svg.querySelector('.dev[data-dev="'+id+'"]');if(g)g.classList.add("glow");});
+}
+function showInspector(name,facts,state,chains){
+  inspName.textContent=name;inspFacts.textContent=facts||"";inspState.textContent=state||"";
+  if(chains&&chains.length){inspHead.style.display="";inspChain.innerHTML="";
+    chains.forEach(c=>{const d=document.createElement("div");d.textContent=c;inspChain.appendChild(d);});}
+  else{inspHead.style.display="none";inspChain.innerHTML="";}
+}
+function devsOfPorts(portIds){const s=new Set();portIds.forEach(id=>{if(PORTS[id])s.add(PORTS[id].dev);});return [...s];}
+function selectCircuit(ci){
+  const c=CIRCUITS[ci];selection={type:"circuit",id:ci};
+  applyGlow(c.wires,c.ports,devsOfPorts(c.ports));
+  showInspector(c.name,"","PLUGGED",[c.chain]);
+}
+function selectWire(key){
+  const w=wireByKey[key];if(!w)return;
+  if(key in circuitOfWire){selectCircuit(circuitOfWire[key]);return;}
+  selection={type:"wire",id:key};
+  applyGlow([key],[],[]);
+  showInspector("WIRE "+key,w.kind+" · "+w.from+" TO "+w.to,"PLUGGED",[]);
+}
+function selectPort(id){
+  const ci=CIRCUITS.findIndex(c=>c.ports.includes(id));
+  if(ci>=0){selectCircuit(ci);return;}
+  selection={type:"port",id:id};
+  applyGlow([],[id],devsOfPorts([id]));
+  showInspector("PORT "+id,"","PLUGGED",[]);
+}
+function selectDevice(id){
+  const d=devById[id];if(!d)return;selection={type:"device",id:id};
+  const wires=DEVWIRES[id]||[];
+  const chains=[];const seen=new Set();
+  CIRCUITS.forEach(c=>{if(c.wires.some(k=>wires.includes(k))&&!seen.has(c.chain)){seen.add(c.chain);chains.push(c.chain);}});
+  applyGlow(wires,[],[id]);
+  showInspector(d.name,d.facts,"",chains);
+}
+function selectSystem(si){
+  const s=SYSTEMS[si];selection={type:"system",id:si};
+  let wires=[],chains=[];
+  if(s.circuits){s.circuits.forEach(ci=>{wires=wires.concat(CIRCUITS[ci].wires);chains.push(CIRCUITS[ci].chain);});}
+  else{wires=s.wires;}
+  applyGlow(wires,[],[]);
+  showInspector(s.name,"","",chains);
+}
+function selectFlow(f){
+  selection={type:"flow",id:f};
+  const wires=WIRES.filter(w=>w.flow===f).map(w=>w.key);
+  applyGlow(wires,[],[]);
+  showInspector("FLOW "+f,FLOWNAMES[f],"",[]);
+}
+function clearSelection(){
+  selection=null;clearGlow();
+  showInspector("RACK","9U · 51 WIRES · 20 HOUSE RUNS","",[]);
+}
+gWire.addEventListener("click",e=>{const p=e.target.closest("[data-wire]");if(p)selectWire(p.dataset.wire);});
+gPort.addEventListener("click",e=>{const p=e.target.closest("[data-port]");if(p)selectPort(p.dataset.port);});
+gHit.addEventListener("click",e=>{const p=e.target.closest("[data-port]");if(p)selectPort(p.dataset.port);});
+gDev.addEventListener("click",e=>{const p=e.target.closest("[data-dev]");if(p&&devById[p.dataset.dev])selectDevice(p.dataset.dev);});
+
+/* ================= menu: systems, devices, flows, wires ================= */
+const menu=document.getElementById("menu");
+const hidden={wire:new Set(),dev:new Set(),flow:new Set(),sys:new Set()};
+function wireHidden(k){
+  const w=wireByKey[k];
+  if(hidden.wire.has(k)||hidden.flow.has(w.flow))return true;
+  for(const id in DEVWIRES)if(hidden.dev.has(id)&&DEVWIRES[id].includes(k))return true;
+  for(let si=0;si<SYSTEMS.length;si++){
+    if(!hidden.sys.has(si))continue;const s=SYSTEMS[si];
+    const ws=s.circuits?s.circuits.flatMap(ci=>CIRCUITS[ci].wires):s.wires;
+    if(ws.includes(k))return true;
+  }
+  return false;
+}
+function refreshHidden(){
+  Object.keys(FRONTSEG).forEach(k=>FRONTSEG[k].classList.toggle("hiddenobj",wireHidden(k)));
+  DEVICES.forEach(d=>{
+    if(d.id==="can")return;
+    const g=svg.querySelector('.dev[data-dev="'+d.id+'"]');
+    if(g)g.classList.toggle("hiddenobj",hidden.dev.has(d.id));
+  });
+  menu.querySelectorAll("[data-hk]").forEach(b=>{
+    const kind=b.dataset.hk,key=b.dataset.hkey;
+    const set=kind==="wire"?hidden.wire:kind==="dev"?hidden.dev:kind==="flow"?hidden.flow:hidden.sys;
+    const on=set.has((kind==="wire"||kind==="dev")?key:+key);
+    b.textContent=on?"SHOW":"HIDE";
+    b.closest(".mrow").classList.toggle("off",on);
+  });
+}
+function mrow(label,selFn,hk,hkey){
+  const r=document.createElement("button");r.className="mrow";r.type="button";
+  const nm=document.createElement("span");nm.className="nm";nm.textContent=label;r.appendChild(nm);
+  r.addEventListener("click",()=>selFn());
+  if(hk){
+    const hs=document.createElement("span");hs.className="hs";hs.textContent="HIDE";
+    hs.dataset.hk=hk;hs.dataset.hkey=hkey;
+    hs.addEventListener("click",e=>{
+      e.stopPropagation();
+      const set=hk==="wire"?hidden.wire:hk==="dev"?hidden.dev:hk==="flow"?hidden.flow:hidden.sys;
+      const key=(hk==="wire"||hk==="dev")?hkey:+hkey;
+      if(set.has(key))set.delete(key);else set.add(key);
+      refreshHidden();
+    });
+    r.appendChild(hs);
+  }
+  r.dataset.search=label.toUpperCase();
+  menu.appendChild(r);return r;
+}
+function mhead(t){const d=document.createElement("div");d.className="mhead";d.textContent=t;menu.appendChild(d);}
+mhead("SYSTEMS");
+SYSTEMS.forEach((s,si)=>mrow(s.name,()=>selectSystem(si),"sys",si));
+mhead("DEVICES");
+DEVICES.forEach(d=>mrow(d.name,()=>selectDevice(d.id),"dev",d.id));
+mhead("FLOWS");
+for(let f=1;f<=9;f++)mrow("FLOW "+f,()=>selectFlow(f),"flow",f);
+mhead("WIRES");
+WIRES.forEach(w=>mrow(w.key+", "+w.from+" TO "+w.to,()=>selectWire(w.key),"wire",w.key));
+refreshHidden();
+
+/* search */
+document.getElementById("search").addEventListener("input",e=>{
+  const q=e.target.value.toUpperCase();
+  menu.querySelectorAll(".mrow").forEach(r=>{r.style.display=(!q||r.dataset.search.includes(q))?"":"none";});
+});
+
+/* ================= view switch ================= */
+const btnFront=document.getElementById("btn-front"),btnBack=document.getElementById("btn-back");
+btnBack.addEventListener("click",()=>{
+  showInspector("BACK","","NOT BUILT",[]);
+});
+btnFront.addEventListener("click",()=>{clearSelection();});
+
+/* ================= zoom and pan ================= */
+let view={k:1,x:0,y:0};
+function applyView(){vp.setAttribute("transform","translate("+view.x+" "+view.y+") scale("+view.k+")");}
+function zoomAt(cx,cy,f){
+  const k2=Math.min(4,Math.max(1,view.k*f));const s=k2/view.k;
+  view.x=cx-(cx-view.x)*s;view.y=cy-(cy-view.y)*s;view.k=k2;
+  if(view.k===1){view.x=0;view.y=0;}
+  applyView();
+}
+function svgPoint(e){const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;return pt.matrixTransform(svg.getScreenCTM().inverse());}
+document.getElementById("btn-zin").addEventListener("click",()=>zoomAt(VW/2,VH/2,1.3));
+document.getElementById("btn-zout").addEventListener("click",()=>zoomAt(VW/2,VH/2,1/1.3));
+document.getElementById("btn-fit").addEventListener("click",()=>{view={k:1,x:0,y:0};applyView();});
+svg.addEventListener("wheel",e=>{e.preventDefault();const p=svgPoint(e);zoomAt(p.x,p.y,e.deltaY<0?1.12:1/1.12);},{passive:false});
+let drag=null;
+svg.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY,vx:view.x,vy:view.y,moved:false};});
+svg.addEventListener("pointermove",e=>{
+  if(!drag)return;
+  const r=svg.getBoundingClientRect();const sx=VW/r.width,sy=VH/r.height;
+  const dx=(e.clientX-drag.x)*sx,dy=(e.clientY-drag.y)*sy;
+  if(Math.abs(dx)+Math.abs(dy)>6)drag.moved=true;
+  if(drag.moved&&view.k>1){view.x=drag.vx+dx;view.y=drag.vy+dy;applyView();}
+});
+svg.addEventListener("pointerup",()=>{setTimeout(()=>drag=null,0);});
+
+/* ================= reset ================= */
+document.getElementById("btn-reset").addEventListener("click",()=>{
+  hidden.wire.clear();hidden.dev.clear();hidden.flow.clear();hidden.sys.clear();
+  refreshHidden();view={k:1,x:0,y:0};applyView();clearSelection();
+});
+applyView();
+
+
+</script>
+</body>
+</html>
