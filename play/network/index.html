@@ -156,6 +156,8 @@
   .plugbody rect{stroke:rgba(0,0,0,.5);stroke-width:3}
   .plugbody.glow rect{stroke:var(--glow);stroke-width:6;filter:drop-shadow(0 0 12px rgba(230,237,243,.9))}
   .plugbody.dim{opacity:.28}
+  .plugpulse-halo{animation:plugpulse 1.6s ease-in-out infinite}
+  @keyframes plugpulse{0%,100%{opacity:.2}50%{opacity:.95}}
   .icon{cursor:pointer}
   .icon .glyph{fill:none;stroke-width:11;stroke-linecap:round;stroke-linejoin:round}
   .icon.glow .glyph{stroke:var(--glow);filter:drop-shadow(0 0 12px rgba(230,237,243,.9))}
@@ -456,7 +458,8 @@ function regPort(V,id,label,x,cy,dev,opt){
   V.ports[id]=P;
   const g=el("g",{class:"port","data-port":id},V.gPort);
   el("rect",{x:x-hw,y:cy-hh,width:hw*2,height:hh*2,class:P.cage?"cagebox":"portbox"},g);
-  txt(g,x,cy+18,label||id,"portlab",opt.fs||52);
+  const lt=txt(opt.lab?V.gLabel:g,x,opt.lb===undefined?cy+18:opt.lb,label||id,"portlab",opt.fs||52);
+  if(opt.lab){lt.setAttribute("data-port",id);(V.labEls[dev]=V.labEls[dev]||[]).push(lt);}
   el("rect",{x:x-160,y:cy-160,width:320,height:320,class:"hit","data-port":id},g);
   V.portEls[id]=g;
   return P;
@@ -550,8 +553,21 @@ function drawBrushB(V,row,dev,name){
   const g=devGroup(VB,"can");
   plate(VB,g,120,460,4440,320,"can");
   rowLabel(g,120,512,"CAN");
-  A_RUNS.forEach(p=>{const i=+p.slice(1)-1;regPort(VB,"CN"+p,p,panelX(i),720,"can",{hh:60});});
-  B_RUNS.forEach(p=>{const i=+p.slice(1)-1;regPort(VB,"CN"+p,p,panelX(i)-60,720,"can",{hh:60});});
+  /* the CAN labels stagger on two baselines inside the block,
+     alternating by column across all twenty runs in the same order
+     and parity as the icon row above (even column upper, odd lower):
+     at the seam the columns stand 60 units apart, closer than one
+     label width, so on one line the labels ran into each other.
+     Only the labels move; both baselines stay inside the block.
+     They paint in the label layer (the lab option), above every
+     block: the blocks overlap at the seam and paint in registration
+     order, and a label left inside its own group lost its first
+     letter to the next block's fill wherever its ink reached into
+     that block's footprint. */
+  const CNLB={};
+  A_RUNS.map(p=>({p:p,x:panelX(+p.slice(1)-1)})).concat(B_RUNS.map(p=>({p:p,x:panelX(+p.slice(1)-1)-60}))).sort((a,b)=>a.x-b.x).forEach((c,k)=>{CNLB[c.p]=k%2?766:706;});
+  A_RUNS.forEach(p=>{const i=+p.slice(1)-1;regPort(VB,"CN"+p,p,panelX(i),720,"can",{hh:60,lb:CNLB[p],lab:true});});
+  B_RUNS.forEach(p=>{const i=+p.slice(1)-1;regPort(VB,"CN"+p,p,panelX(i)-60,720,"can",{hh:60,lb:CNLB[p],lab:true});});
 })();
 /* off-rack icons: the true ends of the paths that leave the rack. One icon
    per house run, beyond the CAN in the run's own column; adjacent columns
@@ -879,6 +895,7 @@ let lastGlowKeys=[],lastGlowColor=null;
 function clearGlow(){
   WIRES.forEach(w=>w.segs.forEach(s=>{s.el.classList.remove("glow","dim");s.flowEl=null;}));
   document.querySelectorAll(".plugbody").forEach(g=>g.classList.remove("glow","dim"));
+  document.querySelectorAll(".plugpulse-halo,.plugpulse-mark").forEach(n=>n.remove());
   ["front","back"].forEach(vn=>{
     const V=VIEWS[vn];
     if(V.gFlow)V.gFlow.innerHTML="";
@@ -934,6 +951,65 @@ function startFlowAnim(){/* the flow train is driven by the CSS animation
    on .flowpath (wire-render-spec.md section 12); the animation mutates
    no DOM, so an unplug and replug cycle restores the record
    byte-identically */}
+/* ================= the plug pulse, on the selected path =================
+   One breathing halo per plug on the path: a real rect element,
+   enlarged clear of the plug body, its stroke the segment's own
+   flow colour brightened toward the glow step as a plain inline
+   style, breathing by the CSS opacity animation on .plugpulse-halo.
+   No use elements, no shadow DOM, no custom properties (spec
+   section 14, under the section 12 construction). Seated bodies,
+   the larger SFP bodies on the DAC ends included, take the halo
+   inside their own group, behind the body. A house run has no
+   seated bodies on the back: its punch-down terminations count as
+   its plug ends, so the run gains a marker drawn exactly as a
+   seated body is drawn, at its panel block and at its CAN block.
+   The icon end of a run is not a plug; the icon already glows. */
+function pulseHaloRect(parent,x,y,w,h,col,behind){
+  const r=el("rect",{x:x-14,y:y-14,width:w+28,height:h+28,fill:"none","stroke-width":10,class:"plugpulse-halo"},parent);
+  r.style.setProperty("stroke",brighten(col,0.38));
+  if(behind&&parent.firstChild)parent.insertBefore(r,parent.firstChild);
+  return r;
+}
+function pulseMark(V,P,kind,col,key,endTag,hidden){
+  const gm=plugGeom(P,kind),o=devOff(V,P.dev);
+  let rx,ry,rw,rh;
+  if(kind==="top"){rx=P.x-gm.perp;ry=P.top-gm.out;rw=gm.perp*2;rh=gm.out+gm.inn;}
+  else if(kind==="bot"){rx=P.x-gm.perp;ry=P.bot-gm.inn;rw=gm.perp*2;rh=gm.inn+gm.out;}
+  else if(kind==="left"){rx=P.x-P.hw-gm.out;ry=P.cy-gm.perp;rw=gm.out+gm.inn;rh=gm.perp*2;}
+  else{rx=P.x+P.hw-gm.inn;ry=P.cy-gm.perp;rw=gm.inn+gm.out;rh=gm.perp*2;}
+  const g=el("g",{class:"plugpulse-mark","data-wire":key,"data-end":endTag},V.gPlug);
+  if(hidden)g.classList.add("hiddenobj");
+  pulseHaloRect(g,rx+o.dx,ry+o.dy,rw,rh,col,false);
+  el("rect",{x:rx+o.dx,y:ry+o.dy,width:rw,height:rh,fill:col},g);
+  return g;
+}
+function buildPlugPulse(wireKeys){
+  document.querySelectorAll(".plugpulse-halo,.plugpulse-mark").forEach(n=>n.remove());
+  const set=new Set(wireKeys);
+  WIRES.forEach(w=>{
+    if(!set.has(w.key))return;
+    const hidden=wireHidden(w.key);
+    w.ends.forEach((e,i)=>{
+      const st=plug[w.key][i];
+      if(!st||!st.port||st.loose)return;
+      const V=VIEWS[e.view],P=V.ports[st.port];
+      if(!P||P.icon)return;
+      const seg=w.segs.find(s=>s.view===e.view&&(s.aEnd===i||s.bEnd===i));
+      const col=seg?segColour(w,seg):FC[w.flow];
+      const body=V.gPlug.querySelector("[data-plugbody=\""+w.key+":"+i+"\"]");
+      if(body){
+        const r=body.querySelector("rect");
+        if(r)pulseHaloRect(body,+r.getAttribute("x"),+r.getAttribute("y"),+r.getAttribute("width"),+r.getAttribute("height"),col,true);
+      }else if(w.flow===9){
+        pulseMark(V,P,(ENDKIND[w.key][i]||{}).kind||"top",col,w.key,i,hidden);
+      }
+      if(w.flow===9&&seg&&seg.cn){
+        const C=V.ports[seg.cn];
+        if(C)pulseMark(V,C,"top",col,w.key,"cn",hidden);
+      }
+    });
+  });
+}
 function glowPortsFor(wireKeys){
   const out={front:new Set(),back:new Set()};
   wireKeys.forEach(k=>{
@@ -959,6 +1035,7 @@ function applyGlow(wireKeys,devIds,primaryKey){
     ["front","back"].forEach(vn=>{const g=VIEWS[vn].devEls[id];if(g)g.classList.add("glow");});
   });
   buildFlow(wireKeys);
+  buildPlugPulse(wireKeys);
   lastGlowKeys=wireKeys.slice();
   lastGlowColor=(primaryKey&&wireByKey[primaryKey])?FC[wireByKey[primaryKey].flow]
     :(wireKeys.length?FC[wireByKey[wireKeys[0]].flow]:null);
