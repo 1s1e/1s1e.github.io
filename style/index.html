@@ -24,6 +24,12 @@
 <meta name="msapplication-config" content="/browserconfig.xml">
 <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/the-isle-master.css">
+<style>
+  /* The front door's own exception: the record list stands inside the
+     Style page's main column, so the index list's standing top spacing
+     is reduced to the section's measure. */
+  :where(html.pg-style) .st-main .cols{ margin-top:2px; padding-top:16px; }
+</style>
 </head>
 <body>
 
@@ -41,475 +47,57 @@
  <p class="st-eyebrow">The Isle</p>
  <h1 class="st-title">Style</h1>
  <p class="st-tagline">More than a place you come to, a place you stay.</p>
- <p class="st-intro">The fonts, colours, measures and forms from which every page for The Isle is built, and the rules that govern their use.</p>
 
  <div class="st-work">
   <nav class="st-rail" aria-label="Contents">
    <div class="st-sticky">
     <h2>On this page</h2>
     <ol>
-          <li><a href="#type" aria-current="true"><span class="n">1</span>Type</a></li>
-          <li><a href="#colours"><span class="n">2</span>Colours</a></li>
-          <li><a href="#console"><span class="n">3</span>The console</a></li>
-          <li><a href="#layout"><span class="n">4</span>Layout and spacing</a></li>
-          <li><a href="#components"><span class="n">5</span>Components</a></li>
-          <li><a href="#logo"><span class="n">6</span>The logo</a></li>
-          <li><a href="#naming"><span class="n">7</span>Naming and the register</a></li>
-          <li><a href="#print"><span class="n">8</span>Print</a></li>
-          <li><a href="#directory"><span class="n">9</span>The Directory</a></li>
-          <li><a href="#locks"><span class="n">10</span>The locks</a></li>
-          <li><a href="#reader"><span class="n">11</span>The reader</a></li>
-          <li><a href="#materials"><span class="n">12</span>The building materials</a></li>
-          <li><a href="#dark"><span class="n">13</span>Dark, as reference</a></li>
+          <li><a href="#shared" aria-current="true"><span class="n">1</span>Shared front</a></li>
+          <li><a href="#families"><span class="n">2</span>The families</a></li>
     </ol>
     <details class="st-railfold">
-     <summary>Contents &middot; <span class="cur">Now: Type</span></summary>
+     <summary>Contents &middot; <span class="cur">Now: Shared front</span></summary>
      <ol>
-          <li><a href="#type" aria-current="true"><span class="n">1</span>Type</a></li>
-          <li><a href="#colours"><span class="n">2</span>Colours</a></li>
-          <li><a href="#console"><span class="n">3</span>The console</a></li>
-          <li><a href="#layout"><span class="n">4</span>Layout and spacing</a></li>
-          <li><a href="#components"><span class="n">5</span>Components</a></li>
-          <li><a href="#logo"><span class="n">6</span>The logo</a></li>
-          <li><a href="#naming"><span class="n">7</span>Naming and the register</a></li>
-          <li><a href="#print"><span class="n">8</span>Print</a></li>
-          <li><a href="#directory"><span class="n">9</span>The Directory</a></li>
-          <li><a href="#locks"><span class="n">10</span>The locks</a></li>
-          <li><a href="#reader"><span class="n">11</span>The reader</a></li>
-          <li><a href="#materials"><span class="n">12</span>The building materials</a></li>
-          <li><a href="#dark"><span class="n">13</span>Dark, as reference</a></li>
+          <li><a href="#shared" aria-current="true"><span class="n">1</span>Shared front</a></li>
+          <li><a href="#families"><span class="n">2</span>The families</a></li>
      </ol>
     </details>
    </div>
   </nav>
 
   <div class="st-main">
-   <section id="type">
-    <div class="st-sec-head"><span class="no">Section 1</span><h2>Type</h2></div>
-    <p>Two faces only, everywhere on 1s1e.com: Playfair Display for display, headings and serif lines; Source Sans 3 for body, labels and small text. The faces are self-hosted in the site's own files, with Google's files standing as the first fallback. The fallback stacks are &ldquo;Playfair Display&rdquo;, Georgia, &ldquo;Times New Roman&rdquo;, serif, and &ldquo;Source Sans 3&rdquo;, &ldquo;Avenir Next&rdquo;, &ldquo;Segoe UI&rdquo;, sans-serif.</p>
-    <div class="st-vtable">
-     <div class="st-vrow"><span class="role">Display</span><span class="st-r-display">The Isle</span><span class="set">Playfair Display &middot; 500 &middot; 64px &middot; <span class="st-nw">line height 1.05</span></span></div>
-     <div class="st-vrow"><span class="role">Serif line</span><span class="st-r-serif">More than a place you come to,<br>a place you stay.</span><span class="set">Playfair Display &middot; 500 italic &middot; 19px &middot; <span class="st-nw">line height 1.4</span></span></div>
-     <div class="st-vrow"><span class="role">Heading</span><span class="st-r-heading">The Build</span><span class="set">Playfair Display &middot; 500 &middot; 34px &middot; <span class="st-nw">line height 1.15</span></span></div>
-     <div class="st-vrow"><span class="role">Body</span><span class="st-r-body">Body text carries the page's ordinary reading matter: the descriptions, the notes and the record.</span><span class="set">Source Sans 3 &middot; 400 &middot; 17px &middot; <span class="st-nw">line height 1.65</span></span></div>
-     <div class="st-vrow"><span class="role">Label</span><span class="st-r-label">The Isle &middot; Style</span><span class="set">Source Sans 3 &middot; 600 &middot; 12px &middot; <span class="st-nw">spacing .34em</span> &middot; uppercase</span></div>
-     <div class="st-vrow"><span class="role">Small</span><span class="st-r-small">Settled November 26, 2026 &middot; 1s1e.com</span><span class="set">Source Sans 3 &middot; 400 &middot; 10.5px &middot; <span class="st-nw">spacing .26em</span></span></div>
+   <section id="shared">
+    <div class="st-sec-head"><span class="no">Section 1</span><h2>Shared front</h2></div>
+    <div class="st-rows">
+      <div class="st-row"><span class="k">Contrast</span><span class="v">Text never falls below 4.5 to 1 against its ground, in either family.</span></div>
+      <div class="st-row"><span class="k">Touch</span><span class="v">No touch target is smaller than the settled minimum, 44px.</span></div>
+      <div class="st-row"><span class="k">Status</span><span class="v">Status is never carried by colour alone: a word stands with every lamp.</span></div>
+      <div class="st-row"><span class="k">The mark</span><span class="v">The Isle mark belongs to both families; each family wears it as its own standard directs.</span></div>
+      <div class="st-row"><span class="k">Counts</span><span class="v">Counts are derived from records, never written in.</span></div>
     </div>
-    <p>Roboto Mono, in weights 400, 500 and 700, is kept for technical surfaces only: the figures, statuses, codes and timestamps of the systems pages. A technical page loads it for itself alone; the core pages do not use it.</p>
+    <p>Nothing else is shared. Colour, type, layout and components are each family's own.</p>
    </section>
 
-   <section id="colours">
-    <div class="st-sec-head"><span class="no">Section 2</span><h2>Colours</h2></div>
-    <h3 class="st-sub">The five masters</h3>
-    <div class="st-rows">
-      <div class="st-crow m"><span class="sw" style="background:#1d2a3b"></span><span class="nm">The Isle Navy</span><span class="hx">#1d2a3b<span>RGB 29 42 59 &middot; CMYK 51 29 0 77</span></span><span class="us">Grounds and ink; the logo's island, waterline and lettering in colour artwork; the icon ground.</span></div>
-      <div class="st-crow m"><span class="sw" style="background:#46936a"></span><span class="nm">The Isle Green</span><span class="hx">#46936a<span>RGB 70 147 106 &middot; CMYK 52 0 28 42</span></span><span class="us">The palm crown, in the artwork only.</span></div>
-      <div class="st-crow m"><span class="sw" style="background:#c9ab72"></span><span class="nm">The Isle Gold</span><span class="hx">#c9ab72<span>RGB 201 171 114 &middot; CMYK 0 15 43 21</span></span><span class="us">The palm trunk, in the artwork only; never a page accent.</span></div>
-      <div class="st-crow m"><span class="sw" style="background:#C0C0C0"></span><span class="nm">The Isle Silver</span><span class="hx">#C0C0C0<span>RGB 192 192 192 &middot; CMYK 0 0 0 25</span></span><span class="us">The logo on dark grounds, and the site accent on dark grounds.</span></div>
-      <div class="st-crow m"><span class="sw" style="background:#f0e8d5"></span><span class="nm">The Isle Ivory</span><span class="hx">#f0e8d5<span>RGB 240 232 213 &middot; CMYK 0 3 11 6</span></span><span class="us">Text on dark grounds, and the light page ground.</span></div>
-    </div>
-    <h3 class="st-sub">The twelve working steps</h3>
-    <div class="st-rows">
-      <div class="st-crow"><span class="sw" style="background:#22344a"></span><span class="nm">Panel</span><span class="hx">#22344a</span><span class="us">Panels and cards on the navy ground; the primary button's hover lift.</span></div>
-      <div class="st-crow"><span class="sw" style="background:#152130"></span><span class="nm">Deep</span><span class="hx">#152130</span><span class="us">The deepest tone: wells and frames; the switch's track.</span></div>
-      <div class="st-crow"><span class="sw" style="background:#d9d0ba"></span><span class="nm">Ivory Soft</span><span class="hx">#d9d0ba</span><span class="us">Secondary text on the dark grounds.</span></div>
-      <div class="st-crow"><span class="sw" style="background:#a89f88"></span><span class="nm">Ivory Dim</span><span class="hx">#a89f88</span><span class="us">Labels, captions and meta text on the dark grounds.</span></div>
-      <div class="st-crow"><span class="sw" style="background:#c2a15c"></span><span class="nm">Page Gold dark</span><span class="hx">#c2a15c</span><span class="us">Print value: gold for print on dark grounds. It stands nowhere in the sheet; on pages the accent is silver.</span></div>
-      <div class="st-crow"><span class="sw" style="background:#a07f3a"></span><span class="nm">Page Gold light</span><span class="hx">#a07f3a</span><span class="us">Print value: gold for print on light grounds. It stands nowhere in the sheet; on pages the accent is Page Silver.</span></div>
-      <div class="st-crow"><span class="sw" style="background:#686868"></span><span class="nm">Page Silver</span><span class="hx">#686868</span><span class="us">The accent on light grounds, where the master silver is too pale to read.</span></div>
-      <div class="st-crow"><span class="sw" style="background:#f3eee0"></span><span class="nm">Light Tint</span><span class="hx">#f3eee0</span><span class="us">Tinted panels on the light grounds, and the field's ground there.</span></div>
-      <div class="st-crow"><span class="sw" style="background:#3c4763"></span><span class="nm">Soft Ink</span><span class="hx">#3c4763</span><span class="us">Secondary text on the light grounds.</span></div>
-      <div class="st-crow"><span class="sw" style="background:#767c8d"></span><span class="nm">Dim Ink</span><span class="hx">#767c8d</span><span class="us">Labels and meta text on the light grounds, at large sizes only.</span></div>
-      <div class="st-crow"><span class="sw" style="background:#dfe2e6"></span><span class="nm">Poster Mat</span><span class="hx">#dfe2e6</span><span class="us">The mat inside the splash's poster frame.</span></div>
-      <div class="st-crow"><span class="sw" style="background:#93a7c9"></span><span class="nm">Terra</span><span class="hx">#93a7c9</span><span class="us">The splash's quiet secondary tone.</span></div>
-    </div>
-    <h3 class="st-sub">The colours in use</h3>
-    <div class="st-rows">
-      <div class="st-row"><span class="k">Settled pairings</span><span class="v">The Isle Ivory and Ivory Soft on The Isle Navy, Panel and Deep; The Isle Navy and Soft Ink on The Isle Ivory and Light Tint. Accent text is The Isle Silver on dark grounds and Page Silver on light grounds.</span></div>
-      <div class="st-row"><span class="k">Contrast floors</span><span class="v">4.5 to 1 minimum for body text, 3 to 1 minimum for large text. Page Silver on The Isle Ivory measures 4.57 to 1 and meets the body floor; Dim Ink on The Isle Ivory measures 3.42 to 1, a large text pairing only. The floors govern text and the borders that define a control; the settled hairline borders, silver at low alpha, are decorative and stand outside the floor.</span></div>
-      <div class="st-row"><span class="k">The accent follows the ground</span><span class="v">The Isle Silver on dark grounds and Page Silver on light grounds, on every page. Chrome standing on The Isle Navy keeps full silver in the standing form.</span></div>
-      <div class="st-row"><span class="k">The ground rule</span><span class="v">The theme colour, the body ground and the page gradient's first and last stops are the one ground colour of the ground the page stands on, so the browser bars meet the page without a seam. A page is checked along its whole length, at the foot as well as the top.</span></div>
-      <div class="st-row"><span class="k">One standing form</span><span class="v">A page does not turn over. Each page is built once, in its standing form on its settled grounds, and its bands and footer keep the grounds they are given. What is imagery does not change with the ground.</span></div>
-      <div class="st-row"><span class="k">Colour in proportion</span><span class="v">The ground carries the page. Silver marks the page: it is reserved to structure, labels, rules and small marks; it never fills a field or a panel and it is never a ground. The Isle Green and The Isle Gold appear only inside the artwork.</span></div>
-    </div>
-   </section>
-
-   <section id="console">
-    <div class="st-sec-head"><span class="no">Section 3</span><h2>The console</h2></div>
-    <p>This is the settled design for Systems Status, which is not yet built; the page behind its lock is a sample. Its colours stand deliberately outside the core colours, and they are recorded here so they are taken from this page rather than recoloured from memory. Its text colours are its own: they are not steps of the core palette, and core values are not substituted for them.</p>
-    <div class="st-cx" role="img" aria-label="Specimen of the Systems Status console on its ground, showing the title line, a group head and five status rows">
-      <div class="tt"><span class="title">SYSTEMS STATUS</span><span class="pl"><span class="lamp big g" aria-hidden="true"></span>DATA CURRENT</span></div>
-      <div class="meta">
-        <div><span class="k">DATA AGE</span><b>38S</b></div>
-        <div><span class="k">LAST SUCCESSFUL REFRESH</span><b>ON CYCLE</b></div>
-      </div>
-      <div class="grp"><span>WATCHERS AND JOBS</span><span class="src">SRC: JOB SELF-REPORT</span></div>
-      <div class="row"><span class="lamp g" aria-hidden="true"></span><span class="nm">NOMINAL</span><span class="stt">Doing what this hour expects</span><span class="age">38S AGO</span></div>
-      <div class="row"><span class="lamp a" aria-hidden="true"></span><span class="nm">ATTENTION</span><span class="stt">Delayed, stale, or an open item &middot; <span class="tag-a">STALE</span></span><span class="age">7M AGO</span></div>
-      <div class="row"><span class="lamp r" aria-hidden="true"></span><span class="nm">DOWN</span><span class="stt">A failed expectation</span><span class="age">2M AGO</span></div>
-      <div class="row grey"><span class="lamp y" aria-hidden="true"></span><span class="nm">PAUSED</span><span class="stt"><span class="tag-y">Paused or not yet in service</span></span><span class="age"></span></div>
-      <div class="row grey"><span class="lamp y" aria-hidden="true"></span><span class="nm">UNKNOWN</span><span class="stt"><span class="tag-y">UNKNOWN / NO REPORT &middot; no report received</span></span><span class="age"></span></div>
-    </div>
-    <p>The console specimen: Roboto Mono throughout, 13px at desktop width and 12px at phone width, rows separated by hairlines, lamps 11px with a tight 4px halo, the page lamp 14px with a 5px halo. An age figure stands at the end of every state line; grey rows carry none.</p>
-    <h3 class="st-sub">Ground and hairlines</h3>
-    <div class="st-rows">
-      <div class="st-crow"><span class="sw" style="background:#0a0c0e"></span><span class="nm">Console ground</span><span class="hx">#0a0c0e</span><span class="us">The one ground of the console: flat, near black. The page, its header plate and its sticky bar all stand on it.</span></div>
-      <div class="st-crow"><span class="sw" style="background:#22272d"></span><span class="nm">Hairline</span><span class="hx">#22272d</span><span class="us">The rule under the header and at each group head, and the border of the filter.</span></div>
-      <div class="st-crow"><span class="sw" style="background:#171b1f"></span><span class="nm">Soft hairline</span><span class="hx">#171b1f</span><span class="us">The rule between rows. The same value is the raised step on the ground: the standing ground of the filter's chosen option.</span></div>
-    </div>
-    <h3 class="st-sub">Text on the console ground</h3>
-    <div class="st-rows">
-      <div class="st-crow"><span class="sw" style="background:#e8ecf0"></span><span class="nm">Bright ink</span><span class="hx">#e8ecf0</span><span class="us">Titles and group heads.</span></div>
-      <div class="st-crow"><span class="sw" style="background:#c9cfd6"></span><span class="nm">Primary ink</span><span class="hx">#c9cfd6</span><span class="us">Row names, figures and summary counts.</span></div>
-      <div class="st-crow"><span class="sw" style="background:#c9d1d9"></span><span class="nm">Page lamp ink</span><span class="hx">#c9d1d9</span><span class="us">The page lamp's label in the header, at 12.5px, a step brighter than the primary ink.</span></div>
-      <div class="st-crow"><span class="sw" style="background:#7d8590"></span><span class="nm">Dim</span><span class="hx">#7d8590</span><span class="us">State lines, legend text and meta values. 5.25 to 1 against the ground.</span></div>
-      <div class="st-crow"><span class="sw" style="background:#737e88"></span><span class="nm">Faint</span><span class="hx">#737e88</span><span class="us">Meta keys, source markers and age figures. 4.73 to 1 against the ground; faint information text never falls below 4.5 to 1.</span></div>
-      <div class="st-crow"><span class="sw" style="background:#727e8c"></span><span class="nm">Paused text</span><span class="hx">#727e8c</span><span class="us">The text of paused and not in service rows. 4.74 to 1 against the ground.</span></div>
-    </div>
-    <h3 class="st-sub">Status colours</h3>
-    <div class="st-rows">
-      <div class="st-crow"><span class="sw" style="background:#3fb950"></span><span class="nm">Green</span><span class="hx">#3fb950</span><span class="us">Nominal: the item is doing what this hour expects. Lamp halo rgba(63,185,80,.45).</span></div>
-      <div class="st-crow"><span class="sw" style="background:#d29922"></span><span class="nm">Amber</span><span class="hx">#d29922</span><span class="us">Attention: the item is delayed, stale, or carries an open item. Every amber row carries a reason code: STALE, DEGRADED, FALLBACK, BLOCKED or OPEN ITEM, with ACK and STANDING markers where they apply. Lamp halo rgba(210,153,34,.45).</span></div>
-      <div class="st-crow"><span class="sw" style="background:#f85149"></span><span class="nm">Red</span><span class="hx">#f85149</span><span class="us">Down: any failed expectation, not only an item that gives no answer. Lamp halo rgba(248,81,73,.45).</span></div>
-      <div class="st-crow"><span class="sw" style="background:#484f58"></span><span class="nm">Paused lamp</span><span class="hx">#484f58</span><span class="us">The lamp of paused and not in service rows; paused text takes Paused text, above. UNKNOWN, a row missing from the report, is a distinct state from paused and carries no colour of its own; it is shown with this lamp.</span></div>
-    </div>
-    <h3 class="st-sub">The console in use</h3>
-    <div class="st-rows">
-      <div class="st-row"><span class="k">Colour rationed</span><span class="v">Colour is rationed to status. The lamps and the status words carry the colour; everything else on the console is its text steps on its ground.</span></div>
-      <div class="st-row"><span class="k">A word with every lamp</span><span class="v">A status word accompanies every lamp. No status is carried by colour alone.</span></div>
-      <div class="st-row"><span class="k">An age on every line</span><span class="v">An age figure stands at the end of every state line. Grey rows, paused and unknown, carry none.</span></div>
-      <div class="st-row"><span class="k">Nothing by hand</span><span class="v">A line whose writer goes quiet turns amber on its own age. Nothing on the console is updated by hand.</span></div>
-      <div class="st-row"><span class="k">Scheduled work</span><span class="v">Scheduled work carries its own state. It does not stand as paused.</span></div>
-      <div class="st-row"><span class="k">The console's own</span><span class="v">The console palette belongs to Systems Status and its related technical pages only. It is not a source of colours for the core pages.</span></div>
-    </div>
-   </section>
-
-   <section id="layout">
-    <div class="st-sec-head"><span class="no">Section 4</span><h2>Layout and spacing</h2></div>
-    <p>The framed set is the Directory family and the locks: The Isle Navy header and footer bands, and the body standing as an ivory panel between them. The Reference Catalogues are not framed: the catalogue is its own family, and its hero and footer are its own. The 3D page stands full-bleed outside the frame.</p>
-    <div class="st-rows">
-      <div class="st-row"><span class="k">The panel</span><span class="v">1020px, closed by the silver hairline on all four sides.</span></div>
-      <div class="st-row"><span class="k">The body measure</span><span class="v">940px.</span></div>
-      <div class="st-row"><span class="k">The header band</span><span class="v">The wordmark alone, 8px above and 8px below.</span></div>
-      <div class="st-row"><span class="k">The wordmark</span><span class="v">Live text: Playfair Display 500, The Isle Silver, fitted to the image wordmark's ink width and inset to the body's measure; centred at phone widths.</span></div>
-      <div class="st-row"><span class="k">The depth line</span><span class="v">13px, letter spacing .30em, at the head of the panel; its ancestors as links in the ground's accent, the current page plain in the body ink.</span></div>
-      <div class="st-row"><span class="k">The trail</span><span class="v">One shared script builds the depth line from each page's declared standing place; every trail begins with DIRECTORY. Where the full line is wider than its measure, the middle crumbs collapse to one ellipsis, so the line holds one line at every width.</span></div>
-      <div class="st-row"><span class="k">The footer band</span><span class="v">72px at desktop, 64px at phone; THE ISLE at the left, the palm at the centre and 1S1E.COM at the right, its words inset to the body's measure.</span></div>
-      <div class="st-row"><span class="k">The footer palm</span><span class="v">40px high, at the band's centre.</span></div>
-      <div class="st-row"><span class="k">Touch minimum</span><span class="v">44px on every control, the Apple standard.</span></div>
-    </div>
-    <h3 class="st-sub">The record measures</h3>
-    <div class="st-rows">
-      <div class="st-row"><span class="k">The category line</span><span class="v">Source Sans 3, 10.5px, weight 700, letter spacing .26em, uppercase.</span></div>
-      <div class="st-row"><span class="k">The record identifier</span><span class="v">Playfair Display, weight 600, 21px.</span></div>
-      <div class="st-row"><span class="k">The record description</span><span class="v">14.5px, line height 1.6.</span></div>
-      <div class="st-row"><span class="k">Records</span><span class="v">Records nested under an entry take the record form in these measures, aligned to the master sheet. No page keeps a record form of its own.</span></div>
-      <div class="st-row"><span class="k">Sideways scrolling</span><span class="v">Nothing on any page requires sideways scrolling, at any width.</span></div>
-    </div>
-   </section>
-
-   <section id="components">
-    <div class="st-sec-head"><span class="no">Section 5</span><h2>Components</h2></div>
-    <h3 class="st-sub">Buttons</h3>
-    <div class="st-stage" data-theme="light">
-     <div class="st-btnrow">
-      <figure class="st-btnfig"><button type="button" class="btn on"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>Read</button><figcaption>Primary, the on form, at rest</figcaption></figure>
-      <figure class="st-btnfig"><button type="button" class="btn on st-hover-on"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>Read</button><figcaption>Primary, on hover</figcaption></figure>
-      <figure class="st-btnfig"><button type="button" class="btn"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Download</button><figcaption>Secondary, the off form, at rest</figcaption></figure>
-      <figure class="st-btnfig"><button type="button" class="btn st-hover-off"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Download</button><figcaption>Secondary, on hover</figcaption></figure>
+   <section id="families">
+    <div class="st-sec-head"><span class="no">Section 2</span><h2>The families</h2></div>
+    <div class="cols">
+     <div class="col-l">
+      <a class="entry" href="https://1s1e.com/style/isle/">
+       <div class="cat">The Guide</div>
+       <div class="top"><span class="name">The Isle</span><span class="loc">/style/isle/</span></div>
+       <div class="desc">The fonts, colours, measures and forms of The Isle's pages, and the rules that govern their use.</div>
+      </a>
+      <a class="entry" href="https://1s1e.com/style/lighthouse/">
+       <div class="cat">The Guide</div>
+       <div class="top"><span class="name">Lighthouse</span><span class="loc">/style/lighthouse/</span></div>
+       <div class="desc">The ground, colours, lamps, vocabulary and forms of the operational pages, and the rules that govern their use.</div>
+      </a>
      </div>
-    </div>
-    <div class="st-rows">
-      <div class="st-row"><span class="k">The form</span><span class="v">Sharp corners. Source Sans 3 at 14.5px, weight 700, letter spacing .1em, the labels written in Title Case and set in capitals by the form, padding 14px by 22px, a 1px border and a 44px minimum height.</span></div>
-      <div class="st-row"><span class="k">On</span><span class="v">The button fills with The Isle Navy, its text The Isle Ivory, with a border of The Isle Silver on dark grounds and The Isle Navy on light grounds. On hover the fill lifts to Panel, the border unchanged.</span></div>
-      <div class="st-row"><span class="k">Off</span><span class="v">The button is transparent, with a border of The Isle Silver on dark grounds and Page Silver on light grounds, and its text in the ground's ink. On hover it fills with that silver, and its text turns to Deep on dark grounds and The Isle Ivory on light grounds.</span></div>
-      <div class="st-row"><span class="k">Never colour alone</span><span class="v">Off and on are never carried by colour alone: the fill itself changes.</span></div>
-      <div class="st-row"><span class="k">Icons</span><span class="v">A button carries an icon only where the action has a true symbol of its own: the open book for reading, the tray arrow for a download. The icon stands at 17px before the words, with a 10px gap. Utility buttons carry no icon.</span></div>
-      <div class="st-row"><span class="k">The assignment rule</span><span class="v">The primary action on a page takes the on form, secondary actions take the off form, and utility actions stay text links, not buttons. Read is a button in the on form; Download is a button in the off form; Previous and Next are buttons in the off form; Full Size, Link to This Page, Tear Sheet and their kind are text links, and stay text.</span></div>
-    </div>
-    <h3 class="st-sub">Fields</h3>
-    <div class="st-stage" data-theme="light">
-     <div class="st-fieldwrap">
-      <label class="t-label" for="sampleField">Field label</label>
-      <input class="field" id="sampleField" type="text" placeholder="Text stands here">
-     </div>
-    </div>
-    <div class="st-rows">
-      <div class="st-row"><span class="k">The shared form</span><span class="v">A field stands at least 44px tall, in Source Sans 3 at 17px, on Panel on dark grounds and Light Tint on light grounds, with a 1px border of the accent at 30 percent on dark grounds and 38 percent on light grounds, curved corners of 6px and padding 8px by 12px.</span></div>
-      <div class="st-row"><span class="k">Focus</span><span class="v">On focus the border brightens to the accent and the field shows the 2px accent focus outline. A field's label is a label in The Isle's form.</span></div>
-      <div class="st-row"><span class="k">The locks' form</span><span class="v">The only fields a visitor meets are the locks', and they depart from the shared form: filled The Isle Ivory, square corners, The Isle Navy text, centred. That form stands with the locks, in section 10.</span></div>
-    </div>
-    <h3 class="st-sub">Links</h3>
-    <div class="st-stage" data-theme="light">
-     <p style="margin-top:0">A link inside text stands in the accent, as <a class="t-link" href="#components">this link</a> stands in this sentence.</p>
-    </div>
-    <div class="st-rows">
-      <div class="st-row"><span class="k">Inside text</span><span class="v">A link inside text stands in the accent: The Isle Silver on dark grounds and Page Silver on light grounds, brightening on hover. It is never set in the body text colour, and never in a colour outside the seventeen.</span></div>
-      <div class="st-row"><span class="k">Action links</span><span class="v">A link that performs an action follows the assignment rule given with the buttons: an action with a button's weight takes a button's form, and a utility action stays a text link.</span></div>
-    </div>
-    <h3 class="st-sub">The switch</h3>
-    <div class="st-navytile">
-     <button type="button" class="switch" id="swDemo" role="switch" aria-checked="false" aria-label="Dark mode"><span class="glyph sun" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.1"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5 5l1.8 1.8M17.2 17.2L19 19M19 5l-1.8 1.8M6.8 17.2L5 19"/></svg></span><span class="glyph moon" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span><span class="knob" aria-hidden="true"><span class="knob-glyph k-sun"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.1"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5 5l1.8 1.8M17.2 17.2L19 19M19 5l-1.8 1.8M6.8 17.2L5 19"/></svg></span><span class="knob-glyph k-moon"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span></span></button>
-    </div>
-    <div class="st-swstage" id="swStage" data-theme="light">
-     <div class="st-btnrow">
-      <button type="button" class="btn on"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>Read</button>
-      <button type="button" class="btn"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Download</button>
-     </div>
-     <div class="st-fieldwrap">
-      <label class="t-label" for="swField">Field label</label>
-      <input class="field" id="swField" type="text" placeholder="Text stands here">
-     </div>
-     <p>A link inside text stands in the accent, as <a class="t-link" href="#components">this link</a> stands in this sentence.</p>
-    </div>
-    <div class="st-rows">
-      <div class="st-row"><span class="k">The form</span><span class="v">A pill, 117px by 44px, fully rounded, on a Deep ground at 94 percent, with a 1px border of The Isle Silver at 55 percent, brightening to full The Isle Silver on hover.</span></div>
-      <div class="st-row"><span class="k">The glyphs</span><span class="v">A sun glyph stands at the left, 11px in, and a moon glyph at the right, both in The Isle Silver at 85 percent. Drawn small inside the pill, their stroke is 1.8, the one exception to the symbols' stroke of 2.</span></div>
-      <div class="st-row"><span class="k">The knob</span><span class="v">54px by 32px, fully rounded, in The Isle Silver, carrying the glyph of the mode in use in Deep. It rests on the side of the mode in use and slides 51px to change, on a .25s ease.</span></div>
-      <div class="st-row"><span class="k">A real switch</span><span class="v">Role &ldquo;switch&rdquo;, with its checked state carried for assistive technology, and its focus outline 2px in The Isle Silver. It stands 44px tall, the touch minimum.</span></div>
-      <div class="st-row"><span class="k">Its memory</span><span class="v">The choice is remembered on the visitor's own device, in localStorage under the key isle-theme. A remembered choice stands over the system preference, and nothing is sent anywhere.</span></div>
-      <div class="st-row"><span class="k">Where it stands</span><span class="v">The switch stands on the 3D page alone, kept there by decision. The site carries no other switch: every other page stands in the single mode. The specimen above works: flipping it restages the button pair, the field and the link beneath it between their light and dark forms; the page itself does not change.</span></div>
-    </div>
-    <h3 class="st-sub">Symbols</h3>
-    <div class="st-symgrid">
-      <div class="st-sym"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.8V21h14V9.8"/></svg><p>Home</p></div>
-      <div class="st-sym"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg><p>Back</p></div>
-      <div class="st-sym"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg><p>Menu</p></div>
-      <div class="st-sym"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg><p>Close</p></div>
-      <div class="st-sym"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg><p>Read</p></div>
-      <div class="st-sym"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><p>Download</p></div>
-      <div class="st-sym"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg><p>Print</p></div>
-      <div class="st-sym"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg><p>Play</p></div>
-      <div class="st-sym"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg><p>Pause</p></div>
-      <div class="st-sym"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><p>Search</p></div>
-      <div class="st-sym"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><p>Calendar</p></div>
-      <div class="st-sym"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><p>Map</p></div>
-      <div class="st-sym"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><p>Layers</p></div>
-      <div class="st-sym"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><p>Secure</p></div>
-      <div class="st-sym"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><p>Confirm</p></div>
-      <div class="st-sym"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><p>Warning</p></div>
-      <div class="st-sym"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><p>Information</p></div>
-      <div class="st-sym"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><p>Settings</p></div>
-      <div class="st-sym"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><p>Share</p></div>
-      <div class="st-sym"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg><p>Reset</p></div>
-    </div>
-    <div class="st-rows">
-      <div class="st-row"><span class="k">The specification</span><span class="v">Symbols are drawn to one specification: on a 24 by 24 grid, with a stroke of 2, round caps and round joins, in the currentColor of their setting, and no fill, save where an established symbol is solid by nature. Set in a button, a symbol stands at 17px. The switch's sun and moon are the one exception: drawn small inside the pill, their stroke is 1.8.</span></div>
-      <div class="st-row"><span class="k">Joining the list</span><span class="v">A new action joins this list only when its symbol is genuinely established, and every symbol is drawn in the one line style, never an invented variant. Actions with no established symbol, Hide, Show, Continue, Apply and their kind, carry no icon.</span></div>
-      <div class="st-row"><span class="k">Standing alone</span><span class="v">Four symbols stand alone, replacing the words: Menu, Close, Search and Settings. A button carrying a symbol alone always keeps its name for assistive technology. Every other symbol stands beside its words.</span></div>
-      <div class="st-row"><span class="k">State pairs</span><span class="v">A control that changes state carries the symbol of the state it is in. Menu and Close are one pair, Play and Pause are a pair, the expand and collapse chevrons are a pair, and the switch's sun and moon are state glyphs of the same kind.</span></div>
-      <div class="st-row"><span class="k">Project Home</span><span class="v">The way back to The Build index: the home glyph alone at 20px, with no border, no box and no background, keeping its name, Project Home, for assistive technology. It stands on the 3D page; on this page the specimen below returns to the top.</span></div>
-    </div>
-    <div class="st-homebox"><button type="button" class="st-homebtn" id="homeBtn" aria-label="Project Home"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.8V21h14V9.8"/></svg></button></div>
-   </section>
-
-   <section id="logo">
-    <div class="st-sec-head"><span class="no">Section 6</span><h2>The logo</h2></div>
-    <div class="st-logotile"><img src="/assets/the-isle-vertical-colour.png" alt="The Isle logo: the colour lockup, the island and the palm above the words"></div>
-    <div class="st-rows">
-      <div class="st-row"><span class="k">The forms</span><span class="v">The logo is the island, the palm and the words together. The mark is the island and the palm, without the words. The palm alone is the element, never the logo and never the mark. The island itself, the landform in the artwork, is the isle. These names are used exactly, everywhere.</span></div>
-      <div class="st-row"><span class="k">The anatomy</span><span class="v">The crown is The Isle Green and the trunk is The Isle Gold, always, in every colourway. The island, its waterline and the text follow the colourway.</span></div>
-      <div class="st-row"><span class="k">The colourways</span><span class="v">Five: black, colour, silver, white, and silver with a colour tree. Colour is the form for light grounds. Silver with a colour tree is the form for The Isle Navy and dark grounds. Black and white are the single-colour forms, for print and reproduction where colour cannot go. Every colourway exists as a mark, a horizontal lockup and a vertical lockup, in PNG and vector, and copies for any use are issued from the masters in the master file set, never redrawn and never recoloured locally.</span></div>
-      <div class="st-row"><span class="k">Its care</span><span class="v">The mark is never redrawn, never recoloured outside the five colourways, never stretched, rotated, outlined or shadowed, and never placed on a ground that fights it.</span></div>
-    </div>
-    <h3 class="st-sub">The mark</h3>
-    <div class="st-marktile"><div class="st-markclip"><img src="/assets/the-isle-vertical-colour.png" alt="The mark: the island and the palm, without the words"></div></div>
-    <div class="st-rows">
-      <div class="st-row"><span class="k">Where it stands</span><span class="v">The mark stands alone where the words are already given, or where they will not fit. Standing alone it carries The Isle in full: it is not a lesser form of the logo, and it is never set beside the words as a substitute for a lockup.</span></div>
-      <div class="st-row"><span class="k">Its colourway</span><span class="v">Standing alone, the mark takes the colourway its ground calls for, exactly as the logo does: the colour colourway on light grounds, silver with a colour tree on The Isle Navy and dark grounds, and black or white where a single colour is required.</span></div>
-      <div class="st-row"><span class="k">Never separated</span><span class="v">The mark is never separated from its island, and the palm is never lifted out of it.</span></div>
-    </div>
-    <h3 class="st-sub">The element</h3>
-    <div class="st-logotile"><img src="/assets/the-isle-tree.png" alt="The element: the windswept palm alone" style="height:150px;width:auto"></div>
-    <div class="st-rows">
-      <div class="st-row"><span class="k">Its settled places</span><span class="v">Five: the artwork of the icon set; the seal, the palm centred above The Isle's name; the profile picture off the site, whole and uncropped on white or The Isle Ivory; the catalogue footer, where it flanks The Isle on both sides; and the frame's footer, where it stands alone at the centre of the band.</span></div>
-      <div class="st-row"><span class="k">Two palms</span><span class="v">Two palms stand in The Isle's artwork and they are never interchanged: the windswept palm of the logo, which is the palm of the icon, the seal, the profile picture and the frame's footer, and the Grand palm of the catalogue footer.</span></div>
-      <div class="st-row"><span class="k">Not decoration</span><span class="v">Beyond its settled places the palm is not decoration. In rare circumstances it may serve as an ornament; such a use is the exception, taken deliberately, and never becomes a habit or a motif.</span></div>
-      <div class="st-row"><span class="k">Its care</span><span class="v">The palm is never recoloured outside the colourways, never reversed, never cropped, and never redrawn.</span></div>
-    </div>
-    <h3 class="st-sub">Off the site</h3>
-    <div class="st-rows">
-      <div class="st-row"><span class="k">Profile picture</span><span class="v">As a profile picture or avatar the mark stands in its colour colourway on white or The Isle Ivory, whole and uncropped, with its clear space.</span></div>
-      <div class="st-row"><span class="k">The seal</span><span class="v">As a seal it stands alone, in the colourway the ground calls for.</span></div>
-      <div class="st-row"><span class="k">Its grounds</span><span class="v">It is never set on a colour outside the seventeen.</span></div>
-    </div>
-    <h3 class="st-sub">Clear space</h3>
-    <div class="st-rows">
-      <div class="st-row"><span class="k">For a lockup</span><span class="v">On all sides, three quarters of the height of the mark in the lockup, and nothing stands inside it.</span></div>
-      <div class="st-row"><span class="k">For the mark alone</span><span class="v">Clear space of half the mark's own height on every side, and nothing enters it. The two measures, three quarters for the lockup and half for the mark, are not interchanged.</span></div>
-      <div class="st-row"><span class="k">The frame's band</span><span class="v">The clear space governs the logo standing as artwork. It does not govern the frame's header band: there the wordmark stands at the band's own spacing, and no clear space is measured around it.</span></div>
-    </div>
-    <h3 class="st-sub">Minimum sizes</h3>
-    <div class="st-rows">
-      <div class="st-row"><span class="k">Horizontal lockup</span><span class="v">Never shown below 160px wide (40mm print).</span></div>
-      <div class="st-row"><span class="k">Vertical lockup</span><span class="v">Never shown below 90px tall (22mm print).</span></div>
-      <div class="st-row"><span class="k">The mark</span><span class="v">Never shown below 24px tall (6mm print). Below its minimum size the mark is not used; the icon serves at small sizes instead.</span></div>
-    </div>
-   </section>
-
-   <section id="naming">
-    <div class="st-sec-head"><span class="no">Section 7</span><h2>Naming and the register</h2></div>
-    <h3 class="st-sub">Naming</h3>
-    <div class="st-rows">
-      <div class="st-row"><span class="k">The name</span><span class="v">The Isle is the name, with a capital T, in every use, including mid sentence and the possessive, The Isle's.</span></div>
-      <div class="st-row"><span class="k">The address</span><span class="v">The street address never appears in anything created, presented, published or filed, including file names. Everything is just The Isle.</span></div>
-      <div class="st-row"><span class="k">House names</span><span class="v">Every colour is spoken and written under its full house name; a master colour's name is never shortened, in speech, in records or in code. The parts of the artwork are named exactly, as the logo section states them.</span></div>
-    </div>
-    <h3 class="st-sub">The register</h3>
-    <div class="st-rows">
-      <div class="st-row"><span class="k">The line</span><span class="v">&ldquo;More than a place you come to, a place you stay.&rdquo; It is set in Playfair Display, italic, weight 500, wherever it stands. The words of the line are exact and are never paraphrased.</span></div>
-      <div class="st-row"><span class="k">Page titles</span><span class="v">The splash is titled The Isle. Interior pages follow the form The Isle &middot; &lt;Name&gt;: The Isle &middot; The Build, The Isle &middot; Reference Catalogues, The Isle &middot; Secure. The 404 page carries The Isle &middot; Page Not Found.</span></div>
-      <div class="st-row"><span class="k">Em dashes</span><span class="v">No em dashes, anywhere, in messages or in anything created.</span></div>
-      <div class="st-row"><span class="k">Dates and times</span><span class="v">Dates are written in full, &ldquo;November 22, 2026&rdquo;, and times as &ldquo;7:21 AM&rdquo;; a date and a time are joined by the middot. The middot is the house separator, in page titles, in statuses and in label groups, and a status stands in the form OPEN &middot; &lt;measure&gt;.</span></div>
-      <div class="st-row"><span class="k">Case</span><span class="v">Labels are uppercase, letterspaced. Buttons and titles are in Title Case; body text and descriptions are in sentence case.</span></div>
-      <div class="st-row"><span class="k">Units and numbers</span><span class="v">Measurements are feet and inches; elevations and levels are given to two decimal places; thousands are separated by commas; a figure and its unit are joined by a space.</span></div>
-    </div>
-    <div class="st-pair">
-      <p class="st-way">The house line, as The Isle speaks</p>
-      <p class="st-said">&ldquo;More than a place you come to, a place you stay.&rdquo;</p>
-      <p class="st-way" style="margin-top:16px">As it never speaks</p>
-      <p class="st-neversaid">&ldquo;The ultimate luxury island escape. Book your unforgettable stay today!&rdquo;</p>
-      <p class="st-fault">The wrong version boasts, sells and exclaims; the line itself claims nothing and sells nothing.</p>
-    </div>
-    <div class="st-pair">
-      <p class="st-way">An entry, the 3D Model, as The Isle speaks</p>
-      <p class="st-said">&ldquo;The Isle as a model: its form, rooms and grounds, turned and viewed from every side.&rdquo;</p>
-      <p class="st-way" style="margin-top:16px">As it never speaks</p>
-      <p class="st-neversaid">&ldquo;Everything about the house [em dash] every room and view, even the tide charts.&rdquo;</p>
-      <p class="st-fault">The wrong version sets an em dash, which never appears in The Isle's words; the dash is named here rather than set, and the fault is the same. It also claims tide charts the page does not carry.</p>
-    </div>
-    <div class="st-pair">
-      <p class="st-way">The report, the Last Check, as The Isle speaks</p>
-      <p class="st-said">&ldquo;November 22, 2026 &middot; 7:21 AM. Documents: No new documents found. Action: Full check completed against the record. Nothing to publish.&rdquo;</p>
-      <p class="st-way" style="margin-top:16px">As it never speaks</p>
-      <p class="st-neversaid">&ldquo;Wonderful news! Every Regalia permit is approved and ready!&rdquo;</p>
-      <p class="st-fault">The wrong version calls The Isle by the builder's plan name, exclaims, and claims an approval the record does not state.</p>
-    </div>
-    <h3 class="st-sub">Correspondence</h3>
-    <div class="st-rows">
-      <div class="st-row"><span class="k">A personal closing</span><span class="v">One of two forms, both allowed: The Isle with the author's name beneath it, the imprint form, or The Isle alone.</span></div>
-      <div class="st-row"><span class="k">Email</span><span class="v">Email from The Isle's own address is signed The Isle Staff: one line, in Title Case, standing as the whole closing.</span></div>
-    </div>
-   </section>
-
-   <section id="print">
-    <div class="st-sec-head"><span class="no">Section 8</span><h2>Print</h2></div>
-    <div class="st-rows">
-      <div class="st-row"><span class="k">The document format</span><span class="v">US Letter, margins of 56pt at the sides and the foot and 44pt at the top, no running head, and a running foot of one line in the label form naming the document &ldquo;THE ISLE &middot; &lt;TITLE&gt;&rdquo; at the left of the column, the folio at the right.</span></div>
-      <div class="st-row"><span class="k">Covers</span><span class="v">Covers stand on The Isle Navy, with the mark in its silver with colour tree colourway.</span></div>
-      <div class="st-row"><span class="k">The author of record</span><span class="v">A PDF issued from the master file set carries The Isle as its author of record, with producer and creator blank. The exception stands: the catalogue PDFs name M &amp; D Silver as their creator, and the Appendix names M &amp; D Silver as author, creator and producer. Documents are issued at fixed names from the master file set.</span></div>
-      <div class="st-row"><span class="k">The mark in print</span><span class="v">In print, the mark stands in its black or colour colourway, on ivory or white stock. The catalogue PDFs are the standing example of finished print documents.</span></div>
-      <div class="st-row"><span class="k">The seventeen in print</span><span class="v">In print, the seventeen are built as CMYK from the tabulated builds in the Colours section and proofed against the master values on the stock in use. The Isle Gold and The Isle Silver print as flat colour, never as metallic foil.</span></div>
-      <div class="st-row"><span class="k">Gold in print</span><span class="v">Gold in print takes the Page Golds: Page Gold dark on dark grounds and Page Gold light on light grounds. On pages the accent is silver, never the Page Golds.</span></div>
-      <div class="st-row"><span class="k">The print minimums</span><span class="v">The print minimums stand with the logo: the horizontal lockup never below 40mm wide, the vertical lockup never below 22mm tall, the mark never below 6mm tall.</span></div>
-    </div>
-   </section>
-
-   <section id="directory">
-    <div class="st-sec-head"><span class="no">Section 9</span><h2>The Directory</h2></div>
-    <div class="st-rows">
-      <div class="st-row"><span class="k">Three classes</span><span class="v">Public is shown first on /dir. Private is shown second. Not listed is neither listed nor shown.</span></div>
-      <div class="st-row"><span class="k">Group heads</span><span class="v">Every group after the first carries its head on a navy band, at the heading's own height, its name and its count in The Isle Silver.</span></div>
-      <div class="st-row"><span class="k">Records</span><span class="v">Records nest under their entry, behind the left rule, in the record measures of section 4, carrying no location line of their own.</span></div>
-      <div class="st-row"><span class="k">Names and descriptions</span><span class="v">An entry's name, category and description stand as placed in the Directory Control. A top-level entry may carry a Displayed Identifier, set in the Control, which is printed in place of the entry's own address.</span></div>
-      <div class="st-row"><span class="k">The Control</span><span class="v">The Directory Control is the artifact through which every entry is placed, grouped and published. A page the generator finds without a disposition stops the run until it is placed, listed or held.</span></div>
-      <div class="st-row"><span class="k">Generated</span><span class="v">The Directory is generated, not kept by hand. When the server is up, the generator runs there as an auto update for /dir; that step is sequenced behind the server.</span></div>
-    </div>
-   </section>
-
-   <section id="locks">
-    <div class="st-sec-head"><span class="no">Section 10</span><h2>The locks</h2></div>
-    <div class="st-lock">
-      <label for="lockU">Username</label>
-      <input id="lockU" type="text" autocomplete="off">
-      <label for="lockP">Password</label>
-      <input id="lockP" type="password" autocomplete="off">
-      <div class="pwrow"><span class="showpw">Show</span></div>
-      <button type="button" class="btn">Open</button>
-    </div>
-    <div class="st-rows">
-      <div class="st-row"><span class="k">One form</span><span class="v">One lock form serves the whole secure zone, all three locks alike, standing in the settled frame with its panel filled The Isle Navy: the labels in The Isle Silver, the fields square, filled The Isle Ivory, their text The Isle Navy and centred, Show in The Isle Silver, and the Open button in the secondary form, filling with The Isle Ivory when pressed. The specimen above is inert.</span></div>
-      <div class="st-row"><span class="k">The refusal</span><span class="v">A failed attempt is answered in the settled words: &ldquo;Login failed; Invalid username or password.&rdquo; The password field is cleared, and a Caps Lock note stands under it when Caps Lock is on.</span></div>
-      <div class="st-row"><span class="k">One password</span><span class="v">One password opens the whole zone. The key is derived from the password field alone; the username is not part of it.</span></div>
-      <div class="st-row"><span class="k">The three locks</span><span class="v">The zone lock at /secure/; the status lock at /secure/status/, opening on the console sample; and the permits lock at /secure/permits/, behind which the permit documents stand in the viewer.</span></div>
-      <div class="st-row"><span class="k">The unlocked side</span><span class="v">Unlocking the zone lock shows the full colour logo standing alone on The Isle Ivory, and nothing else.</span></div>
-    </div>
-   </section>
-
-   <section id="reader">
-    <div class="st-sec-head"><span class="no">Section 11</span><h2>The reader</h2></div>
-    <div class="st-rows">
-      <div class="st-row"><span class="k">The construction</span><span class="v">The reader is the Reference Catalogues' own construction, standing over the page: a top bar, a toolbar, a contents rail at the side, the page in view, and its controls.</span></div>
-      <div class="st-row"><span class="k">The toolbar</span><span class="v">The toolbar carries Full Size, Link to This Page and Tear Sheet as text links, and Download PDF as a button in the off form, under the buttons' assignment rule.</span></div>
-      <div class="st-row"><span class="k">Turning the pages</span><span class="v">Previous and Next turn the page in both directions; the page indicator, the caption and the image agree on the page in view.</span></div>
-      <div class="st-row"><span class="k">Full size</span><span class="v">Full Size opens the page in view at full size. It closes by its own button, or by Escape.</span></div>
-      <div class="st-row"><span class="k">Tear sheets</span><span class="v">The Tear Sheet control follows the page in view: the file it opens is the tear sheet of that page.</span></div>
-    </div>
-   </section>
-
-   <section id="materials">
-    <div class="st-sec-head"><span class="no">Section 12</span><h2>The building materials</h2></div>
-    <div class="st-rows">
-      <div class="st-row"><span class="k">One sheet</span><span class="v">No page hard-codes anything: everything created for the site takes its styling from the one master style sheet, published at /assets/the-isle-master.css, and links it as published.</span></div>
-      <div class="st-row"><span class="k">Exceptions</span><span class="v">A page carries none of the values as its own copy: not the colour variables, not the font stacks or the type roles, and not the switch, the button and field forms. Where a page's function departs, its exception stands in the page or in its folder's own sheet, holding only the exception: the lock pages carry their field and form overrides in their own style blocks.</span></div>
-      <div class="st-row"><span class="k">Images</span><span class="v">One version of each image, at one address, referenced by every page that uses it. The frame's header wordmark is live text; the splash's own wordmark is its file, /assets/the-isle-text-silver.png; the frame's footer palm is /assets/the-isle-tree.png.</span></div>
-      <div class="st-row"><span class="k">The head set</span><span class="v">Every page carries the complete head set: the full icon set, the windswept palm at its standing sizes; the web app manifest; the tile file; the theme colour; the author line; and the one share image, the silver colour-tree lockup on The Isle Navy at 1200 by 630, at the one address /assets/the-isle-share.png.</span></div>
-      <div class="st-row"><span class="k">Counting</span><span class="v">GoatCounter counts the site's visits, one counter per website: &ldquo;bearlp&rdquo; for bearlp.com and &ldquo;1s1e&rdquo; for 1s1e.com.</span></div>
-    </div>
-    <h3 class="st-sub">The downloads</h3>
-    <div class="st-rows">
-      <div class="st-dlrow"><a href="/assets/the-isle-master.css">the-isle-master.css</a><span>The master style sheet</span></div>
-      <div class="st-dlrow"><a href="/style/assets/the-isle-tokens.json">the-isle-tokens.json</a><span>The design tokens</span></div>
-      <div class="st-dlrow"><a href="/style/assets/the-isle-palette.ase">the-isle-palette.ase</a><span>The palette, ASE</span></div>
-      <div class="st-dlrow"><a href="/style/assets/the-isle-palette.gpl">the-isle-palette.gpl</a><span>The palette, GPL</span></div>
-      <div class="st-dlrow"><a href="/style/assets/The-Isle-Colour-Swatches.pdf">The-Isle-Colour-Swatches.pdf</a><span>The swatch sheet</span></div>
-    </div>
-    <h3 class="st-sub">The standing method</h3>
-    <div class="st-rows">
-      <div class="st-row"><span class="k">The checklist</span><span class="v">Every page added to the site is checked against the standing checklist before it stands: the title as &ldquo;The Isle &middot; &lt;Name&gt;&rdquo;, with the middot as the character itself; the complete head set on every page, the full icon set, the web app manifest, the tile file, the theme colour, the share block and the author line; shared files by their root address, a full address only where the standard itself requires one, as the share image; one master sheet, with a page's own styles carrying only its exceptions and no empty or comment-only blocks; house colours and settled tokens only; every reference resolving; no unused file and no empty folder; and the content rules: The Isle never a house, no street address, counts only on pages that list things.</span></div>
-      <div class="st-row"><span class="k">The two passes</span><span class="v">The entire review runs on every page before the page stands, in two passes reported apart: pass one, the standards and code check, and pass two, the human read at the user's sizes, with the page's controls used. Findings are numbered and reported.</span></div>
-    </div>
-   </section>
-
-   <section id="dark">
-    <div class="st-sec-head"><span class="no">Section 13</span><h2>Dark, as reference</h2></div>
-    <p>Kept as reference for a possible return, and nothing in this section is a current rule: the site stands in the single mode, and the sections above govern. The 3D page's dark form stands live as the working example.</p>
-    <h3 class="st-sub">The icon</h3>
-    <div class="st-ptiles">
-      <div><div class="st-tile navy"><img src="/assets/favicon.png" alt="The icon on The Isle Navy" style="width:96px"></div><p class="st-cap">On The Isle Navy</p></div>
-      <div><div class="st-tile ivory"><img src="/assets/favicon.png" alt="The icon on The Isle Ivory" style="width:96px"></div><p class="st-cap">On The Isle Ivory: the icon is one artwork, and its own navy ground stands within it</p></div>
-    </div>
-    <h3 class="st-sub">The logo</h3>
-    <div class="st-ptiles">
-      <div><div class="st-tile navy"><img src="/assets/the-isle-vertical-silver-colourtree.png" alt="The logo in silver with a colour tree, on The Isle Navy" style="width:min(280px,100%)"></div><p class="st-cap">Silver with a colour tree, on The Isle Navy</p></div>
-      <div><div class="st-tile ivory"><img src="/assets/the-isle-vertical-colour.png" alt="The logo in colour, on The Isle Ivory" style="width:min(280px,100%)"></div><p class="st-cap">Colour, on The Isle Ivory</p></div>
-    </div>
-    <h3 class="st-sub">The mark</h3>
-    <div class="st-ptiles">
-      <div><div class="st-tile navy"><div class="st-markclip"><img src="/assets/the-isle-vertical-silver-colourtree.png" alt="The mark in silver with a colour tree, on The Isle Navy"></div></div><p class="st-cap">Silver with a colour tree, on The Isle Navy</p></div>
-      <div><div class="st-tile ivory"><div class="st-markclip"><img src="/assets/the-isle-vertical-colour.png" alt="The mark in colour, on The Isle Ivory"></div></div><p class="st-cap">Colour, on The Isle Ivory</p></div>
-    </div>
-    <h3 class="st-sub">The element</h3>
-    <div class="st-ptiles">
-      <div><div class="st-tile navy"><img src="/assets/the-isle-tree.png" alt="The element, the windswept palm, on The Isle Navy" style="height:104px;width:auto"></div><p class="st-cap">On The Isle Navy</p></div>
-      <div><div class="st-tile ivory"><img src="/assets/the-isle-tree.png" alt="The element, the windswept palm, on The Isle Ivory" style="height:104px;width:auto"></div><p class="st-cap">On The Isle Ivory</p></div>
-    </div>
-    <h3 class="st-sub">The dark pairings</h3>
-    <div class="st-rows">
-      <div class="st-row"><span class="k">Grounds</span><span class="v">The page ground The Isle Navy; panels and cards Panel; the deepest tone Deep for wells and frames, and the switch's track.</span></div>
-      <div class="st-row"><span class="k">The ground rule</span><span class="v">The theme colour is #1d2a3b, and the theme colour, the body ground and the gradient's first and last stops are that one colour, so the browser bars meet the page without a seam.</span></div>
-      <div class="st-row"><span class="k">Text</span><span class="v">Text The Isle Ivory and secondary text Ivory Soft, standing on The Isle Navy, Panel and Deep; labels, captions and meta text Ivory Dim.</span></div>
-      <div class="st-row"><span class="k">The accent</span><span class="v">The Isle Silver: control borders at 30 percent, hairlines at 16 percent.</span></div>
-      <div class="st-row"><span class="k">The frame</span><span class="v">The header and footer bands stand as they stand, on The Isle Navy, the wordmark in The Isle Silver. A dark page's body takes the Navy ground, and the panel that stands ivory in the single mode stands as Panel on it, closed by the silver hairline.</span></div>
-      <div class="st-row"><span class="k">Buttons</span><span class="v">The off button transparent, its border The Isle Silver and its text The Isle Ivory, filling with The Isle Silver on hover, its text turning to Deep. The on button filled The Isle Navy with The Isle Ivory text, lifting to Panel on hover.</span></div>
-      <div class="st-row"><span class="k">Fields</span><span class="v">The field on Panel, with a 1px border of The Isle Silver at 30 percent, brightening on focus.</span></div>
-      <div class="st-row"><span class="k">Links</span><span class="v">A link inside text stands in The Isle Silver, brightening on hover.</span></div>
-      <div class="st-row"><span class="k">The switch and its memory</span><span class="v">The switch is the dark form's own control, stated in section 5. Where a page carried it, the choice was remembered in localStorage under isle-theme, standing over the system preference, and pages with a toggle opened in dark. The 3D page keeps this working form.</span></div>
     </div>
    </section>
   </div>
- </div>
-</div>
+ </div></div>
 
 <div class="band-deep band-bot">
  <div class="wrap fh3r-in">
@@ -562,25 +150,6 @@
       a.addEventListener('click', function(){ fold.removeAttribute('open'); });
     });
   }
-  var swDemo = document.getElementById('swDemo');
-  var swStage = document.getElementById('swStage');
-  if (swDemo && swStage) {
-    swDemo.addEventListener('click', function(){
-      var dark = swDemo.getAttribute('aria-checked') !== 'true';
-      swDemo.setAttribute('aria-checked', dark ? 'true' : 'false');
-      if (dark) {
-        swDemo.setAttribute('data-mode', 'dark');
-        swStage.classList.add('dark');
-        swStage.removeAttribute('data-theme');
-      } else {
-        swDemo.removeAttribute('data-mode');
-        swStage.classList.remove('dark');
-        swStage.setAttribute('data-theme', 'light');
-      }
-    });
-  }
-  var home = document.getElementById('homeBtn');
-  if (home) home.addEventListener('click', function(){ window.scrollTo({ top: 0, behavior: 'smooth' }); });
 })();
 </script>
 </body>
