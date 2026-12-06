@@ -143,8 +143,9 @@
   .port.open .portbox,.port.open .cagebox{stroke:var(--glow);stroke-dasharray:16 12;stroke-width:6}
   .dev.glow .plate{stroke:var(--glow);stroke-width:6}
   .plugmark{cursor:grab}
-  .plugmark rect{fill:#05070a;stroke:var(--glow);stroke-width:6}
-  .plugmark line{stroke:var(--glow);stroke-width:6}
+  .plugbody rect{stroke:rgba(0,0,0,.5);stroke-width:3}
+  .plugbody.glow rect{stroke:var(--glow);stroke-width:6;filter:drop-shadow(0 0 12px rgba(230,237,243,.9))}
+  .plugbody.dim{opacity:.28}
   .hiddenobj{display:none}
 
   /* ---------- portrait restack: grid areas alone ---------- */
@@ -609,10 +610,11 @@ B_RUNS.forEach(p=>{
 function devOff(V,dev){return V.off[dev]||{dx:0,dy:0};}
 function anchorFor(V,P,kind){
   const o=devOff(V,P.dev);
-  if(kind==="top")return [P.x+o.dx,P.top+o.dy];
-  if(kind==="bot")return [P.x+o.dx,P.bot+o.dy];
-  if(kind==="left")return [P.x-P.hw+o.dx,P.cy+o.dy];
-  if(kind==="right")return [P.x+P.hw+o.dx,P.cy+o.dy];
+  const tip=plugGeom(P,kind).inn*0.8;
+  if(kind==="top")return [P.x+o.dx,P.top+tip+o.dy];
+  if(kind==="bot")return [P.x+o.dx,P.bot-tip+o.dy];
+  if(kind==="left")return [P.x-P.hw+tip+o.dx,P.cy+o.dy];
+  if(kind==="right")return [P.x+P.hw-tip+o.dx,P.cy+o.dy];
   return [P.x+o.dx,P.cy+o.dy];
 }
 function endPoint(key,seg,endIdx,kind,fallback){
@@ -620,6 +622,7 @@ function endPoint(key,seg,endIdx,kind,fallback){
   if(st.loose)return [st.loose.x,st.loose.y];
   const V=VIEWS[e.view],P=V.ports[st.port];
   if(!P)return fallback;
+  if(w.flow===9){const o=devOff(V,P.dev);return [P.x+o.dx,P.cy+o.dy];}
   return anchorFor(V,P,kind);
 }
 function segPoints(key,seg){
@@ -649,22 +652,58 @@ function renderWire(key){
   w.segs.forEach(seg=>{
     const {pts,loose}=segPoints(key,seg);
     seg.el.setAttribute("d",smooth(pts));
-    if(loose==="a")seg.el.removeAttribute("marker-end");
+    if(loose==="a")seg.el.setAttribute("marker-end","none");
     else seg.el.setAttribute("marker-end","url(#ar"+seg.view+w.flow+")");
   });
 }
 function renderAllWires(){WIRES.forEach(w=>renderWire(w.key));}
+/* per-end approach side, taken from the segment templates */
+const ENDKIND={};
+WIRES.forEach(w=>{ENDKIND[w.key]=[null,null];
+  w.segs.forEach(s=>{
+    if(s.aEnd!=null)ENDKIND[w.key][s.aEnd]={view:s.view,kind:s.aKind};
+    if(s.bEnd!=null)ENDKIND[w.key][s.bEnd]={view:s.view,kind:s.bKind};
+  });
+});
+/* plug body proportions by connector kind: SFP cages take the larger body,
+   power inlets and outlets the middle, RJ45 the standard; the body never
+   reaches past 78 percent of the port's own half-extent */
+function plugGeom(P,kind){
+  const vert=(kind==="top"||kind==="bot");
+  const ax=vert?(P.bot-P.top)/2:P.hw;
+  const b=P.cage?{perp:46,inn:80,out:38}:(P.hw>=58?{perp:36,inn:62,out:30}:{perp:31,inn:58,out:28});
+  return {perp:b.perp,inn:Math.min(b.inn,ax*0.78),out:b.out};
+}
+function plugStateClasses(g,key){
+  const w=wireByKey[key];
+  if(wireHidden(key))g.classList.add("hiddenobj");
+  const el0=w.segs[0]&&w.segs[0].el;
+  if(el0){if(el0.classList.contains("glow"))g.classList.add("glow");else if(el0.classList.contains("dim"))g.classList.add("dim");}
+}
 function renderPlugs(){
   ["front","back"].forEach(vn=>{
     const V=VIEWS[vn];V.gPlug.innerHTML="";
     WIRES.forEach(w=>{
       w.ends.forEach((e,i)=>{
+        if(e.view!==vn)return;
         const st=plug[w.key][i];
-        if(st.loose&&e.view===vn){
-          const g=el("g",{class:"plugmark","data-plug":w.key+":"+i},V.gPlug);
-          el("rect",{x:st.loose.x-48,y:st.loose.y-70,width:96,height:140},g);
-          el("line",{x1:st.loose.x-24,y1:st.loose.y-70,x2:st.loose.x-24,y2:st.loose.y-104},g);
-          el("line",{x1:st.loose.x+24,y1:st.loose.y-70,x2:st.loose.x+24,y2:st.loose.y-104},g);
+        if(st.loose){
+          const gm=plugGeom(V.ports[e.port],ENDKIND[w.key][i].kind);
+          const g=el("g",{class:"plugmark plugbody","data-plug":w.key+":"+i,"data-wire":w.key,"data-plugbody":w.key+":"+i},V.gPlug);
+          el("rect",{x:st.loose.x-11,y:st.loose.y-20,width:22,height:28,fill:FC[w.flow]},g);
+          el("rect",{x:st.loose.x-gm.perp,y:st.loose.y+4,width:gm.perp*2,height:gm.inn+gm.out,fill:FC[w.flow]},g);
+          plugStateClasses(g,w.key);
+        }else if(w.flow!==9){
+          const P=V.ports[st.port];if(!P)return;
+          const kind=ENDKIND[w.key][i].kind,gm=plugGeom(P,kind),o=devOff(V,P.dev);
+          const g=el("g",{class:"plugbody","data-wire":w.key,"data-plugbody":w.key+":"+i},V.gPlug);
+          let rx,ry,rw,rh;
+          if(kind==="top"){rx=P.x-gm.perp;ry=P.top-gm.out;rw=gm.perp*2;rh=gm.out+gm.inn;}
+          else if(kind==="bot"){rx=P.x-gm.perp;ry=P.bot-gm.inn;rw=gm.perp*2;rh=gm.inn+gm.out;}
+          else if(kind==="left"){rx=P.x-P.hw-gm.out;ry=P.cy-gm.perp;rw=gm.out+gm.inn;rh=gm.perp*2;}
+          else{rx=P.x+P.hw-gm.inn;ry=P.cy-gm.perp;rw=gm.inn+gm.out;rh=gm.perp*2;}
+          el("rect",{x:rx+o.dx,y:ry+o.dy,width:rw,height:rh,fill:FC[w.flow]},g);
+          plugStateClasses(g,w.key);
         }
       });
     });
@@ -693,6 +732,7 @@ let selection=null;
 let noteMsg="";
 function clearGlow(){
   WIRES.forEach(w=>w.segs.forEach(s=>s.el.classList.remove("glow","dim")));
+  document.querySelectorAll(".plugbody").forEach(g=>g.classList.remove("glow","dim"));
   ["front","back"].forEach(vn=>{
     const V=VIEWS[vn];
     Object.values(V.portEls).forEach(g=>g.classList.remove("glow"));
@@ -713,6 +753,9 @@ function applyGlow(wireKeys,devIds){
   WIRES.forEach(w=>w.segs.forEach(s=>{
     if(set.has(w.key))s.el.classList.add("glow");else s.el.classList.add("dim");
   }));
+  document.querySelectorAll(".plugbody").forEach(g=>{
+    if(set.has(g.dataset.wire))g.classList.add("glow");else g.classList.add("dim");
+  });
   const gp=glowPortsFor(wireKeys);
   ["front","back"].forEach(vn=>{
     gp[vn].forEach(id=>{const g=VIEWS[vn].portEls[id];if(g)g.classList.add("glow");});
@@ -880,6 +923,7 @@ function wireHidden(k){
 }
 function refreshHidden(){
   WIRES.forEach(w=>w.segs.forEach(s=>s.el.classList.toggle("hiddenobj",wireHidden(w.key))));
+  document.querySelectorAll(".plugbody").forEach(g=>g.classList.toggle("hiddenobj",wireHidden(g.dataset.wire)));
   DEVICES.forEach(d=>{
     ["front","back"].forEach(vn=>{
       const g=VIEWS[vn].devEls[d.id];
@@ -1013,7 +1057,7 @@ document.getElementById("btn-arrange").addEventListener("click",e=>{
       if(Math.abs(dx-drag.ox)+Math.abs(dy-drag.oy)>4)drag.moved=true;
       V.off[drag.dev]={dx,dy};
       applyDevOffset(V,drag.dev);
-      renderAllWires();
+      renderAllWires();renderPlugs();
       return;
     }
     if(drag.type==="pan"){
@@ -1084,8 +1128,9 @@ const PNGCSS=[
  ".port.glow .portbox,.port.glow .cagebox{stroke:#e6edf3;stroke-width:7}",
  ".port.open .portbox,.port.open .cagebox{stroke:#e6edf3;stroke-dasharray:16 12;stroke-width:6}",
  ".dev.glow .plate{stroke:#e6edf3;stroke-width:6}",
- ".plugmark rect{fill:#05070a;stroke:#e6edf3;stroke-width:6}",
- ".plugmark line{stroke:#e6edf3;stroke-width:6}",
+ ".plugbody rect{stroke:rgba(0,0,0,.5);stroke-width:3}",
+ ".plugbody.glow rect{stroke:#e6edf3;stroke-width:6}",
+ ".plugbody.dim{opacity:.28}",
  ".hiddenobj{display:none}"
 ].join("\n");
 document.getElementById("btn-save").addEventListener("click",()=>{
