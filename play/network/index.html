@@ -150,7 +150,8 @@
   .plugmark rect{fill:#05070a;stroke:var(--glow);stroke-width:6}
   .plugmark line{stroke:var(--glow);stroke-width:6}
   .wirehit{fill:none;pointer-events:stroke;cursor:pointer}
-  .flowpath{pointer-events:none;animation:flowmove 1.1s linear infinite}
+  .flowpath{fill:none;stroke-width:11;stroke-linecap:round;pointer-events:none;filter:drop-shadow(0 0 14px rgba(230,237,243,.85));animation:flowmove 1.1s linear infinite}
+  .flowpath.rev{animation-direction:reverse}
   @keyframes flowmove{to{stroke-dashoffset:-152}}
   .plugbody rect{stroke:rgba(0,0,0,.5);stroke-width:3}
   .plugbody.glow rect{stroke:var(--glow);stroke-width:6;filter:drop-shadow(0 0 12px rgba(230,237,243,.9))}
@@ -762,6 +763,7 @@ function renderWire(key){
     const {pts,loose}=segPoints(key,seg);
     seg.el.setAttribute("d",smooth(pts));
     if(seg.hit)seg.hit.setAttribute("d",seg.el.getAttribute("d"));
+    if(seg.flowEl)seg.flowEl.setAttribute("d",seg.el.getAttribute("d"));
     if(loose==="a")seg.el.setAttribute("marker-end","none");
     else seg.el.setAttribute("marker-end","url(#ar"+seg.view+w.flow+")");
   });
@@ -887,12 +889,15 @@ function clearGlow(){
   if(typeof updateTabFlash==="function")updateTabFlash();
 }
 /* ================= the flow train, on the wire's own path =================
-   One path definition per segment: the train is a use element referencing
-   the segment's own path. The wire's stroke rides in --wc, so the use can
-   restyle its clone: --glow overridden to the brightened flow colour,
-   --da overridden to the train's dash pattern; the dash offset is driven
-   on the use element and the clone follows the path exactly, at every
-   corner, with no second geometry. */
+   One train path per selected segment: a real path element in the flow
+   layer, a true copy of the segment's own geometry, carrying its own
+   stroke (the flow colour brightened toward the glow step, a plain
+   inline style), its own dash pattern and the CSS dashoffset
+   animation, running in the segment's chain direction. No use
+   elements and no shadow DOM: the mechanism withdrawn in spec
+   section 12 leaked its dashes onto every wire in Safari. The train
+   touches nothing but its own paths, and renderWire keeps each train
+   path's geometry identical to its segment's. */
 function brighten(hex,f){
   const n=parseInt(hex.slice(1),16),r=(n>>16)&255,g=(n>>8)&255,b=n&255;
   const m=v=>Math.round(v+(255-v)*f);
@@ -915,18 +920,20 @@ function buildFlow(wireKeys){
     if(!set.has(w.key))return;
     w.segs.forEach(seg=>{
       const V=VIEWS[seg.view];
-      const u=el("use",{href:"#"+seg.el.id,class:"flowpath"+(segDir(seg)<0?" rev":""),"data-wire":w.key},V.gFlow);
-      u.style.setProperty("--glow",brighten(segColour(w,seg),0.38));
-      u.style.setProperty("--da","84 68");
-      if(wireHidden(w.key))u.classList.add("hiddenobj");
-      seg.flowEl=u;
+      const p=el("path",{class:"flowpath"+(segDir(seg)<0?" rev":""),"data-wire":w.key},V.gFlow);
+      p.setAttribute("d",seg.el.getAttribute("d"));
+      p.style.setProperty("stroke",brighten(segColour(w,seg),0.38));
+      p.style.setProperty("stroke-dasharray",seg.dashed?"34 22":"84 68");
+      if(wireHidden(w.key))p.classList.add("hiddenobj");
+      seg.flowEl=p;
     });
   });
   startFlowAnim();
 }
 function startFlowAnim(){/* the flow train is driven by the CSS animation
-   on .flowpath (wire-render-spec.md section 1); no DOM mutation, so an
-   unplug and replug cycle restores the record byte-identically */}
+   on .flowpath (wire-render-spec.md section 12); the animation mutates
+   no DOM, so an unplug and replug cycle restores the record
+   byte-identically */}
 function glowPortsFor(wireKeys){
   const out={front:new Set(),back:new Set()};
   wireKeys.forEach(k=>{
