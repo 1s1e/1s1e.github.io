@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="author" content="MDS">
+<meta name="theme-color" content="#0a0c0e">
+<title>The Isle · Equipment Board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ground:#0a0c0e;
+    --ink:#c9cfd6;
+    --bright:#e8ecf0;
+    --dim:#7d8590;
+    --faint:#737e88;
+    --line:#22272d;
+    --line-soft:#171b1f;
+    --grey:#484f58;
+    --mono:"Roboto Mono",ui-monospace,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:var(--ground);color:var(--ink);font-family:var(--mono);
+    height:100dvh;overflow:hidden;-webkit-font-smoothing:antialiased;
+  }
+  button{font-family:var(--mono);background:none;border:none;color:inherit;cursor:pointer}
+  button:focus-visible{outline:1px solid var(--faint);outline-offset:2px}
+
+  /* ---------- the canvas: the whole page, edge to edge ---------- */
+  #stage{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+  #stage.dragging{cursor:grabbing}
+  #stage image{image-rendering:auto}
+
+  /* ---------- labels: a pure overlay layer above the photographs ---------- */
+  .lname{
+    font-size:64px;font-weight:700;letter-spacing:3px;fill:var(--bright);
+    paint-order:stroke;stroke:rgba(10,12,14,.78);stroke-width:7px;stroke-linejoin:round;
+  }
+  .lfact{
+    font-size:44px;font-weight:400;letter-spacing:1.5px;fill:var(--dim);
+    paint-order:stroke;stroke:rgba(10,12,14,.78);stroke-width:6px;stroke-linejoin:round;
+  }
+  #labels{transition:opacity .18s ease}
+  #labels.off{opacity:0;pointer-events:none}
+  .lfact{transition:opacity .25s ease}
+  svg[data-band="far"] .lfact{opacity:0}
+  svg[data-band="mid"] .lfact, svg[data-band="deep"] .lfact{opacity:1}
+
+  /* ---------- the floating control dialog ---------- */
+  .dialog{
+    position:fixed;right:18px;bottom:18px;width:216px;z-index:10;
+    background:rgba(13,16,19,.9);border:1px solid var(--line);
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+    user-select:none;-webkit-user-select:none;
+  }
+  .dlg-head{
+    display:flex;align-items:center;gap:8px;padding:0 8px 0 14px;min-height:44px;
+    border-bottom:1px solid var(--line-soft);
+  }
+  .dlg-title{font-size:10.5px;font-weight:700;letter-spacing:.16em;color:var(--bright);flex:1;white-space:nowrap;overflow:hidden}
+  .dlg-collapse{
+    min-width:44px;min-height:44px;font-size:15px;color:var(--dim);
+    display:inline-flex;align-items:center;justify-content:center;
+  }
+  .dlg-collapse:hover{color:var(--bright)}
+  .dlg-body{padding:12px 14px 14px}
+  .dialog.closed .dlg-body{display:none}
+  .zoomrow{display:flex;align-items:baseline;gap:8px;margin-bottom:10px}
+  .zoomval{font-size:21px;font-weight:700;color:var(--bright);min-width:64px}
+  .zoomlab{font-size:10.5px;font-weight:700;letter-spacing:.16em;color:var(--dim)}
+  .btnrow{display:flex;gap:8px;margin-bottom:8px}
+  .cbtn{
+    flex:1;min-height:44px;border:1px solid var(--line);color:var(--ink);
+    font-size:11px;letter-spacing:.1em;display:inline-flex;align-items:center;justify-content:center;
+    background:rgba(23,27,31,.55);
+  }
+  .cbtn:hover{color:var(--bright);border-color:var(--grey)}
+  .cbtn:active{background:var(--line-soft)}
+  .labrow{
+    display:flex;align-items:center;gap:10px;min-height:44px;margin-top:2px;
+  }
+  .labrow .lab{font-size:11px;letter-spacing:.1em;color:var(--ink);flex:1}
+  .switch{
+    width:52px;height:28px;flex:none;border:1px solid var(--grey);border-radius:14px;
+    position:relative;background:var(--line-soft);
+  }
+  .switch::after{
+    content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;
+    background:var(--dim);transition:left .15s ease,background .15s ease;
+  }
+  .switch[aria-checked="true"]::after{left:27px;background:var(--bright)}
+  .switchstate{font-size:11px;color:var(--dim);min-width:26px;text-align:right}
+  #minimap{display:block;width:188px;height:144px;margin-top:10px;border:1px solid var(--line-soft);background:rgba(10,12,14,.6);touch-action:none}
+  .hint{margin-top:10px;font-size:10px;letter-spacing:.08em;color:var(--faint);line-height:1.7}
+</style>
+</head>
+<body>
+
+<svg id="stage" data-band="far" aria-label="Equipment board">
+  <defs>
+    <filter id="sh-contact" x="-40%" y="-160%" width="180%" height="420%">
+      <feGaussianBlur stdDeviation="9"/>
+    </filter>
+    <filter id="sh-falloff" x="-60%" y="-260%" width="220%" height="620%">
+      <feGaussianBlur stdDeviation="26"/>
+    </filter>
+  </defs>
+  <g id="world">
+    <g id="shadows"></g>
+    <g id="photos"></g>
+    <g id="labels"></g>
+  </g>
+</svg>
+
+<div class="dialog" id="dialog">
+  <div class="dlg-head">
+    <div class="dlg-title">EQUIPMENT BOARD</div>
+    <button class="dlg-collapse" id="btn-collapse" aria-label="Collapse panel">−</button>
+  </div>
+  <div class="dlg-body">
+    <div class="zoomrow"><div class="zoomval" id="zoomval">18%</div><div class="zoomlab">ZOOM</div></div>
+    <div class="btnrow">
+      <button class="cbtn" id="btn-zin">ZOOM IN</button>
+      <button class="cbtn" id="btn-zout">ZOOM OUT</button>
+    </div>
+    <div class="btnrow">
+      <button class="cbtn" id="btn-fit">FIT</button>
+    </div>
+    <div class="labrow">
+      <span class="lab">LABELS</span>
+      <span class="switchstate" id="switchstate">ON</span>
+      <button class="switch" id="switch-labels" role="switch" aria-checked="true" aria-label="Show labels"></button>
+    </div>
+    <svg id="minimap" viewBox="0 0 6000 4600" preserveAspectRatio="xMidYMid meet" aria-label="Minimap">
+      <g id="mm-devices"></g>
+      <rect id="mm-view" fill="none" stroke="#e8ecf0" stroke-width="34"/>
+    </svg>
+    <div class="hint">DRAG TO PAN<br>SCROLL OR PINCH TO ZOOM<br>DOUBLE-TAP ZOOMS A STEP</div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ================= board data =================
+   World: 6000 x 4600 units. Every photograph is displayed at half its native
+   width, so the deepest zoom (200%) shows each device at exactly its native
+   resolution and never beyond it (research principles 4, 13). */
+const WORLD = { w: 6000, h: 4600 };
+const DEVICES = [
+  { id:"fiber",  name:"CLOUD GATEWAY FIBER", fact:"UCG-FIBER · GATEWAY, 10G",
+    img:"images/fiber.png", ov:"images/overview/fiber.png", natW:2332, natH:347,
+    x:2157, y:1306, w:1166, h:174 },
+  { id:"swA",    name:"SWITCH A", fact:"USW-PRO-MAX-16-POE · CAMERAS AND CORE",
+    img:"images/promax.png", ov:"images/overview/promax.png", natW:2352, natH:346,
+    x:1382, y:1877, w:1176, h:173 },
+  { id:"swB",    name:"SWITCH B", fact:"USW-PRO-MAX-16-POE · HOUSE SIDE",
+    img:"images/promax.png", ov:"images/overview/promax.png", natW:2352, natH:346,
+    x:2922, y:1877, w:1176, h:173 },
+  { id:"unvr",   name:"UNVR", fact:"PROTECT RECORDER · 4 BAYS",
+    img:"images/unvr.png", ov:"images/overview/unvr.png", natW:2344, natH:253,
+    x:1054, y:2973, w:1172, h:127 },
+  { id:"wd",     name:"WD PURPLE 8 TB", fact:"WD85PURZ · FITTED IN UNVR BAY 1",
+    img:"images/wd-purple.png", ov:"images/overview/wd-purple.png", natW:701, natH:1024,
+    x:2325, y:2589, w:350, h:511 },
+  { id:"dell",   name:"DELL OPTIPLEX MICRO", fact:"7020 · LIGHTHOUSE SERVER",
+    img:"images/dell.png", ov:"images/overview/dell.png", natW:687, natH:3220,
+    x:4218, y:1488, w:344, h:1612 },
+];
+const MAXZ = 2.0;              /* deepest zoom: every photo at native size */
+const BAND_FACT = 0.42;        /* semantic zoom: fact lines appear at this zoom */
+
+/* ================= build the world ================= */
+const NS = "http://www.w3.org/2000/svg";
+const stage = document.getElementById("stage");
+const world = document.getElementById("world");
+const gShadows = document.getElementById("shadows");
+const gPhotos = document.getElementById("photos");
+const gLabels = document.getElementById("labels");
+const mmDevices = document.getElementById("mm-devices");
+
+function el(tag, attrs, parent){
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+DEVICES.forEach(d => {
+  const cx = d.x + d.w/2, base = d.y + d.h;
+  /* two-layer contact shadow: wide soft falloff, then a tight dark contact (principle 5) */
+  el("ellipse", { cx:cx, cy:base+16, rx:d.w*0.52, ry:52, fill:"#000", opacity:.30, filter:"url(#sh-falloff)" }, gShadows);
+  el("ellipse", { cx:cx, cy:base+5,  rx:d.w*0.46, ry:22, fill:"#000", opacity:.55, filter:"url(#sh-contact)" }, gShadows);
+  /* photograph: overview rendition first, full original swapped in by zoom level (principle 13) */
+  d.node = el("image", { x:d.x, y:d.y, width:d.w, height:d.h, href:d.ov,
+    preserveAspectRatio:"xMidYMid meet" }, gPhotos);
+  d.level = "ov";
+  const pre = new Image(); pre.src = d.img;   /* have the original ready before it is needed */
+  /* label: fixed position under the photo, name then one fact line (principles 7, 8) */
+  const g = el("g", { "class":"lab" }, gLabels);
+  const t1 = el("text", { x:cx, y:base+96, "text-anchor":"middle", "class":"lname" }, g);
+  t1.textContent = d.name;
+  const t2 = el("text", { x:cx, y:base+168, "text-anchor":"middle", "class":"lfact" }, g);
+  t2.textContent = d.fact;
+  /* minimap footprint */
+  el("rect", { x:d.x, y:d.y, width:d.w, height:d.h, fill:"#22272d", stroke:"#484f58", "stroke-width":16 }, mmDevices);
+});
+
+/* ================= view state and navigation (principle 10) ================= */
+let vw = innerWidth, vh = innerHeight;
+let tx = 0, ty = 0, z = 0.18;
+const fitZ = () => Math.min(vw / WORLD.w, vh / WORLD.h);
+function clampView(){
+  const minZ = fitZ() * 0.92;
+  z = Math.max(minZ, Math.min(MAXZ, z));
+  const m = 240;   /* generous overscroll: the board may be dragged well past its edges */
+  tx = Math.max(-(WORLD.w * z - m), Math.min(vw - m, tx));
+  ty = Math.max(-(WORLD.h * z - m), Math.min(vh - m, ty));
+}
+function band(){ return z < BAND_FACT ? "far" : (z < 1.15 ? "mid" : "deep"); }
+function render(){
+  clampView();
+  world.setAttribute("transform", `translate(${tx} ${ty}) scale(${z})`);
+  stage.dataset.band = band();
+  document.getElementById("zoomval").textContent = Math.round(z * 100) + "%";
+  /* minimap viewport */
+  const vx = -tx / z, vy = -ty / z, vw2 = vw / z, vh2 = vh / z;
+  const mm = document.getElementById("mm-view");
+  mm.setAttribute("x", vx); mm.setAttribute("y", vy);
+  mm.setAttribute("width", vw2); mm.setAttribute("height", vh2);
+  /* photo level by zoom: never upscale the overview, never carry the original further than needed */
+  DEVICES.forEach(d => {
+    const screenW = d.w * z, ovW = Math.min(900, d.natW);
+    if (d.level === "ov" && screenW > ovW) { d.node.setAttribute("href", d.img); d.level = "full"; }
+    else if (d.level === "full" && screenW < ovW * 0.78) { d.node.setAttribute("href", d.ov); d.level = "ov"; }
+  });
+}
+function fit(){
+  z = fitZ();
+  tx = (vw - WORLD.w * z) / 2;
+  ty = (vh - WORLD.h * z) / 2;
+  render();
+}
+function zoomAt(px, py, f){
+  const wx = (px - tx) / z, wy = (py - ty) / z;
+  z = Math.max(fitZ() * 0.92, Math.min(MAXZ, z * f));
+  tx = px - wx * z; ty = py - wy * z;
+  render();
+}
+function setView(cx, cy, nz){   /* centre the view on a world point at a given zoom */
+  z = Math.max(fitZ() * 0.92, Math.min(MAXZ, nz));
+  tx = vw / 2 - cx * z; ty = vh / 2 - cy * z;
+  render();
+}
+
+/* drag to pan, pinch to zoom */
+const pointers = new Map();
+let lastTap = { t: 0, x: 0, y: 0 };
+stage.addEventListener("pointerdown", e => {
+  stage.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  stage.classList.add("dragging");
+});
+stage.addEventListener("pointermove", e => {
+  if (!pointers.has(e.pointerId)) return;
+  const prev = pointers.get(e.pointerId);
+  const dx = e.clientX - prev.x, dy = e.clientY - prev.y;
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pointers.size === 1) { tx += dx; ty += dy; render(); }
+  else if (pointers.size === 2) {
+    const pts = [...pointers.values()];
+    const mx = (pts[0].x + pts[1].x) / 2, my = (pts[0].y + pts[1].y) / 2;
+    const other = pts[0] === pointers.get(e.pointerId) ? pts[1] : pts[0];
+    const oldD = Math.hypot(prev.x - other.x, prev.y - other.y);
+    const newD = Math.hypot(e.clientX - other.x, e.clientY - other.y);
+    if (oldD > 0) zoomAt(mx, my, newD / oldD);
+  }
+});
+function endPointer(e){
+  const wasTap = pointers.has(e.pointerId);
+  pointers.delete(e.pointerId);
+  if (!pointers.size) stage.classList.remove("dragging");
+  if (wasTap && e.type === "pointerup" && e.pointerType !== "mouse"){
+    const now = performance.now();
+    if (now - lastTap.t < 320 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 42)
+      zoomAt(e.clientX, e.clientY, 1.5);
+    lastTap = { t: now, x: e.clientX, y: e.clientY };
+  }
+}
+stage.addEventListener("pointerup", endPointer);
+stage.addEventListener("pointercancel", endPointer);
+stage.addEventListener("wheel", e => {
+  e.preventDefault();
+  zoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY * 0.0016));
+}, { passive: false });
+stage.addEventListener("dblclick", e => zoomAt(e.clientX, e.clientY, 1.5));
+
+/* ================= dialog controls ================= */
+document.getElementById("btn-zin").addEventListener("click", () => zoomAt(vw/2, vh/2, 1.35));
+document.getElementById("btn-zout").addEventListener("click", () => zoomAt(vw/2, vh/2, 1/1.35));
+document.getElementById("btn-fit").addEventListener("click", fit);
+document.getElementById("btn-collapse").addEventListener("click", e => {
+  const d = document.getElementById("dialog");
+  d.classList.toggle("closed");
+  e.currentTarget.textContent = d.classList.contains("closed") ? "+" : "−";
+});
+/* labels switch: toggles the overlay layer only; no photo or label moves (principle 9) */
+const swLabels = document.getElementById("switch-labels");
+swLabels.addEventListener("click", () => {
+  const on = swLabels.getAttribute("aria-checked") !== "true";
+  swLabels.setAttribute("aria-checked", String(on));
+  document.getElementById("switchstate").textContent = on ? "ON" : "OFF";
+  gLabels.classList.toggle("off", !on);
+});
+/* minimap navigation */
+const mm = document.getElementById("minimap");
+let mmDrag = false;
+function mmGo(e){
+  const r = mm.getBoundingClientRect();
+  const wx = (e.clientX - r.left) / r.width * WORLD.w;
+  const wy = (e.clientY - r.top) / r.height * WORLD.h;
+  setView(wx, wy, z);
+}
+mm.addEventListener("pointerdown", e => { mmDrag = true; mm.setPointerCapture(e.pointerId); mmGo(e); });
+mm.addEventListener("pointermove", e => { if (mmDrag) mmGo(e); });
+mm.addEventListener("pointerup", () => mmDrag = false);
+
+addEventListener("resize", () => { vw = innerWidth; vh = innerHeight; render(); });
+
+fit();
+window.__board = { setView, fit, state: () => ({ tx, ty, z, band: band() }) };
+</script>
+</body>
+</html>
