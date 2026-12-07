@@ -533,6 +533,20 @@ rowLabel(drawPanelF(VF,2,"panelB","B"),120,rowY(2)+52,"PATCH PANEL B");
   el("circle",{cx:440,cy:y+150,r:26,fill:"#3fb950"},g);
   rowLabel(g,120,rowY(7)+52,"POWER STRIP");
 })();
+(function(){
+  /* stage 2j brush plates (user, Dec 6, 2026): a front run uses a
+     brush only where its route crosses to the other face. The
+     cross-face runs (the three DACs and the Dell lead) leave and
+     enter through these plates, drawn in the gaps at their
+     switches' rows: brushA under Switch A for S1, S2 and P16,
+     brushB over Switch B for MS1. No other front run touches
+     them (spec section 18). Two plates, no row rearrangement. */
+  [["brushA",2700,870,750,90],["brushB",2850,1400,400,70]].forEach(([dev,x,y,w,h])=>{
+    const g=devGroup(VF,dev);
+    plate(VF,g,x,y,w,h,dev,"brushfill");
+    for(let bx=x+24;bx<x+w-10;bx+=26)el("line",{x1:bx,y1:y+12,x2:bx,y2:y+h-12,class:"brushline"},g);
+  });
+})();
 </script>
 <script>
 "use strict";
@@ -554,21 +568,22 @@ function drawBrushB(V,row,dev,name){
   const g=devGroup(VB,"can");
   plate(VB,g,120,460,4440,320,"can");
   rowLabel(g,120,512,"CAN");
-  /* the CAN labels stagger on two baselines inside the block,
-     alternating by column across all twenty runs in the same order
-     and parity as the icon row above (even column upper, odd lower):
-     at the seam the columns stand 60 units apart, closer than one
-     label width, so on one line the labels ran into each other.
-     Only the labels move; both baselines stay inside the block.
-     They paint in the label layer (the lab option), above every
-     block: the blocks overlap at the seam and paint in registration
-     order, and a label left inside its own group lost its first
-     letter to the next block's fill wherever its ink reached into
-     that block's footprint. */
-  const CNLB={};
-  A_RUNS.map(p=>({p:p,x:panelX(+p.slice(1)-1)})).concat(B_RUNS.map(p=>({p:p,x:panelX(+p.slice(1)-1)-60}))).sort((a,b)=>a.x-b.x).forEach((c,k)=>{CNLB[c.p]=k%2?766:706;});
-  A_RUNS.forEach(p=>{const i=+p.slice(1)-1;regPort(VB,"CN"+p,p,panelX(i),720,"can",{hh:60,hw:29,fs:29,lb:CNLB[p],lab:true});});
-  B_RUNS.forEach(p=>{const i=+p.slice(1)-1;regPort(VB,"CN"+p,p,panelX(i)-60,720,"can",{hh:60,hw:29,fs:29,lb:CNLB[p],lab:true});});
+  /* the CAN blocks themselves stagger in height (user, Dec 6,
+     2026, 19:45 EST: "These need to be staggered so they don't
+     touch"): alternating by column across all twenty runs in the
+     same order as the icon row above, even columns on the upper
+     level (centre 650), odd columns on the lower (centre 730),
+     each block 100 tall and 52 wide, so no block touches a
+     neighbour in either axis: at the seam the columns stand 60
+     units apart, an 8 unit gap at the narrower width, and the
+     two levels overlap in height only where the columns stand
+     apart in x. Each label moves with its block, centred inside
+     it, and the labels paint in the label layer (the lab
+     option), above every block (spec section 18). */
+  const CNLV={};
+  A_RUNS.map(p=>({p:p,x:panelX(+p.slice(1)-1)})).concat(B_RUNS.map(p=>({p:p,x:panelX(+p.slice(1)-1)-60}))).sort((a,b)=>a.x-b.x).forEach((c,k)=>{CNLV[c.p]=k%2?730:650;});
+  A_RUNS.forEach(p=>{const i=+p.slice(1)-1;regPort(VB,"CN"+p,p,panelX(i),CNLV[p],"can",{hh:50,hw:26,fs:26,lb:CNLV[p]+16,lab:true});});
+  B_RUNS.forEach(p=>{const i=+p.slice(1)-1;regPort(VB,"CN"+p,p,panelX(i)-60,CNLV[p],"can",{hh:50,hw:26,fs:26,lb:CNLV[p]+16,lab:true});});
 })();
 /* off-rack icons: the true ends of the paths that leave the rack. One icon
    per house run, beyond the CAN in the run's own column; adjacent columns
@@ -618,7 +633,7 @@ rowLabel(drawPanelB(VB,0,"panelA","A"),3750,browY(0)+52,"PATCH PANEL A, BACK");
   regPort(VB,"PMDC","DC",PMX+0.144*PMW,bCY(1),"promax",{hw:60});
   rowLabel(g,3280,browY(1)+52,"SWITCH A, PRO MAX 16 POE, BACK");
 })();
-rowLabel(drawPanelB(VB,2,"panelB","B"),120,browY(2)+52,"PATCH PANEL B, BACK");
+rowLabel(drawPanelB(VB,2,"panelB","B"),3100,browY(2)+72,"PATCH PANEL B, BACK");
 (function(){
   const g=devGroup(VB,"max16");const y=bplateY(3);
   plate(VB,g,PLATE.x,y,PLATE.w,280,"max16");
@@ -659,7 +674,7 @@ rowLabel(drawPanelB(VB,2,"panelB","B"),120,browY(2)+52,"PATCH PANEL B, BACK");
   regPort(VB,"N3","N3",x+0.285*w,bCY(6),"unvr",{hw:75,cage:true});
   for(let vx=x+1900;vx<x+w-700;vx+=90)el("line",{x1:vx,y1:y+50,x2:vx,y2:y+230,class:"brushline"},g);
   regPort(VB,"NAC","AC",x+0.918*w,bCY(6),"unvr",{hw:60});
-  rowLabel(g,120,browY(6)+52,"UNVR, BACK");
+  rowLabel(g,3550,browY(6)+52,"UNVR, BACK");
 })();
 (function(){
   const g=devGroup(VB,"strip");const y=bplateY(7);
@@ -668,6 +683,17 @@ rowLabel(drawPanelB(VB,2,"panelB","B"),120,browY(2)+52,"PATCH PANEL B, BACK");
   regPort(VB,"SIN","IN",4100,bCY(7),"strip",{hw:60});
   regPort(VB,"WALL","WALL",4620,bCY(7),"wall",{hw:50,fs:40});
   rowLabel(g,3830,browY(7)+52,"POWER STRIP, BACK");
+})();
+(function(){
+  /* stage 2j: the back faces of the same two brush plates, at
+     the same x spans as their fronts; the cross-face runs emerge
+     from them here and dress on to their back stops (spec
+     section 18) */
+  [["brushA",2700,1655,750,60],["brushB",2850,2160,400,70]].forEach(([dev,x,y,w,h])=>{
+    const g=devGroup(VB,dev);
+    plate(VB,g,x,y,w,h,dev,"brushfill");
+    for(let bx=x+24;bx<x+w-10;bx+=26)el("line",{x1:bx,y1:y+10,x2:bx,y2:y+h-10,class:"brushline"},g);
+  });
 })();
 
 /* ================= segment templates ================= */
@@ -679,59 +705,73 @@ function setSeg(key,view,pts,aEnd,bEnd,aKind,bKind){
 function FP(V,id){return V.ports[id];}
 /* front segments */
 for(let i=0;i<8;i++){
-  const a=FP(VF,"A"+(5+i)),p=FP(VF,"P"+(4+i)),j=i+2,La=397+8*j,Lb=549-8*j,sx=40+8*j;
+  const a=FP(VF,"A"+(5+i)),p=FP(VF,"P"+(4+i)),j=i+2,La=394+8*j,Lb=546-8*j,sx=40+8*j;
   setSeg("1-0"+(3+i),"front",[[a.x,a.bot],[a.x,La],[sx,La],[sx,Lb],[p.x,Lb],[p.x,p.top]],0,1,"bot","top");
 }
 [["2-A03","A3","P2",0],["2-A04","A4","P3",1]].forEach(([k,a,pn,j])=>{
-  const A=FP(VF,a),P=FP(VF,pn),La=397+8*j,Lb=549-8*j,sx=40+8*j;
+  const A=FP(VF,a),P=FP(VF,pn),La=394+8*j,Lb=546-8*j,sx=40+8*j;
   setSeg(k,"front",[[A.x,A.bot],[A.x,La],[sx,La],[sx,Lb],[P.x,Lb],[P.x,P.top]],0,1,"bot","top");
 });
 for(let i=0;i<5;i++){
-  const b=FP(VF,"B"+(7+i)),m=FP(VF,"M"+(6+i)),La=1333+8*i,Lb=1475-8*i,sx=40+8*i;
+  const b=FP(VF,"B"+(7+i)),m=FP(VF,"M"+(6+i)),La=1339+8*i,Lb=1481-8*i,sx=40+8*i;
   setSeg("2-B"+String(7+i).padStart(2,"0"),"front",[[b.x,b.bot],[b.x,La],[sx,La],[sx,Lb],[m.x,Lb],[m.x,m.top]],0,1,"bot","top");
 }
 for(let i=0;i<4;i++){
-  const b=FP(VF,"B"+(12+i)),m=FP(VF,"M"+(13+i)),j=i+5,La=1333+8*j,Lb=1475-8*j,sx=40+8*j;
+  const b=FP(VF,"B"+(12+i)),m=FP(VF,"M"+(13+i)),j=i+5,La=1339+8*j,Lb=1481-8*j,sx=40+8*j;
   setSeg("2-B"+(12+i),"front",[[b.x,b.bot],[b.x,La],[sx,La],[sx,Lb],[m.x,Lb],[m.x,m.top]],0,1,"bot","top");
 }
-(function(){const b=FP(VF,"B16"),p=FP(VF,"P15");setSeg("2-B16","front",[[b.x,b.top],[b.x,1004],[4640,1004],[4640,980],[p.x,980],[p.x,p.bot]],0,1,"top","bot");})();
-(function(){const h=FP(VF,"HU1"),m=FP(VF,"M11");setSeg("2-HU","front",[[h.x,h.top],[h.x,1936],[64,1936],[64,1876],[m.x,1876],[m.x,m.bot]],0,1,"top","bot");})();
-(function(){const h=FP(VF,"CA1"),m=FP(VF,"M12");setSeg("2-CA","front",[[h.x,h.top],[h.x,1908],[4640,1908],[4640,1848],[m.x,1848],[m.x,m.bot]],0,1,"top","bot");})();
-(function(){const m=FP(VF,"MS1");setSeg("3-01","front",[[m.x,m.bot],[m.x,rowY(4)-60],[4640,rowY(4)-60]],0,null,"bot",null);})();
-(function(){const p=FP(VF,"P16");setSeg("4-01","front",[[4640,rowY(2)+8],[p.x,rowY(2)+8],[p.x,p.bot]],null,1,null,"bot");})();
-(function(){const s=FP(VF,"S1");setSeg("6-01","front",[[s.x,s.bot],[s.x,rowY(2)-24],[4640,rowY(2)-24]],1,null,"bot",null);})();
-(function(){const s=FP(VF,"S2");setSeg("7-01","front",[[s.x,s.bot],[s.x,rowY(2)-56],[4640,rowY(2)-56]],0,null,"bot",null);})();
+(function(){const b=FP(VF,"B16"),p=FP(VF,"P15");setSeg("2-B16","front",[[b.x,b.top],[b.x,975],[740,975],[740,905],[p.x,905],[p.x,p.bot]],0,1,"top","bot");})();
+(function(){const h=FP(VF,"HU1"),m=FP(VF,"M11");setSeg("2-HU","front",[[h.x,h.top],[h.x,1915],[800,1915],[800,1845],[m.x,1845],[m.x,m.bot]],0,1,"top","bot");})();
+(function(){const h=FP(VF,"CA1"),m=FP(VF,"M12");setSeg("2-CA","front",[[h.x,h.top],[h.x,1915],[4640,1915],[4640,1845],[m.x,1845],[m.x,m.bot]],0,1,"top","bot");})();
+(function(){const m=FP(VF,"MS1");setSeg("3-01","front",[[m.x,m.bot],[m.x,1435]],0,null,"top",null);})();
+(function(){const p=FP(VF,"P16");setSeg("4-01","front",[[p.x,915],[p.x,p.bot]],null,1,null,"bot");})();
+(function(){const s=FP(VF,"S1");setSeg("6-01","front",[[s.x,s.bot],[s.x,915]],1,null,"bot",null);})();
+(function(){const s=FP(VF,"S2");setSeg("7-01","front",[[s.x,s.bot],[s.x,915]],0,null,"bot",null);})();
 /* back segments: house runs */
-A_RUNS.forEach(p=>{
-  const cn=FP(VB,"CN"+p),a=FP(VB,p),ic=FP(VB,"IC"+p);
-  setSeg("9-"+p,"back",[[ic.x,ic.cy],{xp:"CN"+p,yp:"CN"+p},[a.x,a.cy]],0,1,"bot","top");
+/* stage 2j (user, Dec 6, 2026, 19:54 to 19:56 EST): "All the can
+   items will ultimately enter from one back right corner when
+   looking from the front" and "on the back view everything from
+   the can should run down the back left edge". Each run fans in
+   over the band to the corner (the band's left end in this view),
+   distributes on a shared bus at y 560 to its block, leaves under
+   the band on a shared exit bus at y 800, descends the back left
+   edge in its own trunk lane, peels off at its panel row and
+   enters its panel block dead centre. Fan-in heights rise with
+   column order; trunk lanes stand panel B first, then panel A,
+   each in port order; peel heights fall along each group's
+   lanes: by construction no two runs cross anywhere on the back
+   (the gates are in test_pixels_v4.py; spec section 18). */
+const CNORD=A_RUNS.map(p=>({p:p,x:panelX(+p.slice(1)-1)})).concat(B_RUNS.map(p=>({p:p,x:panelX(+p.slice(1)-1)-60}))).sort((a,b)=>a.x-b.x);
+const CNK={};CNORD.forEach((c,k)=>{CNK[c.p]=k;});
+A_RUNS.concat(B_RUNS).forEach(p=>{
+  const cn=FP(VB,"CN"+p),pt=FP(VB,p),ic=FP(VB,"IC"+p);
+  const k=CNK[p],h=330+5*k,isA=p[0]==="A";
+  const r=isA?A_RUNS.indexOf(p):B_RUNS.indexOf(p);
+  const xT=isA?110+8*r:30+8*r,peel=isA?941-6*r:1790-6*r;
+  setSeg("9-"+p,"back",[[ic.x,ic.cy],[cn.x,h],[90,h],[90,560],[cn.x,560],{xp:"CN"+p,yp:"CN"+p},[cn.x,800],[xT,800],[xT,peel],[pt.x,peel],[pt.x,pt.cy]],0,1,"bot","top");
 });
-B_RUNS.forEach(p=>{
-  const cn=FP(VB,"CN"+p),b=FP(VB,p),ic=FP(VB,"IC"+p);
-  setSeg("9-"+p,"back",[[ic.x,ic.cy],{xp:"CN"+p,yp:"CN"+p},{xp:"CN"+p,yp:p,dy:-160},{xp:p,yp:p,dy:-160},[b.x,b.cy]],0,1,"bot","top");
-});
-(function(){setSeg("3-01","back",[[4640,gapAbove(3)],[4640,gapAbove(6)]],null,null,null,null);const f=FP(VB,"F7");setSeg("3-01","back",[[4640,gapAbove(3)],[4640,gapAbove(6)],[f.x,gapAbove(6)],[f.x,f.bot]],null,1,null,"bot");})();
-(function(){const d=FP(VB,"D1");setSeg("4-01","back",[[d.x,d.top],[d.x,gapAbove(5)-36],[4640,gapAbove(5)-36],[4640,gapAbove(1)]],0,null,"top",null);})();
+(function(){const f=FP(VB,"F7");setSeg("3-01","back",[[2954,2195],[4300,2195],[4300,2920],[f.x,2920],[f.x,f.top]],null,1,null,"top");})();
+(function(){const d=FP(VB,"D1");setSeg("4-01","back",[[d.x,d.top],[d.x,2908],[4300,2908],[4300,1685],[2774,1685]],0,null,"top",null);})();
 (function(){const r=FP(VB,"ICF5"),f=FP(VB,"F1");setSeg("5-01","back",[[r.x,r.cy],[r.x,gapAbove(5)],[f.x,gapAbove(5)],[f.x,f.top]],0,1,"left","top");})();
-(function(){const f=FP(VB,"F6");setSeg("6-01","back",[[f.x,f.top],[f.x,gapAbove(5)],[4640,gapAbove(5)],[4640,gapAbove(1)]],0,null,"top",null);})();
-(function(){setSeg("7-01","back",[[4640,gapAbove(1)],[4640,gapAbove(6)]],null,null,null,null);const n=FP(VB,"N3");setSeg("7-01","back",[[4640,gapAbove(1)],[4640,gapAbove(6)],[n.x,gapAbove(6)],[n.x,n.top]],null,1,null,"top");})();
+(function(){const f=FP(VB,"F6");setSeg("6-01","back",[[f.x,f.top],[f.x,3060],[4300,3060],[4300,1672],[2954,1672]],0,null,"top",null);})();
+(function(){const n=FP(VB,"N3");setSeg("7-01","back",[[3124,1698],[4300,1698],[4300,gapAbove(6)],[n.x,gapAbove(6)],[n.x,n.top]],null,1,null,"top");})();
 (function(){const s=FP(VB,"SIN"),wl=FP(VB,"WALL");setSeg("8-W0","back",[[s.x+s.hw,s.cy],[wl.x-wl.hw,wl.cy]],0,1,"right","left");})();
 (function(){const o=FP(VB,"OUT1"),f=FP(VB,"FDC");setSeg("8-W1","back",[[o.x,o.top],[o.x,gapAbove(7)],[4640,gapAbove(7)],[4640,f.cy],[f.x+f.hw,f.cy]],0,1,"top","right");})();
-(function(){const o=FP(VB,"OUT6"),m=FP(VB,"MDC");setSeg("8-W6","back",[[o.x,o.top],[o.x,gapAbove(7)],[50,gapAbove(7)],[50,m.cy],[m.x-m.hw,m.cy]],0,1,"top","left");})();
-(function(){const o=FP(VB,"OUT3"),m=FP(VB,"PMDC");setSeg("8-W3","back",[[o.x,o.top],[o.x,gapAbove(7)],[50,gapAbove(7)],[50,m.cy],[m.x-m.hw,m.cy]],0,1,"top","left");})();
+(function(){const o=FP(VB,"OUT6"),m=FP(VB,"MDC");setSeg("8-W6","back",[[o.x,o.top],[o.x,gapAbove(7)],[1406,gapAbove(7)],[1406,m.cy],[m.x-m.hw,m.cy]],0,1,"top","left");})();
+(function(){const o=FP(VB,"OUT3"),m=FP(VB,"PMDC");setSeg("8-W3","back",[[o.x,o.top],[o.x,gapAbove(7)],[4640,gapAbove(7)],[4640,m.cy],[m.x+m.hw,m.cy]],0,1,"top","right");})();
 (function(){const o=FP(VB,"OUT4"),n=FP(VB,"NAC");setSeg("8-W4","back",[[o.x,o.top],[o.x,gapAbove(7)],[4600,gapAbove(7)],[4600,n.cy],[n.x+n.hw,n.cy]],0,1,"top","right");})();
-(function(){const o=FP(VB,"OUT5"),d=FP(VB,"DDC");setSeg("8-W5","back",[[o.x,o.top],[o.x,gapAbove(7)],[50,gapAbove(7)],[50,d.cy],[d.x-d.hw,d.cy]],0,1,"top","left");})();
+(function(){const o=FP(VB,"OUT5"),d=FP(VB,"DDC");setSeg("8-W5","back",[[o.x,o.top],[o.x,gapAbove(7)],[342,gapAbove(7)],[342,d.bot]],0,1,"top","bot");})();
 
 /* ================= wire rendering from plug state ================= */
 function devOff(V,dev){return V.off[dev]||{dx:0,dy:0};}
 /* a plugged end terminates at its plug's centre; punch-down ends and
    icon ends terminate at the port's centre, the contact itself */
 function plugCentre(V,P,kind){
-  const o=devOff(V,P.dev),gm=plugGeom(P,kind);
-  if(kind==="top")return [P.x+o.dx,P.top+(gm.inn-gm.out)/2+o.dy];
-  if(kind==="bot")return [P.x+o.dx,P.bot-(gm.inn-gm.out)/2+o.dy];
-  if(kind==="left")return [P.x-P.hw+(gm.inn-gm.out)/2+o.dx,P.cy+o.dy];
-  if(kind==="right")return [P.x+P.hw-(gm.inn-gm.out)/2+o.dx,P.cy+o.dy];
+  /* stage 2j (user, Dec 6, 2026): every plug seats centred on its
+     port's centre, whatever its wire's approach; the seated body
+     is drawn centred there too (renderPlugs), so the wire's end,
+     the body and the port share one centre */
+  const o=devOff(V,P.dev);
   return [P.x+o.dx,P.cy+o.dy];
 }
 function anchorFor(V,P,kind){return plugCentre(V,P,kind);}
@@ -842,10 +882,17 @@ function plateRect(viewName,dev){
 function renderPlugs(){
   ["front","back"].forEach(vn=>{
     const V=VIEWS[vn];V.gPlug.innerHTML="";
+    /* stage 2j: loose plugs paint after (above) the seated
+       bodies: with every body centred on its port (this stage),
+       a loose plug dropped on an occupied port's centre would
+       otherwise sit under the occupier's body and could not be
+       grabbed */
+    [false,true].forEach(loosePass=>{
     WIRES.forEach(w=>{
       w.ends.forEach((e,i)=>{
         if(e.view!==vn)return;
         const st=plug[w.key][i];
+        if(!!st.loose!==loosePass)return;
         if(st.loose){
           const gm=plugGeom(V.ports[e.port],ENDKIND[w.key][i].kind);
           const g=el("g",{class:"plugmark plugbody","data-plug":w.key+":"+i,"data-wire":w.key,"data-plugbody":w.key+":"+i},V.gPlug);
@@ -860,14 +907,13 @@ function renderPlugs(){
           const gm=plugGeom(P,kind);
           const g=el("g",{class:"plugbody","data-wire":w.key,"data-plugbody":w.key+":"+i},V.gPlug);
           let rx,ry,rw,rh;
-          if(kind==="top"){rx=P.x-gm.perp;ry=P.top-gm.out;rw=gm.perp*2;rh=gm.out+gm.inn;}
-          else if(kind==="bot"){rx=P.x-gm.perp;ry=P.bot-gm.inn;rw=gm.perp*2;rh=gm.inn+gm.out;}
-          else if(kind==="left"){rx=P.x-P.hw-gm.out;ry=P.cy-gm.perp;rw=gm.out+gm.inn;rh=gm.perp*2;}
-          else{rx=P.x+P.hw-gm.inn;ry=P.cy-gm.perp;rw=gm.inn+gm.out;rh=gm.perp*2;}
+          if(kind==="top"||kind==="bot"){rw=gm.perp*2;rh=gm.inn+gm.out;rx=P.x-rw/2;ry=P.cy-rh/2;}
+          else{rw=gm.inn+gm.out;rh=gm.perp*2;rx=P.x-rw/2;ry=P.cy-rh/2;}
           el("rect",{x:rx+o.dx,y:ry+o.dy,width:rw,height:rh,fill:FC[w.flow]},g);
           plugStateClasses(g,w.key);
         }
       });
+    });
     });
   });
 }
@@ -968,10 +1014,8 @@ function startFlowAnim(){/* the flow train is driven by the CSS animation
 function pulseMark(V,P,kind,col,key,endTag,hidden){
   const gm=plugGeom(P,kind),o=devOff(V,P.dev);
   let rx,ry,rw,rh;
-  if(kind==="top"){rx=P.x-gm.perp;ry=P.top-gm.out;rw=gm.perp*2;rh=gm.out+gm.inn;}
-  else if(kind==="bot"){rx=P.x-gm.perp;ry=P.bot-gm.inn;rw=gm.perp*2;rh=gm.inn+gm.out;}
-  else if(kind==="left"){rx=P.x-P.hw-gm.out;ry=P.cy-gm.perp;rw=gm.out+gm.inn;rh=gm.perp*2;}
-  else{rx=P.x+P.hw-gm.inn;ry=P.cy-gm.perp;rw=gm.inn+gm.out;rh=gm.perp*2;}
+  if(kind==="top"||kind==="bot"){rw=gm.perp*2;rh=gm.inn+gm.out;rx=P.x-rw/2;ry=P.cy-rh/2;}
+  else{rw=gm.inn+gm.out;rh=gm.perp*2;rx=P.x-rw/2;ry=P.cy-rh/2;}
   const g=el("g",{class:"plugpulse-mark pulse","data-wire":key,"data-end":endTag},V.gPlug);
   if(hidden)g.classList.add("hiddenobj");
   el("rect",{x:rx+o.dx,y:ry+o.dy,width:rw,height:rh,fill:col},g);
