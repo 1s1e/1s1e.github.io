@@ -135,7 +135,7 @@
       <span class="switchstate" id="switchstate">ON</span>
       <button class="switch" id="switch-labels" role="switch" aria-checked="true" aria-label="Show labels"></button>
     </div>
-    <svg id="minimap" viewBox="0 0 6000 4600" preserveAspectRatio="xMidYMid meet" aria-label="Minimap">
+    <svg id="minimap" viewBox="0 0 9600 8800" preserveAspectRatio="xMidYMid meet" aria-label="Minimap">
       <g id="mm-devices"></g>
       <rect id="mm-view" fill="none" stroke="#e8ecf0" stroke-width="34"/>
     </svg>
@@ -146,29 +146,126 @@
 <script>
 "use strict";
 /* ================= board data =================
-   World: 6000 x 4600 units. Every photograph is displayed at half its native
+   World: 9600 x 8800 units. Every photograph is displayed at half its native
    width, so the deepest zoom (200%) shows each device at exactly its native
-   resolution and never beyond it (research principles 4, 13). */
-const WORLD = { w: 6000, h: 4600 };
+   resolution and never beyond it (research principles 4, 13). The Apple TV is
+   held smaller; its 900 px overview still covers it to the cap. */
+const WORLD = { w: 9600, h: 8800 };
 const DEVICES = [
-  { id:"fiber",  name:"CLOUD GATEWAY FIBER", fact:"UCG-FIBER · GATEWAY, 10G",
-    img:"images/fiber.png", ov:"images/overview/fiber.png", natW:2332, natH:347,
-    x:2157, y:1306, w:1166, h:174 },
-  { id:"swA",    name:"SWITCH A", fact:"USW-PRO-MAX-16-POE · CAMERAS AND CORE",
+  { id:"can", name:"THE CAN", fact:"42 IN STRUCTURED WIRING PANEL \u00b7 EQUIPMENT ROOM",
+    img:"images/can.png", ov:"images/overview/can.png", natW:499, natH:931,
+    x:4675, y:1250, w:250, h:466 },
+  { id:"panelA", name:"PATCH PANEL A", fact:"24-PORT CAT6 PANEL",
+    img:"images/panel.png", ov:"images/overview/panel.png", natW:1937, natH:401,
+    x:4316, y:2060, w:969, h:201 },
+  { id:"swA", name:"SWITCH A", fact:"USW-PRO-MAX-16-POE \u00b7 CAMERAS AND CORE",
     img:"images/promax.png", ov:"images/overview/promax.png", natW:2352, natH:346,
-    x:1382, y:1877, w:1176, h:173 },
-  { id:"swB",    name:"SWITCH B", fact:"USW-PRO-MAX-16-POE · HOUSE SIDE",
+    x:4212, y:2620, w:1176, h:173 },
+  { id:"brush1", name:"BRUSH PANEL", fact:"CABLE PASS-THROUGH",
+    img:"images/brush.png", ov:"images/overview/brush.png", natW:1928, natH:389,
+    x:4318, y:3161, w:964, h:194 },
+  { id:"panelB", name:"PATCH PANEL B", fact:"24-PORT CAT6 PANEL",
+    img:"images/panel.png", ov:"images/overview/panel.png", natW:1937, natH:401,
+    x:4316, y:3720, w:969, h:201 },
+  { id:"brush2", name:"BRUSH PANEL", fact:"CABLE PASS-THROUGH",
+    img:"images/brush.png", ov:"images/overview/brush.png", natW:1928, natH:389,
+    x:4318, y:4281, w:964, h:194 },
+  { id:"swB", name:"SWITCH B", fact:"USW-PRO-MAX-16-POE \u00b7 HOUSE SIDE",
     img:"images/promax.png", ov:"images/overview/promax.png", natW:2352, natH:346,
-    x:2922, y:1877, w:1176, h:173 },
-  { id:"unvr",   name:"UNVR", fact:"PROTECT RECORDER · 4 BAYS",
-    img:"images/unvr.png", ov:"images/overview/unvr.png", natW:2344, natH:253,
-    x:1054, y:2973, w:1172, h:127 },
-  { id:"wd",     name:"WD PURPLE 8 TB", fact:"WD85PURZ · FITTED IN UNVR BAY 1",
-    img:"images/wd-purple.png", ov:"images/overview/wd-purple.png", natW:701, natH:1024,
-    x:2325, y:2589, w:350, h:511 },
-  { id:"dell",   name:"DELL OPTIPLEX MICRO", fact:"7020 · LIGHTHOUSE SERVER",
+    x:4212, y:4840, w:1176, h:173 },
+  { id:"hue", name:"PHILIPS HUE BRIDGE", fact:"LIGHTING HUB",
+    img:"images/hue.png", ov:"images/overview/hue.png", natW:687, natH:708,
+    x:4196, y:5265, w:344, h:355 },
+  { id:"caseta", name:"CASETA SMART BRIDGE", fact:"LIGHTING HUB",
+    img:"images/caseta.png", ov:"images/overview/caseta.png", natW:575, natH:307,
+    x:5018, y:5466, w:288, h:154 },
+  { id:"dell", name:"DELL OPTIPLEX MICRO", fact:"7020 \u00b7 LIGHTHOUSE SERVER",
     img:"images/dell.png", ov:"images/overview/dell.png", natW:687, natH:3220,
-    x:4218, y:1488, w:344, h:1612 },
+    x:4032, y:5988, w:280, h:1312 },
+  { id:"fiber", name:"CLOUD GATEWAY FIBER", fact:"UCG-FIBER \u00b7 GATEWAY, 10G",
+    img:"images/fiber.png", ov:"images/overview/fiber.png", natW:2332, natH:347,
+    x:4402, y:6557, w:1166, h:174 },
+  { id:"unvr", name:"UNVR", fact:"PROTECT RECORDER \u00b7 4 BAYS",
+    img:"images/unvr.png", ov:"images/overview/unvr.png", natW:2344, natH:253,
+    x:3989, y:7824, w:1172, h:126 },
+  { id:"wd", name:"WD PURPLE 8 TB", fact:"WD85PURZ \u00b7 FITTED IN UNVR BAY 1",
+    img:"images/wd-purple.png", ov:"images/overview/wd-purple.png", natW:701, natH:1024,
+    x:5261, y:7439, w:350, h:511 },
+  { id:"strip", name:"POWER STRIP", fact:"1U RACKMOUNT \u00b7 RACK POWER FEED",
+    img:"images/strip.png", ov:"images/overview/strip.png", natW:1919, natH:315,
+    x:4320, y:8262, w:960, h:158 },
+  { id:"doorbell", name:"G4 DOORBELL PRO", fact:"POE KIT \u00b7 ENTRY",
+    img:"images/doorbell.png", ov:"images/overview/doorbell.png", natW:431, natH:1312,
+    x:560, y:1242, w:216, h:658 },
+  { id:"chime", name:"POE SMART CHIME", fact:"FROM THE DOORBELL KIT",
+    img:"images/chime.png", ov:"images/overview/chime.png", natW:617, natH:520,
+    x:1290, y:1640, w:309, h:260 },
+  { id:"cam1", name:"WALKWAY", fact:"G6 TURRET \u00b7 CAMERA",
+    img:"images/turret.png", ov:"images/overview/turret.png", natW:1013, natH:1166,
+    x:746, y:2316, w:507, h:584 },
+  { id:"cam2", name:"DRIVEWAY", fact:"G6 TURRET \u00b7 CAMERA",
+    img:"images/turret.png", ov:"images/overview/turret.png", natW:1013, natH:1166,
+    x:2196, y:2316, w:507, h:584 },
+  { id:"cam3", name:"GARAGE", fact:"G6 TURRET \u00b7 CAMERA",
+    img:"images/turret.png", ov:"images/overview/turret.png", natW:1013, natH:1166,
+    x:746, y:3466, w:507, h:584 },
+  { id:"cam4", name:"LANAI", fact:"G6 TURRET \u00b7 CAMERA",
+    img:"images/turret.png", ov:"images/overview/turret.png", natW:1013, natH:1166,
+    x:2196, y:3466, w:507, h:584 },
+  { id:"cam5", name:"GARAGE WEST", fact:"G6 TURRET \u00b7 CAMERA",
+    img:"images/turret.png", ov:"images/overview/turret.png", natW:1013, natH:1166,
+    x:746, y:4616, w:507, h:584 },
+  { id:"cam6", name:"POOL TERRACE WEST", fact:"G6 TURRET \u00b7 CAMERA",
+    img:"images/turret.png", ov:"images/overview/turret.png", natW:1013, natH:1166,
+    x:2196, y:4616, w:507, h:584 },
+  { id:"cam7", name:"POOL TERRACE EAST", fact:"G6 TURRET \u00b7 CAMERA",
+    img:"images/turret.png", ov:"images/overview/turret.png", natW:1013, natH:1166,
+    x:746, y:5766, w:507, h:584 },
+  { id:"cam8", name:"EXTERIOR WALL EAST", fact:"G6 TURRET \u00b7 CAMERA",
+    img:"images/turret.png", ov:"images/overview/turret.png", natW:1013, natH:1166,
+    x:2196, y:5766, w:507, h:584 },
+  { id:"ap1", name:"LANAI CEILING", fact:"U7 PRO XG \u00b7 ACCESS POINT",
+    img:"images/u7.png", ov:"images/overview/u7.png", natW:1180, natH:1183,
+    x:6755, y:1508, w:590, h:592 },
+  { id:"ap2", name:"POOL BATH", fact:"U7 PRO XG \u00b7 ACCESS POINT",
+    img:"images/u7.png", ov:"images/overview/u7.png", natW:1180, natH:1183,
+    x:6755, y:2658, w:590, h:592 },
+  { id:"ap3", name:"KITCHEN REFRIGERATOR", fact:"U7 PRO XG \u00b7 ACCESS POINT",
+    img:"images/u7.png", ov:"images/overview/u7.png", natW:1180, natH:1183,
+    x:6755, y:3808, w:590, h:592 },
+  { id:"ap4", name:"LAUNDRY", fact:"U7 PRO XG \u00b7 ACCESS POINT",
+    img:"images/u7.png", ov:"images/overview/u7.png", natW:1180, natH:1183,
+    x:6755, y:4958, w:590, h:592 },
+  { id:"ap5", name:"FLOOR 2 HVAC ROOM", fact:"U7 PRO XG \u00b7 ACCESS POINT",
+    img:"images/u7.png", ov:"images/overview/u7.png", natW:1180, natH:1183,
+    x:6755, y:6108, w:590, h:592 },
+  { id:"drop1", name:"WIRED DROP", fact:"PANEL B7 \u00b7 CAT6",
+    img:"images/plate.png", ov:"images/overview/plate.png", natW:421, natH:650,
+    x:7658, y:1774, w:211, h:326 },
+  { id:"atv1", name:"APPLE TV 4K", fact:"128 GB \u00b7 ETHERNET",
+    img:"images/appletv.png", ov:"images/overview/appletv.png", natW:2040, natH:1106,
+    x:8069, y:1867, w:430, h:233 },
+  { id:"drop2", name:"WIRED DROP", fact:"PANEL B8 \u00b7 CAT6",
+    img:"images/plate.png", ov:"images/overview/plate.png", natW:421, natH:650,
+    x:7658, y:2924, w:211, h:326 },
+  { id:"atv2", name:"APPLE TV 4K", fact:"128 GB \u00b7 ETHERNET",
+    img:"images/appletv.png", ov:"images/overview/appletv.png", natW:2040, natH:1106,
+    x:8069, y:3017, w:430, h:233 },
+  { id:"drop3", name:"WIRED DROP", fact:"PANEL B9 \u00b7 CAT6",
+    img:"images/plate.png", ov:"images/overview/plate.png", natW:421, natH:650,
+    x:7658, y:4074, w:211, h:326 },
+  { id:"atv3", name:"APPLE TV 4K", fact:"128 GB \u00b7 ETHERNET",
+    img:"images/appletv.png", ov:"images/overview/appletv.png", natW:2040, natH:1106,
+    x:8069, y:4167, w:430, h:233 },
+  { id:"drop4", name:"WIRED DROP", fact:"PANEL B10 \u00b7 CAT6",
+    img:"images/plate.png", ov:"images/overview/plate.png", natW:421, natH:650,
+    x:7658, y:5224, w:211, h:326 },
+  { id:"atv4", name:"APPLE TV 4K", fact:"128 GB \u00b7 ETHERNET",
+    img:"images/appletv.png", ov:"images/overview/appletv.png", natW:2040, natH:1106,
+    x:8069, y:5317, w:430, h:233 },
+  { id:"drop5", name:"WIRED DROP", fact:"PANEL B11 \u00b7 CAT6",
+    img:"images/plate.png", ov:"images/overview/plate.png", natW:421, natH:650,
+    x:7658, y:6374, w:211, h:326 },
 ];
 const MAXZ = 2.0;              /* deepest zoom: every photo at native size */
 const BAND_FACT = 0.42;        /* semantic zoom: fact lines appear at this zoom */
@@ -207,6 +304,26 @@ DEVICES.forEach(d => {
   /* minimap footprint */
   el("rect", { x:d.x, y:d.y, width:d.w, height:d.h, fill:"#22272d", stroke:"#484f58", "stroke-width":16 }, mmDevices);
 });
+
+
+/* the internet feed: a drawn globe in the 2D model's manner; no ISP device
+   exists in this system, so nothing is photographed for it */
+{
+  const gx = 4800, gy = 620, gr = 330;
+  const gg = el("g", { fill:"none", stroke:"#484f58", "stroke-width":10 }, gPhotos);
+  el("circle", { cx:gx, cy:gy, r:gr }, gg);
+  el("ellipse", { cx:gx, cy:gy, rx:Math.round(gr*0.42), ry:gr }, gg);
+  el("ellipse", { cx:gx, cy:gy, rx:Math.round(gr*0.78), ry:gr }, gg);
+  el("line", { x1:gx-gr, y1:gy, x2:gx+gr, y2:gy }, gg);
+  el("line", { x1:gx-Math.round(gr*0.87), y1:gy-Math.round(gr*0.5), x2:gx+Math.round(gr*0.87), y2:gy-Math.round(gr*0.5) }, gg);
+  el("line", { x1:gx-Math.round(gr*0.87), y1:gy+Math.round(gr*0.5), x2:gx+Math.round(gr*0.87), y2:gy+Math.round(gr*0.5) }, gg);
+  const gl = el("g", { "class":"lab" }, gLabels);
+  const gt1 = el("text", { x:gx, y:gy+22, "text-anchor":"middle", "class":"lname" }, gl);
+  gt1.textContent = "INTERNET";
+  const gt2 = el("text", { x:gx, y:gy+94, "text-anchor":"middle", "class":"lfact" }, gl);
+  gt2.textContent = "WAN FEED · TO FIBER";
+  el("circle", { cx:gx, cy:gy, r:gr, fill:"#22272d", stroke:"#484f58", "stroke-width":16 }, mmDevices);
+}
 
 /* ================= view state and navigation (principle 10) ================= */
 let vw = innerWidth, vh = innerHeight;
