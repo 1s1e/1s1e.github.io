@@ -485,7 +485,7 @@ function drawBrushF(V,row,dev,name){
   el("rect",{x:PMX+30,y:y+80,width:210,height:140,class:"baybox"},g);
   for(let j=0;j<16;j++)regPort(VF,"P"+(j+1),"P"+(j+1),pmX(j),y+150,"promax");
   ["S1","S2"].forEach((s,i)=>regPort(VF,s,s,pmSX(i),y+150,"promax",{hw:75,cage:true}));
-  rowLabel(g,120,rowY(1)+52,"SWITCH A, PRO MAX 16 POE");
+  rowLabel(g,3540,rowY(1)+52,"SWITCH A, PRO MAX 16 POE");
 })();
 rowLabel(drawPanelF(VF,2,"panelB","B"),120,rowY(2)+52,"PATCH PANEL B");
 (function(){
@@ -494,14 +494,14 @@ rowLabel(drawPanelF(VF,2,"panelB","B"),120,rowY(2)+52,"PATCH PANEL B");
   el("rect",{x:PMX+30,y:y+80,width:210,height:140,class:"baybox"},g);
   for(let j=0;j<16;j++)regPort(VF,"M"+(j+1),"M"+(j+1),pmX(j),y+150,"max16");
   ["MS1","MS2"].forEach((s,i)=>regPort(VF,s,"S"+(i+1),pmSX(i),y+150,"max16",{hw:75,cage:true}));
-  rowLabel(g,120,rowY(3)+52,"SWITCH B, PRO MAX 16 POE");
+  rowLabel(g,3540,rowY(3)+52,"SWITCH B, PRO MAX 16 POE");
 })();
 (function(){
   const y=plateY(4);
   const gh=devGroup(VF,"hue");
   plate(VF,gh,120,y,2220,PLATE.h,"hue");
   regPort(VF,"HU1","HU1",1230,y+150,"hue");
-  rowLabel(gh,120,rowY(4)+52,"PHILIPS HUE HUB");
+  rowLabel(gh,120,rowY(4)-22,"PHILIPS HUE HUB");
   const gc=devGroup(VF,"caseta");
   plate(VF,gc,2340,y,2220,PLATE.h,"caseta");
   regPort(VF,"CA1","CA1",3450,y+150,"caseta");
@@ -610,12 +610,12 @@ function regIcon(V,id,kind,x,cy,col,dev){
   cols.sort((a,b)=>a.x-b.x);
   cols.forEach((c,i)=>regIcon(VB,"IC"+c.p,c.kind,c.x,i%2?330:165,c.col,"icons"));
 })();
-rowLabel(drawPanelB(VB,0,"panelA","A"),120,browY(0)+52,"PATCH PANEL A, BACK");
+rowLabel(drawPanelB(VB,0,"panelA","A"),3750,browY(0)+52,"PATCH PANEL A, BACK");
 (function(){
   const g=devGroup(VB,"promax");const y=bplateY(1);
   plate(VB,g,PLATE.x,y,PLATE.w,280,"promax");
   regPort(VB,"PMDC","DC",PMX+0.144*PMW,bCY(1),"promax",{hw:60});
-  rowLabel(g,120,browY(1)+52,"SWITCH A, PRO MAX 16 POE, BACK");
+  rowLabel(g,3280,browY(1)+52,"SWITCH A, PRO MAX 16 POE, BACK");
 })();
 rowLabel(drawPanelB(VB,2,"panelB","B"),120,browY(2)+52,"PATCH PANEL B, BACK");
 (function(){
@@ -639,7 +639,7 @@ rowLabel(drawPanelB(VB,2,"panelB","B"),120,browY(2)+52,"PATCH PANEL B, BACK");
   plate(VB,gf,2340,y,2220,280,"fiber");
   for(let j=0;j<7;j++)regPort(VB,"F"+(j+1),"F"+(j+1),2340+FF[j]*2220,bCY(5),"fiber",{hw:j>=5?75:52,cage:j>=5});
   regPort(VB,"FDC","DC",4382,bCY(5),"fiber",{hw:60});
-  rowLabel(gf,2340,browY(5)+52,"CLOUD GATEWAY FIBER, BACK");
+  rowLabel(gf,120,browY(5)-22,"CLOUD GATEWAY FIBER, BACK");
   const gx=devGroup(VB,"dell");
   plate(VB,gx,120,y,2220,280,"dell");
   regPort(VB,"DDC","DC",342,bCY(5),"dell",{hw:52});
@@ -666,7 +666,7 @@ rowLabel(drawPanelB(VB,2,"panelB","B"),120,browY(2)+52,"PATCH PANEL B, BACK");
   for(let i=0;i<6;i++)regPort(VB,"OUT"+(i+1),"W"+(i+1),600+i*450,bCY(7),"strip",{hw:60});
   regPort(VB,"SIN","IN",4100,bCY(7),"strip",{hw:60});
   regPort(VB,"WALL","WALL",4620,bCY(7),"wall",{hw:50,fs:40});
-  rowLabel(g,120,browY(7)+52,"POWER STRIP, BACK");
+  rowLabel(g,3830,browY(7)+52,"POWER STRIP, BACK");
 })();
 
 /* ================= segment templates ================= */
