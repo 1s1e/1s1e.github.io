@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="MDS">
+<meta name="theme-color" content="#0a0c0e">
+<title>Lighthouse · Demo · The Family Register</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/lighthouse.css">
+<style>
+.regrow{display:grid;grid-template-columns:84px 1fr auto auto;align-items:center;column-gap:14px;padding:6px 0;border-bottom:1px solid var(--line-soft)}
+.regrow .no{color:var(--faint);letter-spacing:.1em;font-size:11.5px}
+.regrow .nm{color:var(--ink);letter-spacing:.06em}
+.regrow .nm small{display:block;color:var(--dim);letter-spacing:.02em;font-size:11.5px;padding-top:2px}
+.regrow .rev{color:var(--faint);font-size:11.5px;letter-spacing:.06em;white-space:nowrap}
+.regrow .st{display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.1em;color:var(--dim);white-space:nowrap}
+@media (max-width:640px){.regrow{grid-template-columns:64px 1fr auto}.regrow .st{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="title-row">
+    <div class="markclip mark-lg"><img src="/assets/the-isle-vertical-silver-colourtree.png" alt=""></div>
+    <h1>THE FAMILY REGISTER</h1>
+    <div class="page-lamp"><span class="lamp g"></span>NOMINAL</div>
+  </div>
+  <div class="meta"><span><span class="k">DEMO</span><b>EVERY PLATE OF THE SET, WITH ITS NUMBER AND REVISION</b></span></div>
+</header>
+
+<section>
+  <div class="group-head"><h2>THE REGISTER</h2><div class="src">SET LH · REV 2026-12-07</div></div>
+  <div class="regrow"><span class="no">LH-00</span><span class="nm">THE STANDARD<small>The written standard the family is built to.</small></span><span class="rev">REV 2026-12-06</span><span class="st"><span class="lamp g"></span>CURRENT</span></div>
+  <div class="regrow"><span class="no">LH-01</span><span class="nm">DESIGN GUIDE<small>The family's ground, colours, lamps, vocabulary and forms.</small></span><span class="rev">REV 2026-12-06</span><span class="st"><span class="lamp g"></span>CURRENT</span></div>
+  <div class="regrow"><span class="no">LH-02</span><span class="nm">SYSTEMS STATUS<small>The state of the network, servers and services.</small></span><span class="rev">SPECIMEN ONLY</span><span class="st"><span class="lamp y"></span>NOT YET IN SERVICE</span></div>
+  <div class="regrow"><span class="no">LH-03</span><span class="nm">404X<small>The family's not found page, a prototype.</small></span><span class="rev">REV 2026-12-06</span><span class="st"><span class="lamp a"></span>PROTOTYPE</span></div>
+  <div class="regrow"><span class="no">LH-04</span><span class="nm">FAMILY HOME<small>The family's own front door, behind the gate.</small></span><span class="rev">UNBUILT</span><span class="st"><span class="lamp y"></span>NOT YET IN SERVICE</span></div>
+</section>
+
+<section>
+  <div class="group-head"><h2>THE RULE</h2></div>
+  <div class="lines">
+    <p>Every plate of the family carries a number and a revision, and the register is the one place they are all read together.</p>
+    <p>A plate not yet in service stands in the register with its grey lamp. Nothing is omitted to make the set look complete.</p>
+    <p class="dim">The register is a document plate. The family home is the working front door; the two are not the same page.</p>
+  </div>
+</section>
+
+<footer><span>LIGHTHOUSE · DEMO · THE FAMILY REGISTER</span><span class="r">END OF DEMO</span></footer>
+</div>
+</body>
+</html>

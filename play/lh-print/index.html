@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="MDS">
+<meta name="theme-color" content="#0a0c0e">
+<title>Lighthouse · Demo · The Print Form</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/lighthouse.css">
+<style>
+.paper{background:#f8f6f0;color:#14181c;padding:26px 28px 22px;margin-top:12px;font-size:12.5px}
+.paper .p-title{font-size:17px;font-weight:700;letter-spacing:.12em;display:flex;align-items:center;gap:12px}
+.paper .p-lamp{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:11.5px;letter-spacing:.1em}
+.paper svg{display:block}
+.paper .p-meta{color:#4a5158;font-size:11px;padding-top:8px;display:flex;gap:24px;flex-wrap:wrap}
+.paper .p-head{border-bottom:2px solid #14181c;padding-bottom:10px}
+.paper .p-row{display:grid;grid-template-columns:20px 240px 1fr auto;column-gap:10px;padding:5px 0;border-bottom:1px solid #c9cdd2;align-items:start}
+.paper .p-row .st{color:#4a5158}
+.paper .p-foot{padding-top:10px;color:#4a5158;font-size:10.5px;letter-spacing:.07em;display:flex;gap:24px}
+.paper .p-foot .r{margin-left:auto}
+@media print{
+  body{background:#fff;padding:0}
+  body *{visibility:hidden}
+  .paper, .paper *{visibility:visible}
+  .paper{position:absolute;inset:0;margin:0}
+}
+@media (max-width:900px){.paper .p-row{grid-template-columns:19px 150px 1fr auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="title-row">
+    <div class="markclip mark-lg"><img src="/assets/the-isle-vertical-silver-colourtree.png" alt=""></div>
+    <h1>THE PRINT FORM</h1>
+    <div class="page-lamp"><span class="lamp g"></span>NOMINAL</div>
+  </div>
+  <div class="meta"><span><span class="k">DEMO</span><b>THE FAMILY ON PAPER · PRINT THIS PAGE AND THE PLATE STANDS ALONE</b></span></div>
+</header>
+
+<section>
+  <div class="group-head"><h2>A STATUS PLATE, PRINTED</h2></div>
+  <div class="paper">
+    <div class="p-head">
+      <div class="p-title">SYSTEMS STATUS
+        <span class="p-lamp"><svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.6" fill="none" stroke="#14181c" stroke-width="1.6"/><path d="M4.6 4.6 L9.4 9.4 M9.4 4.6 L4.6 9.4" stroke="#14181c" stroke-width="1.4" stroke-linecap="round"/></svg>DOWN</span>
+      </div>
+      <div class="p-meta"><span>DATA AGE 38S</span><span>LAST SUCCESSFUL REFRESH 07:05:41</span><span>SET LH · PLATE LH-02</span></div>
+    </div>
+    <div class="p-row"><svg width="11" height="11" viewBox="0 0 14 14" style="margin-top:3px"><circle cx="7" cy="7" r="6" fill="#14181c"/></svg><span>STATUS FEED</span><span class="st">Answering on cycle · 3M AGO</span><span>ON CYCLE</span></div>
+    <div class="p-row"><svg width="11" height="11" viewBox="0 0 14 14" style="margin-top:3px"><circle cx="7" cy="7" r="6" fill="none" stroke="#14181c" stroke-width="1.8"/><rect x="3.4" y="6.2" width="7.2" height="1.6" fill="#14181c"/></svg><span>JOB RUNNER</span><span class="st">ATTENTION · STALE · 26M AGO</span><span>STALE</span></div>
+    <div class="p-row"><svg width="11" height="11" viewBox="0 0 14 14" style="margin-top:3px"><circle cx="7" cy="7" r="5.6" fill="none" stroke="#14181c" stroke-width="1.6"/><path d="M4.6 4.6 L9.4 9.4 M9.4 4.6 L4.6 9.4" stroke="#14181c" stroke-width="1.4" stroke-linecap="round"/></svg><span>ARCHIVE SYNC</span><span class="st">DOWN · FAILED EXPECTATION · 4M AGO</span><span>RECORD</span></div>
+    <div class="p-foot"><span>LIGHTHOUSE · SYSTEMS STATUS</span><span>REV 2026-12-07</span><span class="r">PAGE 1 OF 1</span></div>
+  </div>
+</section>
+
+<section>
+  <div class="group-head"><h2>THE RULE</h2></div>
+  <div class="lines">
+    <p>The family prints as it reads: one ink on paper, the lamps carried by shape and word, no colour required.</p>
+    <p>A printed plate carries its number, its revision and its page count in its own footer.</p>
+    <p class="dim">The print form is the shape channel's hardest test. If a state cannot be told on paper, it cannot be told at all.</p>
+  </div>
+</section>
+
+<footer><span>LIGHTHOUSE · DEMO · THE PRINT FORM</span><span class="r">END OF DEMO</span></footer>
+</div>
+</body>
+</html>

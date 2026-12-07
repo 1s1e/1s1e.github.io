@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="MDS">
+<meta name="theme-color" content="#0a0c0e">
+<title>Lighthouse · Demo · The Year Record</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/lighthouse.css">
+<style>
+.months{display:grid;grid-template-columns:repeat(3,1fr);gap:22px 28px;margin-top:12px}
+.month .mname{font-size:11px;font-weight:700;letter-spacing:.14em;color:var(--bright);padding-bottom:6px}
+.mgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.dcell{height:11px;background:var(--green)}
+.dcell.a{background:var(--amber)} .dcell.r{background:var(--red)} .dcell.y{background:var(--grey)} .dcell.off{background:transparent}
+@media (max-width:900px){.months{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:640px){.months{grid-template-columns:1fr}.dcell{height:13px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="title-row">
+    <div class="markclip mark-lg"><img src="/assets/the-isle-vertical-silver-colourtree.png" alt=""></div>
+    <h1>THE YEAR RECORD</h1>
+    <div class="page-lamp"><span class="lamp g"></span>NOMINAL</div>
+  </div>
+  <div class="meta"><span><span class="k">DEMO</span><b>SPECIMEN YEAR · STATUS FEED · 2026</b></span></div>
+</header>
+
+<section>
+  <div class="group-head"><h2>STATUS FEED · 2026</h2><div class="src">SRC: DEMO</div></div>
+  <div class="months" id="months"></div>
+</section>
+
+<section>
+  <div class="group-head"><h2>THE RULE</h2></div>
+  <div class="lines">
+    <p>One square per day, twelve months on one plate. The year reads at a glance.</p>
+    <p>The colour is the day's worst state, in the family's lamp colours. A grey square is a day with no report.</p>
+    <p>A month is frozen when it closes and is never rewritten; the current month reads live.</p>
+    <p class="dim">The thirty day strip is the row's short record. This is the long one, and it belongs on the history plate.</p>
+  </div>
+</section>
+
+<footer><span>LIGHTHOUSE · DEMO · THE YEAR RECORD</span><span class="r">END OF DEMO</span></footer>
+</div>
+<script>
+var MN = ["JANUARY","FEBRUARY","MARCH","APRIL","MAY","JUNE","JULY","AUGUST","SEPTEMBER","OCTOBER","NOVEMBER","DECEMBER"];
+var host = document.getElementById("months");
+function hash(n){ var x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); }
+for (var m = 0; m < 12; m++) {
+  var box = document.createElement("div"); box.className = "month";
+  var days = new Date(2026, m + 1, 0).getDate();
+  var first = new Date(2026, m, 1).getDay();
+  var lead = (first + 6) % 7;
+  var html = '<div class="mname">' + MN[m] + '</div><div class="mgrid">';
+  for (var i = 0; i < lead; i++) html += '<div class="dcell off"></div>';
+  for (var d = 1; d <= days; d++) {
+    var v = hash(m * 40 + d);
+    var cls = v > 0.985 ? "r" : (v > 0.94 ? "a" : "");
+    if (m === 0 && d < 12) cls = "y";
+    html += '<div class="dcell ' + cls + '"></div>';
+  }
+  html += '</div>';
+  box.innerHTML = html;
+  host.appendChild(box);
+}
+</script>
+</body>
+</html>

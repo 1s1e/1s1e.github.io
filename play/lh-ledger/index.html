@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="MDS">
+<meta name="theme-color" content="#0a0c0e">
+<title>Lighthouse · Demo · The Ledger Log</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/lighthouse.css">
+<style>
+table.ledger th, table.ledger td{border-left:1px solid var(--line-soft);padding-left:12px}
+table.ledger th:first-child, table.ledger td:first-child{border-left:0;padding-left:0}
+table.ledger th{border-bottom:1px solid var(--line)}
+table.ledger td:nth-child(3){white-space:normal}
+.countline{padding-top:8px;color:var(--faint);font-size:11px;letter-spacing:.08em}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="title-row">
+    <div class="markclip mark-lg"><img src="/assets/the-isle-vertical-silver-colourtree.png" alt=""></div>
+    <h1>THE LEDGER LOG</h1>
+    <div class="page-lamp"><span class="lamp g"></span>NOMINAL</div>
+  </div>
+  <div class="meta"><span><span class="k">DEMO</span><b>THE LOG TABLE, RULED IN COLUMNS</b></span></div>
+</header>
+
+<section>
+  <div class="group-head"><h2>LOG</h2><div class="src">SRC: DEMO</div></div>
+  <div class="logfilter"><span class="k">FILTER</span><span class="v">ALL LINES</span></div>
+  <table class="log ledger">
+    <tr><th>TIME</th><th>SOURCE</th><th>LINE</th><th>STATE</th></tr>
+    <tr><td>07:00:04</td><td>FEED PROBE</td><td>ANSWERED ON CYCLE</td><td>NOMINAL</td></tr>
+    <tr><td>07:05:41</td><td>JOB RUNNER</td><td>CYCLE MISSED · STALE</td><td>ATTENTION</td></tr>
+    <tr><td>07:06:02</td><td>MONITOR LOG</td><td>INCIDENT OPENED</td><td>DOWN</td></tr>
+    <tr><td>07:12:19</td><td>ARCHIVE SYNC</td><td>EXPECTATION FAILED</td><td>DOWN</td></tr>
+    <tr><td>07:15:00</td><td>WATCHDOG</td><td>NO REPORT · NOT IN SERVICE</td><td>PAUSED</td></tr>
+  </table>
+  <div class="countline">5 LINES · 4 SOURCES · 2 DOWN</div>
+</section>
+
+<section>
+  <div class="group-head"><h2>THE RULE</h2></div>
+  <div class="lines">
+    <p>The log's columns are ruled with vertical hairlines, the ledger form, so the eye travels down a column without losing its place.</p>
+    <p>A count line closes the table, derived from its rows.</p>
+    <p class="dim">No other table in the family is ruled this way. The ledger ruling belongs to the log, whose whole work is columns.</p>
+  </div>
+</section>
+
+<footer><span>LIGHTHOUSE · DEMO · THE LEDGER LOG</span><span class="r">END OF DEMO</span></footer>
+</div>
+</body>
+</html>
