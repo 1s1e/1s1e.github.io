@@ -291,8 +291,12 @@ for(let i=0;i<5;i++)W("2-B"+String(7+i).padStart(2,"0"),2,"PATCH LEAD",
 for(let i=0;i<4;i++)W("2-B"+(12+i),2,"PATCH LEAD",
   [{port:"B"+(12+i),view:"front"},{port:"M"+(13+i),view:"front"}],[{view:"front"}]);
 W("2-B16",2,"PATCH LEAD",[{port:"B16",view:"front"},{port:"P15",view:"front"}],[{view:"front"}]);
-W("2-HU",2,"PATCH LEAD",[{port:"HU1",view:"front"},{port:"M11",view:"front"}],[{view:"front"}]);
-W("2-CA",2,"PATCH LEAD",[{port:"CA1",view:"front"},{port:"M12",view:"front"}],[{view:"front"}]);
+W("2-HU",2,"PATCH LEAD",[{port:"HS1",view:"back"},{port:"M11",view:"front"}],[{view:"front"},{view:"back"}]);
+W("2-CA",2,"PATCH LEAD",[{port:"CS1",view:"back"},{port:"M12",view:"front"}],[{view:"front"},{view:"back"}]);
+W("2-HU-D",2,"SPLITTER DATA TAIL",[{port:"HS1",view:"back"},{port:"HU1",view:"back"}],[{view:"back"}]);
+W("2-HU-P",2,"SPLITTER POWER TAIL",[{port:"HS1",view:"back"},{port:"HU2",view:"back"}],[{view:"back"}]);
+W("2-CA-D",2,"SPLITTER DATA TAIL",[{port:"CS1",view:"back"},{port:"CA1",view:"back"}],[{view:"back"}]);
+W("2-CA-P",2,"SPLITTER POWER TAIL",[{port:"CS1",view:"back"},{port:"CA2",view:"back"}],[{view:"back"}]);
 W("3-01",3,"DAC",[{port:"MS1",view:"front"},{port:"F7",view:"back"}],[{view:"front"},{view:"back"}]);
 W("4-01",4,"PATCH LEAD",[{port:"D1",view:"back"},{port:"P16",view:"front"}],[{view:"front"},{view:"back"}]);
 W("5-01",5,"FEED",[{port:"ICF5",view:"back"},{port:"F1",view:"back"}],[{view:"back"}]);
@@ -333,8 +337,8 @@ C("POWER, FIBER","8-W1",["8-W1"]);
 C("POWER, SWITCH A","8-W3",["8-W3"]);
 C("POWER, UNVR","8-W4",["8-W4"]);
 C("POWER, DELL","8-W5",["8-W5"]);
-C("HUE HUB, SWITCH B M11","2-HU",["2-HU"]);
-C("CASETA HUB, SWITCH B M12","2-CA",["2-CA"]);
+C("HUE HUB, SPLITTER, LEAD 2-HU, SWITCH B M11","2-HU",["2-HU","2-HU-D","2-HU-P"]);
+C("CASETA HUB, SPLITTER, LEAD 2-CA, SWITCH B M12","2-CA",["2-CA","2-CA-D","2-CA-P"]);
 C("POWER, SWITCH B","8-W6",["8-W6"]);
 const circuitOfWire={}; CIRCUITS.forEach((c,ci)=>c.wires.forEach(k=>{if(!(k in circuitOfWire))circuitOfWire[k]=ci;}));
 const circuitOfLead={}; CIRCUITS.forEach((c,ci)=>circuitOfLead[c.lead]=ci);
@@ -358,8 +362,8 @@ const DEVWIRES={
  promax:WIRES.filter(w=>/^1-0|^2-A0|^2-B16$|^3-01$|^4-01$|^6-01$|^7-01$|^8-W3$/.test(w.key)).map(w=>w.key),
  panelB:WIRES.filter(w=>/^2-B|^9-B/.test(w.key)).map(w=>w.key),
  max16:WIRES.filter(w=>/^2-B(07|08|09|10|11|12|13|14|15)$|^2-HU$|^2-CA$|^3-01$|^8-W6$/.test(w.key)).map(w=>w.key),
- hue:["2-HU"],
- caseta:["2-CA"],
+ hue:["2-HU","2-HU-D","2-HU-P"],
+ caseta:["2-CA","2-CA-D","2-CA-P"],
  fiber:["3-01","5-01","6-01","8-W1"],
  unvr:["7-01","8-W4"],
  dell:["4-01","8-W5"],
@@ -502,11 +506,14 @@ rowLabel(drawPanelF(VF,2,"panelB","B"),120,rowY(2)+52,"PATCH PANEL B");
   const y=plateY(4);
   const gh=devGroup(VF,"hue");
   plate(VF,gh,120,y,2220,PLATE.h,"hue");
-  regPort(VF,"HU1","HU1",1230,y+150,"hue",{nlb:"below"});
+  /* stage 2l: the Hue Bridge's front carries no ports (its
+     Ethernet port and power inlet are on its back;
+     device-specs.md section 6), so this face draws none */
   rowLabel(gh,120,rowY(4)-22,"PHILIPS HUE HUB");
   const gc=devGroup(VF,"caseta");
   plate(VF,gc,2340,y,2220,PLATE.h,"caseta");
-  regPort(VF,"CA1","CA1",3450,y+150,"caseta",{nlb:"below"});
+  /* stage 2l: the Caseta Smart Bridge's front likewise
+     (device-specs.md section 7) */
   rowLabel(gc,3520,rowY(4)+52,"LUTRON CASETA HUB");
 })();
 (function(){
@@ -540,9 +547,13 @@ rowLabel(drawPanelF(VF,2,"panelB","B"),120,rowY(2)+52,"PATCH PANEL B");
      cross-face runs (the three DACs and the Dell lead) leave and
      enter through these plates, drawn in the gaps at their
      switches' rows: brushA under Switch A for S1, S2 and P16,
-     brushB over Switch B for MS1. No other front run touches
-     them (spec section 18). Two plates, no row rearrangement. */
-  [["brushA",2700,870,750,90],["brushB",2850,1400,400,70]].forEach(([dev,x,y,w,h])=>{
+     brushB over Switch B for MS1, and brushC under Switch B
+     for the two hub leads (stage 2l: the hubs' ports are on
+     their backs, so their leads cross in the hub row's own
+     gap, at M11 and M12). No other front run touches them
+     (spec sections 18 and 20). Three plates, no row
+     rearrangement. */
+  [["brushA",2700,870,750,90],["brushB",2850,1400,400,70],["brushC",2010,1835,420,70]].forEach(([dev,x,y,w,h])=>{
     const g=devGroup(VF,dev);
     plate(VF,g,x,y,w,h,dev,"brushfill");
     for(let bx=x+24;bx<x+w-10;bx+=26)el("line",{x1:bx,y1:y+12,x2:bx,y2:y+h-12,class:"brushline"},g);
@@ -567,24 +578,27 @@ function drawBrushB(V,row,dev,name){
 /* the CAN, off-rack, source of the twenty house runs */
 (function(){
   const g=devGroup(VB,"can");
-  plate(VB,g,120,400,4440,340,"can");
-  rowLabel(g,120,452,"CAN");
+  plate(VB,g,120,390,4440,400,"can");
+  rowLabel(g,120,418,"CAN");
   /* the CAN blocks themselves stagger in height (user, Dec 6,
      2026, 19:45 EST: "These need to be staggered so they don't
-     touch"): alternating by column across all twenty runs in the
-     same order as the icon row above, even columns on the upper
-     level (centre 590), odd columns on the lower (centre 665),
-     each block 100 tall and 52 wide, so no block touches a
-     neighbour in either axis: at the seam the columns stand 60
-     units apart, an 8 unit gap at the narrower width, and the
-     two levels overlap in height only where the columns stand
-     apart in x. Each label moves with its block, centred inside
-     it, and the labels paint in the label layer (the lab
-     option), above every block (spec section 18). */
-  const CNLV={};
-  A_RUNS.map(p=>({p:p,x:panelX(+p.slice(1)-1)})).concat(B_RUNS.map(p=>({p:p,x:panelX(+p.slice(1)-1)-60}))).sort((a,b)=>a.x-b.x).forEach((c,k)=>{CNLV[c.p]=k%2?665:590;});
-  A_RUNS.forEach(p=>{const i=+p.slice(1)-1;regPort(VB,"CN"+p,p,panelX(i),CNLV[p],"can",{hh:50,hw:26,fs:26,lb:CNLV[p]+16,lab:true});});
-  B_RUNS.forEach(p=>{const i=+p.slice(1)-1;regPort(VB,"CN"+p,p,panelX(i)-60,CNLV[p],"can",{hh:50,hw:26,fs:26,lb:CNLV[p]+16,lab:true});});
+     touch"), and from stage 2l (user, Dec 6, 2026, 22:50 EST:
+     "All the plugs on the can need to be the same shape/size
+     of blocks everywhere else") every block is the full panel
+     port box of this view, 104 wide by 140 tall. That size
+     does not fit the old panel pitch with its 60 unit seam
+     pairs, so the columns stand on an even ladder in run
+     order (177.4 apart from x 654.78), the levels move apart
+     (centres 545 and 705, a 20 unit air gap between levels)
+     and the band grows to hold them (plate 390 to 790). No
+     block touches a neighbour in either axis: same-level
+     columns stand 73.4 apart in x, cross-level pairs stand
+     20 apart in y. Each label moves with its block, centred
+     inside it, and the labels paint in the label layer (the
+     lab option), above every block (spec sections 18, 20). */
+  const CNLV={},CNX={};
+  A_RUNS.concat(B_RUNS).forEach((p,k)=>{CNX[p]=654.78+k*(4080/23);CNLV[p]=k%2?705:545;});
+  A_RUNS.concat(B_RUNS).forEach(p=>{regPort(VB,"CN"+p,p,CNX[p],CNLV[p],"can",{hh:70,hw:52,fs:26,lb:CNLV[p]+16,lab:true});});
 })();
 /* off-rack icons: the true ends of the paths that leave the rack. One icon
    per house run, beyond the CAN in the run's own column; adjacent columns
@@ -645,9 +659,24 @@ rowLabel(drawPanelB(VB,2,"panelB","B"),3600,browY(2)+72,"PATCH PANEL B, BACK");
   const y=bplateY(4);
   const gh=devGroup(VB,"hue");
   plate(VB,gh,120,y,2220,280,"hue");
+  /* stage 2l: power inlet at 0.38 of the half width, Ethernet
+     at 0.66 (Signify's own photo, device-specs.md section 6);
+     the PoE splitter HS1 stands just right of the Ethernet
+     port, clear of the W6 corridor at x 1406 */
+  regPort(VB,"HU2","HU2",964,bCY(4),"hue");
+  regPort(VB,"HU1","HU1",1585,bCY(4),"hue");
+  regPort(VB,"HS1","HS1",1865,bCY(4),"hue");
   rowLabel(gh,120,browY(4)+52,"PHILIPS HUE HUB, BACK");
   const gc=devGroup(VB,"caseta");
   plate(VB,gc,2340,y,2220,280,"caseta");
+  /* stage 2l: power inlet at about 0.39 of the half width,
+     Ethernet at about 0.77 (Lutron's own quick-start
+     illustration, device-specs.md section 7); the PoE
+     splitter CS1 stands left of the back lane at x 3420,
+     between the inlet and the Ethernet port */
+  regPort(VB,"CA2","CA2",3206,bCY(4),"caseta");
+  regPort(VB,"CS1","CS1",2930,bCY(4),"caseta");
+  regPort(VB,"CA1","CA1",4049,bCY(4),"caseta");
   rowLabel(gc,2340,browY(4)+52,"LUTRON CASETA HUB, BACK");
 })();
 (function(){
@@ -675,7 +704,7 @@ rowLabel(drawPanelB(VB,2,"panelB","B"),3600,browY(2)+72,"PATCH PANEL B, BACK");
   regPort(VB,"N3","N3",x+0.285*w,bCY(6),"unvr",{hw:75,cage:true});
   for(let vx=x+1900;vx<x+w-700;vx+=90)el("line",{x1:vx,y1:y+50,x2:vx,y2:y+230,class:"brushline"},g);
   regPort(VB,"NAC","AC",x+0.918*w,bCY(6),"unvr",{hw:60});
-  rowLabel(g,3550,browY(6)+52,"UNVR, BACK");
+  rowLabel(g,3850,browY(6)+52,"UNVR, BACK");
 })();
 (function(){
   const g=devGroup(VB,"strip");const y=bplateY(7);
@@ -686,11 +715,12 @@ rowLabel(drawPanelB(VB,2,"panelB","B"),3600,browY(2)+72,"PATCH PANEL B, BACK");
   rowLabel(g,3830,browY(7)+52,"POWER STRIP, BACK");
 })();
 (function(){
-  /* stage 2j: the back faces of the same two brush plates, at
+  /* stage 2j: the back faces of the same brush plates, at
      the same x spans as their fronts; the cross-face runs emerge
-     from them here and dress on to their back stops (spec
-     section 18) */
-  [["brushA",2700,1655,750,60],["brushB",2850,2160,400,70]].forEach(([dev,x,y,w,h])=>{
+     from them here and dress on to their back stops, and the
+     hub leads emerge from brushC and run in its gap to the
+     splitters at the hubs' backs (spec sections 18 and 20) */
+  [["brushA",2700,1655,750,60],["brushB",2850,2160,400,70],["brushC",2010,2575,420,70]].forEach(([dev,x,y,w,h])=>{
     const g=devGroup(VB,dev);
     plate(VB,g,x,y,w,h,dev,"brushfill");
     for(let bx=x+24;bx<x+w-10;bx+=26)el("line",{x1:bx,y1:y+10,x2:bx,y2:y+h-10,class:"brushline"},g);
@@ -722,8 +752,14 @@ for(let i=0;i<4;i++){
   setSeg("2-B"+(12+i),"front",[[b.x,b.bot],[b.x,1370],[m.x,1450],[m.x,m.top]],0,1,"bot","top");
 }
 (function(){const b=FP(VF,"B16"),p=FP(VF,"P15");setSeg("2-B16","front",[[b.x,b.top],[b.x,980],[2700,980],[p.x,884],[p.x,p.bot]],0,1,"top","bot");})();
-(function(){const h=FP(VF,"HU1"),m=FP(VF,"M11");setSeg("2-HU","front",[[h.x,h.top],[h.x,1920],[m.x,1840],[m.x,m.bot]],0,1,"top","bot");})();
-(function(){const h=FP(VF,"CA1"),m=FP(VF,"M12");setSeg("2-CA","front",[[h.x,h.top],[h.x,1915],[m.x,1845],[m.x,m.bot]],0,1,"top","bot");})();
+(function(){const m=FP(VF,"M11");setSeg("2-HU","front",[[m.x,1870],[m.x,m.bot]],null,1,null,"bot");})();
+(function(){const m=FP(VF,"M12");setSeg("2-CA","front",[[m.x,1870],[m.x,m.bot]],null,1,null,"bot");})();
+(function(){const s=FP(VB,"HS1"),m=FP(VF,"M11");setSeg("2-HU","back",[[s.x,s.top],[s.x,2595],[m.x,2595]],0,null,"top",null);})();
+(function(){const s=FP(VB,"CS1"),m=FP(VF,"M12");setSeg("2-CA","back",[[s.x,s.top],[s.x,2680],[m.x,2680],[m.x,2625]],0,null,"top",null);})();
+(function(){const s=FP(VB,"HS1"),e=FP(VB,"HU1");setSeg("2-HU-D","back",[[s.x,s.cy],[e.x,e.cy]],0,1,"left","right");})();
+(function(){const s=FP(VB,"HS1"),p=FP(VB,"HU2");setSeg("2-HU-P","back",[[s.x,s.bot],[s.x,2960],[p.x,2960],[p.x,p.bot]],0,1,"bot","bot");})();
+(function(){const s=FP(VB,"CS1"),e=FP(VB,"CA1");setSeg("2-CA-D","back",[[s.x,s.cy],[e.x,e.cy]],0,1,"right","left");})();
+(function(){const s=FP(VB,"CS1"),p=FP(VB,"CA2");setSeg("2-CA-P","back",[[s.x,s.cy],[p.x,p.cy]],0,1,"right","left");})();
 (function(){const m=FP(VF,"MS1");setSeg("3-01","front",[[m.x,m.bot],[m.x,1435]],0,null,"top",null);})();
 (function(){const p=FP(VF,"P16");setSeg("4-01","front",[[p.x,915],[p.x,p.bot]],null,1,null,"bot");})();
 (function(){const s=FP(VF,"S1");setSeg("6-01","front",[[s.x,s.bot],[s.x,915]],1,null,"bot",null);})();
@@ -735,11 +771,11 @@ for(let i=0;i<4;i++){
    the can should run down the back left edge". Stage 2k (user,
    Dec 6, 2026, 21:32 EST: "Move the can up on the can so the
    wires look better") raises the whole CAN band toward the icon
-   row: each run drops from its icon to one shared line at y 470,
+   row: each run drops from its icon to one shared line at y 440,
    the band's own distribution line, runs left along it to the
    corner (the band's left end in this view), comes back along
    the same line to its block, leaves under the band on a shared
-   exit bus at y 760, descends the back left edge in its own
+   exit bus at y 810, descends the back left edge in its own
    trunk lane, peels off at its panel row and enters its panel
    block dead centre. The icon-to-band drops are short, separate
    strands; there is no fan-in ladder and no slab. Trunk lanes
@@ -751,13 +787,13 @@ A_RUNS.concat(B_RUNS).forEach(p=>{
   const cn=FP(VB,"CN"+p),pt=FP(VB,p),ic=FP(VB,"IC"+p);
   const isA=p[0]==="A";
   const r=isA?A_RUNS.indexOf(p):B_RUNS.indexOf(p);
-  const xT=isA?110+8*r:30+8*r,peel=isA?941-6*r:1790-6*r;
-  setSeg("9-"+p,"back",[[ic.x,ic.cy],[ic.x,470],[90,470],[cn.x,470],{xp:"CN"+p,yp:"CN"+p},[cn.x,760],[xT,760],[xT,peel],[pt.x,peel],[pt.x,pt.cy]],0,1,"bot","top");
+  const xT=isA?110+8*r:30+8*r,peel=isA?905-6*r:1790-6*r;
+  setSeg("9-"+p,"back",[[ic.x,ic.cy],[ic.x,440],[90,440],[cn.x,440],[cn.x,505],{xp:"CN"+p,yp:"CN"+p},[cn.x,810],[xT,810],[xT,peel],[pt.x,peel],[pt.x,pt.cy]],0,1,"bot","top");
 });
-(function(){const f=FP(VB,"F7");setSeg("3-01","back",[[2954,2195],[3420,2195],[3420,2920],[f.x,2920],[f.x,f.top]],null,1,null,"top");})();
-(function(){const d=FP(VB,"D1");setSeg("4-01","back",[[d.x,d.top],[d.x,2908],[3420,2908],[3420,1685],[2774,1685]],0,null,"top",null);})();
+(function(){const f=FP(VB,"F7");setSeg("3-01","back",[[2954,2195],[3420,2195],[3420,3520],[f.x,3520],[f.x,f.bot]],null,1,null,"bot");})();
+(function(){const d=FP(VB,"D1");setSeg("4-01","back",[[d.x,d.top],[d.x,2990],[3420,2990],[3420,1685],[2774,1685]],0,null,"top",null);})();
 (function(){const r=FP(VB,"ICF5"),f=FP(VB,"F1");setSeg("5-01","back",[[r.x,r.cy],[r.x,gapAbove(5)],[f.x,gapAbove(5)],[f.x,f.top]],0,1,"left","top");})();
-(function(){const f=FP(VB,"F6");setSeg("6-01","back",[[f.x,f.top],[f.x,3060],[3420,3060],[3420,1672],[2954,1672]],0,null,"top",null);})();
+(function(){const f=FP(VB,"F6");setSeg("6-01","back",[[f.x,f.bot],[f.x,3500],[3420,3500],[3420,1672],[2954,1672]],0,null,"bot",null);})();
 (function(){const n=FP(VB,"N3");setSeg("7-01","back",[[3124,1698],[3420,1698],[3420,gapAbove(6)],[n.x,gapAbove(6)],[n.x,n.top]],null,1,null,"top");})();
 (function(){const s=FP(VB,"SIN"),wl=FP(VB,"WALL");setSeg("8-W0","back",[[s.x+s.hw,s.cy],[wl.x-wl.hw,wl.cy]],0,1,"right","left");})();
 (function(){const o=FP(VB,"OUT1"),f=FP(VB,"FDC");setSeg("8-W1","back",[[o.x,o.top],[o.x,gapAbove(7)],[4640,gapAbove(7)],[4640,f.cy],[f.x+f.hw,f.cy]],0,1,"top","right");})();
@@ -866,19 +902,21 @@ function plateRect(viewName,dev){
       case "fiber":return {x:2340,y:plateY(5),w:2220,h:300};
       case "unvr":return {x:197,y:plateY(6),w:4286,h:300};
       case "dell":return {x:120,y:plateY(5),w:2220,h:300};
-      case "strip":return {x:120,y:plateY(8),w:4440,h:300};
+      case "strip":return {x:120,y:plateY(7),w:4440,h:300};
     }
   }else{
     switch(dev){
-      case "can":return {x:120,y:460,w:4440,h:320};
+      case "can":return {x:120,y:390,w:4440,h:400};
       case "panelA":return {x:120,y:bplateY(0),w:4440,h:280};
       case "promax":return {x:120,y:bplateY(1),w:4440,h:280};
       case "panelB":return {x:120,y:bplateY(2),w:4440,h:280};
       case "max16":return {x:120,y:bplateY(3),w:4440,h:280};
+      case "hue":return {x:120,y:bplateY(4),w:2220,h:280};
+      case "caseta":return {x:2340,y:bplateY(4),w:2220,h:280};
       case "fiber":return {x:2340,y:bplateY(5),w:2220,h:280};
       case "unvr":return {x:197,y:bplateY(6),w:4286,h:280};
       case "dell":return {x:120,y:bplateY(5),w:2220,h:280};
-      case "strip":return {x:120,y:bplateY(8),w:4440,h:280};
+      case "strip":return {x:120,y:bplateY(7),w:4440,h:280};
     }
   }
   return null;
