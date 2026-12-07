@@ -46,7 +46,7 @@
 </header>
 
 <section>
-  <div class="group-head"><h2>THE FAMILY</h2></div>
+  <div class="group-head"><h2>THE FAMILY</h2><div class="src">LH-01</div></div>
   <div class="lines">
     <p>Lighthouse is a design family of its own, standing beside The Isle family. Neither family's values are substituted into the other.</p>
     <p>Its pages are operational surfaces: status, logs, schedules, controls and records for the place's systems.</p>
@@ -57,7 +57,7 @@
 </section>
 
 <section>
-  <div class="group-head"><h2>GROUND AND COLOUR</h2></div>
+  <div class="group-head"><h2>GROUND AND COLOUR</h2><div class="src">LH-02</div></div>
   <div class="swrow"><span class="chip" style="background:#0a0c0e"></span><span class="swname">GROUND</span><span class="swhex">#0a0c0e</span></div>
   <div class="swrow"><span class="chip" style="background:#22272d"></span><span class="swname">HAIRLINE AT HEADS</span><span class="swhex">#22272d</span></div>
   <div class="swrow"><span class="chip" style="background:#171b1f"></span><span class="swname">HAIRLINE BETWEEN ROWS</span><span class="swhex">#171b1f</span></div>
@@ -77,7 +77,7 @@
 </section>
 
 <section>
-  <div class="group-head"><h2>LAMPS AND STATES</h2></div>
+  <div class="group-head"><h2>LAMPS AND STATES</h2><div class="src">LH-03</div></div>
   <div class="lamp-row"><span class="lamp g"></span><span class="lamp-word">NOMINAL</span><span class="lamp-mean">Doing what this hour expects</span></div>
   <div class="lamp-row"><span class="lamp a"></span><span class="lamp-word">ATTENTION</span><span class="lamp-mean">Delayed, stale, or an open item · <span class="tag-amber">STALE</span></span></div>
   <div class="lamp-row"><span class="lamp r"></span><span class="lamp-word">DOWN</span><span class="lamp-mean">Any failed expectation</span></div>
@@ -85,20 +85,21 @@
   <div class="lamp-row"><span class="lamp u"></span><span class="lamp-word">UNKNOWN</span><span class="lamp-mean">No report received</span></div>
   <div class="lamp-row"><span class="lamp s"></span><span class="lamp-word">SCHEDULED</span><span class="lamp-mean">Scheduled work, on its own state</span></div>
   <div class="lines">
-    <p>A status word accompanies every lamp. Status is never carried by colour alone.</p>
+    <p>Every lamp carries a shape beside its colour: the bar on ATTENTION, the cross on DOWN, the square for PAUSED, the hollow heart for UNKNOWN, the ring for SCHEDULED.</p>
+    <p>A status word accompanies every lamp. Status is never carried by colour alone, and never by shape alone.</p>
     <p>Severity is one widened red. Gradation is carried by reason code and text.</p>
   </div>
 </section>
 
 <section>
-  <div class="group-head"><h2>VOCABULARY</h2></div>
+  <div class="group-head"><h2>VOCABULARY</h2><div class="src">LH-04</div></div>
   <div class="vocab-row"><span class="vocab-k">STATES</span><span class="vocab-v">NOMINAL · ATTENTION · DOWN · PAUSED · UNKNOWN · SCHEDULED</span></div>
   <div class="vocab-row"><span class="vocab-k">REASON CODES</span><span class="vocab-v">STALE · DEGRADED · FALLBACK · BLOCKED · OPEN ITEM</span></div>
   <div class="vocab-row"><span class="vocab-k">MARKERS</span><span class="vocab-v">ACK · STANDING</span></div>
 </section>
 
 <section>
-  <div class="group-head"><h2>TYPE</h2></div>
+  <div class="group-head"><h2>TYPE</h2><div class="src">LH-05</div></div>
   <div class="type-row"><span class="t-body">Roboto Mono throughout the family, at 400, 500 and 700.</span><span class="type-size">BODY · 13PX</span></div>
   <div class="type-row"><span class="t-name">SYSTEMS STATUS</span><span class="type-size">NAME · 13PX</span></div>
   <div class="type-row"><span class="t-state">NOMINAL · ANSWERING ON CYCLE · <span class="age">3M AGO</span></span><span class="type-size">STATE LINE · 11.5PX</span></div>
@@ -110,7 +111,16 @@
 </section>
 
 <section>
-  <div class="group-head"><h2>THE PLATE</h2></div>
+  <div class="group-head"><h2>THE MODULE</h2><div class="src">LH-06</div></div>
+  <div class="lines">
+    <p>Every spacing measure in the family resolves to a 4px module: margins, paddings, gaps and column widths.</p>
+    <p>Type keeps its settled half point scale, and the text line stays 19.5px. The module governs spacing, not type.</p>
+    <p>Named exceptions stand where a measure is drawn or optical: lamp sizes and hairlines, the title's baseline drop, the page lamp's centring margin, and the filter's padding, which builds the settled 45px touch height.</p>
+  </div>
+</section>
+
+<section>
+  <div class="group-head"><h2>THE PLATE</h2><div class="src">LH-07</div></div>
   <div class="plate-spec">
     <div class="title-row">
       <div class="markclip mark-lg"><img src="/assets/the-isle-vertical-silver-colourtree.png" alt="The Isle"></div>
@@ -133,7 +143,7 @@
 </section>
 
 <section>
-  <div class="group-head"><h2>THE BAR AND THE MENU</h2></div>
+  <div class="group-head"><h2>THE BAR AND THE MENU</h2><div class="src">LH-08</div></div>
   <div class="lines">
     <p>The bar stands at 64px: the mark at 32px, the title, the page lamp and its label, the family lamp, and the link row.</p>
     <p>The menu is a link row in the bar and, where it fits, in the plate: the family's destinations in a fixed order, the current page marked.</p>
@@ -144,22 +154,49 @@
 </section>
 
 <section>
-  <div class="group-head"><h2>ROWS AND GROUPS</h2><span class="rollup"><span class="lamp r"></span>DOWN</span><div class="src">SRC: FEED PROBE</div></div>
+  <div class="group-head"><h2>ROWS AND GROUPS</h2><span class="rollup"><span class="lamp r"></span>DOWN</span><div class="src">SRC: FEED PROBE</div><div class="src" style="margin-left:0">LH-09</div></div>
   <div class="row"><span class="lamp g"></span><div class="name">STATUS FEED</div><div class="state">Answering on cycle · <span class="age">3M AGO</span><span class="srcnote">SRC: FEED PROBE</span></div><div class="fig">ON CYCLE</div></div>
-  <div class="row"><span class="lamp a"></span><div class="name">JOB RUNNER</div><div class="state">ATTENTION · <span class="tag-amber">STALE</span> · <span class="age">26M AGO</span><span class="srcnote">SRC: JOB SELF-REPORT</span></div><div class="fig"><span class="tag-amber">STALE</span></div></div>
+  <div class="strip" id="gstrip" role="group" aria-label="Reliability, last thirty days"><button type="button" class="seg g" data-d="NOV 8 · NOMINAL" aria-label="November 8 nominal"></button><button type="button" class="seg g" data-d="NOV 9 · NOMINAL" aria-label="November 9 nominal"></button><button type="button" class="seg g" data-d="NOV 10 · NOMINAL" aria-label="November 10 nominal"></button><button type="button" class="seg g" data-d="NOV 11 · NOMINAL" aria-label="November 11 nominal"></button><button type="button" class="seg y" data-d="NOV 12 · NO REPORT" aria-label="November 12 no report"></button><button type="button" class="seg g" data-d="NOV 13 · NOMINAL" aria-label="November 13 nominal"></button><button type="button" class="seg g" data-d="NOV 14 · NOMINAL" aria-label="November 14 nominal"></button><button type="button" class="seg g" data-d="NOV 15 · NOMINAL" aria-label="November 15 nominal"></button><button type="button" class="seg g" data-d="NOV 16 · NOMINAL" aria-label="November 16 nominal"></button><button type="button" class="seg g" data-d="NOV 17 · NOMINAL" aria-label="November 17 nominal"></button><button type="button" class="seg g" data-d="NOV 18 · NOMINAL" aria-label="November 18 nominal"></button><button type="button" class="seg a" data-d="NOV 19 · ATTENTION" aria-label="November 19 attention"></button><button type="button" class="seg g" data-d="NOV 20 · NOMINAL" aria-label="November 20 nominal"></button><button type="button" class="seg g" data-d="NOV 21 · NOMINAL" aria-label="November 21 nominal"></button><button type="button" class="seg g" data-d="NOV 22 · NOMINAL" aria-label="November 22 nominal"></button><button type="button" class="seg g" data-d="NOV 23 · NOMINAL" aria-label="November 23 nominal"></button><button type="button" class="seg g" data-d="NOV 24 · NOMINAL" aria-label="November 24 nominal"></button><button type="button" class="seg g" data-d="NOV 25 · NOMINAL" aria-label="November 25 nominal"></button><button type="button" class="seg g" data-d="NOV 26 · NOMINAL" aria-label="November 26 nominal"></button><button type="button" class="seg a" data-d="NOV 27 · ATTENTION" aria-label="November 27 attention"></button><button type="button" class="seg g" data-d="NOV 28 · NOMINAL" aria-label="November 28 nominal"></button><button type="button" class="seg g" data-d="NOV 29 · NOMINAL" aria-label="November 29 nominal"></button><button type="button" class="seg g" data-d="NOV 30 · NOMINAL" aria-label="November 30 nominal"></button><button type="button" class="seg g" data-d="DEC 1 · NOMINAL" aria-label="December 1 nominal"></button><button type="button" class="seg g" data-d="DEC 2 · NOMINAL" aria-label="December 2 nominal"></button><button type="button" class="seg g" data-d="DEC 3 · NOMINAL" aria-label="December 3 nominal"></button><button type="button" class="seg r" data-d="DEC 4 · DOWN" aria-label="December 4 down"></button><button type="button" class="seg g" data-d="DEC 5 · NOMINAL" aria-label="December 5 nominal"></button><button type="button" class="seg g" data-d="DEC 6 · NOMINAL" aria-label="December 6 nominal"></button><button type="button" class="seg g" data-d="DEC 7 · NOMINAL" aria-label="December 7 nominal"></button></div>
+  <div class="readout" id="gread" style="border-bottom:1px solid var(--line-soft)">RELIABILITY · LAST 30 DAYS · TAP A DAY · GREY IS A DAY WITH NO REPORT</div>
+  <div class="row"><span class="lamp a"></span><div class="name">JOB RUNNER</div><div class="state">SINCE 06:41 · ATTENTION · <span class="tag-amber">STALE</span> · <span class="age">26M AGO</span><span class="srcnote">SRC: JOB SELF-REPORT</span></div><div class="fig">FOR 26M</div></div>
   <div class="row"><span class="lamp r"></span><div class="name">ARCHIVE SYNC</div><div class="state">DOWN · FAILED EXPECTATION · <span class="age">4M AGO</span><span class="srcnote">SRC: JOB SELF-REPORT</span></div><div class="fig"><a href="#history">RECORD</a></div></div>
   <div class="row"><span class="lamp y"></span><div class="name">WATCHDOG</div><div class="state"><span class="tag-grey">PAUSED · NOT IN SERVICE</span><span class="srcnote">SRC: MONITOR LOG</span></div><div class="fig"><span class="tag-grey">PAUSED</span></div></div>
   <div class="lines">
     <p>Rows stand in a fixed order. The order does not change between visits.</p>
     <p>An age figure ends every state line. Grey rows carry none.</p>
+    <p>A row may carry a reliability strip: one segment per day over the last thirty days, in the lamp colour of that day's worst state. The day reads in words on tap or focus.</p>
+    <p>The age figure says when the row was last checked. SINCE says when its state began, and FOR, in the figure column, how long it has stood. Grey rows carry neither.</p>
     <p>Rows carry drill down links where a deeper record exists.</p>
   </div>
 </section>
 
+<section>
+  <div class="group-head"><h2>PICTOGRAMS</h2><div class="src">LH-10</div></div>
+  <div class="lamp-row"><span class="sym b24"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg></span><span class="lamp-word">RECORD</span><span class="lamp-mean">Open the deeper record</span></div>
+  <div class="lamp-row"><span class="sym b24"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></span><span class="lamp-word">DRILL DOWN</span><span class="lamp-mean">Open the detail under a row</span></div>
+  <div class="lamp-row"><span class="sym b24"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7"/></svg></span><span class="lamp-word">ACKNOWLEDGE</span><span class="lamp-mean">Mark an item seen</span></div>
+  <div class="lamp-row"><span class="sym b24"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l8.5 8.5-8.5 8.5L3.5 12z"/></svg></span><span class="lamp-word">SOURCE</span><span class="lamp-mean">Name where a reading comes from</span></div>
+  <div class="lines">
+    <p>Drawn on the 24 grid at stroke 2, round caps and joins, no fill, in the SBB manner.</p>
+    <p>A symbol never stands alone. The word stands with it, always. At 17px in a control; at 24px where it is shown as a specimen.</p>
+  </div>
+</section>
+
+<section>
+  <div class="group-head"><h2>MOTION</h2><div class="src">LH-11</div></div>
+  <div class="row"><span class="lamp r pulsing" id="gpulse"></span><div class="name">ARCHIVE SYNC</div><div class="state" id="gpstate">DOWN · FAILED EXPECTATION · <span class="age">4M AGO</span></div><div class="fig"><span class="tag-red">DOWN</span></div></div>
+  <div class="btnrow"><button type="button" class="abtn" id="gack">ACKNOWLEDGE</button></div>
+  <div class="lines">
+    <p>Motion only where it explains a state change. No motion decorates, advertises or fills time.</p>
+    <p>The one standing movement is the pulse: an unacknowledged DOWN lamp pulses until it is acknowledged, and then it stands. The pulse is reserved for that state and nothing else.</p>
+    <p>Where the visitor's system asks for reduced motion, the pulse does not run. The lamp and the word carry the state alone.</p>
+  </div>
+</section>
+
 <section id="history">
-  <div class="group-head"><h2>HISTORY</h2></div>
+  <div class="group-head"><h2>HISTORY</h2><div class="src">LH-12</div></div>
   <div class="sub-head">INCIDENTS</div>
-  <div class="incident"><div class="d">2026-12-02</div><div class="t"><b>Feed probe answer late</b> · ATTENTION · STALE · closed in 40 minutes</div></div>
+  <div class="incident"><div class="d">2026-12-02</div><div class="t"><b>Feed probe answer late</b> · ATTENTION · STALE · closed in 40 minutes · DURATION 40M</div></div>
   <div class="incident"><div class="d">2026-12-03</div><div class="t"><b>Job runner missed its cycle</b> · ATTENTION · BLOCKED · ACK · STANDING</div></div>
   <div class="incident"><div class="d">2026-12-04</div><div class="t"><b>Status feed down</b> · DOWN · restored, next action none</div></div>
   <div class="sub-head">SCHEDULED</div>
@@ -172,18 +209,57 @@
     <span class="cn">21</span><span class="cn">22</span><span class="cn">23</span><span class="cn">24</span><span class="cn">25</span><span class="cn">26</span><span class="cn">27</span>
     <span class="cn">28</span><span class="cn">29</span><span class="cn">30</span><span class="cn">31</span><span class="cn"></span><span class="cn"></span><span class="cn"></span>
   </div>
+  <div class="sub-head">THE YEAR</div>
+  <div class="months"><div class="month"><div class="mname">JANUARY</div><div class="mgrid"><span class="dcell off"></span><span class="dcell off"></span><span class="dcell off"></span><span class="dcell y"></span><span class="dcell y"></span><span class="dcell y"></span><span class="dcell y"></span><span class="dcell y"></span><span class="dcell y"></span><span class="dcell y"></span><span class="dcell y"></span><span class="dcell y"></span><span class="dcell y"></span><span class="dcell y"></span><span class="dcell g"></span><span class="dcell a"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell r"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span></div></div><div class="month"><div class="mname">FEBRUARY</div><div class="mgrid"><span class="dcell off"></span><span class="dcell off"></span><span class="dcell off"></span><span class="dcell off"></span><span class="dcell off"></span><span class="dcell off"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell a"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell r"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell a"></span><span class="dcell g"></span><span class="dcell g"></span></div></div><div class="month"><div class="mname">MARCH</div><div class="mgrid"><span class="dcell off"></span><span class="dcell off"></span><span class="dcell off"></span><span class="dcell off"></span><span class="dcell off"></span><span class="dcell off"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell r"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell a"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span></div></div><div class="month"><div class="mname">APRIL</div><div class="mgrid"><span class="dcell off"></span><span class="dcell off"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell a"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell r"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell a"></span><span class="dcell g"></span></div></div><div class="month"><div class="mname">MAY</div><div class="mgrid"><span class="dcell off"></span><span class="dcell off"></span><span class="dcell off"></span><span class="dcell off"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell r"></span><span class="dcell g"></span><span class="dcell a"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span></div></div><div class="month"><div class="mname">JUNE</div><div class="mgrid"><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell r"></span><span class="dcell a"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span></div></div><div class="month"><div class="mname">JULY</div><div class="mgrid"><span class="dcell off"></span><span class="dcell off"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell a"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell r"></span><span class="dcell g"></span></div></div><div class="month"><div class="mname">AUGUST</div><div class="mgrid"><span class="dcell off"></span><span class="dcell off"></span><span class="dcell off"></span><span class="dcell off"></span><span class="dcell off"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell a"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell r"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span></div></div><div class="month"><div class="mname">SEPTEMBER</div><div class="mgrid"><span class="dcell off"></span><span class="dcell g"></span><span class="dcell a"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell r"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell a"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span></div></div><div class="month"><div class="mname">OCTOBER</div><div class="mgrid"><span class="dcell off"></span><span class="dcell off"></span><span class="dcell off"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell r"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell a"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span></div></div><div class="month"><div class="mname">NOVEMBER</div><div class="mgrid"><span class="dcell off"></span><span class="dcell off"></span><span class="dcell off"></span><span class="dcell off"></span><span class="dcell off"></span><span class="dcell off"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell a"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell r"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell a"></span><span class="dcell g"></span><span class="dcell g"></span></div></div><div class="month"><div class="mname">DECEMBER</div><div class="mgrid"><span class="dcell off"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell g"></span><span class="dcell off"></span><span class="dcell off"></span><span class="dcell off"></span><span class="dcell off"></span><span class="dcell off"></span><span class="dcell off"></span><span class="dcell off"></span><span class="dcell off"></span><span class="dcell off"></span><span class="dcell off"></span><span class="dcell off"></span><span class="dcell off"></span><span class="dcell off"></span><span class="dcell off"></span><span class="dcell off"></span><span class="dcell off"></span><span class="dcell off"></span><span class="dcell off"></span><span class="dcell off"></span><span class="dcell off"></span><span class="dcell off"></span><span class="dcell off"></span><span class="dcell off"></span><span class="dcell off"></span></div></div></div>
+  <div class="lines"><p>One square per day, in the lamp colour of that day's worst state. A month is frozen when it closes, and never rewritten.</p></div>
   <div class="sub-head">LOG</div>
   <div class="logfilter"><span class="k">FILTER</span><span class="v">ALL LINES</span></div>
-  <table class="log">
+  <table class="log ledger">
     <tr><th>TIME</th><th>SOURCE</th><th>LINE</th></tr>
     <tr><td>07:00:04</td><td>FEED PROBE</td><td>ANSWERED ON CYCLE</td></tr>
     <tr><td>07:05:41</td><td>JOB RUNNER</td><td>CYCLE MISSED · STALE</td></tr>
     <tr><td>07:06:02</td><td>MONITOR LOG</td><td>INCIDENT OPENED</td></tr>
   </table>
+  <div class="countline">3 LINES · 3 SOURCES · LATEST 07:06:02</div>
+  <div class="lines">
+    <p>The log is ruled in columns, the ledger form, and a count line closes it, derived from its rows.</p>
+  </div>
 </section>
 
 <section>
-  <div class="group-head"><h2>BEHAVIOUR</h2></div>
+  <div class="group-head"><h2>THE REGISTER</h2><div class="src">LH-13</div></div>
+  <div class="regrow"><span class="no">LH-00</span><span class="nm">THE STANDARD<small>The written standard the family is built to.</small></span><span class="rev">REV 2026-12-07</span><span class="st"><span class="lamp g"></span>SETTLED</span></div>
+  <div class="regrow"><span class="no">LH-01</span><span class="nm">DESIGN GUIDE<small>This page: the family's constructions, shown in its own design.</small></span><span class="rev">REV 2026-12-07</span><span class="st"><span class="lamp g"></span>IN SERVICE</span></div>
+  <div class="regrow"><span class="no">LH-02</span><span class="nm">SYSTEMS STATUS<small>The state of the network, servers and services.</small></span><span class="rev">SPECIMEN ONLY</span><span class="st"><span class="lamp y"></span>NOT YET IN SERVICE</span></div>
+  <div class="regrow"><span class="no">LH-03</span><span class="nm">404X<small>The family's not found page, standing as a prototype.</small></span><span class="rev">REV 2026-12-06</span><span class="st"><span class="lamp g"></span>PROTOTYPE</span></div>
+  <div class="regrow"><span class="no">LH-04</span><span class="nm">FAMILY HOME<small>The family's own front door, listing its pages with their lamps.</small></span><span class="rev">UNBUILT</span><span class="st"><span class="lamp y"></span>NOT YET IN SERVICE</span></div>
+  <div class="lines">
+    <p>Every plate of the set is read together here: number, name, one line, revision and lamp. A plate not yet in service stands with its grey lamp; nothing is omitted to make the set look complete.</p>
+    <p>The register is a document plate. The family home is the working front door. The two are not the same page.</p>
+  </div>
+</section>
+
+<section>
+  <div class="group-head"><h2>THE PRINT FORM</h2><div class="src">LH-14</div></div>
+  <div class="lines">
+    <p>The family prints as it reads: one ink on paper, the lamps carried by shape and word, no colour required.</p>
+    <p>A printed plate carries its number, its revision and its page count in its own footer.</p>
+    <p>The print form is the shape channel's hardest test: a state that cannot be told on paper cannot be told at all. This guide prints in the same form.</p>
+  </div>
+</section>
+
+<section>
+  <div class="group-head"><h2>THE PAYLOAD</h2><div class="src">LH-15</div></div>
+  <div class="lines">
+    <p>Every page is fed by a payload. It carries the page's data age and last successful refresh, and its counts, derived at the source from the same records the page shows.</p>
+    <p>For each group, its source marker and its rows in their fixed order. For each row: its name; its state and reason code; the time the state began; the time it was last checked; its source; its figure; and its acknowledgement marker where one stands.</p>
+    <p>For the strip and the year record, the daily record: one entry per day, holding that day's worst state. A day with no report is carried as no report, never as nominal.</p>
+    <p>A field the payload does not carry renders as a gap: UNKNOWN / NO REPORT on a row, grey on a day. A page never invents a value to fill a field.</p>
+  </div>
+</section>
+
+<section>
+  <div class="group-head"><h2>BEHAVIOUR</h2><div class="src">LH-16</div></div>
   <div class="lines">
     <p>Freshness is read from the payload, never from the visitor's clock.</p>
     <p>On a data fault the page fails closed: the page lamp goes to a fault state, the summary is replaced by a data fault statement, and the last successful source time is retained.</p>
@@ -194,7 +270,7 @@
 </section>
 
 <footer>
-  <div>LIGHTHOUSE · DESIGN GUIDE</div>
+  <div>SET LH · REV 2026-12-07</div>
   <div class="r">END OF GUIDE</div>
 </footer>
 
@@ -209,6 +285,14 @@
   }
   window.addEventListener("scroll", onScroll, {passive:true});
   onScroll();
+  var read = document.getElementById("gread");
+  document.getElementById("gstrip").addEventListener("click", function(e){
+    if (e.target.dataset && e.target.dataset.d) read.innerHTML = "DAY · <b>" + e.target.dataset.d + "</b>";
+  });
+  document.getElementById("gack").addEventListener("click", function(){
+    document.getElementById("gpulse").classList.remove("pulsing");
+    document.getElementById("gpstate").innerHTML = "DOWN · FAILED EXPECTATION · <span class=\"tag-amber\">ACK</span> · <span class=\"age\">4M AGO</span>";
+  });
 })();
 </script>
 </body>
