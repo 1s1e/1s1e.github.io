@@ -458,7 +458,8 @@ function regPort(V,id,label,x,cy,dev,opt){
   V.ports[id]=P;
   const g=el("g",{class:"port","data-port":id},V.gPort);
   el("rect",{x:x-hw,y:cy-hh,width:hw*2,height:hh*2,class:P.cage?"cagebox":"portbox"},g);
-  const lt=txt(opt.lab?V.gLabel:g,x,opt.lb===undefined?cy+18:opt.lb,label||id,"portlab",opt.fs||52);
+  const lt=txt(opt.lab?V.gLabel:g,x,opt.nlb?(opt.nlb==="below"?cy+(P.cage?82:80):cy-(P.cage?60:54)):(opt.lb===undefined?cy+18:opt.lb),label||id,"portlab",opt.nlb?(P.cage?20:26):(opt.fs||52));
+  if(opt.nlb)lt.style.fontSize=(P.cage?20:26)+"px";
   if(opt.fs)lt.style.fontSize=opt.fs+"px";
   if(opt.lab){lt.setAttribute("data-port",id);(V.labEls[dev]=V.labEls[dev]||[]).push(lt);}
   el("rect",{x:x-160,y:cy-160,width:320,height:320,class:"hit","data-port":id},g);
@@ -470,7 +471,7 @@ function regPort(V,id,label,x,cy,dev,opt){
 function drawPanelF(V,row,dev,prefix){
   const g=devGroup(V,dev);const y=plateY(row);
   plate(V,g,PLATE.x,y,PLATE.w,PLATE.h,dev);
-  for(let i=0;i<24;i++)regPort(V,prefix+(i+1),prefix+(i+1),panelX(i),y+150,dev);
+  for(let i=0;i<24;i++)regPort(V,prefix+(i+1),prefix+(i+1),panelX(i),y+150,dev,{nlb:(row===2&&i===15)?"below":"above"});
   return g;
 }
 rowLabel(drawPanelF(VF,0,"panelA","A"),120,rowY(0)+52,"PATCH PANEL A");
@@ -484,8 +485,8 @@ function drawBrushF(V,row,dev,name){
   const g=devGroup(VF,"promax");const y=plateY(1);
   plate(VF,g,PLATE.x,y,PLATE.w,PLATE.h,"promax");
   el("rect",{x:PMX+30,y:y+80,width:210,height:140,class:"baybox"},g);
-  for(let j=0;j<16;j++)regPort(VF,"P"+(j+1),"P"+(j+1),pmX(j),y+150,"promax");
-  ["S1","S2"].forEach((s,i)=>regPort(VF,s,s,pmSX(i),y+150,"promax",{hw:75,cage:true}));
+  for(let j=0;j<16;j++)regPort(VF,"P"+(j+1),"P"+(j+1),pmX(j),y+150,"promax",{nlb:(j===14||j===15)?"above":"below"});
+  ["S1","S2"].forEach((s,i)=>regPort(VF,s,s,pmSX(i),y+150,"promax",{hw:75,cage:true,nlb:"above"}));
   rowLabel(g,3540,rowY(1)+52,"SWITCH A, PRO MAX 16 POE");
 })();
 rowLabel(drawPanelF(VF,2,"panelB","B"),120,rowY(2)+52,"PATCH PANEL B");
@@ -493,20 +494,20 @@ rowLabel(drawPanelF(VF,2,"panelB","B"),120,rowY(2)+52,"PATCH PANEL B");
   const g=devGroup(VF,"max16");const y=plateY(3);
   plate(VF,g,PLATE.x,y,PLATE.w,PLATE.h,"max16");
   el("rect",{x:PMX+30,y:y+80,width:210,height:140,class:"baybox"},g);
-  for(let j=0;j<16;j++)regPort(VF,"M"+(j+1),"M"+(j+1),pmX(j),y+150,"max16");
-  ["MS1","MS2"].forEach((s,i)=>regPort(VF,s,"S"+(i+1),pmSX(i),y+150,"max16",{hw:75,cage:true}));
+  for(let j=0;j<16;j++)regPort(VF,"M"+(j+1),"M"+(j+1),pmX(j),y+150,"max16",{nlb:(j===10||j===11)?"above":"below"});
+  ["MS1","MS2"].forEach((s,i)=>regPort(VF,s,"S"+(i+1),pmSX(i),y+150,"max16",{hw:75,cage:true,nlb:"below"}));
   rowLabel(g,3540,rowY(3)+52,"SWITCH B, PRO MAX 16 POE");
 })();
 (function(){
   const y=plateY(4);
   const gh=devGroup(VF,"hue");
   plate(VF,gh,120,y,2220,PLATE.h,"hue");
-  regPort(VF,"HU1","HU1",1230,y+150,"hue");
+  regPort(VF,"HU1","HU1",1230,y+150,"hue",{nlb:"below"});
   rowLabel(gh,120,rowY(4)-22,"PHILIPS HUE HUB");
   const gc=devGroup(VF,"caseta");
   plate(VF,gc,2340,y,2220,PLATE.h,"caseta");
-  regPort(VF,"CA1","CA1",3450,y+150,"caseta");
-  rowLabel(gc,2340,rowY(4)+52,"LUTRON CASETA HUB");
+  regPort(VF,"CA1","CA1",3450,y+150,"caseta",{nlb:"below"});
+  rowLabel(gc,3520,rowY(4)+52,"LUTRON CASETA HUB");
 })();
 (function(){
   const y=plateY(5);
@@ -566,13 +567,13 @@ function drawBrushB(V,row,dev,name){
 /* the CAN, off-rack, source of the twenty house runs */
 (function(){
   const g=devGroup(VB,"can");
-  plate(VB,g,120,460,4440,320,"can");
-  rowLabel(g,120,512,"CAN");
+  plate(VB,g,120,400,4440,340,"can");
+  rowLabel(g,120,452,"CAN");
   /* the CAN blocks themselves stagger in height (user, Dec 6,
      2026, 19:45 EST: "These need to be staggered so they don't
      touch"): alternating by column across all twenty runs in the
      same order as the icon row above, even columns on the upper
-     level (centre 650), odd columns on the lower (centre 730),
+     level (centre 590), odd columns on the lower (centre 665),
      each block 100 tall and 52 wide, so no block touches a
      neighbour in either axis: at the seam the columns stand 60
      units apart, an 8 unit gap at the narrower width, and the
@@ -581,7 +582,7 @@ function drawBrushB(V,row,dev,name){
      it, and the labels paint in the label layer (the lab
      option), above every block (spec section 18). */
   const CNLV={};
-  A_RUNS.map(p=>({p:p,x:panelX(+p.slice(1)-1)})).concat(B_RUNS.map(p=>({p:p,x:panelX(+p.slice(1)-1)-60}))).sort((a,b)=>a.x-b.x).forEach((c,k)=>{CNLV[c.p]=k%2?730:650;});
+  A_RUNS.map(p=>({p:p,x:panelX(+p.slice(1)-1)})).concat(B_RUNS.map(p=>({p:p,x:panelX(+p.slice(1)-1)-60}))).sort((a,b)=>a.x-b.x).forEach((c,k)=>{CNLV[c.p]=k%2?665:590;});
   A_RUNS.forEach(p=>{const i=+p.slice(1)-1;regPort(VB,"CN"+p,p,panelX(i),CNLV[p],"can",{hh:50,hw:26,fs:26,lb:CNLV[p]+16,lab:true});});
   B_RUNS.forEach(p=>{const i=+p.slice(1)-1;regPort(VB,"CN"+p,p,panelX(i)-60,CNLV[p],"can",{hh:50,hw:26,fs:26,lb:CNLV[p]+16,lab:true});});
 })();
@@ -633,7 +634,7 @@ rowLabel(drawPanelB(VB,0,"panelA","A"),3750,browY(0)+52,"PATCH PANEL A, BACK");
   regPort(VB,"PMDC","DC",PMX+0.144*PMW,bCY(1),"promax",{hw:60});
   rowLabel(g,3280,browY(1)+52,"SWITCH A, PRO MAX 16 POE, BACK");
 })();
-rowLabel(drawPanelB(VB,2,"panelB","B"),3100,browY(2)+72,"PATCH PANEL B, BACK");
+rowLabel(drawPanelB(VB,2,"panelB","B"),3600,browY(2)+72,"PATCH PANEL B, BACK");
 (function(){
   const g=devGroup(VB,"max16");const y=bplateY(3);
   plate(VB,g,PLATE.x,y,PLATE.w,280,"max16");
@@ -655,7 +656,7 @@ rowLabel(drawPanelB(VB,2,"panelB","B"),3100,browY(2)+72,"PATCH PANEL B, BACK");
   plate(VB,gf,2340,y,2220,280,"fiber");
   for(let j=0;j<7;j++)regPort(VB,"F"+(j+1),"F"+(j+1),2340+FF[j]*2220,bCY(5),"fiber",{hw:j>=5?75:52,cage:j>=5});
   regPort(VB,"FDC","DC",4382,bCY(5),"fiber",{hw:60});
-  rowLabel(gf,120,browY(5)-22,"CLOUD GATEWAY FIBER, BACK");
+  rowLabel(gf,320,browY(5)-22,"CLOUD GATEWAY FIBER, BACK");
   const gx=devGroup(VB,"dell");
   plate(VB,gx,120,y,2220,280,"dell");
   regPort(VB,"DDC","DC",342,bCY(5),"dell",{hw:52});
@@ -705,24 +706,24 @@ function setSeg(key,view,pts,aEnd,bEnd,aKind,bKind){
 function FP(V,id){return V.ports[id];}
 /* front segments */
 for(let i=0;i<8;i++){
-  const a=FP(VF,"A"+(5+i)),p=FP(VF,"P"+(4+i)),j=i+2,La=394+8*j,Lb=546-8*j,sx=40+8*j;
-  setSeg("1-0"+(3+i),"front",[[a.x,a.bot],[a.x,La],[sx,La],[sx,Lb],[p.x,Lb],[p.x,p.top]],0,1,"bot","top");
+  const a=FP(VF,"A"+(5+i)),p=FP(VF,"P"+(4+i));
+  setSeg("1-0"+(3+i),"front",[[a.x,a.bot],[a.x,430],[p.x,510],[p.x,p.top]],0,1,"bot","top");
 }
-[["2-A03","A3","P2",0],["2-A04","A4","P3",1]].forEach(([k,a,pn,j])=>{
-  const A=FP(VF,a),P=FP(VF,pn),La=394+8*j,Lb=546-8*j,sx=40+8*j;
-  setSeg(k,"front",[[A.x,A.bot],[A.x,La],[sx,La],[sx,Lb],[P.x,Lb],[P.x,P.top]],0,1,"bot","top");
+[["2-A03","A3","P2"],["2-A04","A4","P3"]].forEach(([k,a,pn])=>{
+  const A=FP(VF,a),P=FP(VF,pn);
+  setSeg(k,"front",[[A.x,A.bot],[A.x,430],[P.x,510],[P.x,P.top]],0,1,"bot","top");
 });
 for(let i=0;i<5;i++){
-  const b=FP(VF,"B"+(7+i)),m=FP(VF,"M"+(6+i)),La=1339+8*i,Lb=1481-8*i,sx=40+8*i;
-  setSeg("2-B"+String(7+i).padStart(2,"0"),"front",[[b.x,b.bot],[b.x,La],[sx,La],[sx,Lb],[m.x,Lb],[m.x,m.top]],0,1,"bot","top");
+  const b=FP(VF,"B"+(7+i)),m=FP(VF,"M"+(6+i));
+  setSeg("2-B"+String(7+i).padStart(2,"0"),"front",[[b.x,b.bot],[b.x,1370],[m.x,1450],[m.x,m.top]],0,1,"bot","top");
 }
 for(let i=0;i<4;i++){
-  const b=FP(VF,"B"+(12+i)),m=FP(VF,"M"+(13+i)),j=i+5,La=1339+8*j,Lb=1481-8*j,sx=40+8*j;
-  setSeg("2-B"+(12+i),"front",[[b.x,b.bot],[b.x,La],[sx,La],[sx,Lb],[m.x,Lb],[m.x,m.top]],0,1,"bot","top");
+  const b=FP(VF,"B"+(12+i)),m=FP(VF,"M"+(13+i));
+  setSeg("2-B"+(12+i),"front",[[b.x,b.bot],[b.x,1370],[m.x,1450],[m.x,m.top]],0,1,"bot","top");
 }
-(function(){const b=FP(VF,"B16"),p=FP(VF,"P15");setSeg("2-B16","front",[[b.x,b.top],[b.x,975],[740,975],[740,905],[p.x,905],[p.x,p.bot]],0,1,"top","bot");})();
-(function(){const h=FP(VF,"HU1"),m=FP(VF,"M11");setSeg("2-HU","front",[[h.x,h.top],[h.x,1915],[800,1915],[800,1845],[m.x,1845],[m.x,m.bot]],0,1,"top","bot");})();
-(function(){const h=FP(VF,"CA1"),m=FP(VF,"M12");setSeg("2-CA","front",[[h.x,h.top],[h.x,1915],[4640,1915],[4640,1845],[m.x,1845],[m.x,m.bot]],0,1,"top","bot");})();
+(function(){const b=FP(VF,"B16"),p=FP(VF,"P15");setSeg("2-B16","front",[[b.x,b.top],[b.x,980],[2700,980],[p.x,884],[p.x,p.bot]],0,1,"top","bot");})();
+(function(){const h=FP(VF,"HU1"),m=FP(VF,"M11");setSeg("2-HU","front",[[h.x,h.top],[h.x,1920],[m.x,1840],[m.x,m.bot]],0,1,"top","bot");})();
+(function(){const h=FP(VF,"CA1"),m=FP(VF,"M12");setSeg("2-CA","front",[[h.x,h.top],[h.x,1915],[m.x,1845],[m.x,m.bot]],0,1,"top","bot");})();
 (function(){const m=FP(VF,"MS1");setSeg("3-01","front",[[m.x,m.bot],[m.x,1435]],0,null,"top",null);})();
 (function(){const p=FP(VF,"P16");setSeg("4-01","front",[[p.x,915],[p.x,p.bot]],null,1,null,"bot");})();
 (function(){const s=FP(VF,"S1");setSeg("6-01","front",[[s.x,s.bot],[s.x,915]],1,null,"bot",null);})();
@@ -731,30 +732,33 @@ for(let i=0;i<4;i++){
 /* stage 2j (user, Dec 6, 2026, 19:54 to 19:56 EST): "All the can
    items will ultimately enter from one back right corner when
    looking from the front" and "on the back view everything from
-   the can should run down the back left edge". Each run fans in
-   over the band to the corner (the band's left end in this view),
-   distributes on a shared bus at y 560 to its block, leaves under
-   the band on a shared exit bus at y 800, descends the back left
-   edge in its own trunk lane, peels off at its panel row and
-   enters its panel block dead centre. Fan-in heights rise with
-   column order; trunk lanes stand panel B first, then panel A,
-   each in port order; peel heights fall along each group's
-   lanes: by construction no two runs cross anywhere on the back
-   (the gates are in test_pixels_v4.py; spec section 18). */
-const CNORD=A_RUNS.map(p=>({p:p,x:panelX(+p.slice(1)-1)})).concat(B_RUNS.map(p=>({p:p,x:panelX(+p.slice(1)-1)-60}))).sort((a,b)=>a.x-b.x);
-const CNK={};CNORD.forEach((c,k)=>{CNK[c.p]=k;});
+   the can should run down the back left edge". Stage 2k (user,
+   Dec 6, 2026, 21:32 EST: "Move the can up on the can so the
+   wires look better") raises the whole CAN band toward the icon
+   row: each run drops from its icon to one shared line at y 470,
+   the band's own distribution line, runs left along it to the
+   corner (the band's left end in this view), comes back along
+   the same line to its block, leaves under the band on a shared
+   exit bus at y 760, descends the back left edge in its own
+   trunk lane, peels off at its panel row and enters its panel
+   block dead centre. The icon-to-band drops are short, separate
+   strands; there is no fan-in ladder and no slab. Trunk lanes
+   stand panel B first, then panel A, each in port order; peel
+   heights fall along each group's lanes: by construction no two
+   runs cross anywhere on the back (the gates are in
+   test_pixels_v4.py; spec sections 18 and 19). */
 A_RUNS.concat(B_RUNS).forEach(p=>{
   const cn=FP(VB,"CN"+p),pt=FP(VB,p),ic=FP(VB,"IC"+p);
-  const k=CNK[p],h=330+5*k,isA=p[0]==="A";
+  const isA=p[0]==="A";
   const r=isA?A_RUNS.indexOf(p):B_RUNS.indexOf(p);
   const xT=isA?110+8*r:30+8*r,peel=isA?941-6*r:1790-6*r;
-  setSeg("9-"+p,"back",[[ic.x,ic.cy],[cn.x,h],[90,h],[90,560],[cn.x,560],{xp:"CN"+p,yp:"CN"+p},[cn.x,800],[xT,800],[xT,peel],[pt.x,peel],[pt.x,pt.cy]],0,1,"bot","top");
+  setSeg("9-"+p,"back",[[ic.x,ic.cy],[ic.x,470],[90,470],[cn.x,470],{xp:"CN"+p,yp:"CN"+p},[cn.x,760],[xT,760],[xT,peel],[pt.x,peel],[pt.x,pt.cy]],0,1,"bot","top");
 });
-(function(){const f=FP(VB,"F7");setSeg("3-01","back",[[2954,2195],[4300,2195],[4300,2920],[f.x,2920],[f.x,f.top]],null,1,null,"top");})();
-(function(){const d=FP(VB,"D1");setSeg("4-01","back",[[d.x,d.top],[d.x,2908],[4300,2908],[4300,1685],[2774,1685]],0,null,"top",null);})();
+(function(){const f=FP(VB,"F7");setSeg("3-01","back",[[2954,2195],[3420,2195],[3420,2920],[f.x,2920],[f.x,f.top]],null,1,null,"top");})();
+(function(){const d=FP(VB,"D1");setSeg("4-01","back",[[d.x,d.top],[d.x,2908],[3420,2908],[3420,1685],[2774,1685]],0,null,"top",null);})();
 (function(){const r=FP(VB,"ICF5"),f=FP(VB,"F1");setSeg("5-01","back",[[r.x,r.cy],[r.x,gapAbove(5)],[f.x,gapAbove(5)],[f.x,f.top]],0,1,"left","top");})();
-(function(){const f=FP(VB,"F6");setSeg("6-01","back",[[f.x,f.top],[f.x,3060],[4300,3060],[4300,1672],[2954,1672]],0,null,"top",null);})();
-(function(){const n=FP(VB,"N3");setSeg("7-01","back",[[3124,1698],[4300,1698],[4300,gapAbove(6)],[n.x,gapAbove(6)],[n.x,n.top]],null,1,null,"top");})();
+(function(){const f=FP(VB,"F6");setSeg("6-01","back",[[f.x,f.top],[f.x,3060],[3420,3060],[3420,1672],[2954,1672]],0,null,"top",null);})();
+(function(){const n=FP(VB,"N3");setSeg("7-01","back",[[3124,1698],[3420,1698],[3420,gapAbove(6)],[n.x,gapAbove(6)],[n.x,n.top]],null,1,null,"top");})();
 (function(){const s=FP(VB,"SIN"),wl=FP(VB,"WALL");setSeg("8-W0","back",[[s.x+s.hw,s.cy],[wl.x-wl.hw,wl.cy]],0,1,"right","left");})();
 (function(){const o=FP(VB,"OUT1"),f=FP(VB,"FDC");setSeg("8-W1","back",[[o.x,o.top],[o.x,gapAbove(7)],[4640,gapAbove(7)],[4640,f.cy],[f.x+f.hw,f.cy]],0,1,"top","right");})();
 (function(){const o=FP(VB,"OUT6"),m=FP(VB,"MDC");setSeg("8-W6","back",[[o.x,o.top],[o.x,gapAbove(7)],[1406,gapAbove(7)],[1406,m.cy],[m.x-m.hw,m.cy]],0,1,"top","left");})();
