@@ -34,6 +34,7 @@
   #stage{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
   #stage.dragging{cursor:grabbing}
   #stage image{image-rendering:auto}
+  #wires path{fill:none;stroke-linecap:round;pointer-events:none}
 
   /* ---------- labels: a pure overlay layer above the photographs ---------- */
   .lname{
@@ -50,12 +51,16 @@
   svg[data-band="far"] .lfact{opacity:0}
   svg[data-band="mid"] .lfact, svg[data-band="deep"] .lfact{opacity:1}
 
-  /* ---------- the floating control dialog ---------- */
+  /* ---------- the floating panels: control dialog and legend ---------- */
   .dialog{
-    position:fixed;right:18px;bottom:18px;width:216px;z-index:10;
+    position:fixed;right:18px;bottom:18px;width:258px;z-index:10;
     background:rgba(13,16,19,.9);border:1px solid var(--line);
     backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
     user-select:none;-webkit-user-select:none;
+  }
+  .leghead{
+    margin-top:12px;padding-top:10px;border-top:1px solid var(--line-soft);
+    font-size:10.5px;font-weight:700;letter-spacing:.16em;color:var(--bright);
   }
   .dlg-head{
     display:flex;align-items:center;gap:8px;padding:0 8px 0 14px;min-height:44px;
@@ -96,6 +101,11 @@
   .switchstate{font-size:11px;color:var(--dim);min-width:26px;text-align:right}
   #minimap{display:block;width:188px;height:144px;margin-top:10px;border:1px solid var(--line-soft);background:rgba(10,12,14,.6);touch-action:none}
   .hint{margin-top:10px;font-size:10px;letter-spacing:.08em;color:var(--faint);line-height:1.7}
+  .legrow{display:flex;align-items:center;gap:10px;min-height:26px}
+  .legchip{flex:none;width:30px;height:0;border-top:4px solid;border-radius:2px}
+  .legchip.thick{border-top-width:7px}
+  .legchip.thin{border-top-width:2px}
+  .legtxt{font-size:10.5px;letter-spacing:.09em;color:var(--ink);line-height:1.5}
 </style>
 </head>
 <body>
@@ -111,6 +121,7 @@
   </defs>
   <g id="world">
     <g id="shadows"></g>
+    <g id="wires"></g>
     <g id="photos"></g>
     <g id="labels"></g>
   </g>
@@ -135,6 +146,8 @@
       <span class="switchstate" id="switchstate">ON</span>
       <button class="switch" id="switch-labels" role="switch" aria-checked="true" aria-label="Show labels"></button>
     </div>
+    <div class="leghead">LEGEND</div>
+    <div id="legend-body"></div>
     <svg id="minimap" viewBox="0 0 9600 8800" preserveAspectRatio="xMidYMid meet" aria-label="Minimap">
       <g id="mm-devices"></g>
       <rect id="mm-view" fill="none" stroke="#e8ecf0" stroke-width="34"/>
@@ -146,135 +159,167 @@
 <script>
 "use strict";
 /* ================= board data =================
-   World: 9600 x 8800 units. Every photograph is displayed at half its native
-   width, so the deepest zoom (200%) shows each device at exactly its native
-   resolution and never beyond it (research principles 4, 13). The Apple TV is
-   held smaller; its 900 px overview still covers it to the cap. */
+   World: 9600 x 8800 units. Connected topology in the reference poster's
+   grammar: internet at the top, the gateway at the head, the two switches
+   as the hubs of the drawing, every endpoint placed around the switch it
+   serves and wired to it through its patch panel. Photographs are
+   displayed at or below half native width, so the deepest zoom (200%)
+   stays at or under each device's native resolution (research 4, 13).
+   The UniFi panel is the one exception: its maker's render is a thin
+   band of a 1500 px canvas (1192 px native), displayed at 1000 wide. */
 const WORLD = { w: 9600, h: 8800 };
 const DEVICES = [
   { id:"can", name:"THE CAN", fact:"42 IN STRUCTURED WIRING PANEL \u00b7 EQUIPMENT ROOM",
     img:"images/can.png", ov:"images/overview/can.png", natW:499, natH:931,
-    x:4675, y:1250, w:250, h:466 },
-  { id:"panelA", name:"PATCH PANEL A", fact:"24-PORT CAT6 PANEL",
-    img:"images/panel.png", ov:"images/overview/panel.png", natW:1937, natH:401,
-    x:4316, y:2060, w:969, h:201 },
-  { id:"swA", name:"SWITCH A", fact:"USW-PRO-MAX-16-POE \u00b7 CAMERAS AND CORE",
-    img:"images/promax.png", ov:"images/overview/promax.png", natW:2352, natH:346,
-    x:4212, y:2620, w:1176, h:173 },
-  { id:"brush1", name:"BRUSH PANEL", fact:"CABLE PASS-THROUGH",
-    img:"images/brush.png", ov:"images/overview/brush.png", natW:1928, natH:389,
-    x:4318, y:3161, w:964, h:194 },
-  { id:"panelB", name:"PATCH PANEL B", fact:"24-PORT CAT6 PANEL",
-    img:"images/panel.png", ov:"images/overview/panel.png", natW:1937, natH:401,
-    x:4316, y:3720, w:969, h:201 },
-  { id:"brush2", name:"BRUSH PANEL", fact:"CABLE PASS-THROUGH",
-    img:"images/brush.png", ov:"images/overview/brush.png", natW:1928, natH:389,
-    x:4318, y:4281, w:964, h:194 },
-  { id:"swB", name:"SWITCH B", fact:"USW-PRO-MAX-16-POE \u00b7 HOUSE SIDE",
-    img:"images/promax.png", ov:"images/overview/promax.png", natW:2352, natH:346,
-    x:4212, y:4840, w:1176, h:173 },
-  { id:"hue", name:"PHILIPS HUE BRIDGE", fact:"LIGHTING HUB",
-    img:"images/hue.png", ov:"images/overview/hue.png", natW:687, natH:708,
-    x:4196, y:5265, w:344, h:355 },
-  { id:"caseta", name:"CASETA SMART BRIDGE", fact:"LIGHTING HUB",
-    img:"images/caseta.png", ov:"images/overview/caseta.png", natW:575, natH:307,
-    x:5018, y:5466, w:288, h:154 },
-  { id:"dell", name:"DELL OPTIPLEX MICRO", fact:"7020 \u00b7 LIGHTHOUSE SERVER",
-    img:"images/dell.png", ov:"images/overview/dell.png", natW:687, natH:3220,
-    x:4032, y:5988, w:280, h:1312 },
-  { id:"fiber", name:"CLOUD GATEWAY FIBER", fact:"UCG-FIBER \u00b7 GATEWAY, 10G",
-    img:"images/fiber.png", ov:"images/overview/fiber.png", natW:2332, natH:347,
-    x:4402, y:6557, w:1166, h:174 },
-  { id:"unvr", name:"UNVR", fact:"PROTECT RECORDER \u00b7 4 BAYS",
-    img:"images/unvr.png", ov:"images/overview/unvr.png", natW:2344, natH:253,
-    x:3989, y:7824, w:1172, h:126 },
-  { id:"wd", name:"WD PURPLE 8 TB", fact:"WD85PURZ \u00b7 FITTED IN UNVR BAY 1",
-    img:"images/wd-purple.png", ov:"images/overview/wd-purple.png", natW:701, natH:1024,
-    x:5261, y:7439, w:350, h:511 },
-  { id:"strip", name:"POWER STRIP", fact:"1U RACKMOUNT \u00b7 RACK POWER FEED",
-    img:"images/strip.png", ov:"images/overview/strip.png", natW:1919, natH:315,
-    x:4320, y:8262, w:960, h:158 },
+    x:620, y:330, w:250, h:466 },
   { id:"doorbell", name:"G4 DOORBELL PRO", fact:"POE KIT \u00b7 ENTRY",
     img:"images/doorbell.png", ov:"images/overview/doorbell.png", natW:431, natH:1312,
-    x:560, y:1242, w:216, h:658 },
+    x:1150, y:1020, w:216, h:658 },
   { id:"chime", name:"POE SMART CHIME", fact:"FROM THE DOORBELL KIT",
     img:"images/chime.png", ov:"images/overview/chime.png", natW:617, natH:520,
-    x:1290, y:1640, w:309, h:260 },
-  { id:"cam1", name:"WALKWAY", fact:"G6 TURRET \u00b7 CAMERA",
-    img:"images/turret.png", ov:"images/overview/turret.png", natW:1013, natH:1166,
-    x:746, y:2316, w:507, h:584 },
-  { id:"cam2", name:"DRIVEWAY", fact:"G6 TURRET \u00b7 CAMERA",
-    img:"images/turret.png", ov:"images/overview/turret.png", natW:1013, natH:1166,
-    x:2196, y:2316, w:507, h:584 },
-  { id:"cam3", name:"GARAGE", fact:"G6 TURRET \u00b7 CAMERA",
-    img:"images/turret.png", ov:"images/overview/turret.png", natW:1013, natH:1166,
-    x:746, y:3466, w:507, h:584 },
-  { id:"cam4", name:"LANAI", fact:"G6 TURRET \u00b7 CAMERA",
-    img:"images/turret.png", ov:"images/overview/turret.png", natW:1013, natH:1166,
-    x:2196, y:3466, w:507, h:584 },
-  { id:"cam5", name:"GARAGE WEST", fact:"G6 TURRET \u00b7 CAMERA",
-    img:"images/turret.png", ov:"images/overview/turret.png", natW:1013, natH:1166,
-    x:746, y:4616, w:507, h:584 },
-  { id:"cam6", name:"POOL TERRACE WEST", fact:"G6 TURRET \u00b7 CAMERA",
-    img:"images/turret.png", ov:"images/overview/turret.png", natW:1013, natH:1166,
-    x:2196, y:4616, w:507, h:584 },
-  { id:"cam7", name:"POOL TERRACE EAST", fact:"G6 TURRET \u00b7 CAMERA",
-    img:"images/turret.png", ov:"images/overview/turret.png", natW:1013, natH:1166,
-    x:746, y:5766, w:507, h:584 },
-  { id:"cam8", name:"EXTERIOR WALL EAST", fact:"G6 TURRET \u00b7 CAMERA",
-    img:"images/turret.png", ov:"images/overview/turret.png", natW:1013, natH:1166,
-    x:2196, y:5766, w:507, h:584 },
-  { id:"ap1", name:"LANAI CEILING", fact:"U7 PRO XG \u00b7 ACCESS POINT",
-    img:"images/u7.png", ov:"images/overview/u7.png", natW:1180, natH:1183,
-    x:6755, y:1508, w:590, h:592 },
-  { id:"ap2", name:"POOL BATH", fact:"U7 PRO XG \u00b7 ACCESS POINT",
-    img:"images/u7.png", ov:"images/overview/u7.png", natW:1180, natH:1183,
-    x:6755, y:2658, w:590, h:592 },
-  { id:"ap3", name:"KITCHEN REFRIGERATOR", fact:"U7 PRO XG \u00b7 ACCESS POINT",
-    img:"images/u7.png", ov:"images/overview/u7.png", natW:1180, natH:1183,
-    x:6755, y:3808, w:590, h:592 },
-  { id:"ap4", name:"LAUNDRY", fact:"U7 PRO XG \u00b7 ACCESS POINT",
-    img:"images/u7.png", ov:"images/overview/u7.png", natW:1180, natH:1183,
-    x:6755, y:4958, w:590, h:592 },
-  { id:"ap5", name:"FLOOR 2 HVAC ROOM", fact:"U7 PRO XG \u00b7 ACCESS POINT",
-    img:"images/u7.png", ov:"images/overview/u7.png", natW:1180, natH:1183,
-    x:6755, y:6108, w:590, h:592 },
-  { id:"drop1", name:"WIRED DROP", fact:"PANEL B7 \u00b7 CAT6",
-    img:"images/plate.png", ov:"images/overview/plate.png", natW:421, natH:650,
-    x:7658, y:1774, w:211, h:326 },
-  { id:"atv1", name:"APPLE TV 4K", fact:"128 GB \u00b7 ETHERNET",
-    img:"images/appletv.png", ov:"images/overview/appletv.png", natW:2040, natH:1106,
-    x:8069, y:1867, w:430, h:233 },
-  { id:"drop2", name:"WIRED DROP", fact:"PANEL B8 \u00b7 CAT6",
-    img:"images/plate.png", ov:"images/overview/plate.png", natW:421, natH:650,
-    x:7658, y:2924, w:211, h:326 },
-  { id:"atv2", name:"APPLE TV 4K", fact:"128 GB \u00b7 ETHERNET",
-    img:"images/appletv.png", ov:"images/overview/appletv.png", natW:2040, natH:1106,
-    x:8069, y:3017, w:430, h:233 },
-  { id:"drop3", name:"WIRED DROP", fact:"PANEL B9 \u00b7 CAT6",
-    img:"images/plate.png", ov:"images/overview/plate.png", natW:421, natH:650,
-    x:7658, y:4074, w:211, h:326 },
-  { id:"atv3", name:"APPLE TV 4K", fact:"128 GB \u00b7 ETHERNET",
-    img:"images/appletv.png", ov:"images/overview/appletv.png", natW:2040, natH:1106,
-    x:8069, y:4167, w:430, h:233 },
-  { id:"drop4", name:"WIRED DROP", fact:"PANEL B10 \u00b7 CAT6",
-    img:"images/plate.png", ov:"images/overview/plate.png", natW:421, natH:650,
-    x:7658, y:5224, w:211, h:326 },
-  { id:"atv4", name:"APPLE TV 4K", fact:"128 GB \u00b7 ETHERNET",
-    img:"images/appletv.png", ov:"images/overview/appletv.png", natW:2040, natH:1106,
-    x:8069, y:5317, w:430, h:233 },
-  { id:"drop5", name:"WIRED DROP", fact:"PANEL B11 \u00b7 CAT6",
-    img:"images/plate.png", ov:"images/overview/plate.png", natW:421, natH:650,
-    x:7658, y:6374, w:211, h:326 },
+    x:1560, y:1060, w:309, h:260 },
+  { id:"unvr", name:"UNVR", fact:"PROTECT RECORDER \u00b7 4 BAYS",
+    img:"images/unvr.png", ov:"images/overview/unvr.png", natW:2344, natH:253,
+    x:1450, y:1444, w:1172, h:126 },
+  { id:"wd", name:"WD PURPLE 8 TB", fact:"WD85PURZ \u00b7 FITTED IN UNVR BAY 1",
+    img:"images/wd-purple.png", ov:"images/overview/wd-purple.png", natW:701, natH:1024,
+    x:1560, y:1780, w:350, h:511 },
+  { id:"dell", name:"DELL OPTIPLEX MICRO", fact:"7020 \u00b7 LIGHTHOUSE SERVER \u00b7 LYING FLAT",
+    img:"images/dell.png", ov:"images/overview/dell.png", natW:3154, natH:1262,
+    x:2990, y:1290, w:1080, h:432 },
+  { id:"fiber", name:"CLOUD GATEWAY FIBER", fact:"UCG-FIBER \u00b7 GATEWAY, 10G",
+    img:"images/fiber.png", ov:"images/overview/fiber.png", natW:2332, natH:347,
+    x:4217, y:1420, w:1166, h:174 },
+  { id:"panelA", name:"PATCH PANEL A", fact:"24-PORT PANEL \u00b7 REPRESENTATIVE",
+    img:"images/panel.png", ov:"images/overview/panel.png", natW:1192, natH:117,
+    x:2400, y:2180, w:1000, h:98 },
+  { id:"swA", name:"SWITCH A", fact:"USW-PRO-MAX-16-POE \u00b7 CAMERAS AND CORE",
+    img:"images/promax.png", ov:"images/overview/promax.png", natW:2352, natH:346,
+    x:2312, y:2560, w:1176, h:173 },
+  { id:"panelB", name:"PATCH PANEL B", fact:"24-PORT PANEL \u00b7 REPRESENTATIVE",
+    img:"images/panel.png", ov:"images/overview/panel.png", natW:1192, natH:117,
+    x:6050, y:2180, w:1000, h:98 },
+  { id:"swB", name:"SWITCH B", fact:"USW-PRO-MAX-16-POE \u00b7 HOUSE SIDE",
+    img:"images/promax.png", ov:"images/overview/promax.png", natW:2352, natH:346,
+    x:5962, y:2560, w:1176, h:173 },
+  { id:"hue", name:"PHILIPS HUE BRIDGE", fact:"LIGHTING HUB",
+    img:"images/hue.png", ov:"images/overview/hue.png", natW:687, natH:708,
+    x:6078, y:3050, w:344, h:355 },
+  { id:"caseta", name:"CASETA SMART BRIDGE", fact:"LIGHTING HUB",
+    img:"images/caseta.png", ov:"images/overview/caseta.png", natW:575, natH:307,
+    x:6806, y:3150, w:288, h:154 },
+  { id:"strip", name:"POWER STRIP", fact:"1U RACKMOUNT \u00b7 RACK POWER FEED",
+    img:"images/strip.png", ov:"images/overview/strip.png", natW:1919, natH:315,
+    x:4320, y:8380, w:960, h:158 },
 ];
+const CAMNAMES = ["WALKWAY","DRIVEWAY","GARAGE","LANAI","GARAGE WEST","POOL TERRACE WEST","POOL TERRACE EAST","EXTERIOR WALL EAST"];
+CAMNAMES.forEach((nm, i) => DEVICES.push({
+  id:"cam"+(i+1), name:nm, fact:"G6 TURRET \u00b7 CAMERA",
+  img:"images/turret.png", ov:"images/overview/turret.png", natW:1013, natH:1166,
+  x:300, y:1500 + i*790, w:507, h:584 }));
+const APNAMES = ["LANAI CEILING","POOL BATH","KITCHEN REFRIGERATOR","LAUNDRY","FLOOR 2 HVAC ROOM"];
+APNAMES.forEach((nm, i) => DEVICES.push({
+  id:"ap"+(i+1), name:nm, fact:"U7 PRO XG \u00b7 ACCESS POINT",
+  img:"images/u7.png", ov:"images/overview/u7.png", natW:1178, natH:1179,
+  x:5665 + i*720, y:900, w:590, h:590 }));
+for (let i = 0; i < 5; i++) DEVICES.push({
+  id:"drop"+(i+1), name:"WIRED DROP", fact:"PANEL B"+(7+i)+" \u00b7 CAT6",
+  img:"images/plate.png", ov:"images/overview/plate.png", natW:421, natH:650,
+  x:7920, y:3237 + i*800, w:211, h:326 });
+for (let i = 0; i < 4; i++) DEVICES.push({
+  id:"atv"+(i+1), name:"APPLE TV 4K", fact:"128 GB \u00b7 ETHERNET",
+  img:"images/appletv.png", ov:"images/overview/appletv.png", natW:2040, natH:1106,
+  x:8330, y:3284 + i*800, w:430, h:233 });
+
 const MAXZ = 2.0;              /* deepest zoom: every photo at native size */
 const BAND_FACT = 0.42;        /* semantic zoom: fact lines appear at this zoom */
+
+/* ================= the wires =================
+   Flow colours from the 2D model's spec (descriptions.md). Every
+   endpoint path is one continuous path: endpoint, through its panel
+   waypoint, to its switch point. House runs (flow 9) are drawn in the
+   colour of the flow they feed: violet for cameras, blue for the rest.
+   The panel items can be removed without re-routing: the paths pass
+   through the panel positions either way. */
+const FC = { violet:"#7c3aed", blue:"#2563eb", teal:"#0d9488", pink:"#db2777",
+             orange:"#ea580c", cyan:"#0891b2", green:"#16a34a",
+             slate:"#374151", grey:"#6b7280" };
+const WIRES = [];
+function wire(d, color, w, opacity){ WIRES.push({ d, color, w, opacity: opacity == null ? 1 : opacity }); }
+
+/* power first, underneath everything: strip to the rack devices (flow 8) */
+wire("M4650,8380 C4600,5500 4500,3000 4700,1594", FC.slate, 6, .8);   /* Fiber */
+wire("M4550,8380 C3600,6000 2750,4200 2900,2733", FC.slate, 6, .8);   /* Switch A */
+wire("M5050,8380 C5900,6000 6600,4200 6550,2733", FC.slate, 6, .8);   /* Switch B */
+wire("M4400,8380 C2400,6500 1750,3500 1950,1570", FC.slate, 6, .8);   /* UNVR */
+wire("M4750,8380 C3900,6000 3400,3500 3530,1722", FC.slate, 6, .8);   /* Dell */
+
+/* house runs: the CAN feeds both panels (flow 9, grey), three strands each */
+[-1, 0, 1].forEach(s => {
+  wire(`M870,${563 + 18*s} C${1500 + 30*s},600 1900,1500 2460,2180`, FC.grey, 10, .9);
+  wire(`M870,${600 + 18*s} C2600,${760 + 26*s} 4200,1120 5200,1300 C5800,1420 5980,1750 6150,2180`, FC.grey, 10, .9);
+});
+
+/* WAN feed: internet globe to the Fiber (flow 5, orange) */
+wire("M4800,862 C4920,1080 4680,1200 4800,1420", FC.orange, 16);
+
+/* the DACs, drawn thicker than the endpoint leads */
+wire("M4500,1594 C4400,2050 3650,2200 3420,2560", FC.cyan, 24);       /* Fiber to Switch A (flow 6) */
+wire("M5300,1594 C5450,2050 5850,2200 6060,2560", FC.teal, 24);       /* Fiber to Switch B (flow 3) */
+wire("M2400,1570 C2500,2080 3350,2120 3460,2560", FC.green, 24);      /* Switch A to UNVR (flow 7) */
+
+/* Dell to Switch A (flow 4, pink) */
+wire("M3800,1722 C3750,2150 3440,2260 3380,2560", FC.pink, 11);
+
+/* cameras through Panel A to Switch A (flows 9 + 1, violet) */
+for (let i = 0; i < 8; i++){
+  const sy = 1500 + i*790 + 292, wx = 2707 + i*93, ex = 2649 + i*104;
+  wire(`M807,${sy} C1457,${sy} ${wx - 110},2010 ${wx},2180 C${wx},2380 ${ex},2450 ${ex},2560`, FC.violet, 11);
+}
+/* doorbell and chime through Panel A to Switch A (flows 9 + 2, blue) */
+wire("M1366,1350 C1900,1380 2410,2010 2520,2180 C2520,2380 2440,2450 2440,2560", FC.blue, 11);
+wire("M1714,1320 C1714,1680 2500,2010 2613,2180 C2613,2380 2544,2450 2544,2560", FC.blue, 11);
+
+/* access points through Panel B (flows 9 + 2, blue): APs 1-4 to Switch B,
+   AP 5 to Switch A P15, as the settled spec records */
+for (let i = 0; i < 5; i++){
+  const sx = 5665 + i*720 + 295, wx = 6180 + i*200;
+  if (i < 4){
+    const ex = 6560 + i*200;
+    wire(`M${sx},1490 C${sx},1800 ${wx - 110},2010 ${wx},2180 C${wx},2380 ${ex},2450 ${ex},2560`, FC.blue, 11);
+  } else {
+    wire(`M${sx},1490 C${sx},1800 ${wx - 110},2010 ${wx},2180 C6900,2560 4300,2500 3440,2560`, FC.blue, 11);
+  }
+}
+/* wired drops through Panel B to Switch B, and each drop on to its Apple TV */
+for (let i = 0; i < 5; i++){
+  const dy = 3237 + i*800, wx = 6150 + i*200, ex = 6060 + i*200, cy = 3400 + i*800;
+  wire(`M8025,${dy} C8025,${dy - 520} ${wx + 400},2500 ${wx},2278 C${wx - 140},2400 ${ex},2450 ${ex},2560`, FC.blue, 11);
+  if (i < 4) wire(`M8131,${cy} L8330,${cy}`, FC.blue, 11);
+}
+/* the hubs directly to Switch B (flow 2, blue) */
+wire("M6300,2733 C6300,2900 6250,2920 6250,3050", FC.blue, 11);        /* Hue */
+wire("M6720,2733 C6720,2980 6950,3010 6950,3150", FC.blue, 11);       /* Caseta */
+
+/* ================= legend ================= */
+const LEGEND = [
+  [FC.orange, "WAN FEED", "thick"],
+  [FC.cyan,   "DAC 10G \u00b7 FIBER TO SWITCH A", "thick"],
+  [FC.teal,   "DAC 10G \u00b7 FIBER TO SWITCH B", "thick"],
+  [FC.green,  "DAC 10G \u00b7 SWITCH A TO UNVR", "thick"],
+  [FC.violet, "CAMERAS \u00b7 POE", ""],
+  [FC.blue,   "PATCH LEADS \u00b7 POE", ""],
+  [FC.pink,   "DELL \u00b7 SERVER LINK", ""],
+  [FC.grey,   "HOUSE RUNS \u00b7 FROM THE CAN", ""],
+  [FC.slate,  "POWER \u00b7 FROM THE STRIP", "thin"],
+];
 
 /* ================= build the world ================= */
 const NS = "http://www.w3.org/2000/svg";
 const stage = document.getElementById("stage");
 const world = document.getElementById("world");
 const gShadows = document.getElementById("shadows");
+const gWires = document.getElementById("wires");
 const gPhotos = document.getElementById("photos");
 const gLabels = document.getElementById("labels");
 const mmDevices = document.getElementById("mm-devices");
@@ -285,6 +330,7 @@ function el(tag, attrs, parent){
   if (parent) parent.appendChild(e);
   return e;
 }
+WIRES.forEach(w => el("path", { d: w.d, stroke: w.color, "stroke-width": w.w, opacity: w.opacity }, gWires));
 DEVICES.forEach(d => {
   const cx = d.x + d.w/2, base = d.y + d.h;
   /* two-layer contact shadow: wide soft falloff, then a tight dark contact (principle 5) */
@@ -304,12 +350,23 @@ DEVICES.forEach(d => {
   /* minimap footprint */
   el("rect", { x:d.x, y:d.y, width:d.w, height:d.h, fill:"#22272d", stroke:"#484f58", "stroke-width":16 }, mmDevices);
 });
-
+LEGEND.forEach(([color, text, cls]) => {
+  const row = document.createElement("div");
+  row.className = "legrow";
+  const chip = document.createElement("span");
+  chip.className = "legchip" + (cls ? " " + cls : "");
+  chip.style.borderTopColor = color;
+  const txt = document.createElement("span");
+  txt.className = "legtxt";
+  txt.textContent = text;
+  row.appendChild(chip); row.appendChild(txt);
+  document.getElementById("legend-body").appendChild(row);
+});
 
 /* the internet feed: a drawn globe in the 2D model's manner; no ISP device
    exists in this system, so nothing is photographed for it */
 {
-  const gx = 4800, gy = 620, gr = 330;
+  const gx = 4800, gy = 560, gr = 300;
   const gg = el("g", { fill:"none", stroke:"#484f58", "stroke-width":10 }, gPhotos);
   el("circle", { cx:gx, cy:gy, r:gr }, gg);
   el("ellipse", { cx:gx, cy:gy, rx:Math.round(gr*0.42), ry:gr }, gg);
@@ -321,7 +378,7 @@ DEVICES.forEach(d => {
   const gt1 = el("text", { x:gx, y:gy+22, "text-anchor":"middle", "class":"lname" }, gl);
   gt1.textContent = "INTERNET";
   const gt2 = el("text", { x:gx, y:gy+94, "text-anchor":"middle", "class":"lfact" }, gl);
-  gt2.textContent = "WAN FEED · TO FIBER";
+  gt2.textContent = "WAN FEED \u00b7 TO FIBER";
   el("circle", { cx:gx, cy:gy, r:gr, fill:"#22272d", stroke:"#484f58", "stroke-width":16 }, mmDevices);
 }
 
@@ -418,12 +475,15 @@ stage.addEventListener("dblclick", e => zoomAt(e.clientX, e.clientY, 1.5));
 document.getElementById("btn-zin").addEventListener("click", () => zoomAt(vw/2, vh/2, 1.35));
 document.getElementById("btn-zout").addEventListener("click", () => zoomAt(vw/2, vh/2, 1/1.35));
 document.getElementById("btn-fit").addEventListener("click", fit);
-document.getElementById("btn-collapse").addEventListener("click", e => {
-  const d = document.getElementById("dialog");
-  d.classList.toggle("closed");
-  e.currentTarget.textContent = d.classList.contains("closed") ? "+" : "−";
-});
-/* labels switch: toggles the overlay layer only; no photo or label moves (principle 9) */
+function wireCollapse(btnId, panelId){
+  document.getElementById(btnId).addEventListener("click", e => {
+    const d = document.getElementById(panelId);
+    d.classList.toggle("closed");
+    e.currentTarget.textContent = d.classList.contains("closed") ? "+" : "−";
+  });
+}
+wireCollapse("btn-collapse", "dialog");
+/* labels switch: toggles the overlay layer only; no photo or line moves (principle 9) */
 const swLabels = document.getElementById("switch-labels");
 swLabels.addEventListener("click", () => {
   const on = swLabels.getAttribute("aria-checked") !== "true";
